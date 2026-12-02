@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { Linkedin, Github, Mail, FileText, Globe } from "lucide-react";
+import FooterDrop from "./FooterDrop";
 import "./Footer.css";
 
 const FOOTER_RISE_DURATION = 1;
@@ -17,33 +17,56 @@ const SOCIAL_LINKS = [
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/lakshman-thota/",
-    icon: Linkedin,
+    image: "/footer/icons/linkedin.webp",
     external: true,
   },
   {
     label: "GitHub",
     href: "https://github.com/lakshmant006-code",
-    icon: Github,
+    image: "/footer/icons/github.webp",
     external: true,
   },
   {
     label: "Email",
     href: "mailto:lakshmant006@gmail.com",
-    icon: Mail,
+    image: "/footer/icons/mail.webp",
     external: false,
   },
   {
     label: "Resume",
     href: "/Lakshman_Thota_Resume.pdf",
-    icon: FileText,
+    image: "/footer/icons/resume.webp",
     external: false,
   },
-  {
-    label: "Celestera",
-    href: "https://www.celestera.online/?utm_source=portfolio&utm_medium=footer",
-    icon: Globe,
-    external: true,
-  },
+];
+
+// The drawings people can take: each downloads as the file type shown on its tile.
+const FREE_ICONS = [
+  { file: "rainbow", ext: "png", label: "Rainbow" },
+  { file: "cloud", ext: "png", label: "Cloud" },
+  { file: "sun", ext: "png", label: "Sun" },
+  { file: "star", ext: "png", label: "Star" },
+  { file: "moon", ext: "png", label: "Moon" },
+  { file: "atom", ext: "png", label: "Atom" },
+  { file: "coffee-cup", ext: "png", label: "Coffee cup" },
+  { file: "arcadia-portrait", ext: "png", label: "Portrait with a hard hat" },
+  { file: "portrait", ext: "png", label: "Portrait" },
+  { file: "guitar", ext: "png", label: "Guitar" },
+  { file: "vinyl-record", ext: "svg", label: "Vinyl record" },
+  { file: "broccoli", ext: "svg", label: "Broccoli" },
+  { file: "burger", ext: "svg", label: "Burger" },
+  { file: "campfire", ext: "svg", label: "Campfire" },
+  { file: "coffee", ext: "svg", label: "Coffee cup" },
+  { file: "drink", ext: "svg", label: "Drink" },
+  { file: "fries", ext: "svg", label: "Fries" },
+  { file: "hourglass", ext: "svg", label: "Hourglass" },
+  { file: "ice-cream", ext: "svg", label: "Ice cream" },
+  { file: "laptop", ext: "svg", label: "Laptop" },
+  { file: "money", ext: "svg", label: "Money" },
+  { file: "pizza", ext: "svg", label: "Pizza" },
+  { file: "snake", ext: "svg", label: "Snake" },
+  { file: "sunglasses", ext: "svg", label: "Sunglasses" },
+  { file: "tissues", ext: "svg", label: "Tissues" },
 ];
 
 const Footer = () => {
@@ -116,17 +139,9 @@ const Footer = () => {
 
   return (
     <footer ref={footerRef} id="contact" className="footer">
-      {/* Hand-drawn scene: the mountain sits behind, clouds drift across on
-          top and fade out on the left before coming back in from the right. */}
-      <div className="footer-scene" aria-hidden="true">
-        <img src="/footer/scene.webp" alt="" className="footer-scene-img" />
-        <div className="footer-clouds">
-          <div className="footer-clouds-track">
-            <img src="/footer/clouds.webp" alt="" className="footer-clouds-copy" />
-            <img src="/footer/clouds.webp" alt="" className="footer-clouds-copy" />
-          </div>
-        </div>
-      </div>
+      {/* The drawings drop in from above and pile up on the floor of this box (see FooterDrop); the words sit on top at the left. */}
+      <div className="footer-stage">
+        <FooterDrop />
 
       <div className="footer-content page-content-shell">
         <h2 className="footer-title">
@@ -137,7 +152,7 @@ const Footer = () => {
         </h2>
 
         <nav className="footer-icons" aria-label="Social links">
-          {SOCIAL_LINKS.map(({ label, href, icon: Icon, external }) => (
+          {SOCIAL_LINKS.map(({ label, href, image, external }) => (
             <a
               key={label}
               href={href}
@@ -150,10 +165,24 @@ const Footer = () => {
               aria-label={label !== "Resume" && external ? `${label} (opens in new tab)` : label}
               title={label}
             >
-              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+              <img src={image} alt="" className="footer-icon-img" draggable="false" />
             </a>
           ))}
         </nav>
+
+        <section className="footer-iconpack" aria-label="Free icons to download">
+          <p className="footer-iconpack-title">take an icon, it's free</p>
+          <ul className="footer-iconpack-list">
+            {FREE_ICONS.map(({ file, ext, label }) => (
+              <li key={file}>
+                <a className="footer-iconpack-item" href={`/footer/free-icons/${file}.${ext}`} download={`${file}.${ext}`} aria-label={`Download ${label} as ${ext.toUpperCase()}`}>
+                  <img src={`/footer/free-icons/${file}.${ext}`} alt="" width="48" height="48" className="footer-iconpack-img" draggable="false" />
+                  <span className="footer-iconpack-png">{ext}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <p
           className="footer-bio"
@@ -161,6 +190,7 @@ const Footer = () => {
         >
           <FooterLine>© Lakshman Thota | {timeString} ET</FooterLine>
         </p>
+      </div>
       </div>
     </footer>
   );

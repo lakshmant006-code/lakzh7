@@ -56,3 +56,12 @@
     letter-spacing: -0.05em; /* tracking-tighter */
   }
 }
+
+/* the doodle sits above the date of the first (newest) entry; it needs the date column, so only on wide screens */
+.experience-timeline-doodle { display: none; }
+@media (min-width: 768px) {
+  .experience-timeline-doodle {
+    display: block; position: absolute; left: 5.4rem; top: -3.1rem; width: 107px; height: auto;
+    pointer-events: none; user-select: none; z-index: 2;
+  }
+}

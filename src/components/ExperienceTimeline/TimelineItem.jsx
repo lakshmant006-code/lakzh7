@@ -28,7 +28,7 @@ const formatTimeframe = (timeframe) => {
   return timeframe; // Fallback if parsing fails
 };
 
-const TimelineItem = forwardRef(({ experience }, ref) => {
+const TimelineItem = forwardRef(({ experience, isLast = false }, ref) => {
   return (
     <a
       ref={ref}
@@ -45,19 +45,26 @@ const TimelineItem = forwardRef(({ experience }, ref) => {
         </span>
       </div>
 
-      {/* Line Column */}
-      <div className="hidden md:flex justify-center relative pb-12">
-        <div className="w-[1px] bg-zinc-800/60 group-hover:bg-[#7dd3fc] transition-colors duration-500" />
-      </div>
+      {/* Spacer column (the line now runs from icon to icon, inside the content column) */}
+      <div className="hidden md:block" aria-hidden="true" />
 
       {/* Content Column */}
       <div className="flex flex-col md:flex-row md:items-start gap-5 md:gap-6 relative pt-1 md:pt-3 pb-16 md:pb-12 min-w-0">
-        <div className="relative flex-shrink-0 w-full md:w-40 aspect-square overflow-hidden rounded-xl md:rounded-lg border border-zinc-800/80 bg-zinc-900 shadow-xl">
-          <img
-            src={experience.imageUrl}
-            alt={`${experience.title} at ${experience.company}`}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
+        {/* icon, with a line dropping from it to the next icon (the margin reaches through the row's padding) */}
+        <div className="flex-shrink-0 w-14 md:w-16 md:self-stretch flex flex-col items-center md:-mb-[3.75rem]">
+          <div className="relative w-full aspect-square overflow-hidden rounded-lg">
+            <img
+              src={experience.imageUrl}
+              alt={`${experience.title} at ${experience.company}`}
+              className="absolute inset-0 w-full h-full object-contain"
+            />
+          </div>
+          {!isLast && (
+            <div
+              className="hidden md:block flex-1 w-px my-2 bg-zinc-800/60 group-hover:bg-[#7dd3fc] transition-colors duration-500"
+              aria-hidden="true"
+            />
+          )}
         </div>
         <div className="min-w-0 flex flex-row items-start justify-between md:block">
           <div className="min-w-0">

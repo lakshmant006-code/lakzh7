@@ -29,7 +29,7 @@ const workProjects = [
     shortSummary: "Keep what matters, then just ask for it later.",
     video: "/work/keep/keep-thumb.mp4",
     thumbnailImage: "/work/keep/keep-thumb-frame.jpg",
-    liveUrl: "https://keepxmeta.onrender.com/",
+    liveUrl: "https://keep-y7i1.onrender.com/",
     category: "case-study",
   },
   {

@@ -346,22 +346,22 @@ const SEE_NEXT_PROJECTS = [
     description: "A canvas that turns lectures and notes into study material.",
   },
   {
-    key: "hiku",
-    to: "/hiku",
-    video: "/work/Hiku/hiku-promo.mp4",
-    title: "Hiku: A Mobile Application for Hiking Enthusiasts",
-    description: "Connecting hikers around shared trails and gear.",
-  },
-  {
     key: "summer",
     to: "/time-management",
     video: "/work/time-management/summer-launch.mp4",
     title: "Summer: A Productivity Tracking Web App",
     description: "Making where the workday went easy to see.",
   },
+  {
+    key: "promove",
+    to: "/pro-move",
+    video: "/projects/promove/promove.mp4",
+    title: "pro-move by Procreate: A Motion Capture Concept",
+    description: "Perform on camera and your drawing moves with you.",
+  },
 ];
 
-/** Shows every other project. Pass the key of the page you are on. */
+/** Shows the other projects from the Work page (same set, same order). Pass the key of the page you are on. */
 export function CsSeeNext({ id, items, current }) {
   const list = items || SEE_NEXT_PROJECTS.filter((p) => p.key !== current);
   return (

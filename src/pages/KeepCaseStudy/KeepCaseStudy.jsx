@@ -55,7 +55,7 @@ const KeepCaseStudy = () => {
       <div className="cs-col cs-try">
         <a
           className="cs-try-btn"
-          href="https://keepxmeta.onrender.com/"
+          href="https://keep-y7i1.onrender.com/"
           target="_blank"
           rel="noopener noreferrer"
         >

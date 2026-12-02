@@ -1,18 +1,17 @@
 // Experience Timeline Data
-import arcadiaExp from "../assets/img/experience-pictures/arcadia-exp.webp";
-import ddsExp from "../assets/img/experience-pictures/23dds-exp.webp";
-import ubcImpexExp from "../assets/img/experience-pictures/ubc-impex-exp.webp";
+import arcadiaExp from "../assets/img/experience-pictures/arcadia-portrait.webp";
+import ddsExp from "../assets/img/experience-pictures/guitar-icon.webp";
+import ubcImpexExp from "../assets/img/experience-pictures/portrait-icon.webp";
 
 export const experiences = [
   {
     id: "5",
-    title: "UX Researcher & 3D Modeler",
-    company: "Arcadia Custom Builders",
+    title: "3D Product Designer",
+    company: "Revolution Steel",
     timeframe: "February 2026 – Present",
     imageUrl: arcadiaExp,
-    link: "https://www.arcadiabuildersllc.com/",
-    description:
-      "Researching homeowner needs and building 3D models that bring custom home designs to life.",
+    link: "",
+    description: "Designing 3D products and building the detailed models that bring them to life.",
   },
   {
     id: "6",

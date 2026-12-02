@@ -620,25 +620,7 @@ const ProMoveCaseStudy = () => {
         </CsText>
       </CsSection>
 
-      <CsSeeNext
-        id="promove-see-next"
-        items={[
-          {
-            to: "/hiku",
-            video: "/work/Hiku/hiku-promo.mp4",
-            title: "Hiku: A Mobile Application for Hiking Enthusiasts",
-            description:
-              "Connecting hikers around shared trails and making it easy to buy or rent gear.",
-          },
-          {
-            to: "/time-management",
-            video: "/work/time-management/summer-launch.mp4",
-            title: "Summer: A Productivity Tracking Web App",
-            description:
-              "Helping a company track employee productivity through an intuitive time management dashboard.",
-          },
-        ]}
-      />
+      <CsSeeNext id="promove-see-next" current="promove" />
     </CsPage>
   );
 };

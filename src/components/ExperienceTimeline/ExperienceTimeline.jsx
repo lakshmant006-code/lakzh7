@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 const ExperienceTimeline = ({ revealEarlier = false }) => {
   const headerRef = useRef(null);
   const timelineItemRefs = useRef([]);
+  const doodleRef = useRef(null);
 
   // Animate timeline items one by one (scroll-scrubbed)
   useEffect(() => {
@@ -21,7 +22,9 @@ const ExperienceTimeline = ({ revealEarlier = false }) => {
     // Wait a bit to ensure refs are populated
     const timeoutId = setTimeout(() => {
       // Filter out null refs
+      // the doodle over the newest entry appears together with the first row
       const validRefs = timelineItemRefs.current.filter((ref) => ref !== null);
+      if (doodleRef.current && validRefs[0]) validRefs[0] = [validRefs[0], doodleRef.current];
       if (validRefs.length === 0) return;
 
       // Set initial state for all items
@@ -105,11 +108,21 @@ const ExperienceTimeline = ({ revealEarlier = false }) => {
           - Column 3: Main content.
           - gap-x-10 (40px) for balanced spacing.
         */}
-        <div className="grid grid-cols-1 md:grid-cols-[max-content_1px_1fr] md:gap-x-10">
+        <div className="experience-timeline-grid relative grid grid-cols-1 md:grid-cols-[max-content_1px_1fr] md:gap-x-10">
+          {/* red ball and brush stroke from Figma, resting over the newest entry's date */}
+          <img
+            ref={doodleRef}
+            className="experience-timeline-doodle"
+            src="/about/where-doodle.svg"
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+          />
           {experiences.map((exp, index) => (
             <TimelineItem
               key={exp.id}
               experience={exp}
+              isLast={index === experiences.length - 1}
               ref={(el) => {
                 timelineItemRefs.current[index] = el;
               }}
