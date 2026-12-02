@@ -108,13 +108,13 @@ export default function MorphSlingshot({ power = 145, bounce = 55, preview = fal
     let raf, last = performance.now();
     const frame = (now) => {
       raf = requestAnimationFrame(frame); const s = sim.current, dt = (now - last) / 1000;
-      if (preview) {                                                                   // the gallery tile pulls back and lets go on its own, from a new angle each time
-        const d = demo.current;
-        if (d.step === "wait") { if (s.phase === "rest" && (d.wait -= dt) <= 0) { d.ang = Math.PI * (0.62 + Math.random() * 0.76) * (Math.random() < 0.5 ? 1 : -1) + Math.PI; s.grab(s.restX, s.restY); d.step = "pull"; d.p = 0; d.hold = 0; } }
+      if (preview) {                                    // the gallery tile plays the whole move by itself: pull back to the lower left, hold, let go
+        const d = demo.current, dt = Math.min(0.05, (now - last) / 1000);
+        if (d.step === "wait") { if (s.phase === "rest" && s.appear >= 1 && (d.wait -= dt) <= 0) { d.ang = 2.356 + (Math.random() - 0.5) * 0.8; d.reach = 0.88 + Math.random() * 0.1; s.grab(s.restX, s.restY); d.step = "pull"; d.p = 0; d.hold = 0; } }
         else if (d.step === "pull") {
-          d.p = Math.min(1, d.p + dt / 0.6); const e = 1 - (1 - d.p) ** 3, dist = SLING.PULL * 0.92 * e;
+          d.p = Math.min(1, d.p + dt / 0.75); const e = d.p * d.p * (3 - 2 * d.p), dist = SLING.PULL * d.reach * e;   // smooth in, smooth out
           s.move(s.restX + Math.cos(d.ang) * dist, s.restY + Math.sin(d.ang) * dist);
-          if (d.p >= 1 && (d.hold += dt) > 0.3) { if (s.release()) tog.current.on = !tog.current.on; d.step = "wait"; d.wait = 1.8 + Math.random() * 1.4; }
+          if (d.p >= 1 && (d.hold += dt) > 0.4) { if (s.release()) tog.current.on = !tog.current.on; d.step = "wait"; d.wait = 1.1; }
         }
       }
       s.advance(dt); last = now;
