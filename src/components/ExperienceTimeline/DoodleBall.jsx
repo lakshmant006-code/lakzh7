@@ -1,9 +1,9 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-/* The red ball and brush strokes from Figma, resting over the newest entry. Drag the ball back and let go: it shoots out the
-   other way, bounces round the window, then rolls home again. The strokes (back and front) and the ball are separate drawings
-   so the ball can leave while the strokes stay. */
+/* The red ball and brush strokes from Figma, resting over the newest entry. Pull the ball back like a slingshot: the ball and
+   both strokes stretch toward your pointer. Let go and the strokes snap back while the ball shoots out the other way, bounces
+   round the window under gravity, then rolls home. The strokes and the ball are separate drawings so the ball can leave. */
 
 const R = 12;            // ball radius (px), same as the drawing
 const MAX_PULL = 130;    // how far it can be pulled back
@@ -12,20 +12,52 @@ const GRAVITY = 1700;
 const BOUNCE = 0.72;     // energy kept on each bounce
 const FLOOR_DRAG = 0.9;  // sideways speed kept each time it hits the floor
 const MAX_FLIGHT = 9;    // seconds before it is called home whatever happens
+const SPRING = 420;      // how hard the strokes snap back
+const DAMP = 11;
+
+// Points in the doodle's own 107 x 66 box: the ball centre, and where each stroke is anchored (its far end)
+const TIP = { x: 37, y: 31 };
+const ANCHORS = { arm: { x: 77, y: 10 }, front: { x: 100, y: 17 } };
+
+/* Stretch a stroke so its tip (the ball end) follows the ball while its anchored end stays put */
+const stretch = (el, anchor, dx, dy) => {
+  if (!el) return;
+  if (!dx && !dy) { el.style.transform = ""; return; }
+  const v0x = TIP.x - anchor.x, v0y = TIP.y - anchor.y;
+  const v1x = v0x + dx, v1y = v0y + dy;
+  const s = Math.max(0.25, Math.hypot(v1x, v1y) / Math.hypot(v0x, v0y));
+  const a0 = Math.atan2(v0y, v0x);
+  const turn = Math.atan2(v1y, v1x) - a0;
+  el.style.transformOrigin = `${anchor.x}px ${anchor.y}px`;
+  el.style.transform = `rotate(${turn + a0}rad) scale(${s}, 1) rotate(${-a0}rad)`;
+};
 
 const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   const slotRef = useRef(null);
   const flyRef = useRef(null);
+  const armRef = useRef(null);
+  const frontRef = useRef(null);
   const [active, setActive] = useState(false);
-  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0 });
+  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0 });
 
   const home = () => {
     const r = slotRef.current.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
+  const paintStrokes = () => {
+    const st = s.current;
+    stretch(armRef.current, ANCHORS.arm, st.tx, st.ty);
+    stretch(frontRef.current, ANCHORS.front, st.tx, st.ty);
+  };
   const paint = () => {
     const el = flyRef.current;
-    if (el) el.style.transform = `translate(${s.current.x - R}px, ${s.current.y - R}px)`;
+    if (!el) return;
+    const st = s.current;
+    // the ball itself stretches too: along the pull while it is held, along its path while it flies
+    let ang = 0, k = 0;
+    if (st.mode === "drag") { ang = Math.atan2(st.y - st.hy, st.x - st.hx); k = Math.min(1, Math.hypot(st.x - st.hx, st.y - st.hy) / MAX_PULL) * 0.7; }
+    else if (st.mode === "fly") { ang = Math.atan2(st.vy, st.vx); k = Math.min(0.45, Math.hypot(st.vx, st.vy) / 4000); }
+    el.style.transform = `translate(${st.x - R}px, ${st.y - R}px) rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})`;
   };
 
   const step = (now) => {
@@ -51,22 +83,27 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       const k = Math.min(1, dt * 7);
       st.x += (h.x - st.x) * k;
       st.y += (h.y - st.y) * k;
-      if (Math.hypot(h.x - st.x, h.y - st.y) < 1.5) {
-        st.mode = "idle";
-        setActive(false);
-        return;
-      }
+      if (Math.hypot(h.x - st.x, h.y - st.y) < 1.5) { st.mode = "idle"; setActive(false); }
     }
+    // the strokes snap back like elastic (a damped spring), overshooting a little
+    st.tvx += (-SPRING * st.tx - DAMP * st.tvx) * dt;
+    st.tvy += (-SPRING * st.ty - DAMP * st.tvy) * dt;
+    st.tx += st.tvx * dt;
+    st.ty += st.tvy * dt;
+    const springing = Math.abs(st.tx) + Math.abs(st.ty) + Math.abs(st.tvx) + Math.abs(st.tvy) > 0.05;
+    if (!springing) { st.tx = st.ty = st.tvx = st.tvy = 0; }
+    paintStrokes();
     paint();
-    if (st.mode === "fly" || st.mode === "return") st.raf = requestAnimationFrame(step);
+    if (st.mode === "fly" || st.mode === "return" || springing) st.raf = requestAnimationFrame(step);
   };
 
   const onDown = (e) => {
     if (s.current.mode !== "idle") return;
     e.preventDefault();
     const st = s.current;
+    cancelAnimationFrame(st.raf);
     const h = home();
-    st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.mode = "drag";
+    st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.tx = st.ty = st.tvx = st.tvy = 0; st.mode = "drag";
     setActive(true);
 
     const move = (ev) => {
@@ -75,6 +112,8 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       const d = Math.hypot(dx, dy);
       if (d > MAX_PULL) { dx = (dx / d) * MAX_PULL; dy = (dy / d) * MAX_PULL; }
       st.x = st.hx + dx; st.y = st.hy + dy;
+      st.tx = dx; st.ty = dy;           // the strokes' tips follow the ball
+      paintStrokes();
       paint();
     };
     const up = () => {
@@ -98,7 +137,8 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
 
   return (
     <div ref={ref} className="experience-timeline-doodle" aria-hidden="true">
-      <img className="doodle-layer doodle-back" src="/about/where-doodle-back.svg" alt="" draggable="false" />
+      <img className="doodle-layer" src="/about/where-doodle-static.svg" alt="" draggable="false" />
+      <img ref={armRef} className="doodle-layer" src="/about/where-doodle-arm.svg" alt="" draggable="false" />
       <span ref={slotRef} className="doodle-slot">
         <img
           className="doodle-ball"
@@ -109,7 +149,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
           style={{ visibility: active ? "hidden" : "visible" }}
         />
       </span>
-      <img className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" />
+      <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" />
       {active && createPortal(
         <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/where-ball.svg" alt="" draggable="false" />,
         document.body,
