@@ -138,7 +138,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   return (
     <div ref={ref} className="experience-timeline-doodle" aria-hidden="true">
       <img className="doodle-layer" src="/about/where-doodle-static.svg" alt="" draggable="false" />
-      <img ref={armRef} className="doodle-layer" src="/about/where-doodle-arm.svg" alt="" draggable="false" />
+      <img ref={armRef} className="doodle-layer doodle-arm" src="/about/where-doodle-arm.svg" alt="" draggable="false" />
       <span ref={slotRef} className="doodle-slot">
         <img
           className="doodle-ball"
