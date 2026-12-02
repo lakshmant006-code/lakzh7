@@ -37,6 +37,9 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   const flyRef = useRef(null);
   const armRef = useRef(null);
   const frontRef = useRef(null);
+  const frontFlyRef = useRef(null);
+  const frontWrapRef = useRef(null);
+  const boxRef = useRef(null);
   const [active, setActive] = useState(false);
   const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0 });
 
@@ -48,6 +51,10 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     const st = s.current;
     stretch(armRef.current, ANCHORS.arm, st.tx, st.ty);
     stretch(frontRef.current, ANCHORS.front, st.tx, st.ty);
+    stretch(frontFlyRef.current, ANCHORS.front, st.tx, st.ty);
+    // the copy of the front stroke that rides above the flying ball stays glued to the doodle's box
+    const w = frontWrapRef.current, b = boxRef.current;
+    if (w && b) { const r = b.getBoundingClientRect(); w.style.left = `${r.left}px`; w.style.top = `${r.top}px`; }
   };
   const paint = () => {
     const el = flyRef.current;
@@ -132,11 +139,11 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   };
 
   // the ball's element only exists once `active` is true: place it before the first paint
-  useEffect(() => { if (active) paint(); }, [active]);
+  useEffect(() => { if (active) { paint(); paintStrokes(); } }, [active]);
   useEffect(() => () => cancelAnimationFrame(s.current.raf), []);
 
   return (
-    <div ref={ref} className="experience-timeline-doodle" aria-hidden="true">
+    <div ref={(el) => { boxRef.current = el; if (typeof ref === "function") ref(el); else if (ref) ref.current = el; }} className="experience-timeline-doodle" aria-hidden="true">
       <img className="doodle-layer" src="/about/where-doodle-static.svg" alt="" draggable="false" />
       <img ref={armRef} className="doodle-layer doodle-arm" src="/about/where-doodle-arm.svg" alt="" draggable="false" />
       <span ref={slotRef} className="doodle-slot">
@@ -149,9 +156,13 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
           style={{ visibility: active ? "hidden" : "visible" }}
         />
       </span>
-      <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" />
+      <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
       {active && createPortal(
         <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/where-ball.svg" alt="" draggable="false" />,
+        document.body,
+      )}
+      {active && createPortal(
+        <div ref={frontWrapRef} className="doodle-front-fly"><img ref={frontFlyRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" /></div>,
         document.body,
       )}
     </div>

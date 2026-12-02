@@ -70,7 +70,10 @@
 .experience-timeline-doodle { height: 66px; }
 .doodle-layer { position: absolute; left: 0; top: 0; width: 107px; height: 66px; pointer-events: none; user-select: none; }
 .doodle-slot { position: absolute; left: 25px; top: 19px; width: 24px; height: 24px; z-index: 1; }
-.doodle-arm, .doodle-front { z-index: 2; }   /* both strokes lie over the ball */
+.doodle-arm { z-index: 0; }     /* Figma order: Vector 119 sits under the ball ... */
+.doodle-front { z-index: 2; }   /* ... and Vector 118 over it */
+.doodle-front-fly { position: fixed; z-index: 71; width: 107px; height: 66px; pointer-events: none; }
+.doodle-front-fly .doodle-front { visibility: visible; }
 .doodle-ball { display: block; width: 24px; height: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
 .doodle-ball:active { cursor: grabbing; }
 .experience-timeline-doodle { pointer-events: none; }
