@@ -86,10 +86,10 @@ const STREAM_PTS = (() => {
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 // Eases for the two legs. Both run at the same cruising speed through the ear, so an icon never stalls or hangs there:
 // the way in picks up speed gently off the ring and then holds it; the way out starts at that speed and eases onto the ring.
-const OUT_SPEED = 2.2;                       // average speed coming out, but the squirt curve makes the first part much faster
-const IN_SPEED = 2;                         // going in is quick: portrait widths per second
-const IN_GAP_SECONDS = 0.14;                 // the least time between one icon and the next going into the ear
-const SQUIRT_GAP = 0.13;                     // time between icons being squirted out
+const OUT_SPEED = 4.4;                      // average speed coming out, but the squirt curve makes the first part much faster
+const IN_SPEED = 4;                        // going in is quick: portrait widths per second
+const IN_GAP_SECONDS = 0.07;                // the least time between one icon and the next going into the ear
+const SQUIRT_GAP = 0.065;                    // time between icons being squirted out
 const squirt = (p) => 1 - Math.pow(1 - p, 3);   // shot out fast, then slowing right down
 const SPEED_UP = 0.2;
 const easeOnto = (p) => {                    // pick up speed, then hold it
@@ -183,11 +183,11 @@ const AboutHero = () => {
       const order = ico.map((_, i) => i).sort((p, q) => ico[q].sa - ico[p].sa);
       let lastArrival = -Infinity;
       const plan = [];
-      const STORE_SECONDS = 0.5;
+      const STORE_SECONDS = 0.25;
       order.forEach((i) => {
         const o = ico[i];
-        const inTime = Math.max(0.3, ((1 - o.sa) * STREAM_LEN) / IN_SPEED);
-        const outTime = Math.max(0.5, (o.sa * STREAM_LEN) / OUT_SPEED);
+        const inTime = Math.max(0.15, ((1 - o.sa) * STREAM_LEN) / IN_SPEED);
+        const outTime = Math.max(0.25, (o.sa * STREAM_LEN) / OUT_SPEED);
         const start = Math.max(0, lastArrival + IN_GAP_SECONDS - inTime);
         const arrival = start + inTime;
         lastArrival = arrival;
