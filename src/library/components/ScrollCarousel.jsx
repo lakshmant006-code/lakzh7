@@ -7,7 +7,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
      forever (off: it stops at the first and last card). Ratio: how far one scroll turns it. Debug: draws the scroll sections.
      Rotation X / Z: lean the whole barrel. Backface: show the backs of cards. Perspective: how strong the depth is. Gap: space between cards.
      Items: how many cards. Sort them: keep the pictures in order. Grid: the scroll ruler (lines one card apart, sliding with the barrel). */
-const PICS = Array.from({ length: 8 }, (_, i) => `/library/art-${i + 1}.webp`);   // swap these for your own pictures
+const PICS = Array.from({ length: 8 }, (_, i) => `/library/flower-${i + 1}.webp`);   // swap these for your own pictures
 const W = 96, H = 128;                                                              // one card, before the stage scales it
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SHUFFLE = [3, 6, 1, 7, 0, 4, 2, 5];

@@ -1,0 +1,34 @@
+/* About page opening: the portrait with icons that fly in, then circle his head. */
+.about-hero {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.about-hero .portrait-eyes { position: relative; z-index: 1; }
+
+/* before the animation takes over, keep the portrait hidden so it never flashes */
+.about-hero[data-intro="pending"] .portrait-eyes { opacity: 0; }
+
+.about-hero-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.about-hero-layer-back { z-index: 0; }     /* far side of the ring: behind the head */
+.about-hero-layer-front { z-index: 2; }    /* near side of the ring and the flight: in front */
+
+.about-hero-icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: auto;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.about-hero[data-intro="play"] .portrait-eyes { cursor: pointer; }

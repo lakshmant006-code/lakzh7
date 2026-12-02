@@ -1,0 +1,32 @@
+/* The portrait is transparent and the page is white, so it blends straight into the background. */
+.portrait-eyes {
+  display: block;
+  height: clamp(380px, calc(100svh - 190px), 700px);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 978 / 1608;
+  margin: 0 auto;
+  background: transparent;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 900px) {
+  .portrait-eyes { height: auto; width: min(100%, 420px); }
+}
+
+/* the pink shake lines tremble a little of their own while he shakes (the portrait itself is shaken by AboutHero) */
+.portrait-eyes[data-shaking="1"] image[href$="shake-lines.svg"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shake-lines-jitter 0.16s steps(1, end) infinite;
+}
+@keyframes shake-lines-jitter {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(4px, -3px) rotate(0.6deg); }
+  50%  { transform: translate(-3px, 3px) rotate(-0.5deg); }
+  75%  { transform: translate(3px, 2px) rotate(0.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-eyes[data-shaking="1"] image[href$="shake-lines.svg"] { animation: none; }
+}

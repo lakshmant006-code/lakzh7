@@ -8,7 +8,6 @@ import BackToTop from "./components/BackToTop/BackToTop";
 import SoundToggle from "./components/SoundToggle/SoundToggle";
 import Home from "./pages/Home/Home";
 const About = lazy(() => import("./pages/About/About"));
-const Work = lazy(() => import("./pages/Work/Work"));
 const TimeManagementCaseStudy = lazy(() => import("./pages/TimeManagementCaseStudy/TimeManagementCaseStudy"));
 const KeepCaseStudy = lazy(() => import("./pages/KeepCaseStudy/KeepCaseStudy"));
 const QuizAICaseStudy = lazy(() => import("./pages/QuizAICaseStudy/QuizAICaseStudy"));
@@ -18,7 +17,6 @@ const ChimeCaseStudy = lazy(() => import("./pages/ChimeCaseStudy/ChimeCaseStudy"
 const CraftHub = lazy(() => import("./pages/CraftHub/CraftHub"));
 const Hands = lazy(() => import("./pages/Hands/Hands"));
 import RouteSeo from "./components/Seo/RouteSeo";
-import ElasticHand from "./components/ElasticHand/ElasticHand";
 import HandStudio from "./components/HandStudio/HandStudio";
 const PixelCatPage = lazy(() => import("./pages/PixelCat/PixelCat"));
 const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
@@ -74,7 +72,6 @@ function App() {
         <ScrollToTop />
         <BackToTop />
         <SoundToggle />
-        <ElasticHand />
         <HandStudio />
         <ResumeModal />
         <div className="app min-h-screen relative">
@@ -91,17 +88,17 @@ function App() {
           </div>
           <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<About />} />
             <Route path="/google-creative" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/work" element={<Work />} />
+            <Route path="/about" element={<Navigate to="/" replace />} />
+            <Route path="/work" element={<Navigate to="/" replace />} />
             <Route path="/time-management" element={<TimeManagementCaseStudy />} />
             <Route path="/keep" element={<KeepCaseStudy />} />
             <Route path="/quizai" element={<QuizAICaseStudy />} />
             <Route path="/hiku" element={<HikuCaseStudy />} />
             <Route path="/pro-move" element={<ProMoveCaseStudy />} />
             <Route path="/craft" element={<CraftHub />} />
-            <Route path="/craft/works" element={<CraftHub />} />
+            <Route path="/craft/works" element={<Navigate to="/craft" replace />} />
             <Route path="/craft/chime" element={<ChimeCaseStudy />} />
             <Route path="/hands" element={<Hands />} />
             <Route path="/library" element={<Navigate to="/craft" replace />} />

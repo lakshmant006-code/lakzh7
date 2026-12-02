@@ -1,49 +1,31 @@
 import React, { useRef } from "react";
 import Footer from "../../components/Footer/Footer";
-import HomeHero from "../../components/HomeHero/HomeHero";
+import AboutHero from "../../components/AboutHero/AboutHero";
 import ExperienceTimeline from "../../components/ExperienceTimeline/ExperienceTimeline";
-import ArcFan from "../../components/ArcFan/ArcFan";
-import enjoy1 from "../../assets/img/about-pictures/enjoy 1.jpeg";
-import enjoy2 from "../../assets/img/about-pictures/enjoy 2.webp";
-import enjoy3 from "../../assets/img/about-pictures/enjoy 3.jpeg";
-import enjoy4 from "../../assets/img/about-pictures/enjoy 4.jpeg";
-import enjoy5 from "../../assets/img/about-pictures/enjoy 5.jpeg";
-import enjoy6 from "../../assets/img/about-pictures/enjoy 6.jpeg";
-import enjoy7 from "../../assets/img/about-pictures/enjoy 7.jpeg";
-import enjoy8 from "../../assets/img/about-pictures/enjoy 8.jpeg";
+import CoffeeDraw from "../../components/CoffeeDraw/CoffeeDraw";
+import WorkFolders from "../../components/WorkFolders/WorkFolders";
 import useScrollReset from "../../hooks/useScrollReset";
 import useRiseUpOnScroll from "../../hooks/useRiseUpOnScroll";
 import "./About.css";
 
 const HI_CAPTION_TEXT =
-  "Hi, I'm Lakshman, a UX designer and researcher turning into a design engineer. I'm interested in interactions and experimenting with details.";
-
-const ENJOY_CAPTIONS = ["Concrete and sky", "Tree and facade", "Storm light", "Palm and pavilion", "On the trail", "Red rocks", "Last light", "At the pier"];
-const ENJOY_PHOTOS = [enjoy1, enjoy2, enjoy3, enjoy4, enjoy5, enjoy6, enjoy7, enjoy8].map(
-  (src, i) => ({ src, caption: ENJOY_CAPTIONS[i], alt: `${ENJOY_CAPTIONS[i]}: photo ${i + 1} of things I enjoy` }),
-);
+  "Hi, I'm Lakshman, a product designer. Interested in interaction design and experimenting with details.";
 
 const About = () => {
   useScrollReset();
   const whereTitleRef = useRef(null);
-  const enjoyTitleRef = useRef(null);
-  const enjoyDescRef = useRef(null);
-  const enjoyImagesRef = useRef(null);
   useRiseUpOnScroll(whereTitleRef);
-  useRiseUpOnScroll(enjoyTitleRef);
-  useRiseUpOnScroll(enjoyDescRef);
-  useRiseUpOnScroll(enjoyImagesRef, { delay: 0.5 });
 
   return (
     <main className="about-sandbox">
       <section className="about-sandbox-polaroid">
         <div className="about-sandbox-hi-wrap">
-          <div className="home-bento about-home-bento">
-            <HomeHero caption={false} />
-          </div>
+          <AboutHero />
           <p className="about-sandbox-hi-caption">{HI_CAPTION_TEXT}</p>
         </div>
       </section>
+
+      <WorkFolders />
 
       {/* Where I've been — experience timeline */}
       <section className="about-sandbox-where-section">
@@ -60,29 +42,7 @@ const About = () => {
         </div>
       </section>
 
-      {/* What I enjoy — title styled like Where, one-liner + image row placeholder */}
-      <section className="about-sandbox-enjoy-section">
-        <div className="about-sandbox-enjoy-inner">
-          <div className="about-sandbox-how-text">
-            <h2
-              ref={enjoyTitleRef}
-              className="about-sandbox-how-title about-sandbox-enjoy-title"
-            >
-              <em>What</em> I enjoy
-            </h2>
-          </div>
-          <p ref={enjoyDescRef} className="about-sandbox-enjoy-desc">
-            When I'm not designing, I spend my time Hiking, cause I live in
-            Arizona. But I also love going to the beach, trying new coffee
-            shops. I love looking at buildings, clicking pictures of them. I
-            also enjoy meaningful design conversations with other design
-            enthusiasts.
-          </p>
-          <div ref={enjoyImagesRef} className="about-sandbox-enjoy-images">
-            <ArcFan photos={ENJOY_PHOTOS} label="Things I enjoy" />
-          </div>
-        </div>
-      </section>
+      <CoffeeDraw />
 
       <Footer />
     </main>

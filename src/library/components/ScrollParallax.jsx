@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from "react";
    Travel is how far the picture moves; Gap and Padding space the strip; Animate turns the parallax off.
    It is scroll driven: the mouse wheel or trackpad (up and down too) and dragging with the mouse move the strip, easing after you (Smoothness is how long it
    takes to catch up, Ratio how far one scroll goes), and Snap settles it on the nearest card. Scroll drive off leaves only the browser's own sideways scroll. */
-const PICS = Array.from({ length: 8 }, (_, i) => `/library/art-${i + 1}.webp`);   // swap these for your own pictures
+const PICS = Array.from({ length: 8 }, (_, i) => `/library/flower-${i + 1}.webp`);   // swap these for your own pictures
 
 export default function ScrollParallax({ travel = 0.75, gap = 1.5, padding = 1.5, reflect = 1, animate = 1, cards = 8, drive = 1, ratio = 1, smoothness = 0.22, snap = 1 }) {
   const box = useRef(null), imgs = useRef([]), cfg = useRef({});
