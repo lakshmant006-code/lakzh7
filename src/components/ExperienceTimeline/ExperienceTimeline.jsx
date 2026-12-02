@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experiences } from "../../data/experiences";
 
 import TimelineItem from "./TimelineItem";
+import DoodleBall from "./DoodleBall";
 import "./ExperienceTimeline.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -110,14 +111,7 @@ const ExperienceTimeline = ({ revealEarlier = false }) => {
         */}
         <div className="experience-timeline-grid relative grid grid-cols-1 md:grid-cols-[max-content_1px_1fr] md:gap-x-10">
           {/* red ball and brush stroke from Figma, resting over the newest entry's date */}
-          <img
-            ref={doodleRef}
-            className="experience-timeline-doodle"
-            src="/about/where-doodle.svg"
-            alt=""
-            aria-hidden="true"
-            draggable="false"
-          />
+          <DoodleBall ref={doodleRef} />
           {experiences.map((exp, index) => (
             <TimelineItem
               key={exp.id}

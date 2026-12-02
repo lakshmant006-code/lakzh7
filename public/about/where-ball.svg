@@ -1,0 +1,20 @@
+<svg width="24" height="24" viewBox="25 19 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="Ellipse 3" cx="37" cy="31" r="12" fill="url(#paint0_linear_13_5)"/>
+
+<defs>
+<filter id="filter0_f_13_5" x="0" y="56.2031" width="97" height="9" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.5" result="effect1_foregroundBlur_13_5"/>
+</filter>
+<filter id="filter1_f_13_5" x="68" y="57.2031" width="31" height="8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.5" result="effect1_foregroundBlur_13_5"/>
+</filter>
+<linearGradient id="paint0_linear_13_5" x1="49" y1="22.8858" x2="30" y2="37.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF0000"/>
+<stop offset="1" stop-color="#792E2E"/>
+</linearGradient>
+</defs>
+</svg>
