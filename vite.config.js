@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import path from "node:path";
 
 // In development, serve the /api/hand-* functions straight from this server (Vercel does it in production)
 function devApi() {
@@ -26,6 +27,7 @@ export default defineConfig(() => {
   return {
     plugins: [react(), devApi()],
     base: "/",
+    resolve: { alias: { "@": path.resolve(__dirname, "src") } },   // shadcn/ui imports like "@/lib/utils"
     assetsInclude: ["**/*.JPG", "**/*.jpg", "**/*.jpeg", "**/*.png", "**/*.gif"],
     build: {
       outDir: "dist",
