@@ -53,9 +53,8 @@ const Nav = () => {
   const toggleHand = () => window.dispatchEvent(new CustomEvent("hand:click"));   // the hand is always on now; this button is waiting for its action
 
   const navItems = [
-    { label: "work", href: "/", isLink: true },
+    { label: "work", href: "/", isLink: true },   // "work" opens the About page, which is the landing page now
     { label: "craft", href: "/craft", isLink: true },
-    { label: "about", href: "/about", isLink: true },
   ];
 
   const handleLogoClick = (e) => {
@@ -116,9 +115,7 @@ const Nav = () => {
     "/keep",
     "/craft/chime",
   ];
-  const NAV_FADE_DELAY = isDefaultHomePath(location.pathname)
-    ? LANDING_NAV_DELAY
-    : 0.5;
+  const NAV_FADE_DELAY = 0.5;
 
   useEffect(() => {
     if (!navRef.current) return;
@@ -496,7 +493,6 @@ const Nav = () => {
                       circleRefs.current[i] = el;
                     }}
                   />
-                  <span className="pill-active-dot" aria-hidden="true" />
                   <span className="label-stack">{renderPillLabel(item)}</span>
                 </>
               );
@@ -527,8 +523,6 @@ const Nav = () => {
                     <Link
                       to={item.href}
                       className={pillClassName}
-                      onMouseEnter={() => handleEnter(i)}
-                      onMouseLeave={() => handleLeave(i)}
                       onClick={item.scenes ? openScenes : item.label === "work" ? handleWorkClick : closeScenes}
                     >
                       {pillInner}

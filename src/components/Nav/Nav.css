@@ -9,7 +9,7 @@
   border-top: none;
   border-left: none;
   border-right: none;
-  border-bottom: 1px solid rgba(15, 15, 15, 0.12);
+  border-bottom: none;   /* no line under the bar */
   box-shadow: none !important;
   /* Initial hidden state for GSAP animation - will be animated in by GSAP */
   opacity: 0;
@@ -106,8 +106,10 @@
   text-decoration: none;
   border-radius: 9999px;
   box-sizing: border-box;
-  font-weight: 300;
-  font-size: 18px;
+  font-family: "Lakzh Hand", "Segoe Print", "Bradley Hand", cursive;
+  font-synthesis: none;            /* the handwriting has one weight, so no fake bold */
+  font-weight: 400;
+  font-size: 28px;
   line-height: 0;
   text-transform: lowercase;
   letter-spacing: 0.2px;
@@ -117,49 +119,6 @@
   overflow: hidden;
   pointer-events: auto;
   transition: font-weight 0.25s ease;
-}
-
-/* Inactive: light weight, dot faded out and collapsed */
-.pill:not(.pill-active) {
-  font-weight: 300;
-}
-
-.pill:not(.pill-active) .pill-active-dot {
-  opacity: 0;
-  max-width: 0;
-  margin-right: 0;
-  pointer-events: none;
-}
-
-/* Base dot (always in DOM for work/play/about); visibility transitions */
-.pill .pill-active-dot {
-  display: inline-block;
-  width: 8px;
-  min-width: 8px;
-  height: 8px;
-  border-radius: 1.5px;
-  background: currentColor;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-  align-self: center;
-  transform: translateY(2px);
-  overflow: hidden;
-  transition:
-    opacity 0.25s ease,
-    max-width 0.25s ease,
-    margin-right 0.25s ease;
-}
-
-/* Active: medium weight, dot visible */
-.pill.pill-active {
-  font-weight: 500;
-}
-
-.pill.pill-active .pill-active-dot {
-  opacity: 1;
-  max-width: 8px;
-  margin-right: 8px;
 }
 
 .pill .hover-circle {
@@ -295,7 +254,7 @@
   .pill {
     height: 36px;
     padding: 0 18px;
-    font-size: 14px;
+    font-size: 22px;
   }
 }
 
@@ -408,7 +367,10 @@ body.mobile-menu-open {
   color: #fafafa;
   background-color: transparent;
   text-decoration: none;
-  font-size: 28px;
+  font-family: "Lakzh Hand", "Segoe Print", "Bradley Hand", cursive;
+  font-synthesis: none;            /* the handwriting has one weight, so no fake bold */
+  font-size: 40px;
+  line-height: 1.2;
   font-weight: 400;
   border-radius: 0;
   transition: all 0.2s ease;
@@ -417,7 +379,7 @@ body.mobile-menu-open {
 }
 
 .mobile-menu-popover .mobile-menu-link.mobile-menu-link-active {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .mobile-menu-popover .mobile-menu-link.mobile-menu-link-active::before {
@@ -436,7 +398,7 @@ body.mobile-menu-open {
   cursor: pointer;
   background-color: transparent;
   color: #fafafa;
-  font-weight: 700;
+  font-weight: 400;
   opacity: 1;
 }
 
@@ -459,17 +421,48 @@ body.mobile-menu-open {
     align-items: center;
     gap: 2px;
     padding: 5px;
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    border: 1px solid rgba(15, 15, 15, 0.09);
-    border-radius: 9999px;
-    box-shadow: 0 6px 22px rgba(15, 15, 15, 0.08);
+    /* no pill behind the links: just the words on the page */
+    background: transparent;
+    border: 0;
+    box-shadow: none;
     pointer-events: auto;
   }
-  .pill-list.desktop-only .pill { height: 36px; padding: 0 18px; font-size: 15px; }
-  .pill-list.desktop-only .pill.pill-active { background: rgba(15, 15, 15, 0.07); }
-  .pill-list.desktop-only .pill:not(.pill-active):hover { background: rgba(15, 15, 15, 0.04); }
+  .pill-list.desktop-only .pill { height: 36px; padding: 0 18px; font-size: 24px; }
+  /* no grey tab behind the active or hovered link: the active page is marked by its square dot alone */
+  .pill-list.desktop-only .pill.pill-active,
+  .pill-list.desktop-only .pill:not(.pill-active):hover { background: transparent; }
   .pill-list.desktop-only .pill .nav-grass-icon { width: 24px; height: 24px; }
   .pill-list.desktop-only li:last-child .pill { padding: 0 12px; }
 }
+
+/* Desktop nav: no dot on the active page and no slide; hovering a link makes its word jiggle */
+@keyframes nav-jiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  18% { transform: rotate(-7deg) translateY(-1px); }
+  38% { transform: rotate(6deg) translateY(1px); }
+  58% { transform: rotate(-4deg); }
+  78% { transform: rotate(2.5deg); }
+}
+@media (min-width: 769px) {
+  .pill-list.desktop-only .pill:hover .label-stack {
+    animation: nav-jiggle 0.55s ease-in-out;
+    transform-origin: 50% 60%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill-list.desktop-only .pill:hover .label-stack { animation: none; }
+}
+
+/* Craft is black all the way through, so the nav words turn white there */
+html.craft-black .pill-list.desktop-only .pill:not(.pill-resume),
+html.craft-black .pill-list.desktop-only .pill:not(.pill-resume) .pill-label,
+html.craft-black .pill-list.desktop-only .pill:not(.pill-resume) .pill-label-hover {
+  color: #fff;
+}
+
+/* Hamburger: just two lines, black on the light pages and white on the black Craft page (while the menu is open it keeps its white circle) */
+.mobile-menu-button:not(.menu-open) { background: transparent; }
+.mobile-menu-button:not(.menu-open) .hamburger-line { background: #0f0f0f; }
+html.craft-black .site-nav { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.craft-black .mobile-menu-button:not(.menu-open) .hamburger-line { background: #fafafa; }
+html.craft-black .site-nav:not(:has(.menu-open)) .logo-image { filter: invert(1); }

@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 const COLORS = [["#ff6b6b", "#ffd36b"], ["#6b8bff", "#6bf0ff"], ["#b36bff", "#ff6bd0"], ["#2fd39a", "#c6ff6b"], ["#ff9a4d", "#ff4d8d"], ["#4dc6ff", "#7a4dff"]];
 
 export default function CardStack({ cards = 4, spread = 18, corner = 14, bounce = 5 }) {
-  const [order, setOrder] = useState(() => Array.from({ length: 6 }, (_, i) => i));
+  const [order, setOrder] = useState(() => Array.from({ length: 8 }, (_, i) => i));
   const [drag, setDrag] = useState(null);
   const start = useRef(null);
   const shown = order.slice(0, cards);
@@ -18,7 +18,7 @@ export default function CardStack({ cards = 4, spread = 18, corner = 14, bounce 
         const depth = shown.length - 1 - k, rot = (k % 2 ? 1 : -1) * k * (spread / 4);
         return (
           <div key={id} onPointerDown={top ? down : undefined} onPointerMove={top ? move : undefined} onPointerUp={top ? up : undefined} onPointerCancel={top ? up : undefined}
-            style={{ position: "absolute", width: "46%", aspectRatio: "3 / 4", borderRadius: corner, background: `${COLORS[id][0]} url(/library/art-${[1, 2, 3, 4, 5, 6][id]}.webp) center / cover`, cursor: top ? "grab" : "default",
+            style={{ position: "absolute", width: "46%", aspectRatio: "3 / 4", borderRadius: corner, background: `${COLORS[id % COLORS.length][0]} url(/library/flower-${id + 1}.webp) center / cover`, cursor: top ? "grab" : "default",
               boxShadow: "0 14px 30px rgba(0,0,0,.35)", zIndex: depth,
               transform: `translate(${d.x + k * spread}px, ${d.y - k * spread * 0.4}px) rotate(${rot + d.x * 0.05}deg) scale(${1 - k * 0.03})`,
               transition: drag && top ? "none" : `transform .55s cubic-bezier(.3, ${1 + bounce * 0.18}, .4, 1)` }} />

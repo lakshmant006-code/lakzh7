@@ -1,5 +1,5 @@
-/* Footer: hand-drawn mountain scene with drifting clouds; the statement,
-   icon links, and clock sit in the open space on the left. */
+/* Footer: a painted scene (sky, house, flowers) that slides in layers as you scroll; the statement,
+   icon links, and clock sit on the sky at the left. */
 
 .footer {
   position: relative;
@@ -9,89 +9,45 @@
   overflow: hidden;
 }
 
-/* Scene keeps the drawing's proportions (4096 x 1714). */
-.footer-scene {
+/* The stage: an open white box. The drawings are dropped into it and pile up on the floor (FooterDrop); the words sit at the top left. */
+.footer-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4096 / 1714;
-  pointer-events: none;
+  aspect-ratio: 1480 / 720;
+  min-height: 600px;
+  overflow: hidden;
 }
-.footer-scene-img {
+.footer-drop {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right bottom;
-  display: block;
-  /* In front of the clouds: only the sky in this image is transparent, so
-     the clouds pass behind the mountain and the person. */
-  z-index: 2;
-}
-
-/* Clouds: the back layer, in the top band of the scene, scrolling right to left. The mask keeps
-   the text column clear: clouds fade out at the edge of the text column
-   (about 36% across) and re-enter from the right. */
-.footer-clouds {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  aspect-ratio: 4096 / 393;
-  overflow: hidden;
-  opacity: 0.45;
   z-index: 1;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    transparent 35%,
-    #000 46%,
-    #000 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    transparent 35%,
-    #000 46%,
-    #000 94%,
-    transparent 100%
-  );
+  overflow: hidden;
 }
-.footer-clouds-track {
-  display: flex;
-  width: 200%;
-  height: 100%;
-  animation: footer-cloud-drift 70s linear infinite;
+.footer-drop-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   will-change: transform;
-}
-.footer-clouds-copy {
-  flex: 0 0 50%;
-  width: 50%;
-  height: 100%;
-  object-fit: fill;
-  display: block;
-}
-@keyframes footer-cloud-drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /* Text and links over the empty left side of the scene */
 .footer-content {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
-  gap: clamp(16px, 2vw, 28px);
-  padding-top: 4%;
-  padding-bottom: 10%;
+  gap: clamp(12px, 1.6vw, 22px);
+  padding-top: clamp(32px, 4vw, 64px);
+  padding-bottom: 0;
   pointer-events: none;
 }
 .footer-content > * {
@@ -114,7 +70,7 @@
 .footer-title {
   font-family: "Crimson Pro", Georgia, serif;
   font-weight: 500;
-  font-size: clamp(1.75rem, 3.4vw, 3.25rem);
+  font-size: clamp(1.6rem, 3vw, 2.9rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
   margin: 0;
@@ -135,16 +91,20 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 1.5px solid #1b1b1b;
-  border-radius: 50%;
   color: #1b1b1b;
-  background: #ffffff;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease;
+  transition: transform 0.2s ease;
+}
+.footer-icon-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .footer-icon-link:hover,
+.footer-icon-link:focus-visible {
+  transform: translateY(-2px) rotate(-4deg);
+}
 .footer-icon-link:focus-visible {
   background: #1b1b1b;
   color: #ffffff;
@@ -163,14 +123,81 @@
   color: #8a8a8a;
 }
 
+/* The icon box: white so the blue line icons show on the sky; each icon is 48 x 48 and downloads as an SVG or a PNG */
+.footer-content > .footer-iconpack { max-width: 58%; }
+.footer-iconpack {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(27, 27, 27, 0.12);
+  border-radius: 14px;
+  padding: 10px 14px 8px;
+  color: #1b1b1b;
+}
+.footer-iconpack-title {
+  margin: 0 0 6px;
+  font-family: "Lakzh Hand", "Segoe Print", "Bradley Hand", cursive;
+  font-synthesis: none;
+  font-size: 1.1rem;
+  line-height: 1.1;
+}
+.footer-iconpack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.footer-iconpack-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 52px;
+  text-decoration: none;
+  color: inherit;
+}
+.footer-iconpack-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.footer-iconpack-png {
+  font-family: "Satoshi", sans-serif;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: rgba(27, 27, 27, 0.6);
+  transition: color 0.2s ease;
+}
+.footer-iconpack-item:hover .footer-iconpack-png,
+.footer-iconpack-item:focus-visible .footer-iconpack-png {
+  color: #1b1b1b;
+  text-decoration: underline;
+}
+.footer-iconpack-item:hover .footer-iconpack-img { transform: translateY(-2px); }
+.footer-iconpack-img { transition: transform 0.2s ease; }
+
+/* Phones and small tablets: the icon box uses the whole width so the icons wrap into rows instead of one tall column */
+@media (max-width: 768px) {
+  .footer-content > .footer-iconpack { max-width: 100%; width: 100%; box-sizing: border-box; }
+  .footer-iconpack-list { justify-content: flex-start; gap: 8px 10px; }
+}
+
 /* Phones and small tablets: text block on top, scene underneath. */
 @media (max-width: 768px) {
-  .footer {
+  /* the words first, then a box underneath for the drawings to drop into */
+  .footer-stage {
+    aspect-ratio: auto;
+    min-height: 0;
+    height: auto;
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
   .footer-content {
     position: static;
+    order: 1;
     width: 100%;
     box-sizing: border-box;
     padding-top: 48px;
@@ -179,44 +206,17 @@
   .footer-content > * {
     max-width: 100%;
   }
-  .footer-scene {
-    aspect-ratio: auto;
-    height: 240px;
-  }
-  .footer-clouds {
-    aspect-ratio: auto;
-    height: 23%;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 35%,
-      #000 92%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 35%,
-      #000 92%,
-      transparent 100%
-    );
-    /* The scene is cropped to its right side here, so stretch the strip to
-       the same scale as the drawing. */
-  }
-  .footer-clouds-track {
-    width: calc(240px * 4096 / 1714 * 2);
-  }
-  .footer-clouds-copy {
-    flex-basis: 50%;
+  .footer-drop {
+    position: relative;
+    inset: auto;
+    order: 2;
+    height: 340px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .footer .footer-line-inner {
     transform: none !important;
-  }
-  .footer-clouds-track {
-    animation: none;
   }
   .footer-icon-link {
     transition: none;

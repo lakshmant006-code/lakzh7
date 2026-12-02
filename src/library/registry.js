@@ -16,7 +16,6 @@ import Skeleton from "./components/Skeleton.jsx";
 import SwipeToConfirm from "./components/SwipeToConfirm.jsx";
 import TiltCard from "./components/TiltCard.jsx";
 import NodeConnect from "./components/NodeConnect.jsx";
-import MorphIconButtons from "./components/MorphIconButtons.jsx";
 import nodeConnectSrc from "./components/NodeConnect.jsx?raw";
 import cardStackSrc from "./components/CardStack.jsx?raw";
 import contextMeterSrc from "./components/ContextMeter.jsx?raw";
@@ -33,7 +32,6 @@ import typewriterSrc from "./components/Typewriter.jsx?raw";
 import skeletonSrc from "./components/Skeleton.jsx?raw";
 import swipeSrc from "./components/SwipeToConfirm.jsx?raw";
 import tiltSrc from "./components/TiltCard.jsx?raw";
-import iconBtnSrc from "./components/MorphIconButtons.jsx?raw";
 
 export const CATEGORIES = ["All", "Hover", "Press", "Drag", "Slide", "Swipe", "Type", "Select", "Loading", "Physics"];
 
@@ -42,7 +40,7 @@ const g = (group, ctl) => ({ ...ctl, group });
 
 export const COMPONENTS = [
   { id: "card-stack", name: "Card stack", category: "Swipe", Component: CardStack, source: cardStackSrc, added: "2026-11-16", description: "A small stack of photos that fans out as you reach for it. Drag the top card away, let go, and it springs back under the pile.",
-    controls: [c("cards", "Cards", 2, 6, 1, 4), c("spread", "Spread", 4, 40, 1, 18), c("corner", "Corner", 0, 32, 1, 14), c("bounce", "Bounce", 0, 10, 1, 5)] },
+    controls: [c("cards", "Cards", 2, 8, 1, 4), c("spread", "Spread", 4, 40, 1, 18), c("corner", "Corner", 0, 32, 1, 14), c("bounce", "Bounce", 0, 10, 1, 5)] },
   { id: "context-meter", name: "Context meter", category: "Loading", Component: ContextMeter, source: contextMeterSrc, added: "2026-11-16", description: "A number that counts up and a segmented bar that fills in. Good for usage, storage and progress readouts.",
     controls: [c("used", "Used", 0, 200, 1, 175), c("total", "Total", 100, 400, 10, 200), c("compact", "Compact", 0, 1, 1, 0)] },
   { id: "morph-slingshot", name: "Slingshot toggle", category: "Drag", from: "MORPH", Component: MorphSlingshot, source: morphSlingSrc, added: "2026-11-18", description: "From MORPH. Pull the ball back in its elastic socket and let go: it flies on an arc, bounces off the walls, settles back, and each launch flips the band between orange and dark.",
@@ -77,8 +75,6 @@ export const COMPONENTS = [
     controls: [c("duration", "Smoothness (s)", 0.2, 1.4, 0.05, 0.55), c("bounce", "Bounce", 0, 0.6, 0.05, 0.15), c("blur", "Blur (px)", 0, 14, 1, 6), c("stagger", "Stagger", 0, 0.3, 0.02, 0.1)] },
   { id: "node-connect", name: "Node connect", category: "Drag", Component: NodeConnect, source: nodeConnectSrc, added: "2026-11-17", description: "Two nodes. Drag a wire from the first to the second: the second card starts to shiver as the wire gets close, jitters when it connects, then a solid tab forms between them. Tap the tab to disconnect.",
     controls: [c("shiver", "Shiver", 0, 10, 0.5, 4), c("duration", "Duration (s)", 0.2, 1.4, 0.05, 0.5), c("tab", "Tab size", 6, 26, 1, 14)] },
-  { id: "morph-icon-buttons", name: "Icon buttons", category: "Press", from: "MORPH", Component: MorphIconButtons, source: iconBtnSrc, added: "2026-11-16", description: "From MORPH. The toolbar icon button: quiet until hovered, soft orange when active.",
-    controls: [c("size", "Size", 24, 44, 1, 28)] },
 ];
 
 export const defaultsOf = (comp) => Object.fromEntries(comp.controls.map((k) => [k.key, k.value]));

@@ -12,9 +12,9 @@ function Tile({ c, onOpen, onCopy }) {
   const Comp = c.Component;
   return (
     <article className="lib-tile" onClick={() => onOpen(c.id)} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(c.id); }} aria-label={`${c.name}: open`}>
-      <div className="lib-tile-stage" onClick={(e) => e.stopPropagation()}><div className="lib-fill"><Comp {...defaultsOf(c)} /></div></div>
+      <div className="lib-tile-stage"><div className="lib-fill"><Comp {...defaultsOf(c)} /></div></div>
       <button type="button" className="lib-tile-copy" aria-label={`Copy the code for ${c.name}`} onClick={(e) => { e.stopPropagation(); onCopy(c); }}>Copy</button>
-      <div className="lib-tile-foot"><span>{c.name}</span>{c.from && <em>{c.from}</em>}<b>Open →</b></div>
+      <div className="lib-tile-foot"><span>{c.name}</span>{c.from && <em>{c.from}</em>}</div>
     </article>
   );
 }
@@ -86,24 +86,9 @@ export default function Library() {
   const list = useMemo(() => COMPONENTS.filter((c) => (cat === "All" || c.category === cat) && (!q || `${c.name} ${c.category} ${c.description} ${c.from || ""}`.toLowerCase().includes(q.toLowerCase()))), [cat, q]);
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((k) => [k, k === "All" ? COMPONENTS.length : COMPONENTS.filter((c) => c.category === k).length])), []);
   const current = COMPONENTS.find((c) => c.id === open) || null;
-  const exportAll = () => { download("lakshman-library.jsx", COMPONENTS.map((c) => `// ===== ${fileName(c)} =====\n${c.source}`).join("\n\n")); say("Downloaded the whole library"); };
 
   return (
     <main className="lib">
-      <header className="lib-head">
-        <div>
-          <h1>Library</h1>
-          <p>Interaction components I keep building. Open source, free to copy. Try them, tune them, take the code.</p>
-        </div>
-        <button type="button" className="lib-btn" onClick={exportAll}>Export all ({COMPONENTS.length})</button>
-      </header>
-      <div className="lib-bar">
-        <nav className="lib-tabs" aria-label="Categories">
-          {CATEGORIES.filter((k) => counts[k] > 0).map((k) => <button key={k} type="button" className={cat === k ? "on" : ""} onClick={() => setCat(k)}>{k}</button>)}
-        </nav>
-        <label className="lib-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search components" /><kbd>/</kbd></label>
-      </div>
       {list.length ? <div className="lib-grid">{list.map((c) => <Tile key={c.id} c={c} onOpen={setOpen} onCopy={onCopy} />)}</div> : <p className="lib-empty">Nothing matches "{q}".</p>}
       {current && <Detail c={current} onClose={() => setOpen(null)} onCopy={onCopy} />}
       <div className={`lib-toast${toast ? " on" : ""}`} role="status">{toast}</div>
