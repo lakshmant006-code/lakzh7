@@ -86,7 +86,7 @@ const STREAM_PTS = (() => {
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 // Eases for the two legs. Both run at the same cruising speed through the ear, so an icon never stalls or hangs there:
 // the way in picks up speed gently off the ring and then holds it; the way out starts at that speed and eases onto the ring.
-const OUT_SPEED = 2.6;                      // average speed coming out, but the squirt curve makes the first part much faster
+const OUT_SPEED = 2.2;                      // average speed coming out, but the squirt curve makes the first part much faster
 const IN_SPEED = 4;                        // going in is quick: portrait widths per second
 const IN_GAP_SECONDS = 0.07;                // the least time between one icon and the next going into the ear
 const SQUIRT_GAP = 0.1;                    // time between icons being squirted out
