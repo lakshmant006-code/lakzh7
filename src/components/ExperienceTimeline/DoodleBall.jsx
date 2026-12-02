@@ -12,6 +12,8 @@ const GRAVITY = 1700;
 const BOUNCE = 0.72;     // energy kept on each bounce
 const FLOOR_DRAG = 0.9;  // sideways speed kept each time it hits the floor
 const MAX_FLIGHT = 9;    // seconds before it is called home whatever happens
+const BACK_STRETCH = 0.3; // the stroke behind the ball only gives a little; the front one takes most of the pull
+const SHAKE_FROM = 0.8;   // past this share of the full pull the strokes tremble, like elastic at its limit
 const SPRING = 420;      // how hard the strokes snap back
 const DAMP = 11;
 
@@ -20,7 +22,7 @@ const TIP = { x: 37, y: 31 };
 const ANCHORS = { arm: { x: 77, y: 10 }, front: { x: 100, y: 17 } };
 
 /* Stretch a stroke so its tip (the ball end) follows the ball while its anchored end stays put */
-const stretch = (el, anchor, dx, dy) => {
+const stretch = (el, anchor, dx, dy, jx = 0, jy = 0) => {
   if (!el) return;
   if (!dx && !dy) { el.style.transform = ""; return; }
   const v0x = TIP.x - anchor.x, v0y = TIP.y - anchor.y;
@@ -29,7 +31,7 @@ const stretch = (el, anchor, dx, dy) => {
   const a0 = Math.atan2(v0y, v0x);
   const turn = Math.atan2(v1y, v1x) - a0;
   el.style.transformOrigin = `${anchor.x}px ${anchor.y}px`;
-  el.style.transform = `rotate(${turn + a0}rad) scale(${s}, 1) rotate(${-a0}rad)`;
+  el.style.transform = `translate(${jx}px, ${jy}px) rotate(${turn + a0}rad) scale(${s}, 1) rotate(${-a0}rad)`;
 };
 
 const DoodleBall = forwardRef(function DoodleBall(_, ref) {
@@ -49,9 +51,15 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   };
   const paintStrokes = () => {
     const st = s.current;
-    stretch(armRef.current, ANCHORS.arm, st.tx, st.ty);
-    stretch(frontRef.current, ANCHORS.front, st.tx, st.ty);
-    stretch(frontFlyRef.current, ANCHORS.front, st.tx, st.ty);
+    // near the limit of the pull the strokes shake
+    let jx = 0, jy = 0;
+    if (st.mode === "drag") {
+      const over = Math.max(0, Math.hypot(st.tx, st.ty) / MAX_PULL - SHAKE_FROM) / (1 - SHAKE_FROM);
+      jx = (Math.random() - 0.5) * 2.4 * over; jy = (Math.random() - 0.5) * 2.4 * over;
+    }
+    stretch(armRef.current, ANCHORS.arm, st.tx * BACK_STRETCH, st.ty * BACK_STRETCH, jx, jy);
+    stretch(frontRef.current, ANCHORS.front, st.tx, st.ty, jx, jy);
+    stretch(frontFlyRef.current, ANCHORS.front, st.tx, st.ty, jx, jy);
     // the copy of the front stroke that rides above the flying ball stays glued to the doodle's box
     const w = frontWrapRef.current, b = boxRef.current;
     if (w && b) { const r = b.getBoundingClientRect(); w.style.left = `${r.left}px`; w.style.top = `${r.top}px`; }
@@ -113,6 +121,13 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.tx = st.ty = st.tvx = st.tvy = 0; st.mode = "drag";
     setActive(true);
 
+    const tremble = () => {   // keep the shake going while the pointer is held still at the limit
+      if (st.mode !== "drag") return;
+      if (Math.hypot(st.tx, st.ty) / MAX_PULL > SHAKE_FROM) { paintStrokes(); if (flyRef.current) flyRef.current.style.translate = `${(Math.random() - 0.5) * 1.6}px ${(Math.random() - 0.5) * 1.6}px`; }
+      else if (flyRef.current) flyRef.current.style.translate = "";
+      st.shakeRaf = requestAnimationFrame(tremble);
+    };
+    st.shakeRaf = requestAnimationFrame(tremble);
     const move = (ev) => {
       let dx = ev.clientX - st.hx;
       let dy = ev.clientY - st.hy;
@@ -124,6 +139,8 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       paint();
     };
     const up = () => {
+      cancelAnimationFrame(st.shakeRaf);
+      if (flyRef.current) flyRef.current.style.translate = "";
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
