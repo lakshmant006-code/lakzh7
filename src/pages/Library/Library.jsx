@@ -12,7 +12,7 @@ function Tile({ c, onOpen, onCopy }) {
   const Comp = c.Component;
   return (
     <article className="lib-tile" onClick={() => onOpen(c.id)} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(c.id); }} aria-label={`${c.name}: open`}>
-      <div className="lib-tile-stage"><div className="lib-fill"><Comp {...defaultsOf(c)} /></div></div>
+      <div className="lib-tile-stage"><div className="lib-fill"><Comp {...defaultsOf(c)} preview /></div></div>
       <button type="button" className="lib-tile-copy" aria-label={`Copy the code for ${c.name}`} onClick={(e) => { e.stopPropagation(); onCopy(c); }}>Copy</button>
       <div className="lib-tile-foot"><span>{c.name}</span>{c.from && <em>{c.from}</em>}</div>
     </article>

@@ -100,13 +100,24 @@ class Slingshot {
   }
 }
 
-export default function MorphSlingshot({ power = 145, bounce = 55 }) {
-  const svg = useRef(null), band = useRef(null), bandOn = useRef(null), tog = useRef({ on: true, mix: 1 }), ball = useRef(null), sparks = useRef([]), sim = useRef(null);
+/** `preview` plays the pull-and-release by itself (used by the gallery tile) and ignores the pointer */
+export default function MorphSlingshot({ power = 145, bounce = 55, preview = false }) {
+  const svg = useRef(null), band = useRef(null), bandOn = useRef(null), tog = useRef({ on: true, mix: 1 }), ball = useRef(null), sparks = useRef([]), sim = useRef(null), demo = useRef({ step: "wait", wait: 0.9, p: 0, hold: 0, ang: 0 });
   useEffect(() => {
     sim.current = new Slingshot({ width: W, height: H, power, bounce, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
     let raf, last = performance.now();
     const frame = (now) => {
-      raf = requestAnimationFrame(frame); const s = sim.current, dt = (now - last) / 1000; s.advance(dt); last = now;
+      raf = requestAnimationFrame(frame); const s = sim.current, dt = (now - last) / 1000;
+      if (preview) {                                                                   // the gallery tile pulls back and lets go on its own, from a new angle each time
+        const d = demo.current;
+        if (d.step === "wait") { if (s.phase === "rest" && (d.wait -= dt) <= 0) { d.ang = Math.PI * (0.62 + Math.random() * 0.76) * (Math.random() < 0.5 ? 1 : -1) + Math.PI; s.grab(s.restX, s.restY); d.step = "pull"; d.p = 0; d.hold = 0; } }
+        else if (d.step === "pull") {
+          d.p = Math.min(1, d.p + dt / 0.6); const e = 1 - (1 - d.p) ** 3, dist = SLING.PULL * 0.92 * e;
+          s.move(s.restX + Math.cos(d.ang) * dist, s.restY + Math.sin(d.ang) * dist);
+          if (d.p >= 1 && (d.hold += dt) > 0.3) { if (s.release()) tog.current.on = !tog.current.on; d.step = "wait"; d.wait = 1.8 + Math.random() * 1.4; }
+        }
+      }
+      s.advance(dt); last = now;
       const t = tog.current; t.mix += ((t.on ? 1 : 0) - t.mix) * (1 - Math.exp(-Math.min(dt, 0.05) * 14)); if (Math.abs((t.on ? 1 : 0) - t.mix) < 0.004) t.mix = t.on ? 1 : 0;
       bandOn.current?.setAttribute("opacity", t.mix.toFixed(3));
       const v = s.view(now / 1000);
@@ -117,7 +128,7 @@ export default function MorphSlingshot({ power = 145, bounce = 55 }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [preview]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (sim.current) { sim.current.power = power; sim.current.bounce = bounce; } }, [power, bounce]);
 
   const pt = (e) => { const r = svg.current.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
@@ -127,7 +138,7 @@ export default function MorphSlingshot({ power = 145, bounce = 55 }) {
   return (
     <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center" }}>
       <div style={{ width: "min(92%, calc((100cqh) * 360 / 260))", aspectRatio: "360 / 260", background: "#262828", borderRadius: 10, overflow: "hidden", touchAction: "none" }}>
-        <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", height: "100%", cursor: "grab" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", height: "100%", cursor: preview ? "inherit" : "grab", pointerEvents: preview ? "none" : "auto" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <path ref={band} d={slingHull(W / 2, H / 2, SLING.SOCKET, W / 2, H / 2, SLING.R + 6)} fill="#0D0D0E" stroke="#0D0D0E" strokeWidth="0.6" strokeLinejoin="round" />
           <path ref={bandOn} d={slingHull(W / 2, H / 2, SLING.SOCKET, W / 2, H / 2, SLING.R + 6)} fill="#FF4405" stroke="#FF4405" strokeWidth="0.6" strokeLinejoin="round" />
           {Array.from({ length: SLING.POOL }, (_, i) => <path key={i} ref={(n) => (sparks.current[i] = n)} d="M0 0L0 0" stroke="#FF6A2B" strokeWidth="1.5" strokeLinecap="round" opacity="0" fill="none" />)}
