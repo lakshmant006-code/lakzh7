@@ -36,7 +36,6 @@ const Sketchbook = () => {
   const [spread, setSpread] = useState(0);
   const [turning, setTurning] = useState(0);   // 0 = at rest, 1 = a page is turning forward, -1 = turning back
   const [big, setBig] = useState(null);        // the drawing that is opened up
-  const [popped, setPopped] = useState(null);  // the icon that was just clicked
   const go = (d) => {
     if (turning || spread + d < 0 || spread + d > SPREADS - 1) return;
     setBig(null);
@@ -54,17 +53,13 @@ const Sketchbook = () => {
             const slot = SLOTS[i];
             const key = `${idx}-${i}`;
             return (
-              <button
-                type="button"
+              <span
                 key={key}
-                className={`sb-icon${popped === key ? " is-popped" : ""}`}
+                className="sb-icon"
                 style={{ left: `${slot.x}%`, top: `${slot.y}%`, "--r": `${side === "right" ? -slot.r : slot.r}deg`, "--s": slot.s }}
-                aria-label={label}
-                tabIndex={turning ? -1 : 0}
-                onClick={() => { setPopped(null); requestAnimationFrame(() => setPopped(key)); }}
               >
-                <img src={`/footer/free-icons/${file}.${ext}`} alt="" draggable="false" loading="lazy" decoding="async" />
-              </button>
+                <img src={`/footer/free-icons/${file}.${ext}`} alt={label} draggable="false" loading="lazy" decoding="async" />
+              </span>
             );
           })}
           <span className="sb-num">{idx + 1}</span>
