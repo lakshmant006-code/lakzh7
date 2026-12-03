@@ -30,6 +30,10 @@ const JUG_RATIO = 88 / 128;                 // its width over its height
 const JUG_TIP = { x: 0.034, y: 0.977 };     // where the tip of its stream is, as a share of its width and height
 const TEXT_SIZE = 64;
 const MAX_CHARS = 30;
+const COLORS = [   // crayon colours to draw with; white is the latte-art default
+  ["White", "#ffffff"], ["Cream", "#f3dfb8"], ["Pink", "#ff8fb1"], ["Red", "#e5383b"], ["Orange", "#ff9f1c"],
+  ["Yellow", "#ffd93d"], ["Green", "#52b788"], ["Blue", "#4dabf7"], ["Purple", "#9b5de5"], ["Black", "#222222"],
+];
 
 const CoffeeDraw = () => {
   const [text, setText] = useState("");
@@ -40,6 +44,9 @@ const CoffeeDraw = () => {
   const canvasRef = useRef(null);
   const drawing = useRef(null);   // { x, y } of the last point while a stroke is in progress
   const lastAngle = useRef(0);    // which way the last stroke was heading, for a tap
+  const [color, setColor] = useState(COLORS[0][1]);
+  const colorRef = useRef(COLORS[0][1]);
+  const tinted = useRef({});      // the crayon sheet recoloured once per colour
   const jugRef = useRef(null);    // the milk jug that follows the pointer while you press to draw
   const [wiggle, setWiggle] = useState(false);   // the cup gives a cute shake each time the pointer comes over it, but never while drawing
   const onEnter = (e) => {
@@ -96,15 +103,31 @@ const CoffeeDraw = () => {
     img.src = "/about/brush-stamps.png";
   }, []);
 
+  const sheetFor = (hex) => {
+    const img = stamps.current;
+    if (!img || hex === "#ffffff") return img;
+    if (!tinted.current[hex]) {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      g.globalCompositeOperation = "source-in";   // keep the crayon's grain (its alpha), swap its colour
+      g.fillStyle = hex;
+      g.fillRect(0, 0, c.width, c.height);
+      tinted.current[hex] = c;
+    }
+    return tinted.current[hex];
+  };
+
   const stroke = (from, to) => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    const sheet = stamps.current;
+    const sheet = sheetFor(colorRef.current);
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const dist = Math.hypot(dx, dy);
     if (!sheet) {                                           // until the brush picture loads, a plain round line
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.strokeStyle = colorRef.current;
       ctx.lineCap = "round";
       ctx.lineWidth = canvas.width * BRUSH;
       ctx.beginPath();
@@ -173,7 +196,7 @@ const CoffeeDraw = () => {
         <canvas
           ref={canvasRef}
           className="coffee-draw-canvas"
-          aria-label="Drawing area over the coffee. Drag to draw in white."
+          aria-label="Drawing area over the coffee. Drag to draw in the chosen colour."
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -189,6 +212,21 @@ const CoffeeDraw = () => {
       </div>
       <img ref={jugRef} className="coffee-draw-jug" src="/about/milk-cursor.png" alt="" aria-hidden="true" draggable="false" style={{ height: JUG_H }} />
       <p className="coffee-draw-hint">draw on my coffee, write on my saucer</p>
+      <div className="coffee-draw-colors" role="radiogroup" aria-label="Crayon colour">
+        {COLORS.map(([name, hex]) => (
+          <button
+            key={hex}
+            type="button"
+            role="radio"
+            aria-checked={color === hex}
+            aria-label={name}
+            title={name}
+            className={`coffee-draw-swatch${color === hex ? " is-on" : ""}`}
+            style={{ "--c": hex }}
+            onClick={() => { setColor(hex); colorRef.current = hex; }}
+          />
+        ))}
+      </div>
       <input
         className="coffee-draw-input"
         type="text"
