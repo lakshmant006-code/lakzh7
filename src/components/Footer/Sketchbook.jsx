@@ -4,15 +4,14 @@ import { useState } from "react";
    clicking the corner of a page. Hover a drawing and it lifts off the paper; click it and it opens up big. */
 
 const PRINTS = [
-  { src: "/projects/illustrations/hello-poster.webp", w: 1097, h: 1500, title: "Hello? The city needs to answer" },
   { src: "/projects/illustrations/scrap-metal.webp", w: 1600, h: 1600, title: "Pine Metalworks" },
   { src: "/projects/illustrations/lucky-13.webp", w: 1600, h: 1600, title: "Lucky 13 Cycles" },
   { src: "/projects/illustrations/road-trip.webp", w: 1600, h: 1600, title: "Everything we own" },
   { src: "/projects/illustrations/wilshire.webp", w: 1200, h: 1600, title: "Something on Wilshire" },
   { src: "/projects/illustrations/believe.webp", w: 1600, h: 1112, title: "Believe, humble, peace" },
 ];
-const TILTS = [-2.5, 2, -1.5, 2.5, -2, 1.5];
-const SPREADS = PRINTS.length / 2;
+const TILTS = [2, -1.5, 2.5, -2, 1.5];
+const SPREADS = Math.ceil(PRINTS.length / 2);   // the last right-hand page is left blank when the count is odd
 
 const Sketchbook = () => {
   const [spread, setSpread] = useState(0);
@@ -26,6 +25,7 @@ const Sketchbook = () => {
 
   const page = (idx, side) => {
     const p = PRINTS[idx];
+    if (!p) return <div className={`sb-page sb-${side}`} key={idx} data-dir={dir} />;
     return (
       <div className={`sb-page sb-${side}`} key={idx} data-dir={dir}>
         <button
