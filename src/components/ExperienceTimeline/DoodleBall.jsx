@@ -43,7 +43,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   const frontWrapRef = useRef(null);
   const boxRef = useRef(null);
   const [active, setActive] = useState(false);
-  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0 });
+  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0, sq: 0, sqAng: 0 });
 
   const home = () => {
     const r = slotRef.current.getBoundingClientRect();
@@ -72,7 +72,9 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     let ang = 0, k = 0;
     if (st.mode === "drag") { ang = Math.atan2(st.y - st.hy, st.x - st.hx); k = Math.min(1, Math.hypot(st.x - st.hx, st.y - st.hy) / MAX_PULL) * 0.7; }
     else if (st.mode === "fly") { ang = Math.atan2(st.vy, st.vx); k = Math.min(0.45, Math.hypot(st.vx, st.vy) / 4000); }
-    el.style.transform = `translate(${st.x - R}px, ${st.y - R}px) rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})`;
+    // when it hits a wall it squashes flat against it for a moment (along the wall's normal), then pops back
+    const sq = st.sq > 0.01 ? `rotate(${st.sqAng}rad) scale(${1 - 0.38 * st.sq}, ${1 + 0.26 * st.sq}) rotate(${-st.sqAng}rad) ` : "";
+    el.style.transform = `translate(${st.x - R}px, ${st.y - R}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})`;
   };
 
   const step = (now) => {
@@ -87,10 +89,11 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       const W = document.documentElement.clientWidth;
       const H = window.innerHeight;
       let onFloor = false;
-      if (st.x < R) { st.x = R; st.vx = -st.vx * BOUNCE; }
-      if (st.x > W - R) { st.x = W - R; st.vx = -st.vx * BOUNCE; }
-      if (st.y < R) { st.y = R; st.vy = -st.vy * BOUNCE; }
-      if (st.y > H - R) { st.y = H - R; st.vy = -st.vy * BOUNCE; st.vx *= FLOOR_DRAG; onFloor = true; }
+      const squash = (ang, speed) => { const a = Math.min(1, speed / 900); if (a > st.sq) { st.sq = a; st.sqAng = ang; } };
+      if (st.x < R) { squash(0, Math.abs(st.vx)); st.x = R; st.vx = -st.vx * BOUNCE; }
+      if (st.x > W - R) { squash(0, Math.abs(st.vx)); st.x = W - R; st.vx = -st.vx * BOUNCE; }
+      if (st.y < R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = R; st.vy = -st.vy * BOUNCE; }
+      if (st.y > H - R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = H - R; st.vy = -st.vy * BOUNCE; st.vx *= FLOOR_DRAG; onFloor = true; }
       st.rest = onFloor && Math.abs(st.vy) < 60 && Math.abs(st.vx) < 40 ? st.rest + dt : 0;
       if (st.rest > 0.9 || st.t > MAX_FLIGHT) st.mode = "return";
     } else if (st.mode === "return") {
@@ -107,6 +110,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     st.ty += st.tvy * dt;
     const springing = Math.abs(st.tx) + Math.abs(st.ty) + Math.abs(st.tvx) + Math.abs(st.tvy) > 0.05;
     if (!springing) { st.tx = st.ty = st.tvx = st.tvy = 0; }
+    st.sq *= Math.exp(-dt * 16);   // the squash relaxes quickly
     paintStrokes();
     paint();
     if (st.mode === "fly" || st.mode === "return" || springing) st.raf = requestAnimationFrame(step);
