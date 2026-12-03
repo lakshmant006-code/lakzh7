@@ -14,46 +14,47 @@ const HI_GLITCH = "interaction design";
 const HI_END = " and experimenting with details.";
 const GLITCH_ICONS = ["star", "sun", "moon", "atom", "cloud", "rainbow", "speech", "vinyl", "turtle", "heart"].map((n) => `/about/orbit/${n}.webp`);
 
-/* hover it and the letters flicker into little icons, as if the text is glitching, then settle back into the font */
+/* Hover it and the letters spin like the reels of an arcade machine: every letter turns into a rolling column of icons on the
+   same beat, then the reels stop one after another from left to right, each landing back on its letter with a little bounce. */
+const TICK_MS = 75;        // the beat: the reels advance one icon per tick
+const SPIN_TICKS = 6;      // every reel spins at least this long
+const STAGGER_TICKS = 1;   // the next reel to the right stops this many ticks later
 const GlitchText = ({ text }) => {
-  const [icons, setIcons] = useState({});     // letter index -> icon src while it is swapped
-  const timers = useRef([]);
-  const running = useRef(false);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const glitch = () => {
-    if (running.current) return;
-    running.current = true;
-    const letters = [...text].map((c, i) => (c === " " ? -1 : i)).filter((i) => i >= 0);
-    let last = 0;
-    letters.forEach((i) => {
-      const flips = 3 + Math.floor(Math.random() * 3);
-      let t = Math.random() * 280;
-      for (let f = 0; f < flips; f += 1) {
-        const showIcon = f % 2 === 0;
-        const src = GLITCH_ICONS[Math.floor(Math.random() * GLITCH_ICONS.length)];
-        const dir = Math.random() < 0.5 ? -1 : 1;   // the letter slides up or down out of the way
-        timers.current.push(setTimeout(() => setIcons((m) => { const n = { ...m }; if (showIcon) n[i] = { src, dir }; else delete n[i]; return n; }), t));
-        t += 60 + Math.random() * 60;
-      }
-      timers.current.push(setTimeout(() => setIcons((m) => { const n = { ...m }; delete n[i]; return n; }), t));   // always ends back on the letter
-      last = Math.max(last, t);
-    });
-    timers.current.push(setTimeout(() => { running.current = false; }, last + 30));
+  const [tick, setTick] = useState(-1);          // -1 = at rest
+  const timer = useRef(0);
+  useEffect(() => () => clearInterval(timer.current), []);
+  const letterIdx = [];                          // character index -> its reel number (spaces have none)
+  [...text].forEach((c, i) => { letterIdx[i] = c === " " ? -1 : letterIdx.filter((x) => x >= 0).length; });
+  const reels = letterIdx.filter((x) => x >= 0).length;
+  const lastStop = SPIN_TICKS + (reels - 1) * STAGGER_TICKS;
+  const spin = () => {
+    if (timer.current) return;
+    let t = 0;
+    setTick(0);
+    timer.current = setInterval(() => {
+      t += 1;
+      if (t > lastStop + 4) { clearInterval(timer.current); timer.current = 0; setTick(-1); return; }   // let the last bounce finish
+      setTick(t);
+    }, TICK_MS);
   };
   let at = 0;
-  const words = text.split(" ").map((t) => { const w = { text: t, start: at }; at += t.length + 1; return w; });
+  const words = text.split(" ").map((w) => { const o = { text: w, start: at }; at += w.length + 1; return o; });
   return (
-    <span className="about-sandbox-glitch" onMouseEnter={glitch} aria-label={text}>
+    <span className="about-sandbox-glitch" onMouseEnter={spin} aria-label={text}>
       {words.map((w, wi) => (
         <React.Fragment key={wi}>
           {wi > 0 && " "}
           <span className="about-sandbox-glitch-word">
             {[...w.text].map((c, k) => {
               const i = w.start + k;
+              const r = letterIdx[i];
+              const stopAt = SPIN_TICKS + r * STAGGER_TICKS;
+              const spinning = tick >= 0 && tick < stopAt;
+              const landed = tick >= stopAt;
               return (
                 <span key={i} className="about-sandbox-glitch-ch" aria-hidden="true">
-                  <span className="about-sandbox-glitch-letter" style={icons[i] ? { opacity: 0, transform: `translateY(${icons[i].dir * 0.7}em)` } : undefined}>{c}</span>
-                  {icons[i] && <img src={icons[i].src} alt="" draggable="false" />}
+                  <span className={`about-sandbox-glitch-letter${landed ? " is-landed" : ""}`} style={spinning ? { opacity: 0 } : undefined}>{c}</span>
+                  {spinning && <img key={tick} className="about-sandbox-glitch-reel" src={GLITCH_ICONS[(r * 3 + tick) % GLITCH_ICONS.length]} alt="" draggable="false" />}
                 </span>
               );
             })}
