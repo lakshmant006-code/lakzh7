@@ -109,16 +109,10 @@ const About = () => {
             <em>About</em> me
           </h2>
           <p className="about-sandbox-me-text">
-            I’ve been designing for as long as I can remember. When I was young, my dad gave me a collection of car logos, hoping I’d get into cars. Instead, I got into the logos. I haven’t really looked back since.
+            I’ve been drawn to design for as long as I can remember. When I was a kid, my dad gave me a collection of car logos, hoping I’d get into cars. I got into the logos instead… I’d sketch them, study their shapes, and wonder how a few lines could give something so much personality. That curiosity eventually led me to architecture, where I learned to think about space, form, and the way people experience the things we make.
           </p>
           <p className="about-sandbox-me-text">
-            Graphic design has always been a huge part of my life, but my curiosity has taken me in all kinds of directions: industrial design, architecture, art, videography, and, along the way, product design.
-          </p>
-          <p className="about-sandbox-me-text">
-            I keep coming back to the same feeling: no single discipline quite describes what I do. Designer feels like the word that leaves enough room for all of it.
-          </p>
-          <p className="about-sandbox-me-text">
-            I don’t know what the future of these disciplines looks like. But I know, with all my heart, that I’ll always be making things and pushing the bar.
+            From architecture, I found my way into digital design, where I could bring ideas to life through screens, motion, and interaction. I still love sketching, exploring different creative disciplines, and noticing the small details that make an experience feel thoughtful and alive. I don’t think one title captures everything I want to make… I’m a designer who likes to follow an idea wherever it leads, and I know I’ll always be making things and pushing myself to make them better.
           </p>
         </div>
       </section>
