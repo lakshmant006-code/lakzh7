@@ -65,11 +65,11 @@
 @media (max-width: 760px) { .wf-tail { display: none; } }
 
 /* the tail sways slowly, pivoting at the top where it meets the panel */
-.wf-tail { transform-origin: 14px 36px; animation: wf-tail-sway 4.5s ease-in-out infinite; }
+.wf-tail { transform-origin: 14px 36px; animation: wf-tail-sway 2.6s ease-in-out infinite; }
 /* awake: a quicker, wider wag; asleep: back to the slow sway */
-.wf-panel:not(.is-asleep) .wf-tail { animation: wf-tail-wag .5s ease-in-out infinite; }
-@keyframes wf-tail-wag { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(20deg); } }
-@keyframes wf-tail-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg); } }
+.wf-panel:not(.is-asleep) .wf-tail { animation: wf-tail-wag .6s ease-in-out infinite; }
+@keyframes wf-tail-wag { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes wf-tail-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(13deg); } }
 @media (prefers-reduced-motion: reduce) { .wf-tail, .wf-panel:not(.is-asleep) .wf-tail { animation: none; } .wf-zzz i { animation: none; opacity: .8; } .wf-cat img { transition: none; } }
 
 /* year row: no icon any more, just the year chip and a small caret that turns when it is open */
