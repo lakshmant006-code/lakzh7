@@ -11,28 +11,75 @@ const PRINTS = [
   { src: "/projects/illustrations/believe.webp", w: 1600, h: 1112, title: "Believe, humble, peace" },
 ];
 const TILTS = [2, -1.5, 2.5, -2, 1.5];
-const SPREADS = Math.ceil(PRINTS.length / 2);   // the last right-hand page is left blank when the count is odd
+// the hand-drawn icons (the same ones people can download from the footer), four to a page
+const ICONS = [
+  ["rainbow", "png", "Rainbow"], ["cloud", "png", "Cloud"], ["sun", "png", "Sun"], ["star", "png", "Star"],
+  ["moon", "png", "Moon"], ["atom", "png", "Atom"], ["coffee-cup", "png", "Coffee"], ["guitar", "png", "Guitar"],
+  ["arcadia-portrait", "png", "Hard hat"], ["portrait", "png", "Portrait"], ["vinyl-record", "svg", "Vinyl"], ["broccoli", "svg", "Broccoli"],
+  ["burger", "svg", "Burger"], ["campfire", "svg", "Campfire"], ["drink", "svg", "Drink"], ["fries", "svg", "Fries"],
+  ["hourglass", "svg", "Hourglass"], ["ice-cream", "svg", "Ice cream"], ["laptop", "svg", "Laptop"], ["pizza", "svg", "Pizza"],
+  ["snake", "svg", "Snake"], ["sunglasses", "svg", "Sunglasses"], ["tissues", "svg", "Tissues"], ["money", "svg", "Money"],
+];
+const SLOTS = [   // where the four icons sit on a page (percent) and how they lean
+  { x: 30, y: 27, r: -8, s: 0.92 },
+  { x: 70, y: 36, r: 7, s: 1 },
+  { x: 34, y: 71, r: 5, s: 1 },
+  { x: 71, y: 77, r: -6, s: 0.88 },
+];
+const PAGES = [
+  ...PRINTS.map((p, i) => ({ type: "print", p, tilt: TILTS[i] })),
+  ...Array.from({ length: ICONS.length / 4 }, (_, k) => ({ type: "icons", items: ICONS.slice(k * 4, k * 4 + 4) })),
+];
+const SPREADS = Math.ceil(PAGES.length / 2);   // the last right-hand page is left blank when the count is odd
 
 const Sketchbook = () => {
   const [spread, setSpread] = useState(0);
-  const [dir, setDir] = useState(0);        // which way the last page turn went, for its animation
-  const [big, setBig] = useState(null);     // the drawing that is opened up
+  const [turning, setTurning] = useState(0);   // 0 = at rest, 1 = a page is turning forward, -1 = turning back
+  const [big, setBig] = useState(null);        // the drawing that is opened up
+  const [popped, setPopped] = useState(null);  // the icon that was just clicked
   const go = (d) => {
-    const n = Math.min(SPREADS - 1, Math.max(0, spread + d));
-    if (n === spread) return;
-    setBig(null); setDir(d); setSpread(n);
+    if (turning || spread + d < 0 || spread + d > SPREADS - 1) return;
+    setBig(null);
+    setTurning(d);
   };
+  const finish = () => { setSpread((s) => s + turning); setTurning(0); };
 
   const page = (idx, side) => {
-    const p = PRINTS[idx];
-    if (!p) return <div className={`sb-page sb-${side}`} key={idx} data-dir={dir} />;
+    const pg = PAGES[idx];
+    if (!pg) return <div className={`sb-page sb-${side}`} />;
+    if (pg.type === "icons") {
+      return (
+        <div className={`sb-page sb-${side} sb-icons`}>
+          {pg.items.map(([file, ext, label], i) => {
+            const slot = SLOTS[i];
+            const key = `${idx}-${i}`;
+            return (
+              <button
+                type="button"
+                key={key}
+                className={`sb-icon${popped === key ? " is-popped" : ""}`}
+                style={{ left: `${slot.x}%`, top: `${slot.y}%`, "--r": `${side === "right" ? -slot.r : slot.r}deg`, "--s": slot.s }}
+                aria-label={label}
+                tabIndex={turning ? -1 : 0}
+                onClick={() => { setPopped(null); requestAnimationFrame(() => setPopped(key)); }}
+              >
+                <img src={`/footer/free-icons/${file}.${ext}`} alt="" draggable="false" loading="lazy" decoding="async" />
+              </button>
+            );
+          })}
+          <span className="sb-num">{idx + 1}</span>
+        </div>
+      );
+    }
+    const { p, tilt } = pg;
     return (
-      <div className={`sb-page sb-${side}`} key={idx} data-dir={dir}>
+      <div className={`sb-page sb-${side}`}>
         <button
           type="button"
           className={`sb-print${big === idx ? " is-big" : ""}`}
-          style={{ "--tilt": `${TILTS[idx]}deg`, aspectRatio: `${p.w} / ${p.h}` }}
+          style={{ "--tilt": `${tilt}deg`, aspectRatio: `${p.w} / ${p.h}` }}
           aria-label={big === idx ? `Close ${p.title}` : `Open ${p.title}`}
+          tabIndex={turning ? -1 : 0}
           onClick={() => setBig(big === idx ? null : idx)}
         >
           <img src={p.src} alt={p.title} draggable="false" loading="lazy" decoding="async" />
@@ -43,19 +90,29 @@ const Sketchbook = () => {
     );
   };
 
+  // While a page turns, the pages under it already show the next spread's far side; the turning leaf carries the near side on its
+  // front and the other side on its back, so it reads as one sheet of paper swinging over the gutter.
+  const left = turning === -1 ? (spread - 1) * 2 : spread * 2;
+  const right = turning === 1 ? (spread + 1) * 2 + 1 : spread * 2 + 1;
   return (
     <div className="sketchbook">
       <div className="sb-book">
         <div className="sb-spread">
-          {page(spread * 2, "left")}
-          {page(spread * 2 + 1, "right")}
+          {page(left, "left")}
+          {page(right, "right")}
+          {turning !== 0 && (
+            <div className={`sb-leaf ${turning === 1 ? "is-fwd" : "is-back"}`} onAnimationEnd={(e) => { if (e.target === e.currentTarget) finish(); }}>
+              <div className="sb-face sb-front">{turning === 1 ? page(spread * 2 + 1, "right") : page(spread * 2, "left")}</div>
+              <div className="sb-face sb-flip-back">{turning === 1 ? page((spread + 1) * 2, "left") : page((spread - 1) * 2 + 1, "right")}</div>
+            </div>
+          )}
         </div>
         <button type="button" className="sb-corner sb-corner-l" aria-label="Previous page" disabled={spread === 0} onClick={() => go(-1)} />
         <button type="button" className="sb-corner sb-corner-r" aria-label="Next page" disabled={spread === SPREADS - 1} onClick={() => go(1)} />
       </div>
       <div className="sb-nav">
         <button type="button" onClick={() => go(-1)} disabled={spread === 0} aria-label="Previous page">‹</button>
-        <span>illustrations</span>
+        <span>sketchbook</span>
         <button type="button" onClick={() => go(1)} disabled={spread === SPREADS - 1} aria-label="Next page">›</button>
       </div>
     </div>

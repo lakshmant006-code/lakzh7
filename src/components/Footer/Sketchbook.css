@@ -5,22 +5,15 @@
   background: linear-gradient(145deg, #9a7a58, #7b5c3e);
   box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.45), 0 2px 0 rgba(255, 255, 255, 0.18) inset;
 }
-.sb-spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 100%; border-radius: 3px; background: #fbf8f1; perspective: 900px; }
+.sb-spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 100%; border-radius: 3px; background: #fbf8f1; perspective: 1400px; }
 .sb-spread::after {
   content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; transform: translateX(-50%); pointer-events: none; z-index: 1;
   background: linear-gradient(90deg, transparent, rgba(60, 40, 20, 0.14) 45%, rgba(60, 40, 20, 0.26) 50%, rgba(60, 40, 20, 0.14) 55%, transparent);
 }
 .sb-page {
   position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 12px 18px;
-  box-sizing: border-box; animation: sb-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-sizing: border-box;
 }
-.sb-left { transform-origin: 100% 50%; }
-.sb-right { transform-origin: 0 50%; }
-.sb-page[data-dir="1"].sb-right { animation-name: sb-fwd; }
-.sb-page[data-dir="-1"].sb-left { animation-name: sb-back; }
-@keyframes sb-fwd { from { transform: rotateY(-70deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sb-back { from { transform: rotateY(70deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sb-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* a drawing is a print tucked into the page: it lifts and straightens on hover, and opens up big on click */
 .sb-print {
@@ -51,4 +44,29 @@
 @media (max-width: 768px) {
   .sketchbook { position: relative; order: 1; top: auto; right: auto; margin: 8px auto 0; width: min(340px, calc(100% - 48px)); }
 }
-@media (prefers-reduced-motion: reduce) { .sb-page { animation: none; } .sb-print { transition: none; } }
+
+
+/* the turning leaf: one sheet hinged on the gutter, swinging a half turn over the book */
+.sb-leaf { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; transform-style: preserve-3d; }
+.sb-leaf.is-fwd { left: 50%; transform-origin: 0 50%; animation: sb-leaf-fwd 0.85s cubic-bezier(0.45, 0.05, 0.25, 1) forwards; }
+.sb-leaf.is-back { left: 0; transform-origin: 100% 50%; animation: sb-leaf-back 0.85s cubic-bezier(0.45, 0.05, 0.25, 1) forwards; }
+@keyframes sb-leaf-fwd { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+@keyframes sb-leaf-back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+.sb-face { position: absolute; inset: 0; background: #fbf8f1; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.sb-flip-back { transform: rotateY(180deg); }
+/* the paper darkens a little as it passes upright, like it is catching the light at an angle */
+.sb-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(60, 40, 20, 0); animation: sb-shade 0.85s ease-in-out forwards; }
+@keyframes sb-shade { 0%, 100% { background: rgba(60, 40, 20, 0); } 50% { background: rgba(60, 40, 20, 0.16); } }
+.sb-leaf .sb-print { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sb-leaf.is-fwd, .sb-leaf.is-back { animation-duration: 0.01s; } .sb-print { transition: none; } }
+
+/* the hand-drawn icons: drawn straight on the page, they wiggle on hover and hop when clicked */
+.sb-icon { all: unset; position: absolute; width: 40%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(var(--s)); cursor: pointer; display: grid; place-items: center; }
+.sb-icon img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; mix-blend-mode: multiply; }
+.sb-icon:hover img, .sb-icon:focus-visible img { animation: sb-wiggle 0.5s ease-in-out; }
+.sb-icon:focus-visible { outline: 2px solid #7b5c3e; outline-offset: 2px; border-radius: 6px; }
+.sb-icon.is-popped img { animation: sb-hop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.sb-leaf .sb-icon { pointer-events: none; }
+@keyframes sb-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg) scale(1.06); } 50% { transform: rotate(7deg) scale(1.08); } 80% { transform: rotate(-3deg) scale(1.04); } }
+@keyframes sb-hop { 0% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(2px) scale(1.18, 0.8); } 50% { transform: translateY(-14px) scale(0.92, 1.12) rotate(8deg); } 75% { transform: translateY(0) scale(1.1, 0.88); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sb-icon:hover img, .sb-icon.is-popped img { animation: none; } }
