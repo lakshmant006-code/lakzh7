@@ -11,7 +11,7 @@ import "./About.css";
 const HI_BEFORE = "Hi, I'm ";
 const HI_MID = ", a product designer. Interested in";
 const HI_GLITCH = "interaction design";
-const HI_END = " and experimenting with details.";
+const HI_END = " and experimenting with details. I use AI tools like Cursor and Claude to ship.";
 const GLITCH_ICONS = ["star", "sun", "moon", "atom", "cloud", "rainbow", "speech", "vinyl", "turtle", "heart"].map((n) => `/about/orbit/${n}.webp`);
 
 /* Hover a letter and just that letter slides out of the way while a little icon eases in, then it settles back into the font.
@@ -73,7 +73,6 @@ const About = () => {
         <div className="about-sandbox-hi-wrap">
           <AboutHero />
           <p className="about-sandbox-hi-caption">
-            <span className="about-sandbox-hi-ai">I use AI tools like Cursor and Claude to ship.</span>
             <span className="about-sandbox-hi-line">
               {HI_BEFORE}
               <span className="about-sandbox-hi-name" tabIndex={0}>
