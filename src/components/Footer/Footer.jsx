@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import FooterDrop from "./FooterDrop";
+import Sketchbook from "./Sketchbook";
+import "./Sketchbook.css";
 import "./Footer.css";
 
 const FOOTER_RISE_DURATION = 1;
@@ -142,6 +144,7 @@ const Footer = () => {
       {/* The drawings drop in from above and pile up on the floor of this box (see FooterDrop); the words sit on top at the left. */}
       <div className="footer-stage">
         <FooterDrop />
+        <Sketchbook />
 
       <div className="footer-content page-content-shell">
         <h2 className="footer-title">
