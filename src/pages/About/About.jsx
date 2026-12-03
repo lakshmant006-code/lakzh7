@@ -124,6 +124,9 @@ const About = () => {
             <em>About</em> me
           </h2>
           <p className="about-sandbox-me-text">
+            I use AI tools like Cursor and Claude to ship.
+          </p>
+          <p className="about-sandbox-me-text">
             I’ve been drawn to design for as long as I can remember. Even as a kid, I’d sketch, study the shapes of everyday things, and wonder how a few lines could give something so much personality. That curiosity eventually led me to architecture, where I learned to think about space, form, and the way people experience the things we make.
           </p>
           <p className="about-sandbox-me-text">
