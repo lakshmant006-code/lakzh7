@@ -109,7 +109,7 @@ const About = () => {
             <em>About</em> me
           </h2>
           <p className="about-sandbox-me-text">
-            I’ve been drawn to design for as long as I can remember. When I was a kid, my dad gave me a collection of car logos, hoping I’d get into cars. I got into the logos instead… I’d sketch them, study their shapes, and wonder how a few lines could give something so much personality. That curiosity eventually led me to architecture, where I learned to think about space, form, and the way people experience the things we make.
+            I’ve been drawn to design for as long as I can remember. Even as a kid, I’d sketch, study the shapes of everyday things, and wonder how a few lines could give something so much personality. That curiosity eventually led me to architecture, where I learned to think about space, form, and the way people experience the things we make.
           </p>
           <p className="about-sandbox-me-text">
             From architecture, I found my way into digital design, where I could bring ideas to life through screens, motion, and interaction. I still love sketching, exploring different creative disciplines, and noticing the small details that make an experience feel thoughtful and alive. I don’t think one title captures everything I want to make… I’m a designer who likes to follow an idea wherever it leads, and I know I’ll always be making things and pushing myself to make them better.
