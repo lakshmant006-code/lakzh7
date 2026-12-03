@@ -90,6 +90,16 @@ const About = () => {
         </div>
       </section>
 
+      {/* the resume peeks in from the right edge of the page, gives one shake, and opens when clicked */}
+      <button
+        type="button"
+        className="about-resume-tab"
+        aria-label="Open the resume"
+        onClick={() => window.dispatchEvent(new CustomEvent("resume:open"))}
+      >
+        <img src="/footer/icons/resume.webp" alt="" draggable="false" />
+      </button>
+
       <WorkFolders />
 
       {/* Where I've been — experience timeline */}
