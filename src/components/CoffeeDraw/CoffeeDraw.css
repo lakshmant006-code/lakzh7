@@ -72,6 +72,10 @@ html .coffee-draw-canvas:active { cursor: none !important; }
   font-family: "Lakzh Hand", "Segoe Print", "Bradley Hand", cursive;
   font-synthesis: none;
   fill: #1f1f1f;
+  stroke: #1f1f1f;          /* the handwriting font has no bold, so a stroke of the same colour thickens it */
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
 }
 .coffee-draw-input {
   width: min(320px, 80vw);
