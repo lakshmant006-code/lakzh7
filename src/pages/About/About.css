@@ -568,3 +568,5 @@
   80% { transform: translateX(-9px) rotate(-26deg); }
 }
 @media (prefers-reduced-motion: reduce) { .about-resume-tab { animation: none; } }
+
+.about-sandbox-hi-ai { display: block; margin-bottom: 0.35em; }

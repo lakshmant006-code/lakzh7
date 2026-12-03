@@ -73,6 +73,7 @@ const About = () => {
         <div className="about-sandbox-hi-wrap">
           <AboutHero />
           <p className="about-sandbox-hi-caption">
+            <span className="about-sandbox-hi-ai">I use AI tools like Cursor and Claude to ship.</span>
             <span className="about-sandbox-hi-line">
               {HI_BEFORE}
               <span className="about-sandbox-hi-name" tabIndex={0}>
