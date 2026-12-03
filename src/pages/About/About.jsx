@@ -9,7 +9,7 @@ import useRiseUpOnScroll from "../../hooks/useRiseUpOnScroll";
 import "./About.css";
 
 const HI_BEFORE = "Hi, I'm ";
-const HI_MID = ", a product designer. Interested in ";
+const HI_MID = ", a product designer. Interested in";
 const HI_GLITCH = "interaction design";
 const HI_END = " and experimenting with details.";
 const GLITCH_ICONS = ["star", "sun", "moon", "atom", "cloud", "rainbow", "speech", "vinyl", "turtle", "heart"].map((n) => `/about/orbit/${n}.webp`);
@@ -73,14 +73,19 @@ const About = () => {
         <div className="about-sandbox-hi-wrap">
           <AboutHero />
           <p className="about-sandbox-hi-caption">
-            {HI_BEFORE}
-            <span className="about-sandbox-hi-name" tabIndex={0}>
-              Lakshman
-              <img className="about-sandbox-hi-thumb" src="/about/lakshman.jpg" alt="" draggable="false" />
+            <span className="about-sandbox-hi-line">
+              {HI_BEFORE}
+              <span className="about-sandbox-hi-name" tabIndex={0}>
+                Lakshman
+                <img className="about-sandbox-hi-thumb" src="/about/lakshman.jpg" alt="" draggable="false" />
+              </span>
+              {HI_MID}
             </span>
-            {HI_MID}
-            <GlitchText text={HI_GLITCH} />
-            {HI_END}
+            {" "}
+            <span className="about-sandbox-hi-rest">
+              <GlitchText text={HI_GLITCH} />
+              {HI_END}
+            </span>
           </p>
         </div>
       </section>

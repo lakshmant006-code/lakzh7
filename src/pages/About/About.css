@@ -542,3 +542,10 @@
 .about-sandbox-me-text {
   margin: 0 0 1rem; font-family: "Satoshi", system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.65; color: #374151; font-weight: 400;
 }
+
+/* the first line stays one line: the photo grows in and pushes it sideways (it is centred, so it spreads both ways) instead of wrapping words down */
+@media (min-width: 640px) {
+  .about-sandbox-hi-caption { max-width: 820px; }
+  .about-sandbox-hi-line { display: block; white-space: nowrap; }
+  .about-sandbox-hi-rest { display: block; }
+}
