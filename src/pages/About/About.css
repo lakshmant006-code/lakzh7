@@ -557,7 +557,8 @@
   animation: about-resume-shake 0.7s ease-in-out 1.6s 1;
 }
 .about-resume-tab img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.about-resume-tab:hover, .about-resume-tab:focus-visible { animation: about-resume-shake 0.7s ease-in-out 1; }   /* the same shake again whenever you hover it */
+/* a differently named copy of the shake, so it starts over on every hover (the same name would just carry on from the load shake) and keeps going while the pointer stays */
+.about-resume-tab:hover, .about-resume-tab:focus-visible { animation: about-resume-shake-hover 0.7s ease-in-out infinite; }
 .about-resume-tab:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 4px; border-radius: 8px; }
 @keyframes about-resume-shake {
   0%, 100% { transform: translateX(0) rotate(-24deg); }
@@ -567,6 +568,14 @@
   60% { transform: translateX(-4px) rotate(-18deg); }
   80% { transform: translateX(-9px) rotate(-26deg); }
 }
-@media (prefers-reduced-motion: reduce) { .about-resume-tab { animation: none; } }
+@keyframes about-resume-shake-hover {
+  0%, 100% { transform: translateX(0) rotate(-24deg); }
+  15% { transform: translateX(-22px) rotate(-34deg); }
+  30% { transform: translateX(-6px) rotate(-14deg); }
+  45% { transform: translateX(-18px) rotate(-30deg); }
+  60% { transform: translateX(-4px) rotate(-18deg); }
+  80% { transform: translateX(-9px) rotate(-26deg); }
+}
+@media (prefers-reduced-motion: reduce) { .about-resume-tab, .about-resume-tab:hover { animation: none; } }
 
 .about-sandbox-hi-ai { display: block; margin-bottom: 0.35em; }
