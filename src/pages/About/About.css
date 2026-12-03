@@ -535,3 +535,10 @@
 }
 .about-sandbox-glitch-icon.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 @media (prefers-reduced-motion: reduce) { .about-sandbox-glitch-letter, .about-sandbox-glitch-icon { transition: opacity 0.1s; } }
+
+/* About me: the same narrow column and heading as the sections above */
+.about-sandbox-me-section { padding: 0 1.5rem 4rem; }
+.about-sandbox-me-title { margin-bottom: 1.5rem; }
+.about-sandbox-me-text {
+  margin: 0 0 1rem; font-family: "Satoshi", system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.65; color: #374151; font-weight: 400;
+}

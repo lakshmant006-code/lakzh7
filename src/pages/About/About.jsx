@@ -102,6 +102,24 @@ const About = () => {
         </div>
       </section>
 
+      {/* About me — right before the coffee cup */}
+      <section className="about-sandbox-me-section" aria-labelledby="about-me-heading">
+        <div className="about-sandbox-how-text">
+          <h2 id="about-me-heading" className="about-sandbox-how-title about-sandbox-me-title">
+            <em>About</em> me
+          </h2>
+          <p className="about-sandbox-me-text">
+            I'm Lakshman, a UX designer and researcher who designs and builds AI, mobile and web products. I like starting with
+            how something should feel, then prototyping it in code until it does.
+          </p>
+          <p className="about-sandbox-me-text">
+            I care about small details: the way a button answers a touch, a transition that explains what just happened, a
+            word that makes an interface feel human. When I'm not designing, I'm usually sketching, drinking coffee, or
+            tinkering with something new.
+          </p>
+        </div>
+      </section>
+
       <CoffeeDraw />
 
       <Footer />
