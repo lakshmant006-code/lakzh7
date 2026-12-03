@@ -4,8 +4,8 @@
   right: max(1.5rem, env(safe-area-inset-right));
   width: 42px;
   height: 42px;
-  border-radius: 3px;
-  background: #0f0f0f;
+  border-radius: 0;
+  background: none;
   border: none;
   display: flex;
   align-items: center;
@@ -22,7 +22,7 @@
     transform 0.3s ease,
     background-color 0.2s ease,
     color 0.2s ease;
-  color: #fafafa;
+  color: #1a1a1a;
 }
 
 .back-to-top-button.visible {
@@ -48,7 +48,7 @@
 
 /* When over footer: light background to match site, arrow matches footer */
 .back-to-top-button.in-footer {
-  background-color: #f5f5f5;
+  background: none;
   color: #1a1a1a;
 }
 
