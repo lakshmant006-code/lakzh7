@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* A small open sketchbook with the illustrations from the Craft page, one on each page. Turn the pages with the arrows or by
    clicking the corner of a page. The drawings are printed on the pages and hold still. */
@@ -39,7 +39,38 @@ const Sketchbook = () => {
     if (turning || spread + d < 0 || spread + d > SPREADS - 1) return;
     setTurning(d);
   };
-  const finish = () => { setSpread((s) => s + turning); setTurning(0); };
+  const leafRef = useRef(null);
+  const frontRef = useRef(null);
+  const backRef = useRef(null);
+
+  // The page turn runs on the compositor (Web Animations, many fine keyframes on one smooth ease-in-out curve), so it stays fluid even
+  // while the page is busy. The leaf is a sheet hinged on the gutter: its width follows cos of the angle it has swung through, so it is
+  // seen edge-on half way, and the front shows for the first half and the back for the second.
+  useEffect(() => {
+    if (!turning) return undefined;
+    const dir = turning;
+    const done = () => { setSpread((s) => s + dir); setTurning(0); };
+    const leaf = leafRef.current, front = frontRef.current, back = backRef.current;
+    if (!leaf || !leaf.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { done(); return undefined; }
+    const DURATION = 950, STEPS = 60;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const leafFrames = [], dim = [];
+    for (let i = 0; i <= STEPS; i += 1) {
+      const t = i / STEPS, swing = Math.PI * ease(t);
+      leafFrames.push({ offset: t, transform: `scaleX(${Math.cos(swing).toFixed(4)}) skewY(${(Math.sin(swing) * 3.5 * -dir).toFixed(3)}deg)` });
+      dim.push({ offset: t, filter: `brightness(${(1 - Math.sin(swing) * 0.08).toFixed(3)})` });
+    }
+    const opts = { duration: DURATION, easing: "linear", fill: "forwards" };
+    const anims = [
+      leaf.animate(leafFrames, opts),
+      front?.animate([{ visibility: "visible", offset: 0 }, { visibility: "visible", offset: 0.4999 }, { visibility: "hidden", offset: 0.5 }, { visibility: "hidden", offset: 1 }], opts),
+      back?.animate([{ visibility: "hidden", offset: 0 }, { visibility: "hidden", offset: 0.4999 }, { visibility: "visible", offset: 0.5 }, { visibility: "visible", offset: 1 }], opts),
+      front?.animate(dim, opts),
+      back?.animate(dim, opts),
+    ].filter(Boolean);
+    anims[0].onfinish = done;
+    return () => anims.forEach((a) => { a.onfinish = null; a.cancel(); });
+  }, [turning]);
 
   const page = (idx, side) => {
     const pg = PAGES[idx];
@@ -87,9 +118,9 @@ const Sketchbook = () => {
           {page(left, "left")}
           {page(right, "right")}
           {turning !== 0 && (
-            <div className={`sb-leaf ${turning === 1 ? "is-fwd" : "is-back"}`} onAnimationEnd={(e) => { if (e.target === e.currentTarget) finish(); }}>
-              <div className="sb-face sb-front">{turning === 1 ? page(spread * 2 + 1, "right") : page(spread * 2, "left")}</div>
-              <div className="sb-face sb-flip-back">{turning === 1 ? page((spread + 1) * 2, "left") : page((spread - 1) * 2 + 1, "right")}</div>
+            <div ref={leafRef} className={`sb-leaf ${turning === 1 ? "is-fwd" : "is-back"}`}>
+              <div ref={frontRef} className="sb-face sb-front">{turning === 1 ? page(spread * 2 + 1, "right") : page(spread * 2, "left")}</div>
+              <div ref={backRef} className="sb-face sb-flip-back">{turning === 1 ? page((spread + 1) * 2, "left") : page((spread - 1) * 2 + 1, "right")}</div>
             </div>
           )}
         </div>

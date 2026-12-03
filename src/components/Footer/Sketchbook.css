@@ -39,32 +39,14 @@
 /* the turning leaf: one sheet hinged on the gutter. It narrows to an edge as it rises and widens again on the other side, with the
    front showing for the first half and the back for the second. Plain 2D transforms keep the multiply blending intact. */
 .sb-leaf { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; will-change: transform; filter: drop-shadow(0 2px 6px rgba(60, 40, 20, 0.22)); }
-.sb-leaf.is-fwd { left: 50%; transform-origin: 0 50%; animation: sb-leaf-fwd 0.8s cubic-bezier(0.4, 0.05, 0.3, 1) forwards; }
-.sb-leaf.is-back { left: 0; transform-origin: 100% 50%; animation: sb-leaf-back 0.8s cubic-bezier(0.4, 0.05, 0.3, 1) forwards; }
-@keyframes sb-leaf-fwd {
-  0% { transform: scaleX(1) skewY(0); }
-  25% { transform: scaleX(0.6) skewY(-3.5deg); }
-  50% { transform: scaleX(0) skewY(0); }
-  75% { transform: scaleX(-0.6) skewY(3.5deg); }
-  100% { transform: scaleX(-1) skewY(0); }
-}
-@keyframes sb-leaf-back {
-  0% { transform: scaleX(1) skewY(0); }
-  25% { transform: scaleX(0.6) skewY(3.5deg); }
-  50% { transform: scaleX(0) skewY(0); }
-  75% { transform: scaleX(-0.6) skewY(-3.5deg); }
-  100% { transform: scaleX(-1) skewY(0); }
-}
+.sb-leaf.is-fwd { left: 50%; transform-origin: 0 50%; }
+.sb-leaf.is-back { left: 0; transform-origin: 100% 50%; }
 .sb-face { position: absolute; inset: 0; background: #fbf8f1; overflow: hidden; }
-.sb-front { animation: sb-show-first 0.8s linear forwards; }
-.sb-flip-back { transform: scaleX(-1); visibility: hidden; animation: sb-show-second 0.8s linear forwards; }   /* mirrored once so it reads the right way round once the leaf is mirrored */
-@keyframes sb-show-first { 0%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
-@keyframes sb-show-second { 0%, 49.9% { visibility: hidden; } 50%, 100% { visibility: visible; } }
+.sb-flip-back { transform: scaleX(-1); visibility: hidden; }   /* mirrored once so it reads the right way round once the leaf is mirrored */
 /* the paper darkens a little as it narrows, like it is catching the light at an angle */
-.sb-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(60, 40, 20, 0); animation: sb-shade 0.8s ease-in-out forwards; }
-@keyframes sb-shade { 0%, 100% { background: rgba(60, 40, 20, 0); } 50% { background: rgba(60, 40, 20, 0.14); } }
+.sb-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(60, 40, 20, var(--shade, 0)); }
 .sb-leaf .sb-print { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .sb-leaf.is-fwd, .sb-leaf.is-back, .sb-front, .sb-flip-back, .sb-face::after { animation-duration: 0.01s; } .sb-print { transition: none; } }
+@media (prefers-reduced-motion: reduce) {  .sb-print { transition: none; } }
 
 /* the hand-drawn icons: printed on the page and holding still. Multiply on the icon itself (not its image, which sits in its own
    stacking context) lets the paper show through so any white around a drawing disappears. */
