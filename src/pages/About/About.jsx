@@ -14,37 +14,26 @@ const HI_GLITCH = "interaction design";
 const HI_END = " and experimenting with details.";
 const GLITCH_ICONS = ["star", "sun", "moon", "atom", "cloud", "rainbow", "speech", "vinyl", "turtle", "heart"].map((n) => `/about/orbit/${n}.webp`);
 
-/* Hover it and the letters flicker into little icons, as if the text is glitching, then settle back into the font. Each letter
-   slides up or down out of the way while its icon eases in, and the changes are slow enough to read as smooth, not twitchy. */
+/* Hover a letter and just that letter slides out of the way while a little icon eases in, then it settles back into the font.
+   Sweep the pointer across the words and the icons follow it. */
 const GlitchText = ({ text }) => {
-  const [icons, setIcons] = useState({});     // letter index -> { src, dir } while it is swapped
-  const timers = useRef([]);
-  const running = useRef(false);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const glitch = () => {
-    if (running.current) return;
-    running.current = true;
-    const letters = [...text].map((c, i) => (c === " " ? -1 : i)).filter((i) => i >= 0);
-    let last = 0;
-    letters.forEach((i) => {
-      let t = Math.random() * 380;
-      const rounds = 1 + Math.floor(Math.random() * 2);       // one or two icon flashes per letter
-      for (let f = 0; f < rounds; f += 1) {
-        const src = GLITCH_ICONS[Math.floor(Math.random() * GLITCH_ICONS.length)];
-        const dir = Math.random() < 0.5 ? -1 : 1;
-        timers.current.push(setTimeout(() => setIcons((m) => ({ ...m, [i]: { src, dir } })), t));
-        t += 220 + Math.random() * 140;                        // the icon stays a moment
-        timers.current.push(setTimeout(() => setIcons((m) => ({ ...m, [i]: { ...m[i], off: true } })), t));   // fades out but keeps its picture
-        t += 160 + Math.random() * 120;                        // the letter is back for a moment
-      }
-      last = Math.max(last, t);
-    });
-    timers.current.push(setTimeout(() => { running.current = false; }, last + 350));
+  const [icons, setIcons] = useState({});     // letter index -> { src, dir, off } for letters that have been touched
+  const timers = useRef({});
+  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
+  const touch = (i) => {
+    if (timers.current[i]) return;                           // already showing its icon
+    const src = GLITCH_ICONS[Math.floor(Math.random() * GLITCH_ICONS.length)];
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    setIcons((m) => ({ ...m, [i]: { src, dir } }));
+    timers.current[i] = setTimeout(() => {
+      setIcons((m) => ({ ...m, [i]: { ...m[i], off: true } }));   // fades out but keeps its picture
+      timers.current[i] = setTimeout(() => { delete timers.current[i]; }, 380);
+    }, 520);
   };
   let at = 0;
   const words = text.split(" ").map((w) => { const o = { text: w, start: at }; at += w.length + 1; return o; });
   return (
-    <span className="about-sandbox-glitch" onMouseEnter={glitch} aria-label={text}>
+    <span className="about-sandbox-glitch" aria-label={text}>
       {words.map((w, wi) => (
         <React.Fragment key={wi}>
           {wi > 0 && " "}
@@ -54,7 +43,7 @@ const GlitchText = ({ text }) => {
               const ic = icons[i];
               const on = ic && !ic.off ? ic : null;
               return (
-                <span key={i} className="about-sandbox-glitch-ch" aria-hidden="true">
+                <span key={i} className="about-sandbox-glitch-ch" aria-hidden="true" onMouseEnter={() => touch(i)}>
                   <span className="about-sandbox-glitch-letter" style={on ? { opacity: 0, transform: `translateY(${on.dir * 0.55}em)` } : undefined}>{c}</span>
                   <img
                     className={`about-sandbox-glitch-icon${on ? " is-on" : ""}`}
