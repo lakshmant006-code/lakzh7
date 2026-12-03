@@ -529,7 +529,7 @@
 .about-sandbox-glitch-ch { position: relative; display: inline-block; }
 .about-sandbox-glitch-letter { display: inline-block; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease; }
 .about-sandbox-glitch-icon {
-  position: absolute; left: 50%; top: 50%; height: 0.95em; width: auto; max-width: none; pointer-events: none;
+  position: absolute; left: 50%; top: 50%; height: 0.6em; width: auto; max-width: none; pointer-events: none;
   opacity: 0; transform: translate(-50%, calc(-50% + var(--dir, 1) * -0.5em)) scale(0.7);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
 }
