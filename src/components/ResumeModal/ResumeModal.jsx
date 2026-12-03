@@ -4,27 +4,40 @@ import "./ResumeModal.css";
 /* The resume opens on top of whatever page you are on, as a paper card with the page blurred behind it. Anything that says
    "Resume" (the footer, the nav) sends the "resume:open" event; Esc, the cross or a click outside puts it away. */
 const EXPERIENCE = [
-  { role: "UX Researcher", org: "Arcadia Custom Builders", when: "JUN 2025 — NOW", points: [
-    "Developed interactive prototypes, wireframes, and user flows to communicate design alternatives, clarify complex project requirements, and support more informed client approval decisions.",
-    "Synthesized contextual inquiry and stakeholder feedback into research-backed personas and end-to-end journey maps, connecting user pain points with actionable design revisions.",
-    "Collaborated with clients and multidisciplinary teams through recurring design reviews, surfacing workflow bottlenecks and design conflicts earlier in the project lifecycle.",
+  { role: "Product Designer", org: "Revolution Steel", when: "FEB 2026 — JUL 2026", points: [
+    "Produced detailed 3D models for six multimillion-dollar residential projects, translating architectural specifications into visual deliverables.",
+    "Built a workflow tool connecting designers and field teams to streamline project information exchange.",
+    "Collaborated with stakeholders on design revisions, aligning visual outputs with project requirements.",
+  ] },
+  { role: "Career Peer", org: "Arizona State University", when: "AUG 2025 — DEC 2025", points: [
+    "Guided 30+ students through career exploration, resume development, and professional planning.",
+    "Tailored guidance to individual student goals, translating complex career resources into actionable steps.",
+    "Supported career workshops and job-search activities to help students navigate professional opportunities.",
   ] },
   { role: "Architectural Intern", org: "23DDS", when: "FEB 2024 — JUL 2024", points: [
-    "Produced detailed 3D architectural models, CAD drawings, and construction documentation to support client presentations, technical reviews, and coordinated project delivery.",
-    "Worked with architects and MEP consultants across multiple building disciplines to identify drawing inconsistencies, reconcile requirements, and reduce avoidable design handoff friction.",
-    "Participated in site visits and construction observations, translating field conditions and practical build constraints into clearer drawings and documentation updates.",
+    "Developed architectural models to translate spatial requirements into clear visual concepts.",
+    "Prepared design documentation to support project reviews and communicate design intent.",
+    "Collaborated on iterative revisions, balancing stakeholder requirements with visual clarity and consistency.",
   ] },
-  { role: "Product Developer", org: "UBC Impex", when: "JUL 2020 — AUG 2022", points: [
-    "Led design and development of a time-management application serving 50+ employees, bringing clock-in, attendance tracking, and accountability workflows into one user-centered interface.",
-    "Designed 2 core management capabilities—skills tracking and role-based dashboards—to help managers review employee competencies, activity, and operational needs.",
-    "Gathered requirements through manager and employee interviews, then iterated on interface flows and usability feedback to make everyday administrative tasks easier to complete.",
+  { role: "Product Developer", org: "UBC Impex", when: "AUG 2020 — AUG 2022", points: [
+    "Contributed to an employee time-management application, translating operational needs into digital workflows.",
+    "Developed dashboard concepts to organize employee time information into understandable product views.",
+    "Supported skills-tracking features to structure employee capability information.",
+  ] },
+];
+const PROJECTS = [
+  { name: "KeepX × Meta AI — AI Memory Application", note: "", when: "2026", points: [
+    "Designed and shipped natural-language memory retrieval, photo exploration, and interactive onboarding, exploring how contextual content can fit naturally into a conversational interface.",
+    "Measured first-week adoption via Google Analytics: 20 active users, 18 new users, 86 page views, and 443 interactions.",
+  ] },
+  { name: "Procreate Motion-Rigging Extension Concept", note: "Interactive prototype", when: "2026", points: [
+    "Built a working animation prototype using MediaPipe tracking and custom rigging to map human motion onto 2D characters.",
+    "Integrated motion filtering and spring dynamics to explore responsive, intuitive creative workflows.",
   ] },
 ];
 const SKILLS = [
-  ["UX Research", "User interviews, contextual inquiry, mixed-methods research, usability testing, personas, journey mapping, thematic analysis"],
-  ["Product Design", "Design thinking, systems thinking, wireframing, prototyping, interaction design, information architecture, accessibility, design systems"],
-  ["Tools", "Figma, FigJam, Miro, Adobe Creative Cloud, Autodesk Forma, SketchUp, Excel, AI-assisted prototyping"],
-  ["Collaboration", "Stakeholder interviews, requirements gathering, cross-functional communication, workshop facilitation, research presentations"],
+  ["Core Competencies", "Product design, systems thinking, human-AI interaction, creative tooling, dashboard design, workflow design, information architecture, interaction design, prototyping, product analytics"],
+  ["Technical Skills & Tools", "Figma, Claude, AI-assisted prototyping, Google Analytics, MediaPipe, ComfyUI"],
 ];
 
 export default function ResumeModal() {
@@ -55,17 +68,17 @@ export default function ResumeModal() {
       <div className="rm-scroll" data-lenis-prevent onClick={(e) => e.stopPropagation()}>
         <article className="rm-card">
           <header className="rm-head">
-            <h2 className="rm-name">Lakshman Thota <span>UX Designer &amp; Researcher</span></h2>
+            <h2 className="rm-name">Lakshman Thota <span>Product Designer</span></h2>
             <p className="rm-contact">
               <a href="mailto:lakshmant006@gmail.com">lakshmant006@gmail.com</a>
               <a href="https://www.linkedin.com/in/lakshman-thota/" target="_blank" rel="noopener noreferrer">linkedin.com/in/lakshman-thota</a>
               <a href="https://lakzh7.art/craft">lakzh7.art/craft</a>
+              <a href="tel:+14808695699">(480) 869-5699</a>
             </p>
           </header>
-          <section className="rm-row"><h3>SUMMARY</h3><p>UX designer and researcher with experience translating architectural, operational, and customer needs into intuitive digital experiences. Combines contextual inquiry, user journey mapping, interactive prototyping, design thinking, and systems thinking to simplify complex workflows and improve collaboration between stakeholders.</p></section>
+          <section className="rm-row"><h3>SUMMARY</h3><p>Product designer focused on AI-native experiences, systems thinking, and interactive prototyping. Shipped a conversational AI application that recorded 443 interactions in its first week. Interested in context-aware generative interfaces, adaptive creative formats, and transparent, non-disruptive interactions that balance user needs with business goals across multi-sided product ecosystems.</p></section>
           <section className="rm-row"><h3>EDUCATION</h3><div>
-            <p className="rm-line"><b>Arizona State University</b> <i>Master of Science, User Experience</i><em>AUG 2024 — MAY 2026</em></p>
-            <p className="rm-line"><b>BMS School of Architecture</b> <i>Bachelor of Architecture</i><em>APR 2019 — APR 2024</em></p>
+            <p className="rm-line"><b>Arizona State University</b> <i>User Experience</i><em>MAY 2026</em></p>
           </div></section>
           <section className="rm-row"><h3>EXPERIENCE</h3><div>
             {EXPERIENCE.map((j) => (
@@ -76,11 +89,15 @@ export default function ResumeModal() {
             ))}
           </div></section>
           <section className="rm-row"><h3>PROJECTS</h3><div>
-            <div className="rm-job"><p className="rm-line"><b>KeepX × Meta AI</b> <i>AI-powered memory journal</i></p><p>Designed a mobile product combining 3 memory formats—photos, journal entries, and conversational recall—with interactive onboarding and personalized retrieval to make meaningful moments easier to revisit.</p></div>
-            <div className="rm-job"><p className="rm-line"><b>Procreate Motion-Rigging Extension</b> <i>Animation prototype</i></p><p>Prototyped a 2D character animation workflow integrating MediaPipe tracking, custom skeletal rigging, and spring dynamics; explored smoother motion, deformation, and animator-friendly controls.</p></div>
+            {PROJECTS.map((pr) => (
+              <div key={pr.name} className="rm-job">
+                <p className="rm-line"><b>{pr.name}</b> {pr.note && <i>{pr.note}</i>}<em>{pr.when}</em></p>
+                <ul>{pr.points.map((t) => <li key={t}>{t}</li>)}</ul>
+              </div>
+            ))}
           </div></section>
           <section className="rm-row"><h3>SKILLS</h3><dl>{SKILLS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
-          <section className="rm-row"><h3>ALSO</h3><p>CITI Program — Human Research (Feb 2023). Published article: AI in Architectural Studies (Medium).</p></section>
+          <section className="rm-row"><h3>DESIGN INTERESTS</h3><p>Adaptive UI and native ad formats, progressive disclosure, contextual relevance, human-AI collaboration, transparent sponsorship, engagement signals beyond clicks.</p></section>
         </article>
       </div>
       <a className="rm-download" href="/Lakshman_Thota_Resume.pdf" download="Lakshman_Thota_Resume.pdf" onClick={(e) => e.stopPropagation()}>Download PDF</a>
