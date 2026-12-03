@@ -17,19 +17,12 @@
 
 /* a drawing is a print tucked into the page: it lifts and straightens on hover, and opens up big on click */
 .sb-print {
-  all: unset; position: relative; display: block; max-width: 100%; max-height: 82%; width: auto; height: auto; box-sizing: border-box; cursor: zoom-in;
+  all: unset; position: relative; display: block; max-width: 100%; max-height: 82%; width: auto; height: auto; box-sizing: border-box; cursor: default;
   background: none; padding: 0; border-radius: 0; box-shadow: none; mix-blend-mode: multiply;
-  transform: rotate(var(--tilt)); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: rotate(var(--tilt)); pointer-events: none;
 }
 .sb-print img { display: block; max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-.sb-print:hover, .sb-print:focus-visible { transform: rotate(0) translateY(-3px) scale(1.05); }
-.sb-print:focus-visible { outline: 2px solid #7b5c3e; outline-offset: 3px; }
-.sb-print.is-big { z-index: 5; cursor: zoom-out; transform: rotate(0) scale(2.1); }
-.sb-print.is-big { mix-blend-mode: normal; }
-.sb-print.is-big img { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.4)); background: #fbf8f1; }
-.sb-left .sb-print.is-big { transform-origin: 100% 40%; }
-.sb-right .sb-print.is-big { transform-origin: 0 40%; }
-.sb-caption { max-width: 100%; font-size: 10.5px; line-height: 1.1; text-align: center; color: rgba(60, 40, 20, 0.7); }
+.sb-left .sb-right .sb-caption { max-width: 100%; font-size: 10.5px; line-height: 1.1; text-align: center; color: rgba(60, 40, 20, 0.7); }
 .sb-num { position: absolute; bottom: 5px; font-size: 10px; color: rgba(60, 40, 20, 0.4); }
 .sb-left .sb-num { left: 9px; }
 .sb-right .sb-num { right: 9px; }

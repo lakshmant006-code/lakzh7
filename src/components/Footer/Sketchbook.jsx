@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /* A small open sketchbook with the illustrations from the Craft page, one on each page. Turn the pages with the arrows or by
-   clicking the corner of a page. Hover a drawing and it lifts off the paper; click it and it opens up big. */
+   clicking the corner of a page. The drawings are printed on the pages and hold still. */
 
 const PRINTS = [
   { src: "/projects/illustrations/scrap-metal.webp", w: 1600, h: 1600, title: "Pine Metalworks" },
@@ -35,10 +35,8 @@ const SPREADS = Math.ceil(PAGES.length / 2);   // the last right-hand page is le
 const Sketchbook = () => {
   const [spread, setSpread] = useState(0);
   const [turning, setTurning] = useState(0);   // 0 = at rest, 1 = a page is turning forward, -1 = turning back
-  const [big, setBig] = useState(null);        // the drawing that is opened up
   const go = (d) => {
     if (turning || spread + d < 0 || spread + d > SPREADS - 1) return;
-    setBig(null);
     setTurning(d);
   };
   const finish = () => { setSpread((s) => s + turning); setTurning(0); };
@@ -69,16 +67,9 @@ const Sketchbook = () => {
     const { p, tilt } = pg;
     return (
       <div className={`sb-page sb-${side}`}>
-        <button
-          type="button"
-          className={`sb-print${big === idx ? " is-big" : ""}`}
-          style={{ "--tilt": `${tilt}deg`, aspectRatio: `${p.w} / ${p.h}` }}
-          aria-label={big === idx ? `Close ${p.title}` : `Open ${p.title}`}
-          tabIndex={turning ? -1 : 0}
-          onClick={() => setBig(big === idx ? null : idx)}
-        >
+        <span className="sb-print" style={{ "--tilt": `${tilt}deg`, aspectRatio: `${p.w} / ${p.h}` }}>
           <img src={p.src} alt={p.title} draggable="false" loading="lazy" decoding="async" />
-        </button>
+        </span>
         <span className="sb-caption">{p.title}</span>
         <span className="sb-num">{idx + 1}</span>
       </div>
