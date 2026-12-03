@@ -20,7 +20,7 @@ const YEARS = [
   {
     year: "2024",
     items: [
-      { name: "Reef", note: "AI powered notetaking application", to: "/quizai", video: "/work/reef/reef-thumb.mp4" },
+      { name: "Reef", note: "AI powered notetaking application", to: "/quizai", live: "https://www.quizai.help", liveLabel: "quizai.help", video: "/work/reef/reef-thumb.mp4" },
       { name: "Summer", note: "A productivity tracking web app", to: "/time-management", video: "/work/time-management/summer-launch.mp4" },
     ],
   },
@@ -96,6 +96,9 @@ const WorkFolders = () => {
                       <Link className="wf-row" to={it.to} onPointerEnter={enter(it)} onPointerMove={move} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(null)}>{body}</Link>
                     ) : (
                       <a className="wf-row" href={it.href} target="_blank" rel="noreferrer" onPointerEnter={enter(it)} onPointerMove={move} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(null)}>{body}</a>
+                    )}
+                    {it.live && (
+                      <a className="wf-live" href={it.live} target="_blank" rel="noreferrer">{it.liveLabel || it.live} <span aria-hidden="true">↗</span></a>
                     )}
                   </li>
                 );

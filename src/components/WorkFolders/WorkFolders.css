@@ -114,3 +114,8 @@
   100% { transform: translate(0, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .wf-cat:not(.is-asleep) .wf-eye { animation: none; } }
+
+/* "visit the live site" link under a project, lined up with the description */
+.wf-live { display: inline-block; margin: -.35rem 0 .5rem calc(8.5rem + 1rem); font-family: "Satoshi", system-ui, sans-serif; font-size: .8125rem; color: #1e1e1e; text-decoration: underline; text-underline-offset: 3px; }
+.wf-live:hover { text-decoration-thickness: 2px; }
+@media (max-width: 520px) { .wf-live { margin-left: 0; } }
