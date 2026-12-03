@@ -523,13 +523,15 @@
 }
 @media (prefers-reduced-motion: reduce) { .about-sandbox-hi-thumb { transition: opacity 0.1s; } }
 
-/* arcade reels: each letter is a small window; icons roll down through it, then the letter drops in and bounces */
+/* glitch text: each letter keeps its width; its icon eases in over it while the letter slides away */
 .about-sandbox-glitch { pointer-events: auto; cursor: default; }
 .about-sandbox-glitch-word { display: inline-block; white-space: nowrap; }
-.about-sandbox-glitch-ch { position: relative; display: inline-block; clip-path: inset(0 -0.4em 0 -0.4em); }
-.about-sandbox-glitch-letter { display: inline-block; }
-.about-sandbox-glitch-letter.is-landed { animation: about-glitch-land 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.about-sandbox-glitch-ch img { position: absolute; left: 50%; top: 50%; height: 0.95em; width: auto; max-width: none; pointer-events: none; animation: about-glitch-roll 75ms linear both; }
-@keyframes about-glitch-roll { from { transform: translate(-50%, -150%); } to { transform: translate(-50%, -50%); } }
-@keyframes about-glitch-land { 0% { transform: translateY(-0.9em); opacity: 0; } 60% { transform: translateY(0.12em); opacity: 1; } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .about-sandbox-glitch-ch img, .about-sandbox-glitch-letter.is-landed { animation: none; } }
+.about-sandbox-glitch-ch { position: relative; display: inline-block; }
+.about-sandbox-glitch-letter { display: inline-block; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease; }
+.about-sandbox-glitch-icon {
+  position: absolute; left: 50%; top: 50%; height: 0.95em; width: auto; max-width: none; pointer-events: none;
+  opacity: 0; transform: translate(-50%, calc(-50% + var(--dir, 1) * -0.5em)) scale(0.7);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+.about-sandbox-glitch-icon.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@media (prefers-reduced-motion: reduce) { .about-sandbox-glitch-letter, .about-sandbox-glitch-icon { transition: opacity 0.1s; } }

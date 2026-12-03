@@ -14,47 +14,55 @@ const HI_GLITCH = "interaction design";
 const HI_END = " and experimenting with details.";
 const GLITCH_ICONS = ["star", "sun", "moon", "atom", "cloud", "rainbow", "speech", "vinyl", "turtle", "heart"].map((n) => `/about/orbit/${n}.webp`);
 
-/* Hover it and the letters spin like the reels of an arcade machine: every letter turns into a rolling column of icons on the
-   same beat, then the reels stop one after another from left to right, each landing back on its letter with a little bounce. */
-const TICK_MS = 75;        // the beat: the reels advance one icon per tick
-const SPIN_TICKS = 6;      // every reel spins at least this long
-const STAGGER_TICKS = 1;   // the next reel to the right stops this many ticks later
+/* Hover it and the letters flicker into little icons, as if the text is glitching, then settle back into the font. Each letter
+   slides up or down out of the way while its icon eases in, and the changes are slow enough to read as smooth, not twitchy. */
 const GlitchText = ({ text }) => {
-  const [tick, setTick] = useState(-1);          // -1 = at rest
-  const timer = useRef(0);
-  useEffect(() => () => clearInterval(timer.current), []);
-  const letterIdx = [];                          // character index -> its reel number (spaces have none)
-  [...text].forEach((c, i) => { letterIdx[i] = c === " " ? -1 : letterIdx.filter((x) => x >= 0).length; });
-  const reels = letterIdx.filter((x) => x >= 0).length;
-  const lastStop = SPIN_TICKS + (reels - 1) * STAGGER_TICKS;
-  const spin = () => {
-    if (timer.current) return;
-    let t = 0;
-    setTick(0);
-    timer.current = setInterval(() => {
-      t += 1;
-      if (t > lastStop + 4) { clearInterval(timer.current); timer.current = 0; setTick(-1); return; }   // let the last bounce finish
-      setTick(t);
-    }, TICK_MS);
+  const [icons, setIcons] = useState({});     // letter index -> { src, dir } while it is swapped
+  const timers = useRef([]);
+  const running = useRef(false);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const glitch = () => {
+    if (running.current) return;
+    running.current = true;
+    const letters = [...text].map((c, i) => (c === " " ? -1 : i)).filter((i) => i >= 0);
+    let last = 0;
+    letters.forEach((i) => {
+      let t = Math.random() * 380;
+      const rounds = 1 + Math.floor(Math.random() * 2);       // one or two icon flashes per letter
+      for (let f = 0; f < rounds; f += 1) {
+        const src = GLITCH_ICONS[Math.floor(Math.random() * GLITCH_ICONS.length)];
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        timers.current.push(setTimeout(() => setIcons((m) => ({ ...m, [i]: { src, dir } })), t));
+        t += 220 + Math.random() * 140;                        // the icon stays a moment
+        timers.current.push(setTimeout(() => setIcons((m) => ({ ...m, [i]: { ...m[i], off: true } })), t));   // fades out but keeps its picture
+        t += 160 + Math.random() * 120;                        // the letter is back for a moment
+      }
+      last = Math.max(last, t);
+    });
+    timers.current.push(setTimeout(() => { running.current = false; }, last + 350));
   };
   let at = 0;
   const words = text.split(" ").map((w) => { const o = { text: w, start: at }; at += w.length + 1; return o; });
   return (
-    <span className="about-sandbox-glitch" onMouseEnter={spin} aria-label={text}>
+    <span className="about-sandbox-glitch" onMouseEnter={glitch} aria-label={text}>
       {words.map((w, wi) => (
         <React.Fragment key={wi}>
           {wi > 0 && " "}
           <span className="about-sandbox-glitch-word">
             {[...w.text].map((c, k) => {
               const i = w.start + k;
-              const r = letterIdx[i];
-              const stopAt = SPIN_TICKS + r * STAGGER_TICKS;
-              const spinning = tick >= 0 && tick < stopAt;
-              const landed = tick >= stopAt;
+              const ic = icons[i];
+              const on = ic && !ic.off ? ic : null;
               return (
                 <span key={i} className="about-sandbox-glitch-ch" aria-hidden="true">
-                  <span className={`about-sandbox-glitch-letter${landed ? " is-landed" : ""}`} style={spinning ? { opacity: 0 } : undefined}>{c}</span>
-                  {spinning && <img key={tick} className="about-sandbox-glitch-reel" src={GLITCH_ICONS[(r * 3 + tick) % GLITCH_ICONS.length]} alt="" draggable="false" />}
+                  <span className="about-sandbox-glitch-letter" style={on ? { opacity: 0, transform: `translateY(${on.dir * 0.55}em)` } : undefined}>{c}</span>
+                  <img
+                    className={`about-sandbox-glitch-icon${on ? " is-on" : ""}`}
+                    src={ic ? ic.src : GLITCH_ICONS[0]}
+                    alt=""
+                    draggable="false"
+                    style={ic ? { "--dir": ic.dir } : undefined}
+                  />
                 </span>
               );
             })}
