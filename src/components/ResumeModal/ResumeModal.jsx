@@ -72,7 +72,7 @@ export default function ResumeModal() {
             <p className="rm-contact">
               <a href="mailto:lakshmant006@gmail.com">lakshmant006@gmail.com</a>
               <a href="https://www.linkedin.com/in/lakshman-thota/" target="_blank" rel="noopener noreferrer">linkedin.com/in/lakshman-thota</a>
-              <a href="https://lakzh7.art/craft">lakzh7.art/craft</a>
+              <a href="https://lakzh7.art/" target="_blank" rel="noopener noreferrer">lakzh7.art</a>
               <a href="tel:+14808695699">(480) 869-5699</a>
             </p>
           </header>
