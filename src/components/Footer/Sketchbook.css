@@ -36,16 +36,31 @@
 }
 
 
-/* the turning leaf: one sheet hinged on the gutter. It narrows to an edge as it rises and widens again on the other side, with the
-   front showing for the first half and the back for the second. Plain 2D transforms keep the multiply blending intact. */
-.sb-leaf { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; will-change: transform; filter: drop-shadow(0 2px 6px rgba(60, 40, 20, 0.22)); }
-.sb-leaf.is-fwd { left: 50%; transform-origin: 0 50%; }
-.sb-leaf.is-back { left: 0; transform-origin: 100% 50%; }
-.sb-face { position: absolute; inset: 0; background: #fbf8f1; overflow: hidden; }
-.sb-flip-back { transform: scaleX(-1); visibility: hidden; }   /* mirrored once so it reads the right way round once the leaf is mirrored */
-/* the paper darkens a little as it narrows, like it is catching the light at an angle */
-.sb-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: rgba(60, 40, 20, var(--shade, 0)); }
-.sb-leaf .sb-print { pointer-events: none; }
+/* the turning sheet: strips hinged to one another in 3D (see Sketchbook.jsx). Each strip shows its own slice of the page; the back of
+   every strip carries the page that lies under the sheet once it has turned. */
+.sb-spread { perspective: 1000px; perspective-origin: 50% 50%; }
+.sb-leaf { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; transform-style: preserve-3d; }
+.sb-leaf.is-fwd { left: 50%; }
+.sb-leaf.is-back { left: 0; }
+.sb-strip { position: absolute; top: 0; bottom: 0; transform-style: preserve-3d; will-change: transform; }
+.sb-strip.is-fwd { left: 0; transform-origin: 0 50%; }
+.sb-strip.is-back { right: 0; transform-origin: 100% 50%; }
+.sb-strip.is-child.is-fwd { left: 100%; }
+.sb-strip.is-child.is-back { right: 100%; }
+.sb-face { position: absolute; inset: 0; background: #fbf8f1; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sb-flip-back { transform: rotateY(180deg); }
+.sb-slice { position: absolute; top: 0; height: 100%; }
+/* multiply does not survive inside a 3D sheet, so on the turning sheet the drawings simply sit on the paper */
+.sb-leaf .sb-print, .sb-leaf .sb-icon { mix-blend-mode: normal; backface-visibility: visible; -webkit-backface-visibility: visible; isolation: isolate; }   /* (tilted prints on the back would otherwise be culled) */
+.sb-face { outline: 1px solid #fbf8f1; }
+.sb-slice .sb-page { width: 100%; }
+/* the paper darkens as it tilts away from the light */
+.sb-shade { position: absolute; inset: 0; pointer-events: none; background: #3c2814; opacity: 0; }
+/* a hint of the corner lifting when you point at it */
+.sb-corner::after { content: ""; position: absolute; bottom: 0; width: 0; height: 0; transition: width 0.2s ease, height 0.2s ease; pointer-events: none; }
+.sb-corner-r::after { right: 0; background: linear-gradient(135deg, #e9e2d3 45%, rgba(60, 40, 20, 0.28) 50%, transparent 60%); }
+.sb-corner-l::after { left: 0; background: linear-gradient(225deg, #e9e2d3 45%, rgba(60, 40, 20, 0.28) 50%, transparent 60%); }
+.sb-corner:hover:not(:disabled)::after { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: reduce) {  .sb-print { transition: none; } }
 
 /* the hand-drawn icons: printed on the page and holding still. Multiply on the icon itself (not its image, which sits in its own

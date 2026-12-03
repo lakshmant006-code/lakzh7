@@ -30,6 +30,7 @@ const PAGES = [
   ...PRINTS.map((p, i) => ({ type: "print", p, tilt: TILTS[i] })),
   ...Array.from({ length: ICONS.length / 4 }, (_, k) => ({ type: "icons", items: ICONS.slice(k * 4, k * 4 + 4) })),
 ];
+const STRIPS = 4;   // how many bendable strips the turning sheet is cut into
 const SPREADS = Math.ceil(PAGES.length / 2);   // the last right-hand page is left blank when the count is odd
 
 const Sketchbook = () => {
@@ -39,35 +40,38 @@ const Sketchbook = () => {
     if (turning || spread + d < 0 || spread + d > SPREADS - 1) return;
     setTurning(d);
   };
-  const leafRef = useRef(null);
-  const frontRef = useRef(null);
-  const backRef = useRef(null);
 
-  // The page turn runs on the compositor (Web Animations, many fine keyframes on one smooth ease-in-out curve), so it stays fluid even
-  // while the page is busy. The leaf is a sheet hinged on the gutter: its width follows cos of the angle it has swung through, so it is
-  // seen edge-on half way, and the front shows for the first half and the back for the second.
+  // The page turn: a real sheet swinging over the gutter in 3D. The sheet is cut into a few vertical strips hinged to one another, so
+  // as it lifts the free edge trails behind and the paper bends (a curl), then flattens as it lands. It runs on the compositor
+  // (Web Animations), so it stays fluid.
+  const stripRefs = useRef([]);
+  const shadeRefs = useRef([]);
   useEffect(() => {
     if (!turning) return undefined;
     const dir = turning;
     const done = () => { setSpread((s) => s + dir); setTurning(0); };
-    const leaf = leafRef.current, front = frontRef.current, back = backRef.current;
-    if (!leaf || !leaf.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { done(); return undefined; }
-    const DURATION = 950, STEPS = 60;
+    const strips = stripRefs.current.slice(0, STRIPS).filter(Boolean);
+    if (strips.length < STRIPS || !strips[0].animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { done(); return undefined; }
+    const DURATION = 1150, STEPS = 64, BEND = 15;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const leafFrames = [], dim = [];
-    for (let i = 0; i <= STEPS; i += 1) {
-      const t = i / STEPS, swing = Math.PI * ease(t);
-      leafFrames.push({ offset: t, transform: `scaleX(${Math.cos(swing).toFixed(4)}) skewY(${(Math.sin(swing) * 3.5 * -dir).toFixed(3)}deg)` });
-      dim.push({ offset: t, filter: `brightness(${(1 - Math.sin(swing) * 0.08).toFixed(3)})` });
-    }
     const opts = { duration: DURATION, easing: "linear", fill: "forwards" };
-    const anims = [
-      leaf.animate(leafFrames, opts),
-      front?.animate([{ visibility: "visible", offset: 0 }, { visibility: "visible", offset: 0.4999 }, { visibility: "hidden", offset: 0.5 }, { visibility: "hidden", offset: 1 }], opts),
-      back?.animate([{ visibility: "hidden", offset: 0 }, { visibility: "hidden", offset: 0.4999 }, { visibility: "visible", offset: 0.5 }, { visibility: "visible", offset: 1 }], opts),
-      front?.animate(dim, opts),
-      back?.animate(dim, opts),
-    ].filter(Boolean);
+    const anims = strips.map((el, k) => {
+      const frames = [];
+      for (let i = 0; i <= STEPS; i += 1) {
+        const t = i / STEPS, swing = Math.PI * ease(t), lift = Math.sin(swing);
+        const angle = k === 0 ? -dir * (swing * 180) / Math.PI : dir * lift * BEND;   // strip 0 swings; the others trail it
+        frames.push({ offset: t, transform: `rotateY(${angle.toFixed(3)}deg)` });
+      }
+      return el.animate(frames, opts);
+    });
+    shadeRefs.current.filter(Boolean).forEach((el) => {
+      const frames = [];
+      for (let i = 0; i <= STEPS; i += 1) {
+        const t = i / STEPS, swing = Math.PI * ease(t);
+        frames.push({ offset: t, opacity: (Math.sin(swing) * 0.2).toFixed(3) });
+      }
+      anims.push(el.animate(frames, opts));
+    });
     anims[0].onfinish = done;
     return () => anims.forEach((a) => { a.onfinish = null; a.cancel(); });
   }, [turning]);
@@ -107,6 +111,27 @@ const Sketchbook = () => {
     );
   };
 
+  // One sheet = strips nested hinge to hinge. Each strip shows its own slice of the page printed on the front and, mirrored round
+  // the back, the page that lies under it once it has turned.
+  const leaf = (dir) => {
+    const frontPage = dir === 1 ? page(spread * 2 + 1, "right") : page(spread * 2, "left");
+    const backPage = dir === 1 ? page((spread + 1) * 2, "left") : page((spread - 1) * 2 + 1, "right");
+    const strip = (k) => {
+      const fwd = dir === 1;
+      const frontIdx = fwd ? k : STRIPS - 1 - k;
+      const backIdx = fwd ? STRIPS - 1 - k : k;
+      const slice = (pg, idx) => <div className="sb-slice" style={{ width: `${STRIPS * 100}%`, left: `${-idx * 100}%` }}>{pg}</div>;
+      return (
+        <div key={k} ref={(el) => { stripRefs.current[k] = el; }} className={`sb-strip ${fwd ? "is-fwd" : "is-back"}${k ? " is-child" : ""}`} style={{ width: k ? "100%" : `${100 / STRIPS}%` }}>
+          <div className="sb-face sb-front">{slice(frontPage, frontIdx)}<i className="sb-shade" ref={(el) => { shadeRefs.current[k * 2] = el; }} /></div>
+          <div className="sb-face sb-flip-back">{slice(backPage, backIdx)}<i className="sb-shade" ref={(el) => { shadeRefs.current[k * 2 + 1] = el; }} /></div>
+          {k < STRIPS - 1 && strip(k + 1)}
+        </div>
+      );
+    };
+    return <div className={`sb-leaf ${dir === 1 ? "is-fwd" : "is-back"}`}>{strip(0)}</div>;
+  };
+
   // While a page turns, the pages under it already show the next spread's far side; the turning leaf carries the near side on its
   // front and the other side on its back, so it reads as one sheet of paper swinging over the gutter.
   const left = turning === -1 ? (spread - 1) * 2 : spread * 2;
@@ -117,12 +142,7 @@ const Sketchbook = () => {
         <div className="sb-spread">
           {page(left, "left")}
           {page(right, "right")}
-          {turning !== 0 && (
-            <div ref={leafRef} className={`sb-leaf ${turning === 1 ? "is-fwd" : "is-back"}`}>
-              <div ref={frontRef} className="sb-face sb-front">{turning === 1 ? page(spread * 2 + 1, "right") : page(spread * 2, "left")}</div>
-              <div ref={backRef} className="sb-face sb-flip-back">{turning === 1 ? page((spread + 1) * 2, "left") : page((spread - 1) * 2 + 1, "right")}</div>
-            </div>
-          )}
+          {turning !== 0 && leaf(turning)}
         </div>
         <button type="button" className="sb-corner sb-corner-l" aria-label="Previous page" disabled={spread === 0} onClick={() => go(-1)} />
         <button type="button" className="sb-corner sb-corner-r" aria-label="Next page" disabled={spread === SPREADS - 1} onClick={() => go(1)} />
