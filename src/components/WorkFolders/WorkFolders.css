@@ -67,8 +67,8 @@
 /* the tail sways slowly, pivoting at the top where it meets the panel */
 .wf-tail { transform-origin: 14px 36px; animation: wf-tail-sway 4.5s ease-in-out infinite; }
 /* awake: a quicker, wider wag; asleep: back to the slow sway */
-.wf-panel:not(.is-asleep) .wf-tail { animation: wf-tail-wag .8s ease-in-out infinite; }
-@keyframes wf-tail-wag { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+.wf-panel:not(.is-asleep) .wf-tail { animation: wf-tail-wag .6s ease-in-out infinite; }
+@keyframes wf-tail-wag { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
 @keyframes wf-tail-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .wf-tail, .wf-panel:not(.is-asleep) .wf-tail { animation: none; } .wf-zzz i { animation: none; opacity: .8; } .wf-cat img { transition: none; } }
 
@@ -97,3 +97,20 @@
 .wf-year:hover .wf-year-label, .wf-year:focus-visible .wf-year-label { animation: wf-wiggle .45s ease-in-out; }
 @keyframes wf-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } 85% { transform: rotate(-1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .wf-year:hover .wf-year-label { animation: none; } }
+
+/* the eyeballs: two dots on the awake cat's eyes (the drawing has none of its own); they dart around while he is awake */
+.wf-eye { position: absolute; width: 2.35px; height: 2.35px; border-radius: 50%; background: #000; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+.wf-eye-l { left: 27.82px; top: 22.08px; }
+.wf-eye-r { left: 45.27px; top: 20.73px; }
+.wf-cat:not(.is-asleep) .wf-eye { opacity: 1; animation: wf-look 3s ease-in-out both; }
+@keyframes wf-look {
+  0%   { transform: translate(0, 0); }
+  12%  { transform: translate(-2.4px, 0.4px); }
+  26%  { transform: translate(2.4px, -0.6px); }
+  40%  { transform: translate(0, -1px); }
+  54%  { transform: translate(-2.4px, 0.8px); }
+  70%  { transform: translate(2.2px, 0.6px); }
+  85%  { transform: translate(-1px, -0.6px); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .wf-cat:not(.is-asleep) .wf-eye { animation: none; } }

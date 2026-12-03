@@ -28,12 +28,12 @@ const YEARS = [
 
 const WorkFolders = () => {
   const [open, setOpen] = useState({});
-  // two seconds after he appears the cat curls up and falls asleep; the zzz drift up and fade
+  // three seconds after he appears the cat curls up and falls asleep; the zzz drift up and fade
   const [asleep, setAsleep] = useState(false);
-  // click him and he wakes up; left alone for two seconds he nods off again
+  // click him and he wakes up; he looks around for three seconds, then nods off again
   useEffect(() => {
     if (asleep) return undefined;
-    const t = setTimeout(() => setAsleep(true), 2000);
+    const t = setTimeout(() => setAsleep(true), 3000);
     return () => clearTimeout(t);
   }, [asleep]);
   // hovering a project plays its promo in a small card that follows the pointer (mouse only)
@@ -64,7 +64,8 @@ const WorkFolders = () => {
       <div className="wf-inner">
       <div className={`wf-panel${asleep ? " is-asleep" : ""}`}>
       <button type="button" className={`wf-cat${asleep ? " is-asleep" : ""}`} aria-label={asleep ? "The cat is asleep, click to wake it" : "The cat is awake"} onClick={() => setAsleep(false)}>
-        <img className="wf-cat-awake" src="/about/work-cat.svg" alt="" draggable="false" />
+        <img className="wf-cat-awake" src="/about/work-cat-noeyes.svg" alt="" draggable="false" />
+        <i className="wf-eye wf-eye-l" aria-hidden="true" /><i className="wf-eye wf-eye-r" aria-hidden="true" />
         <img className="wf-cat-sleep" src="/about/work-cat-sleep.svg" alt="" draggable="false" />
         {asleep && <span className="wf-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i><i>z</i></span>}
       </button>
