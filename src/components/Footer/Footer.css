@@ -4,8 +4,8 @@
 .footer {
   position: relative;
   z-index: 30;
-  background: #262626;
-  color: #f2f2f0;
+  background: #fbfbf9;
+  color: #1b1b1b;
   overflow: hidden;
 }
 
@@ -74,7 +74,7 @@
   line-height: 1.1;
   letter-spacing: -0.01em;
   margin: 0;
-  color: #f2f2f0;
+  color: #1b1b1b;
 }
 .footer-title-em {
   font-style: italic;
@@ -91,7 +91,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: #f2f2f0;
+  color: #1b1b1b;
   transition: transform 0.2s ease;
 }
 .footer-icon-img {
@@ -106,12 +106,12 @@
   transform: translateY(-2px) rotate(-4deg);
 }
 .footer-icon-link:focus-visible {
-  background: #f2f2f0;
-  color: #1b1b1b;
+  background: #1b1b1b;
+  color: #ffffff;
   transform: translateY(-2px);
 }
 .footer-icon-link:focus-visible {
-  outline: 2px solid #f2f2f0;
+  outline: 2px solid #1b1b1b;
   outline-offset: 3px;
 }
 
@@ -120,7 +120,7 @@
   font-family: "Satoshi", sans-serif;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: #a8a8a4;
+  color: #8a8a8a;
 }
 
 /* The icon box: white so the blue line icons show on the sky; each icon is 48 x 48 and downloads as an SVG or a PNG */

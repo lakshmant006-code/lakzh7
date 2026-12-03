@@ -7,11 +7,11 @@ import { createPortal } from "react-dom";
 
 const R = 12;            // ball radius (px), same as the drawing
 const MAX_PULL = 130;    // how far it can be pulled back
-const POWER = 9;         // launch speed (px/s) per px of pull
+const POWER = 22;        // launch speed (px/s) per px of pull
 const GRAVITY = 1700;
-const BOUNCE = 0.72;     // energy kept on each bounce
-const FLOOR_DRAG = 0.9;  // sideways speed kept each time it hits the floor
-const MAX_FLIGHT = 9;    // seconds before it is called home whatever happens
+const BOUNCE = 0.9;      // energy kept on each bounce
+const FLOOR_DRAG = 0.985; // sideways speed kept each time it hits the floor
+const MAX_FLIGHT = 22;   // seconds before it is called home whatever happens
 const BACK_STRETCH = 1;   // both strokes stretch all the way to the ball
 const SHAKE_FROM = 0.8;   // past this share of the full pull the strokes tremble, like elastic at its limit
 const SPRING = 420;      // how hard the strokes snap back
