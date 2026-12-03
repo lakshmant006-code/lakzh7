@@ -31,7 +31,8 @@ const GlitchText = ({ text }) => {
       for (let f = 0; f < flips; f += 1) {
         const showIcon = f % 2 === 0;
         const src = GLITCH_ICONS[Math.floor(Math.random() * GLITCH_ICONS.length)];
-        timers.current.push(setTimeout(() => setIcons((m) => { const n = { ...m }; if (showIcon) n[i] = src; else delete n[i]; return n; }), t));
+        const dir = Math.random() < 0.5 ? -1 : 1;   // the letter slides up or down out of the way
+        timers.current.push(setTimeout(() => setIcons((m) => { const n = { ...m }; if (showIcon) n[i] = { src, dir }; else delete n[i]; return n; }), t));
         t += 60 + Math.random() * 60;
       }
       timers.current.push(setTimeout(() => setIcons((m) => { const n = { ...m }; delete n[i]; return n; }), t));   // always ends back on the letter
@@ -51,8 +52,8 @@ const GlitchText = ({ text }) => {
               const i = w.start + k;
               return (
                 <span key={i} className="about-sandbox-glitch-ch" aria-hidden="true">
-                  <span style={{ opacity: icons[i] ? 0 : 1 }}>{c}</span>
-                  {icons[i] && <img src={icons[i]} alt="" draggable="false" />}
+                  <span className="about-sandbox-glitch-letter" style={icons[i] ? { opacity: 0, transform: `translateY(${icons[i].dir * 0.7}em)` } : undefined}>{c}</span>
+                  {icons[i] && <img src={icons[i].src} alt="" draggable="false" />}
                 </span>
               );
             })}
@@ -78,7 +79,6 @@ const About = () => {
             <span className="about-sandbox-hi-name" tabIndex={0}>
               Lakshman
               <img className="about-sandbox-hi-thumb" src="/about/lakshman.jpg" alt="" draggable="false" />
-              <img className="about-sandbox-hi-pop" src="/about/lakshman.jpg" alt="Lakshman" draggable="false" />
             </span>
             {HI_MID}
             <GlitchText text={HI_GLITCH} />
