@@ -1,0 +1,64 @@
+/* The icon box: white so the blue line icons show on the sky; each icon is 48 x 48 and downloads as an SVG or a PNG */
+.footer-iconpack {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(27, 27, 27, 0.12);
+  border-radius: 14px;
+  padding: 10px 14px 8px;
+  color: #1b1b1b;
+}
+.footer-iconpack-title {
+  margin: 0 0 6px;
+  font-family: "Lakzh Hand", "Segoe Print", "Bradley Hand", cursive;
+  font-synthesis: none;
+  font-size: 1.1rem;
+  line-height: 1.1;
+}
+.footer-iconpack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.footer-iconpack-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 52px;
+  text-decoration: none;
+  color: inherit;
+}
+.footer-iconpack-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.footer-iconpack-png {
+  font-family: "Satoshi", sans-serif;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: rgba(27, 27, 27, 0.6);
+  transition: color 0.2s ease;
+}
+.footer-iconpack-item:hover .footer-iconpack-png,
+.footer-iconpack-item:focus-visible .footer-iconpack-png {
+  color: #1b1b1b;
+  text-decoration: underline;
+}
+.footer-iconpack-item:hover .footer-iconpack-img { transform: translateY(-2px); }
+.footer-iconpack-img { transition: transform 0.2s ease; }
+
+/* Phones and small tablets: the icon box uses the whole width so the icons wrap into rows instead of one tall column */
+@media (max-width: 768px) {
+  .craft-stickers > .footer-iconpack { max-width: 100%; width: 100%; box-sizing: border-box; }
+  .footer-iconpack-list { justify-content: flex-start; gap: 8px 10px; }
+}
+
+
+.craft-stickers { max-width: 640px; margin: 28px auto 12px; }
+@media (max-width: 768px) { .craft-stickers { max-width: 100%; } }
