@@ -67,7 +67,7 @@ const Sketchbook = () => {
     const { p, tilt } = pg;
     return (
       <div className={`sb-page sb-${side}`}>
-        <span className="sb-print" style={{ "--tilt": `${tilt}deg`, aspectRatio: `${p.w} / ${p.h}` }}>
+        <span className="sb-print" style={{ "--tilt": `${tilt}deg` }}>
           <img src={p.src} alt={p.title} draggable="false" loading="lazy" decoding="async" />
         </span>
         <span className="sb-caption">{p.title}</span>

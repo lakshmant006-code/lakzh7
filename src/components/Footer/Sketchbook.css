@@ -12,17 +12,13 @@
 }
 .sb-page {
   position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 12px 18px;
-  box-sizing: border-box;
+  box-sizing: border-box; overflow: hidden;
 }
 
 /* a drawing is a print tucked into the page: it lifts and straightens on hover, and opens up big on click */
-.sb-print {
-  all: unset; position: relative; display: block; max-width: 100%; max-height: 82%; width: auto; height: auto; box-sizing: border-box; cursor: default;
-  background: none; padding: 0; border-radius: 0; box-shadow: none; mix-blend-mode: multiply;
-  transform: rotate(var(--tilt)); pointer-events: none;
-}
-.sb-print img { display: block; max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-.sb-left .sb-right .sb-caption { max-width: 100%; font-size: 10.5px; line-height: 1.1; text-align: center; color: rgba(60, 40, 20, 0.7); }
+.sb-print { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; transform: rotate(var(--tilt)); pointer-events: none; mix-blend-mode: multiply; }
+.sb-print img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.sb-caption { max-width: 100%; font-size: 10.5px; line-height: 1.1; text-align: center; color: rgba(60, 40, 20, 0.7); }
 .sb-num { position: absolute; bottom: 5px; font-size: 10px; color: rgba(60, 40, 20, 0.4); }
 .sb-left .sb-num { left: 9px; }
 .sb-right .sb-num { right: 9px; }
