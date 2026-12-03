@@ -120,7 +120,7 @@ const Sketchbook = () => {
       const fwd = dir === 1;
       const frontIdx = fwd ? k : STRIPS - 1 - k;
       const backIdx = fwd ? STRIPS - 1 - k : k;
-      const slice = (pg, idx) => <div className="sb-slice" style={{ width: `${STRIPS * 100}%`, left: `${-idx * 100}%` }}>{pg}</div>;
+      const slice = (pg, idx) => <div className="sb-slice" style={{ width: `calc(${STRIPS} * (100% - 1.6px))`, left: `calc(0.8px - ${idx} * (100% - 1.6px))` }}>{pg}</div>;
       return (
         <div key={k} ref={(el) => { stripRefs.current[k] = el; }} className={`sb-strip ${fwd ? "is-fwd" : "is-back"}${k ? " is-child" : ""}`} style={{ width: k ? "100%" : `${100 / STRIPS}%` }}>
           <div className="sb-face sb-front">{slice(frontPage, frontIdx)}<i className="sb-shade" ref={(el) => { shadeRefs.current[k * 2] = el; }} /></div>

@@ -47,12 +47,12 @@
 .sb-strip.is-back { right: 0; transform-origin: 100% 50%; }
 .sb-strip.is-child.is-fwd { left: 100%; }
 .sb-strip.is-child.is-back { right: 100%; }
-.sb-face { position: absolute; inset: 0; background: #fbf8f1; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sb-face { position: absolute; inset: 0 -0.8px; background: #fbf8f1; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .sb-flip-back { transform: rotateY(180deg); }
 .sb-slice { position: absolute; top: 0; height: 100%; }
 /* multiply does not survive inside a 3D sheet, so on the turning sheet the drawings simply sit on the paper */
 .sb-leaf .sb-print, .sb-leaf .sb-icon { mix-blend-mode: normal; backface-visibility: visible; -webkit-backface-visibility: visible; isolation: isolate; }   /* (tilted prints on the back would otherwise be culled) */
-.sb-face { outline: 1px solid #fbf8f1; }
+
 .sb-slice .sb-page { width: 100%; }
 /* the paper darkens as it tilts away from the light */
 .sb-shade { position: absolute; inset: 0; pointer-events: none; background: #3c2814; opacity: 0; }
