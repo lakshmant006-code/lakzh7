@@ -63,6 +63,6 @@
 @media (max-width: 768px) {
   .back-to-top-button {
     bottom: 1.5rem;
-    right: 1rem;
+    right: 3.6rem;   /* leaves the corner to the resume tab */
   }
 }
