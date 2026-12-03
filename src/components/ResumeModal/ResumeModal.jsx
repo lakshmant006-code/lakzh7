@@ -76,7 +76,7 @@ export default function ResumeModal() {
               <a href="tel:+14808695699">(480) 869-5699</a>
             </p>
           </header>
-          <section className="rm-row"><h3>SUMMARY</h3><p>Product designer focused on AI-native experiences, systems thinking, and interactive prototyping. Shipped a conversational AI application that recorded 443 interactions in its first week. Interested in context-aware generative interfaces, adaptive creative formats, and transparent, non-disruptive interactions that balance user needs with business goals across multi-sided product ecosystems.</p></section>
+          <section className="rm-row"><h3>SUMMARY</h3><p>I use AI tools like Cursor and Claude to ship. Product designer focused on AI-native experiences, systems thinking, and interactive prototyping. Shipped a conversational AI application that recorded 443 interactions in its first week. Interested in context-aware generative interfaces, adaptive creative formats, and transparent, non-disruptive interactions that balance user needs with business goals across multi-sided product ecosystems.</p></section>
           <section className="rm-row"><h3>EDUCATION</h3><div>
             <p className="rm-line"><b>Arizona State University</b> <i>User Experience</i><em>MAY 2026</em></p>
           </div></section>
