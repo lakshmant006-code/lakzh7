@@ -70,54 +70,21 @@ const WorkFolders = () => {
         {asleep && <span className="wf-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i><i>z</i></span>}
       </button>
       <img className="wf-tail" src="/about/work-tail.svg" alt="" aria-hidden="true" draggable="false" />
-      <div className="wf-folders">
-      {YEARS.map(({ year, items }) => (
-        <div className="wf-group" key={year}>
-          <button
-            type="button"
-            className={`wf-year${open[year] ? " is-open" : ""}`}
-            aria-expanded={!!open[year]}
-            onClick={() => toggle(year)}
-          >
-            <span className="wf-year-label">{year}</span>
-          </button>
-          <div className={`wf-list${open[year] ? " is-open" : ""}`}>
-            <ul>
-              {items.map((it) => {
-                const body = (
-                  <>
-                    <span className="wf-thumb" aria-hidden="true">
-                      {it.video
-                        ? <video src={`${it.video}#t=0.6`} muted loop playsInline preload="metadata" onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.6; }} />
-                        : <img src={it.image} alt="" loading="lazy" />}
-                    </span>
-                    <span className="wf-name">{it.name}</span>
-                    <span className="wf-note">{it.note}</span>
-                  </>
-                );
-                return (
-                  <li key={it.name} style={{ "--i": 0 }}>
-                    {it.to ? (
-                      <Link className="wf-row" to={it.to} onPointerEnter={enter(it)} onPointerMove={move} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(null)}>{body}</Link>
-                    ) : (
-                      <a className="wf-row" href={it.href} target="_blank" rel="noreferrer" onPointerEnter={enter(it)} onPointerMove={move} onPointerLeave={() => setPeek(null)} onFocus={() => setPeek(null)}>{body}</a>
-                    )}
-                    {it.live && (
-                      <a className="wf-live" href={it.live} target="_blank" rel="noreferrer">{it.liveLabel || it.live} <span aria-hidden="true">↗</span></a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      ))}
+      <ul className="wf-grid">
+        {YEARS.flatMap(({ items }) => items).map((it) => {
+          const media = it.video
+            ? <video src={it.video} muted loop playsInline autoPlay preload="metadata" />
+            : <img src={it.image} alt="" loading="lazy" />;
+          return (
+            <li key={it.name}>
+              {it.to
+                ? <Link className="wf-tile" to={it.to} aria-label={`${it.name}: ${it.note}`}>{media}</Link>
+                : <a className="wf-tile" href={it.href} target="_blank" rel="noreferrer" aria-label={`${it.name}: ${it.note} (opens in a new tab)`}>{media}</a>}
+            </li>
+          );
+        })}
+      </ul>
       </div>
-      </div>
-      </div>
-      <div className={`wf-peek${peek ? " is-on" : ""}`} ref={peekRef} aria-hidden="true">
-        {peek?.video && <video key={peek.video} ref={videoRef} src={peek.video} muted loop playsInline preload="auto" />}
-        {peek?.image && !peek.video && <img src={peek.image} alt="" />}
       </div>
     </section>
   );
