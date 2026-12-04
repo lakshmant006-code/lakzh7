@@ -27,7 +27,7 @@ const YEARS = [
 ];
 
 const WorkFolders = () => {
-  const [open, setOpen] = useState({});
+  const [open, setOpen] = useState(() => Object.fromEntries(YEARS.map((y) => [y.year, true])));   // every year starts open so the projects are right there
   // three seconds after he appears the cat curls up and falls asleep; the zzz drift up and fade
   const [asleep, setAsleep] = useState(false);
   // click him and he wakes up; he looks around for three seconds, then nods off again
@@ -86,6 +86,11 @@ const WorkFolders = () => {
               {items.map((it) => {
                 const body = (
                   <>
+                    <span className="wf-thumb" aria-hidden="true">
+                      {it.video
+                        ? <video src={`${it.video}#t=0.6`} muted loop playsInline preload="metadata" onMouseEnter={(e) => e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.6; }} />
+                        : <img src={it.image} alt="" loading="lazy" />}
+                    </span>
                     <span className="wf-name">{it.name}</span>
                     <span className="wf-note">{it.note}</span>
                   </>

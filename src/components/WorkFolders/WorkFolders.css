@@ -53,14 +53,17 @@
 .wf-list.is-open { grid-template-rows: 1fr; opacity: 1; }
 .wf-list > ul { overflow: hidden; list-style: none; margin: 0; padding: 0 0 0 1.5rem; }
 .wf-row {
-  display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; align-items: baseline; padding: .65rem 0;
+  display: grid; grid-template-columns: 7rem 8.5rem 1fr; gap: 1rem; align-items: center; padding: .55rem 0;
   text-decoration: none; color: inherit;
 }
 .wf-name { font-family: "Satoshi", system-ui, sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: #1e1e1e; }
 .wf-note { font-family: "Satoshi", system-ui, sans-serif; font-size: .875rem; line-height: 1.45; color: #6b6b6b; }
 .wf-row:hover .wf-name { text-decoration: underline; }
 
-@media (max-width: 520px) { .wf-row { grid-template-columns: 1fr; gap: .1rem; } }
+/* a small picture of each project so you can tell at a glance whether it is worth opening; it plays when you point at it */
+.wf-thumb { display: block; width: 7rem; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #ecebe6; box-shadow: 0 0 0 1px rgba(27, 27, 27, 0.08); }
+.wf-thumb video, .wf-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 520px) { .wf-row { grid-template-columns: 5.5rem 1fr; gap: .15rem .8rem; } .wf-thumb { width: 5.5rem; grid-row: span 2; } }
 
 @media (max-width: 760px) { .wf-tail { display: none; } }
 
@@ -116,6 +119,6 @@
 @media (prefers-reduced-motion: reduce) { .wf-cat:not(.is-asleep) .wf-eye { animation: none; } }
 
 /* "visit the live site" link under a project, lined up with the description */
-.wf-live { display: inline-block; margin: -.35rem 0 .5rem calc(8.5rem + 1rem); font-family: "Satoshi", system-ui, sans-serif; font-size: .8125rem; color: #1e1e1e; text-decoration: underline; text-underline-offset: 3px; }
+.wf-live { display: inline-block; margin: -.2rem 0 .5rem calc(7rem + 8.5rem + 2rem); font-family: "Satoshi", system-ui, sans-serif; font-size: .8125rem; color: #1e1e1e; text-decoration: underline; text-underline-offset: 3px; }
 .wf-live:hover { text-decoration-thickness: 2px; }
-@media (max-width: 520px) { .wf-live { margin-left: 0; } }
+@media (max-width: 520px) { .wf-live { margin-left: calc(5.5rem + .8rem); } }
