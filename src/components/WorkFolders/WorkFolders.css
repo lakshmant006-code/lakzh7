@@ -130,3 +130,8 @@
 .wf-tile:focus-visible { outline: 2px solid #1e1e1e; outline-offset: 3px; }
 .wf-tile video, .wf-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 520px) { .wf-grid { grid-template-columns: 1fr; } }
+
+/* the black cat: a sprite that walks in over the window (fixed), then sits on the card's top edge (absolute) */
+.wf-fly { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; background-repeat: no-repeat; will-change: transform; }
+.wf-perched { position: absolute; right: 5%; z-index: 3; pointer-events: none; background-repeat: no-repeat; }
+.wf-panel.has-black-cat .wf-cat, .wf-panel.has-black-cat .wf-tail { display: none; }
