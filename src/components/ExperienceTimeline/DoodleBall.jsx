@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
    both strokes stretch toward your pointer. Let go and the strokes snap back while the ball shoots out the other way, bounces
    round the window under gravity, then rolls home. The strokes and the ball are separate drawings so the ball can leave. */
 
-const R = 20;            // half the size of the sleeping cat that is thrown (px)
+const R = 19.5;          // half the width of the cat that is thrown (px)
 const MAX_PULL = 130;    // how far it can be pulled back
 const POWER = 22;        // launch speed (px/s) per px of pull
 const GRAVITY = 1700;
@@ -18,14 +18,14 @@ const SPRING = 420;      // how hard the strokes snap back
 const DAMP = 11;
 
 // Points in the doodle's own 107 x 66 box: the ball centre, and where each stroke is anchored (its far end)
-const TIP = { x: 37, y: 31 };
-const ANCHORS = { arm: { x: 77, y: 10 }, front: { x: 100, y: 17 } };
+const TIP = { arm: { x: 6, y: 39 }, front: { x: 3, y: 43 } };   // where each stroke meets the cat
+const ANCHORS = { arm: { x: 104, y: 5 }, front: { x: 127, y: 10 } };
 
 /* Stretch a stroke so its tip (the ball end) follows the ball while its anchored end stays put */
-const stretch = (el, anchor, dx, dy, jx = 0, jy = 0) => {
+const stretch = (el, anchor, tip, dx, dy, jx = 0, jy = 0) => {
   if (!el) return;
   if (!dx && !dy) { el.style.transform = ""; return; }
-  const v0x = TIP.x - anchor.x, v0y = TIP.y - anchor.y;
+  const v0x = tip.x - anchor.x, v0y = tip.y - anchor.y;
   const v1x = v0x + dx, v1y = v0y + dy;
   const s = Math.max(0.25, Math.hypot(v1x, v1y) / Math.hypot(v0x, v0y));
   const a0 = Math.atan2(v0y, v0x);
@@ -57,9 +57,9 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       const over = Math.max(0, Math.hypot(st.tx, st.ty) / MAX_PULL - SHAKE_FROM) / (1 - SHAKE_FROM);
       jx = (Math.random() - 0.5) * 2.4 * over; jy = (Math.random() - 0.5) * 2.4 * over;
     }
-    stretch(armRef.current, ANCHORS.arm, st.tx * BACK_STRETCH, st.ty * BACK_STRETCH, jx, jy);
-    stretch(frontRef.current, ANCHORS.front, st.tx, st.ty, jx, jy);
-    stretch(frontFlyRef.current, ANCHORS.front, st.tx, st.ty, jx, jy);
+    stretch(armRef.current, ANCHORS.arm, TIP.arm, st.tx * BACK_STRETCH, st.ty * BACK_STRETCH, jx, jy);
+    stretch(frontRef.current, ANCHORS.front, TIP.front, st.tx, st.ty, jx, jy);
+    stretch(frontFlyRef.current, ANCHORS.front, TIP.front, st.tx, st.ty, jx, jy);
     // the copy of the front stroke that rides above the flying ball stays glued to the doodle's box
     const w = frontWrapRef.current, b = boxRef.current;
     if (w && b) { const r = b.getBoundingClientRect(); w.style.left = `${r.left}px`; w.style.top = `${r.top}px`; }
@@ -75,7 +75,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     // when it hits a wall it squashes flat against it for a moment (along the wall's normal), then pops back
     const sq = st.sq > 0.01 ? `rotate(${st.sqAng}rad) scale(${1 - 0.38 * st.sq}, ${1 + 0.26 * st.sq}) rotate(${-st.sqAng}rad) ` : "";
     const spin = st.rot ? ` rotate(${-ang}rad) rotate(${st.rot}rad)` : "";   // the cat tumbles as it flies (the stretch stays aligned to its path)
-    el.style.transform = `translate(${st.x - R}px, ${st.y - 20.5}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
+    el.style.transform = `translate(${st.x - R}px, ${st.y - 26.5}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
   };
 
   const step = (now) => {
@@ -177,7 +177,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       <span ref={slotRef} className="doodle-slot">
         <img
           className="doodle-ball"
-          src="/about/work-cat.svg"
+          src="/about/where-cat-figma.svg"
           alt=""
           draggable="false"
           onPointerDown={onDown}
@@ -186,7 +186,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       </span>
       <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
       {active && createPortal(
-        <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/work-cat.svg" alt="" draggable="false" />,
+        <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/where-cat-figma.svg" alt="" draggable="false" />,
         document.body,
       )}
       {active && createPortal(

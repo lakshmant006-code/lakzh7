@@ -61,20 +61,20 @@
 .experience-timeline-doodle { display: none; }
 @media (min-width: 768px) {
   .experience-timeline-doodle {
-    display: block; position: absolute; left: 5.4rem; top: -3.1rem; width: 107px; height: auto;
+    display: block; position: absolute; left: 5.4rem; top: -3.75rem; width: 128px; height: auto;
     pointer-events: none; user-select: none; z-index: 2;
   }
 }
 
 /* the doodle's three layers share one 107 x 66 box; the ball sits in its own slot so it can be pulled out */
-.experience-timeline-doodle { height: 66px; }
-.doodle-layer { position: absolute; left: 0; top: 0; width: 107px; height: 66px; pointer-events: none; user-select: none; }
-.doodle-slot { position: absolute; left: 17px; top: 10.5px; width: 40px; height: 41px; z-index: 1; }
+.experience-timeline-doodle { height: 62px; }
+.doodle-layer { position: absolute; left: 0; top: 0; width: 128px; height: 62px; pointer-events: none; user-select: none; }
+.doodle-slot { position: absolute; left: 0; top: 6px; width: 39px; height: 53px; z-index: 1; }
 .doodle-arm { z-index: 0; }     /* Figma order: Vector 119 sits under the ball ... */
 .doodle-front { z-index: 2; }   /* ... and Vector 118 over it */
-.doodle-front-fly { position: fixed; z-index: 71; width: 107px; height: 66px; pointer-events: none; }
+.doodle-front-fly { position: fixed; z-index: 71; width: 128px; height: 62px; pointer-events: none; }
 .doodle-front-fly .doodle-front { visibility: visible; }
-.doodle-ball { display: block; width: 40px; height: 41px; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
+.doodle-ball { display: block; width: 39px; height: 53px; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
 .doodle-ball:active { cursor: grabbing; }
 .experience-timeline-doodle { pointer-events: none; }
 .doodle-slot .doodle-ball { pointer-events: auto; }
