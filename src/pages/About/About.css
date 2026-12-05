@@ -596,3 +596,8 @@ main.about-sandbox, main.about-sandbox * { font-family: "Lakzh Hand", "Segoe Pri
 main.about-sandbox em { font-style: normal; }
 
 main.about-sandbox .about-sandbox-me-text { font-size: 1.3rem; line-height: 1.6; }
+
+/* the About me section is set in Satoshi (the rest of the page stays in the handwriting) */
+main.about-sandbox .about-sandbox-me-section, main.about-sandbox .about-sandbox-me-section * { font-family: "Satoshi", system-ui, -apple-system, sans-serif !important; }
+main.about-sandbox .about-sandbox-me-section .about-sandbox-me-title { font-weight: 500; letter-spacing: -0.02em; }
+main.about-sandbox .about-sandbox-me-section .about-sandbox-me-text { font-size: 1.125rem; line-height: 1.7; font-weight: 400; color: #2b2b2e; }
