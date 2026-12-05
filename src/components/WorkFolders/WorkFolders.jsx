@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import CatPerch from "./CatPerch";
 import "./WorkFolders.css";
 
 // Works grouped by year. `to` is an internal case study, `href` an external link.
@@ -29,14 +28,14 @@ const YEARS = [
 
 const WorkFolders = () => {
   const panelRef = useRef(null);
-  const blackCat = true;   // the black 3D cat takes the old cat's spot on the card
+  const blackCat = false;  // the original sitting cat is back on the card
   const [open, setOpen] = useState(() => Object.fromEntries(YEARS.map((y) => [y.year, true])));   // every year starts open so the projects are right there
-  // three seconds after he appears the cat curls up and falls asleep; the zzz drift up and fade
+  // two seconds after he appears the cat curls up and falls asleep; the zzz drift up and fade
   const [asleep, setAsleep] = useState(false);
-  // click him and he wakes up; he looks around for three seconds, then nods off again
+  // click him and he wakes up; he looks around for two seconds, then nods off again
   useEffect(() => {
     if (asleep) return undefined;
-    const t = setTimeout(() => setAsleep(true), 3000);
+    const t = setTimeout(() => setAsleep(true), 2000);
     return () => clearTimeout(t);
   }, [asleep]);
   // hovering a project plays its promo in a small card that follows the pointer (mouse only)
@@ -66,7 +65,6 @@ const WorkFolders = () => {
       <div className="wf-title-col"><h2 id="wf-heading" className="wf-title"><em>Work</em></h2></div>
       <div className="wf-inner">
       <div ref={panelRef} className={`wf-panel${asleep ? " is-asleep" : ""}${blackCat ? " has-black-cat" : ""}`}>
-      <CatPerch panelRef={panelRef} />
       <button type="button" className={`wf-cat${asleep ? " is-asleep" : ""}`} aria-label={asleep ? "The cat is asleep, click to wake it" : "The cat is awake"} onClick={() => setAsleep(false)}>
         <img className="wf-cat-awake" src="/about/work-cat-noeyes.svg" alt="" draggable="false" />
         <i className="wf-eye wf-eye-l" aria-hidden="true" /><i className="wf-eye wf-eye-r" aria-hidden="true" />
