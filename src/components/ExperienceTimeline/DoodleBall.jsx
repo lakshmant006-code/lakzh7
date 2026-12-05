@@ -177,7 +177,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       <span ref={slotRef} className="doodle-slot">
         <img
           className="doodle-ball"
-          src="/about/work-cat-sleep.svg"
+          src="/about/work-cat.svg"
           alt=""
           draggable="false"
           onPointerDown={onDown}
@@ -186,7 +186,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       </span>
       <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
       {active && createPortal(
-        <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/work-cat-sleep.svg" alt="" draggable="false" />,
+        <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/work-cat.svg" alt="" draggable="false" />,
         document.body,
       )}
       {active && createPortal(
