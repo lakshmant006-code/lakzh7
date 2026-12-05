@@ -122,6 +122,7 @@ const About = () => {
           <h2 id="about-me-heading" className="about-sandbox-how-title about-sandbox-me-title">
             <em>About</em> me
           </h2>
+          <img className="about-me-cat" src="/about/about-cat.svg" alt="" draggable="false" />
           <p className="about-sandbox-me-text">
             I use AI tools like Cursor and Claude to ship.
           </p>

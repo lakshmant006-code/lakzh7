@@ -539,6 +539,10 @@
 /* About me: the same narrow column and heading as the sections above */
 .about-sandbox-me-section { padding: 0 1.5rem 4rem; }
 .about-sandbox-me-title { margin-bottom: 1.5rem; }
+.about-sandbox-me-section .about-sandbox-how-text { position: relative; }
+/* the black cat (Figma Group 24) peeks over the end of the "About me" title, looking down at the text */
+.about-me-cat { position: absolute; right: -10px; top: -18px; width: 134px; height: auto; pointer-events: none; user-select: none; }
+@media (max-width: 520px) { .about-me-cat { width: 92px; right: 0; top: -8px; } }
 .about-sandbox-me-text {
   margin: 0 0 1rem; font-family: "Satoshi", system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.65; color: #374151; font-weight: 400;
 }
