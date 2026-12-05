@@ -1,1 +1,1 @@
-{"w": 349, "h": 247, "ground_px": 239, "walk": {"frames": 20, "cols": 10, "rows": 2}, "jump": {"frames": 28, "cols": 10, "rows": 3}, "chill": {"frames": 40, "cols": 10, "rows": 4}}
+{"w": 352, "h": 247, "ground_px": 239, "walk": {"frames": 20, "cols": 10, "rows": 2}, "jump": {"frames": 28, "cols": 10, "rows": 3}, "chill": {"frames": 40, "cols": 10, "rows": 4}}

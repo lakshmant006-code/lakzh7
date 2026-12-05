@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /* The black cat. When the Work card scrolls into view it walks in from the bottom left of the window, jumps up onto the top edge of
    the card and settles down to chill there. The cat is three sprite sheets rendered from the Blender rig (walk, jump, chill). */
 
-const SHEET = { w: 349, h: 247, ground: 239, cols: 10 };
+const SHEET = { w: 352, h: 247, ground: 239, cols: 10 };
 const CLIPS = { walk: { n: 20, src: "/cat/cat-walk.webp" }, jump: { n: 28, src: "/cat/cat-jump.webp" }, chill: { n: 40, src: "/cat/cat-chill.webp" } };
 const SCALE = 0.43;
 const W = SHEET.w * SCALE, H = SHEET.h * SCALE, FEET = SHEET.ground * SCALE;   // sprite size on screen, and how far down from its top the paws touch
