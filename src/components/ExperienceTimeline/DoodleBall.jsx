@@ -43,7 +43,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   const frontWrapRef = useRef(null);
   const boxRef = useRef(null);
   const [active, setActive] = useState(false);
-  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0, sq: 0, sqAng: 0 });
+  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0, sq: 0, sqAng: 0, rot: 0, w: 0 });
 
   const home = () => {
     const r = slotRef.current.getBoundingClientRect();
@@ -74,7 +74,8 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     else if (st.mode === "fly") { ang = Math.atan2(st.vy, st.vx); k = Math.min(0.45, Math.hypot(st.vx, st.vy) / 4000); }
     // when it hits a wall it squashes flat against it for a moment (along the wall's normal), then pops back
     const sq = st.sq > 0.01 ? `rotate(${st.sqAng}rad) scale(${1 - 0.38 * st.sq}, ${1 + 0.26 * st.sq}) rotate(${-st.sqAng}rad) ` : "";
-    el.style.transform = `translate(${st.x - R}px, ${st.y - R}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})`;
+    const spin = st.rot ? ` rotate(${-ang}rad) rotate(${st.rot}rad)` : "";   // the cat tumbles as it flies (the stretch stays aligned to its path)
+    el.style.transform = `translate(${st.x - R}px, ${st.y - R}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
   };
 
   const step = (now) => {
@@ -83,6 +84,8 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     st.last = now;
     if (st.mode === "fly") {
       st.t += dt;
+      st.rot += st.w * dt;
+      st.w *= Math.exp(-0.1 * dt);
       st.vy += GRAVITY * dt;
       st.x += st.vx * dt;
       st.y += st.vy * dt;
@@ -90,15 +93,17 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       const H = window.innerHeight;
       let onFloor = false;
       const squash = (ang, speed) => { const a = Math.min(1, speed / 900); if (a > st.sq) { st.sq = a; st.sqAng = ang; } };
-      if (st.x < R) { squash(0, Math.abs(st.vx)); st.x = R; st.vx = -st.vx * BOUNCE; }
-      if (st.x > W - R) { squash(0, Math.abs(st.vx)); st.x = W - R; st.vx = -st.vx * BOUNCE; }
+      if (st.x < R) { squash(0, Math.abs(st.vx)); st.x = R; st.vx = -st.vx * BOUNCE; st.w = -st.w * 0.85; }
+      if (st.x > W - R) { squash(0, Math.abs(st.vx)); st.x = W - R; st.vx = -st.vx * BOUNCE; st.w = -st.w * 0.85; }
       if (st.y < R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = R; st.vy = -st.vy * BOUNCE; }
-      if (st.y > H - R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = H - R; st.vy = -st.vy * BOUNCE; st.vx *= FLOOR_DRAG; onFloor = true; }
+      if (st.y > H - R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = H - R; st.vy = -st.vy * BOUNCE; st.vx *= FLOOR_DRAG; st.w = st.w * 0.8 + st.vx * 0.004; onFloor = true; }
       st.rest = onFloor && Math.abs(st.vy) < 60 && Math.abs(st.vx) < 40 ? st.rest + dt : 0;
       if (st.rest > 0.9 || st.t > MAX_FLIGHT) st.mode = "return";
     } else if (st.mode === "return") {
       const h = home();
       const k = Math.min(1, dt * 7);
+      const turns = Math.round(st.rot / (Math.PI * 2)) * Math.PI * 2;   // settle upright by the nearest full turn
+      st.rot += (turns - st.rot) * k; st.w = 0;
       st.x += (h.x - st.x) * k;
       st.y += (h.y - st.y) * k;
       if (Math.hypot(h.x - st.x, h.y - st.y) < 1.5) { st.mode = "idle"; setActive(false); }
@@ -122,7 +127,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     const st = s.current;
     cancelAnimationFrame(st.raf);
     const h = home();
-    st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.tx = st.ty = st.tvx = st.tvy = 0; st.mode = "drag";
+    st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.tx = st.ty = st.tvx = st.tvy = 0; st.rot = 0; st.w = 0; st.mode = "drag";
     setActive(true);
 
     const tremble = () => {   // keep the shake going while the pointer is held still at the limit
@@ -150,7 +155,9 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       window.removeEventListener("pointercancel", up);
       const px = st.hx - st.x, py = st.hy - st.y;
       if (Math.hypot(px, py) < 10) st.mode = "return";                    // just a tap: no throw
-      else { st.vx = px * POWER; st.vy = py * POWER; st.t = 0; st.rest = 0; st.mode = "fly"; }
+      else { st.vx = px * POWER; st.vy = py * POWER;
+        const dir = st.vx >= 0 ? 1 : -1; st.w = dir * Math.min(16, Math.max(7, Math.abs(st.vx) / 90));   // spin starts the moment it is let go
+        st.t = 0; st.rest = 0; st.mode = "fly"; }
       st.last = performance.now();
       st.raf = requestAnimationFrame(step);
     };
