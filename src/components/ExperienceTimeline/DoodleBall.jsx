@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
    both strokes stretch toward your pointer. Let go and the strokes snap back while the ball shoots out the other way, bounces
    round the window under gravity, then rolls home. The strokes and the ball are separate drawings so the ball can leave. */
 
-const R = 12;            // ball radius (px), same as the drawing
+const R = 20;            // half the size of the sleeping cat that is thrown (px)
 const MAX_PULL = 130;    // how far it can be pulled back
 const POWER = 22;        // launch speed (px/s) per px of pull
 const GRAVITY = 1700;
@@ -75,7 +75,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     // when it hits a wall it squashes flat against it for a moment (along the wall's normal), then pops back
     const sq = st.sq > 0.01 ? `rotate(${st.sqAng}rad) scale(${1 - 0.38 * st.sq}, ${1 + 0.26 * st.sq}) rotate(${-st.sqAng}rad) ` : "";
     const spin = st.rot ? ` rotate(${-ang}rad) rotate(${st.rot}rad)` : "";   // the cat tumbles as it flies (the stretch stays aligned to its path)
-    el.style.transform = `translate(${st.x - R}px, ${st.y - R}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
+    el.style.transform = `translate(${st.x - R}px, ${st.y - 20.5}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
   };
 
   const step = (now) => {
@@ -177,7 +177,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       <span ref={slotRef} className="doodle-slot">
         <img
           className="doodle-ball"
-          src="/about/where-ball.svg"
+          src="/about/work-cat-sleep.svg"
           alt=""
           draggable="false"
           onPointerDown={onDown}
@@ -186,7 +186,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       </span>
       <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
       {active && createPortal(
-        <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/where-ball.svg" alt="" draggable="false" />,
+        <img ref={flyRef} className="doodle-ball doodle-ball-fly" src="/about/work-cat-sleep.svg" alt="" draggable="false" />,
         document.body,
       )}
       {active && createPortal(
