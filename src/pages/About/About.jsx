@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Footer from "../../components/Footer/Footer";
 import AboutHero from "../../components/AboutHero/AboutHero";
 import ExperienceTimeline from "../../components/ExperienceTimeline/ExperienceTimeline";
-import CoffeeDraw from "../../components/CoffeeDraw/CoffeeDraw";
 import WorkFolders from "../../components/WorkFolders/WorkFolders";
 import useScrollReset from "../../hooks/useScrollReset";
 import useRiseUpOnScroll from "../../hooks/useRiseUpOnScroll";
@@ -134,8 +133,6 @@ const About = () => {
           </p>
         </div>
       </section>
-
-      <CoffeeDraw />
 
       <Footer />
     </main>

@@ -80,3 +80,8 @@
 .experience-timeline-doodle { pointer-events: none; }
 .doodle-slot .doodle-ball { pointer-events: auto; }
 .doodle-ball-fly { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; cursor: grabbing; will-change: transform; }
+
+/* the tail (Vector 147) rides on top of the sitting cat and sways slowly from where it joins the body */
+.doodle-tail { position: absolute; left: 0; top: 0; width: 38.5px; height: 53px; pointer-events: none; user-select: none; transform-origin: 20px 34px; animation: doodle-tail-sway 3.6s ease-in-out infinite; }
+@keyframes doodle-tail-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .doodle-tail { animation: none; } }

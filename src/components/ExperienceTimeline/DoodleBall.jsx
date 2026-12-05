@@ -202,12 +202,14 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       <span ref={slotRef} className="doodle-slot">
         <img
           className="doodle-ball"
-          src="/about/where-cat-figma.svg"
+          src="/about/where-cat-notail.svg"
           alt=""
           draggable="false"
           onPointerDown={onDown}
           style={{ visibility: active ? "hidden" : "visible" }}
         />
+        {/* Vector 147: the tail sways slowly while the cat sits in the slingshot */}
+        <img className="doodle-tail" src="/about/where-cat-tail.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
       </span>
       <img ref={frontRef} className="doodle-layer doodle-front" src="/about/where-doodle-front.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
       <img ref={frontLRef} className="doodle-layer doodle-front doodle-long" src="/about/where-doodle-front-long.svg" alt="" draggable="false" style={{ visibility: active ? "hidden" : "visible" }} />
