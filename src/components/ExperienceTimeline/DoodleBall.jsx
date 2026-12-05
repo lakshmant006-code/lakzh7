@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
    both strokes stretch toward your pointer. Let go and the strokes snap back while the ball shoots out the other way, bounces
    round the window under gravity, then rolls home. The strokes and the ball are separate drawings so the ball can leave. */
 
-const R = 19.25;          // half the width of the cat that is thrown (px)
+const SIT = { hw: 19.25, hh: 26.5 };    // half the size of the sitting cat
+const BALL = { hw: 15.85, hh: 19.3 };   // half the size of the curled-up cat (Group 30) that rolls once it is thrown
 const MAX_PULL = 130;    // how far it can be pulled back
 const POWER = 22;        // launch speed (px/s) per px of pull
 const GRAVITY = 1700;
@@ -49,11 +50,20 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
   const frontWrapRef = useRef(null);
   const boxRef = useRef(null);
   const [active, setActive] = useState(false);
-  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0, sq: 0, sqAng: 0, rot: 0, w: 0 });
+  const s = useRef({ mode: "idle", x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, t: 0, rest: 0, raf: 0, last: 0, tx: 0, ty: 0, tvx: 0, tvy: 0, sq: 0, sqAng: 0, rot: 0, w: 0, hw: SIT.hw, hh: SIT.hh });
 
   const home = () => {
     const r = slotRef.current.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+  // sitting cat while held, the curled-up cat (Group 30) once it is let go and rolling
+  const setForm = (ball) => {
+    const st = s.current, el = flyRef.current;
+    const f = ball ? BALL : SIT;
+    st.hw = f.hw; st.hh = f.hh;
+    if (!el) return;
+    el.src = ball ? "/about/where-cat-ball.svg" : "/about/where-cat-figma.svg";
+    el.style.width = `${f.hw * 2}px`; el.style.height = `${f.hh * 2}px`;
   };
   const paintStrokes = () => {
     const st = s.current;
@@ -89,7 +99,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     // when it hits a wall it squashes flat against it for a moment (along the wall's normal), then pops back
     const sq = st.sq > 0.01 ? `rotate(${st.sqAng}rad) scale(${1 - 0.18 * st.sq}, ${1 + 0.12 * st.sq}) rotate(${-st.sqAng}rad) ` : "";
     const spin = st.rot ? ` rotate(${-ang}rad) rotate(${st.rot}rad)` : "";   // the cat tumbles as it flies (the stretch stays aligned to its path)
-    el.style.transform = `translate(${st.x - R}px, ${st.y - 26.5}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
+    el.style.transform = `translate(${st.x - st.hw}px, ${st.y - st.hh}px) ${sq}rotate(${ang}rad) scale(${1 + k}, ${1 - k * 0.45})${spin}`;
   };
 
   const step = (now) => {
@@ -107,10 +117,10 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       const H = window.innerHeight;
       let onFloor = false;
       const squash = (ang, speed) => { const a = Math.min(1, speed / 900); if (a > st.sq) { st.sq = a; st.sqAng = ang; } };
-      if (st.x < R) { squash(0, Math.abs(st.vx)); st.x = R; st.vx = -st.vx * BOUNCE; st.w = -st.w * 0.85; }
-      if (st.x > W - R) { squash(0, Math.abs(st.vx)); st.x = W - R; st.vx = -st.vx * BOUNCE; st.w = -st.w * 0.85; }
-      if (st.y < R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = R; st.vy = -st.vy * BOUNCE; }
-      if (st.y > H - R) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = H - R; st.vy = -st.vy * BOUNCE; st.vx *= FLOOR_DRAG; st.w = st.w * 0.8 + st.vx * 0.004; onFloor = true; }
+      if (st.x < st.hw) { squash(0, Math.abs(st.vx)); st.x = st.hw; st.vx = -st.vx * BOUNCE; st.w = -st.w * 0.85; }
+      if (st.x > W - st.hw) { squash(0, Math.abs(st.vx)); st.x = W - st.hw; st.vx = -st.vx * BOUNCE; st.w = -st.w * 0.85; }
+      if (st.y < st.hh) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = st.hh; st.vy = -st.vy * BOUNCE; }
+      if (st.y > H - st.hh) { squash(Math.PI / 2, Math.abs(st.vy)); st.y = H - st.hh; st.vy = -st.vy * BOUNCE; st.vx *= FLOOR_DRAG; st.w = st.w * 0.8 + st.vx * 0.004; onFloor = true; }
       st.rest = onFloor && Math.abs(st.vy) < 60 && Math.abs(st.vx) < 40 ? st.rest + dt : 0;
       if (st.rest > 0.9 || st.t > MAX_FLIGHT) st.mode = "return";
     } else if (st.mode === "return") {
@@ -141,7 +151,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
     const st = s.current;
     cancelAnimationFrame(st.raf);
     const h = home();
-    st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.tx = st.ty = st.tvx = st.tvy = 0; st.rot = 0; st.w = 0; st.mode = "drag";
+    st.hx = h.x; st.hy = h.y; st.x = h.x; st.y = h.y; st.tx = st.ty = st.tvx = st.tvy = 0; st.rot = 0; st.w = 0; st.hw = SIT.hw; st.hh = SIT.hh; st.mode = "drag";
     setActive(true);
 
     const tremble = () => {   // keep the shake going while the pointer is held still at the limit
@@ -169,7 +179,7 @@ const DoodleBall = forwardRef(function DoodleBall(_, ref) {
       window.removeEventListener("pointercancel", up);
       const px = st.hx - st.x, py = st.hy - st.y;
       if (Math.hypot(px, py) < 10) st.mode = "return";                    // just a tap: no throw
-      else { st.vx = px * POWER; st.vy = py * POWER;
+      else { setForm(true); st.vx = px * POWER; st.vy = py * POWER;
         const dir = st.vx >= 0 ? 1 : -1; st.w = dir * Math.min(16, Math.max(7, Math.abs(st.vx) / 90));   // spin starts the moment it is let go
         st.t = 0; st.rest = 0; st.mode = "fly"; }
       st.last = performance.now();
