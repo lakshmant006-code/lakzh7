@@ -30,12 +30,12 @@
   color: #212d5c;
 }
 .summer-type--display {
-  font-family: "Summer Avant Gothic", "Inter", sans-serif;
+  font-family: "Satoshi", system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 .summer-type--ui {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Satoshi", system-ui, sans-serif;
   font-weight: 600;
 }
 .summer-type-name {
