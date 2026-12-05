@@ -539,10 +539,17 @@
 /* About me: the same narrow column and heading as the sections above */
 .about-sandbox-me-section { padding: 0 1.5rem 4rem; }
 .about-sandbox-me-title { margin-bottom: 1.5rem; }
-.about-sandbox-me-section .about-sandbox-how-text { position: relative; }
 /* the black cat (Figma Group 24) peeks over the end of the "About me" title, looking down at the text */
-.about-me-cat { position: absolute; right: -10px; top: -18px; width: 134px; height: auto; pointer-events: none; user-select: none; }
-@media (max-width: 520px) { .about-me-cat { width: 92px; right: 0; top: -8px; } }
+.about-me-sit { position: relative; }
+.about-me-cat { position: absolute; right: -14px; bottom: calc(100% - 2px); width: 134px; height: 110px; pointer-events: none; user-select: none; }
+.about-me-cat img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the tail swings slowly from where it joins the body; the white eyes drop out for a moment now and then (a blink) */
+.about-me-cat-tail { transform-origin: 80% 96%; animation: about-cat-tail 3.4s ease-in-out infinite; }
+.about-me-cat-eyes { animation: about-cat-blink 4.6s steps(1, end) infinite; }
+@keyframes about-cat-tail { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(7deg); } }
+@keyframes about-cat-blink { 0%, 90% { opacity: 1; } 91%, 95% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .about-me-cat-tail, .about-me-cat-eyes { animation: none; } }
+@media (max-width: 520px) { .about-me-cat { width: 92px; height: 75.5px; right: 0; } }
 .about-sandbox-me-text {
   margin: 0 0 1rem; font-family: "Satoshi", system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.65; color: #374151; font-weight: 400;
 }
@@ -583,3 +590,9 @@
 @media (prefers-reduced-motion: reduce) { .about-resume-tab, .about-resume-tab:hover { animation: none; } }
 
 .about-sandbox-hi-ai { display: block; margin-bottom: 0.35em; }
+
+/* About page: everything is set in Lakshman's own handwriting */
+main.about-sandbox, main.about-sandbox * { font-family: "Lakzh Hand", "Segoe Print", "Bradley Hand", cursive !important; font-synthesis: none; }
+main.about-sandbox em { font-style: normal; }
+
+main.about-sandbox .about-sandbox-me-text { font-size: 1.3rem; line-height: 1.6; }

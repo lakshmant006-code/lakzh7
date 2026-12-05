@@ -122,11 +122,16 @@ const About = () => {
           <h2 id="about-me-heading" className="about-sandbox-how-title about-sandbox-me-title">
             <em>About</em> me
           </h2>
-          <img className="about-me-cat" src="/about/about-cat.svg" alt="" draggable="false" />
           <p className="about-sandbox-me-text">
             I use AI tools like Cursor and Claude to ship.
           </p>
-          <p className="about-sandbox-me-text">
+          <p className="about-sandbox-me-text about-me-sit">
+            {/* the black cat sits right on top of this paragraph */}
+            <span className="about-me-cat" aria-hidden="true">
+              <img className="about-me-cat-tail" src="/about/about-cat-tail.svg" alt="" draggable="false" />
+              <img src="/about/about-cat-body.svg" alt="" draggable="false" />
+              <img className="about-me-cat-eyes" src="/about/about-cat-eyes.svg" alt="" draggable="false" />
+            </span>
             I’ve been drawn to design for as long as I can remember. Even as a kid, I’d sketch, study the shapes of everyday things, and wonder how a few lines could give something so much personality. That curiosity eventually led me to architecture, where I learned to think about space, form, and the way people experience the things we make.
           </p>
           <p className="about-sandbox-me-text">

@@ -95,30 +95,132 @@
   font-display: swap;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* The old serif headings (Playfair Display and Crimson Pro) now draw in Satoshi, a little larger so headings keep their presence. */
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-Bold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-MediumItalic.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-BoldItalic.otf") format("opentype");
+  font-weight: 600;
+  font-style: italic;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("./Satoshi-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  size-adjust: 118%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-Bold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-MediumItalic.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-BoldItalic.otf") format("opentype");
+  font-weight: 600;
+  font-style: italic;
+  size-adjust: 116%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("./Satoshi-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  size-adjust: 116%;
+  font-display: swap;
+}
