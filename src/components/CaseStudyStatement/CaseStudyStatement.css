@@ -19,7 +19,7 @@
 }
 
 .case-study-statement__headline {
-  font-family: "Crimson Pro", serif;
+  font-family: "Satoshi", system-ui, sans-serif;
   font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem);
   font-weight: 500;
   line-height: 1.2;

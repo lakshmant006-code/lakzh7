@@ -7,7 +7,7 @@
   --cs-muted: #77777c;
   --cs-faint: #9a9a9a;
   --cs-line: #e8e8e8;
-  --cs-serif: "Crimson Pro", Georgia, serif;
+  --cs-serif: "Satoshi", system-ui, sans-serif;
   --cs-sans: "Satoshi", system-ui, sans-serif;
   background: #ffffff;
   color: var(--cs-ink);
