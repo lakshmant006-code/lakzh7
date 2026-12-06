@@ -91,6 +91,7 @@ const WorkFolders = () => {
               {it.to
                 ? <Link className="wf-tile" to={it.to} aria-label={`${it.name}: ${it.note}`}>{inner}</Link>
                 : <a className="wf-tile" href={it.href} target="_blank" rel="noreferrer" aria-label={`${it.name}: ${it.note} (opens in a new tab)`}>{inner}</a>}
+              <p className="wf-cap"><b>{it.name}</b><span>{it.role || "Product designer"}</span></p>
             </li>
           );
         })}

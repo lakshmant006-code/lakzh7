@@ -143,3 +143,7 @@
 .wf-fly { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; background-repeat: no-repeat; will-change: transform; }
 .wf-perched { position: absolute; right: 5%; z-index: 3; pointer-events: none; background-repeat: no-repeat; }
 .wf-panel.has-black-cat .wf-cat, .wf-panel.has-black-cat .wf-tail { display: none; }
+
+.wf-cap { margin: 8px 2px 14px; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.wf-cap b { font-weight: 500; font-size: 1rem; color: #1e1e1e; }
+.wf-cap span { font-size: .85rem; color: #6b6b6b; }
