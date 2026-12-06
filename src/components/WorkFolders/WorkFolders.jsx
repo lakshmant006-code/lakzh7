@@ -27,7 +27,7 @@ const YEARS = [
 ];
 
 // how much of each project video shows inside its tile: the rest runs off the edge (3/4, half, 1/4 of the frame)
-const CUTS = ["three", "half", "quarter", "half", "three"];
+const CUTS = ["three", "half", "most", "half", "three"];   // "most": the UBC BIM site screenshot, mostly in view
 
 const WorkFolders = () => {
   const panelRef = useRef(null);
