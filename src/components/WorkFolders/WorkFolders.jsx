@@ -26,6 +26,9 @@ const YEARS = [
   },
 ];
 
+// how much of each project video shows inside its tile: the rest runs off the edge (3/4, half, 1/4 of the frame)
+const CUTS = ["three", "half", "quarter", "half", "three"];
+
 const WorkFolders = () => {
   const panelRef = useRef(null);
   const blackCat = false;  // the original sitting cat is back on the card
@@ -73,15 +76,21 @@ const WorkFolders = () => {
       </button>
       <img className="wf-tail" src="/about/work-tail.svg" alt="" aria-hidden="true" draggable="false" />
       <ul className="wf-grid">
-        {YEARS.flatMap(({ items }) => items).map((it) => {
+        {YEARS.flatMap(({ items }) => items).map((it, i) => {
           const media = it.video
             ? <video src={it.video} muted loop playsInline autoPlay preload="metadata" />
             : <img src={it.image} alt="" loading="lazy" />;
+          const inner = (
+            <>
+              <img className="wf-bg" src={`/library/flower-${(i % 8) + 1}.webp`} alt="" aria-hidden="true" loading="lazy" draggable="false" />
+              <span className={`wf-card wf-cut-${CUTS[i % CUTS.length]}`}>{media}</span>
+            </>
+          );
           return (
             <li key={it.name}>
               {it.to
-                ? <Link className="wf-tile" to={it.to} aria-label={`${it.name}: ${it.note}`}>{media}</Link>
-                : <a className="wf-tile" href={it.href} target="_blank" rel="noreferrer" aria-label={`${it.name}: ${it.note} (opens in a new tab)`}>{media}</a>}
+                ? <Link className="wf-tile" to={it.to} aria-label={`${it.name}: ${it.note}`}>{inner}</Link>
+                : <a className="wf-tile" href={it.href} target="_blank" rel="noreferrer" aria-label={`${it.name}: ${it.note} (opens in a new tab)`}>{inner}</a>}
             </li>
           );
         })}

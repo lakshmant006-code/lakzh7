@@ -128,7 +128,14 @@
 .wf-tile { display: block; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #ecebe6; box-shadow: 0 0 0 1px rgba(27, 27, 27, 0.08); transition: transform 0.25s ease; }
 .wf-tile:hover, .wf-tile:focus-visible { transform: translateY(-3px); }
 .wf-tile:focus-visible { outline: 2px solid #1e1e1e; outline-offset: 3px; }
-.wf-tile video, .wf-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wf-tile { position: relative; }
+/* each tile: a different flower photo, heavily blurred, with the project video laid over it and cut off by the tile's edge */
+.wf-bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(22px) saturate(1.1); transform: scale(1.05); }
+.wf-card { position: absolute; width: 74%; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+.wf-card video, .wf-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wf-cut-three { left: 14%; top: 18%; width: 96%; }     /* about 3/4 of the video shows: the right and bottom run off */
+.wf-cut-half { left: 22%; top: 44%; width: 82%; }       /* about half shows: it rises from the bottom edge */
+.wf-cut-quarter { left: 48%; top: 46%; width: 80%; }    /* about a quarter shows: only its top-left corner */
 @media (max-width: 520px) { .wf-grid { grid-template-columns: 1fr; } }
 
 /* the black cat: a sprite that walks in over the window (fixed), then sits on the card's top edge (absolute) */
