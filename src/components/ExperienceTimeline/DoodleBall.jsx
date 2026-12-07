@@ -8,8 +8,8 @@ import { createPortal } from "react-dom";
 const SIT = { hw: 19.25, hh: 26.5 };    // half the size of the sitting cat
 const BALL = { hw: 15.85, hh: 19.3 };   // half the size of the curled-up cat (Group 30) that rolls once it is thrown
 const MAX_PULL = 130;    // how far it can be pulled back
-const POWER = 22;        // launch speed (px/s) per px of pull
-const GRAVITY = 1700;
+const POWER = 13;        // launch speed (px/s) per px of pull
+const GRAVITY = 950;
 const BOUNCE = 0.9;      // energy kept on each bounce
 const FLOOR_DRAG = 0.985; // sideways speed kept each time it hits the floor
 const MAX_FLIGHT = 22;   // seconds before it is called home whatever happens
