@@ -1,25 +1,25 @@
 {
   "site": "https://lakzh7.art",
   "name": "Lakshman Thota",
-  "defaultImage": "/work/keep/keep-thumb-frame.jpg",
+  "defaultImage": "/og/lakshman-thota.jpg",
   "routes": {
     "/": {
-      "title": "Lakshman Thota | UX Designer & Researcher",
-      "description": "Lakshman Thota is a UX designer and researcher who designs and builds AI, mobile and web products. Explore case studies on Keep for Meta AI, Reef, Hiku and Summer.",
-      "heading": "Lakshman Thota, UX designer and researcher",
-      "image": "/work/keep/keep-thumb-frame.jpg"
+      "title": "Lakshman Thota | Product Designer",
+      "description": "Lakshman Thota is a product designer who designs and builds AI, mobile and web products, and loves sketching, motion and the small details that make things feel alive.",
+      "heading": "Lakshman Thota, product designer",
+      "image": "/og/lakshman-thota.jpg"
     },
     "/work": {
-      "title": "Work | Lakshman Thota, UX Designer & Researcher",
+      "title": "Work | Lakshman Thota, Product Designer",
       "description": "Selected UX design and research case studies by Lakshman Thota: Keep, a memory calendar for Meta AI; Reef, AI notetaking; Hiku, a hiking app; and Summer, a productivity dashboard.",
       "heading": "Selected work",
-      "image": "/work/keep/keep-thumb-frame.jpg"
+      "image": "/og/lakshman-thota.jpg"
     },
     "/about": {
-      "title": "About | Lakshman Thota, UX Designer & Researcher",
-      "description": "About Lakshman Thota: a UX designer and researcher studying at Arizona State University, with experience across product design, research and front-end development.",
+      "title": "About | Lakshman Thota, Product Designer",
+      "description": "Lakshman Thota is a product designer who designs and builds AI, mobile and web products, and loves sketching, motion and the small details that make things feel alive.",
       "heading": "About Lakshman Thota",
-      "image": "/work/keep/keep-thumb-frame.jpg"
+      "image": "/og/lakshman-thota.jpg"
     },
     "/keep": {
       "title": "Keep: A Memory Calendar That Answers Back | Lakshman Thota",
@@ -60,19 +60,19 @@
       "title": "Scenes | Lakshman Thota",
       "description": "Interactive scenes by Lakshman Thota: grass in the wind, a velvet mite, a busy street with a cow, and a Bollywood dance under the Taj Mahal.",
       "heading": "Interactive scenes",
-      "image": "/work/keep/keep-thumb-frame.jpg"
+      "image": "/og/lakshman-thota.jpg"
     },
     "/pixel-cat": {
       "title": "Pixel Cat | Lakshman Thota",
       "description": "A small pixel cat that follows you around, built by Lakshman Thota.",
       "heading": "Pixel Cat",
-      "image": "/work/keep/keep-thumb-frame.jpg"
+      "image": "/og/lakshman-thota.jpg"
     },
     "/craft": {
-      "title": "Craft | Lakshman Thota, UX Designer & Researcher",
+      "title": "Craft | Lakshman Thota, Product Designer",
       "description": "Craft: small experiments, interactive toys and creative-coding projects by Lakshman Thota.",
       "heading": "Craft",
-      "image": "/work/keep/keep-thumb-frame.jpg"
+      "image": "/og/lakshman-thota.jpg"
     },
     "/craft/chime": {
       "title": "Chime: Every Noise Complaint Gets a Heartbeat | Lakshman Thota",
