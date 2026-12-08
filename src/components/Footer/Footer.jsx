@@ -113,6 +113,11 @@ const Footer = () => {
 
   return (
     <footer ref={footerRef} id="contact" className="footer">
+      {/* the black cat from Figma (Group 23) lies on the top edge of the footer, its tail hanging down and swaying */}
+      <span className="footer-cat" aria-hidden="true">
+        <img className="footer-cat-tail" src="/footer/book-cat-tail.svg" alt="" draggable="false" />
+        <img src="/footer/book-cat-body.svg" alt="" draggable="false" />
+      </span>
       {/* The drawings drop in from above and pile up on the floor of this box (see FooterDrop); the words sit on top at the left. */}
       <div className="footer-stage">
         <FooterDrop />

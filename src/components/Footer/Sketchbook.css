@@ -1,5 +1,5 @@
 /* ---- sketchbook: a small open book at the top right of the footer ---- */
-.sketchbook { position: absolute; z-index: 3; top: clamp(84px, 7vw, 112px); right: clamp(24px, 6vw, 110px); width: clamp(270px, 26vw, 370px); font-family: "Lakzh Hand", "Segoe Print", cursive; }
+.sketchbook { position: absolute; z-index: 3; top: clamp(28px, 4vw, 56px); right: clamp(24px, 6vw, 110px); width: clamp(270px, 26vw, 370px); font-family: "Lakzh Hand", "Segoe Print", cursive; }
 .sb-book {
   position: relative; aspect-ratio: 1.35; padding: 6px; border-radius: 6px;
   background: linear-gradient(145deg, #9a7a58, #7b5c3e);
@@ -31,20 +31,8 @@
 .sb-nav button:hover:not(:disabled) { background: rgba(0, 0, 0, 0.06); }
 .sb-nav button:disabled { opacity: 0.25; cursor: default; }
 
-/* the cat standing on the top edge of the book */
-/* Figma Group 23: the cat lies along the top edge, its tail hanging down over the front of the book */
-.sb-cat { position: absolute; z-index: 5; right: 12%; bottom: 100%; width: 40%; aspect-ratio: 184 / 146; transform: translateY(27%); pointer-events: none; user-select: none; }
-.sb-cat img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
-.sb-cat-tail { transform-origin: 9% 32%; animation: sb-cat-tail 3.8s ease-in-out infinite; }
-@keyframes sb-cat-tail {
-  0%, 100% { transform: rotate(0deg); }
-  35% { transform: rotate(7deg); }
-  70% { transform: rotate(-4deg); }
-}
-@media (prefers-reduced-motion: reduce) { .sb-cat-tail { animation: none; } }
-
 @media (max-width: 768px) {
-  .sketchbook { position: relative; order: 1; top: auto; right: auto; margin: 76px auto 0; width: min(340px, calc(100% - 48px)); }
+  .sketchbook { position: relative; order: 1; top: auto; right: auto; margin: 8px auto 0; width: min(340px, calc(100% - 48px)); }
 }
 
 
