@@ -11,7 +11,7 @@
     },
     "/work": {
       "title": "Work | Lakshman Thota, Product Designer",
-      "description": "Selected UX design and research case studies by Lakshman Thota: Keep, a memory calendar for Meta AI; Reef, AI notetaking; Hiku, a hiking app; and Summer, a productivity dashboard.",
+      "description": "Selected product design case studies by Lakshman Thota: Keep, a memory calendar concept for Meta AI, and pro-move, a motion capture concept for Procreate.",
       "heading": "Selected work",
       "image": "/og/lakshman-thota-portrait.jpg"
     },
@@ -26,27 +26,6 @@
       "description": "Case study: Keep, a concept for Meta AI that files photos, voice notes and quotes on one calendar, then answers from your own memories. Shipped and live to try.",
       "heading": "Keep: A Memory Calendar That Answers Back",
       "image": "/work/keep/keep-thumb-frame.jpg",
-      "case": true
-    },
-    "/quizai": {
-      "title": "Reef: AI Powered Notetaking Application | Lakshman Thota",
-      "description": "Case study: Reef turns uploaded lecture notes into instant summaries and self-scoring quizzes so studying actually happens. UX research, design and web development.",
-      "heading": "Reef: AI Powered Notetaking Application",
-      "image": "/work/keep/keep-thumb-frame.jpg",
-      "case": true
-    },
-    "/hiku": {
-      "title": "Hiku: A Mobile Application for Hiking Enthusiasts | Lakshman Thota",
-      "description": "Case study: Hiku connects hikers around shared trails and makes buying or renting outdoor gear effortless. UX research and mobile design.",
-      "heading": "Hiku: A Mobile Application for Hiking Enthusiasts",
-      "image": "/work/Hiku/hiku-promo-frame.jpg",
-      "case": true
-    },
-    "/time-management": {
-      "title": "Summer: A Productivity Tracking Web App | Lakshman Thota",
-      "description": "Case study: Summer, a productivity tracking dashboard that makes it easy to see where the workday went. UX research and full stack development.",
-      "heading": "Summer: A Productivity Tracking Web App",
-      "image": "/work/time-management/summer-launch-frame.jpg",
       "case": true
     },
     "/pro-move": {

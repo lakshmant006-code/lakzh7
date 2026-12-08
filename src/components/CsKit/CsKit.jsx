@@ -339,20 +339,6 @@ const SEE_NEXT_PROJECTS = [
     description: "A concept for Meta AI that answers from your own memories.",
   },
   {
-    key: "reef",
-    to: "/quizai",
-    video: "/work/reef/reef-thumb.mp4",
-    title: "Reef: AI Powered Notetaking Application",
-    description: "A canvas that turns lectures and notes into study material.",
-  },
-  {
-    key: "summer",
-    to: "/time-management",
-    video: "/work/time-management/summer-launch.mp4",
-    title: "Summer: A Productivity Tracking Web App",
-    description: "Making where the workday went easy to see.",
-  },
-  {
     key: "promove",
     to: "/pro-move",
     video: "/projects/promove/promove.mp4",

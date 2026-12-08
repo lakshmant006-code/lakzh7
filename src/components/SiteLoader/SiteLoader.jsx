@@ -5,9 +5,6 @@ import "./SiteLoader.css";
    fetched in the background, so they are ready (and the first scroll is smooth) when the page appears. It never waits longer than a few seconds. */
 const CLIPS = [
   "/work/keep/keep-thumb.mp4",
-  "/work/reef/reef-thumb.mp4",
-  "/work/Hiku/hiku-promo.mp4",
-  "/work/time-management/summer-launch.mp4",
   "/projects/promove/promove.mp4",
 ];
 const KEY = "portfolio:loaded";

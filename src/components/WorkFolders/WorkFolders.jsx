@@ -11,23 +11,10 @@ const YEARS = [
       { name: "pro-move", note: "A motion capture concept for Procreate", to: "/pro-move", video: "/projects/promove/promove.mp4" },
     ],
   },
-  {
-    year: "2025",
-    items: [
-      { name: "UBC BIM", note: "A website for a building design and detailing company", href: "https://ubcbim.com/", image: "/work/ubcbim/ubcbim-thumb.jpg" },
-    ],
-  },
-  {
-    year: "2024",
-    items: [
-      { name: "Reef", note: "AI powered notetaking application", to: "/quizai", live: "https://www.quizai.help", liveLabel: "quizai.help", video: "/work/reef/reef-thumb.mp4" },
-      { name: "Summer", note: "A productivity tracking web app", to: "/time-management", video: "/work/time-management/summer-launch.mp4" },
-    ],
-  },
 ];
 
 // how much of each project video shows inside its tile: the rest runs off the edge (3/4, half, 1/4 of the frame)
-const CUTS = ["three", "half", "most", "half", "three"];   // "most": the UBC BIM site screenshot, mostly in view
+const CUTS = ["three", "half"];
 
 const WorkFolders = () => {
   const panelRef = useRef(null);
