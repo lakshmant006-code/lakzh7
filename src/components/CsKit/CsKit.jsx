@@ -345,6 +345,20 @@ const SEE_NEXT_PROJECTS = [
     title: "pro-move by Procreate: A Motion Capture Concept",
     description: "Perform on camera and your drawing moves with you.",
   },
+  {
+    key: "reef",
+    to: "/quizai",
+    video: "/work/reef/reef-thumb.mp4",
+    title: "Reef: AI Powered Notetaking Application",
+    description: "Notes in, summaries and quizzes out.",
+  },
+  {
+    key: "summer",
+    to: "/time-management",
+    video: "/work/time-management/summer-launch.mp4",
+    title: "Summer: A Productivity Tracking Web App",
+    description: "See where the workday went.",
+  },
 ];
 
 /** Shows the other projects from the Work page (same set, same order). Pass the key of the page you are on. */

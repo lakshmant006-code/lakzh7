@@ -11,7 +11,7 @@
     },
     "/work": {
       "title": "Work | Lakshman Thota, Product Designer",
-      "description": "Selected product design case studies by Lakshman Thota: Keep, a memory calendar concept for Meta AI, and pro-move, a motion capture concept for Procreate.",
+      "description": "Product design case studies by Lakshman Thota: Keep for Meta AI, pro-move for Procreate, Reef and Summer.",
       "heading": "Selected work",
       "image": "/og/lakshman-thota-portrait.jpg"
     },
@@ -26,6 +26,20 @@
       "description": "Case study: Keep, a concept for Meta AI that files photos, voice notes and quotes on one calendar, then answers from your own memories. Shipped and live to try.",
       "heading": "Keep: A Memory Calendar That Answers Back",
       "image": "/work/keep/keep-thumb-frame.jpg",
+      "case": true
+    },
+    "/quizai": {
+      "title": "Reef: AI Powered Notetaking Application | Lakshman Thota",
+      "description": "Case study: Reef turns uploaded lecture notes into instant summaries and self-scoring quizzes so studying actually happens. UX research, design and web development.",
+      "heading": "Reef: AI Powered Notetaking Application",
+      "image": "/work/keep/keep-thumb-frame.jpg",
+      "case": true
+    },
+    "/time-management": {
+      "title": "Summer: A Productivity Tracking Web App | Lakshman Thota",
+      "description": "Case study: Summer, a productivity tracking dashboard that makes it easy to see where the workday went. UX research and full stack development.",
+      "heading": "Summer: A Productivity Tracking Web App",
+      "image": "/work/time-management/summer-launch-frame.jpg",
       "case": true
     },
     "/pro-move": {

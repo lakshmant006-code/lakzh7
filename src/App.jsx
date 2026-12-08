@@ -8,6 +8,8 @@ import BackToTop from "./components/BackToTop/BackToTop";
 import SoundToggle from "./components/SoundToggle/SoundToggle";
 import Home from "./pages/Home/Home";
 const About = lazy(() => import("./pages/About/About"));
+const TimeManagementCaseStudy = lazy(() => import("./pages/TimeManagementCaseStudy/TimeManagementCaseStudy"));
+const QuizAICaseStudy = lazy(() => import("./pages/QuizAICaseStudy/QuizAICaseStudy"));
 const KeepCaseStudy = lazy(() => import("./pages/KeepCaseStudy/KeepCaseStudy"));
 const ProMoveCaseStudy = lazy(() => import("./pages/ProMoveCaseStudy/ProMoveCaseStudy"));
 const ChimeCaseStudy = lazy(() => import("./pages/ChimeCaseStudy/ChimeCaseStudy"));
@@ -87,9 +89,9 @@ function App() {
             <Route path="/google-creative" element={<Home />} />
             <Route path="/about" element={<Navigate to="/" replace />} />
             <Route path="/work" element={<Navigate to="/" replace />} />
-            <Route path="/time-management" element={<Navigate to="/" replace />} />
+            <Route path="/time-management" element={<TimeManagementCaseStudy />} />
             <Route path="/keep" element={<KeepCaseStudy />} />
-            <Route path="/quizai" element={<Navigate to="/" replace />} />
+            <Route path="/quizai" element={<QuizAICaseStudy />} />
             <Route path="/hiku" element={<Navigate to="/" replace />} />
             <Route path="/pro-move" element={<ProMoveCaseStudy />} />
             <Route path="/craft" element={<CraftHub />} />
