@@ -138,6 +138,11 @@ const Sketchbook = () => {
   const right = turning === 1 ? (spread + 1) * 2 + 1 : spread * 2 + 1;
   return (
     <div className="sketchbook">
+      {/* the black cat from Figma stands on top of the book, swishing its tail */}
+      <span className="sb-cat" aria-hidden="true">
+        <img className="sb-cat-tail" src="/footer/book-cat-tail.svg" alt="" draggable="false" />
+        <img src="/footer/book-cat-body.svg" alt="" draggable="false" />
+      </span>
       <div className="sb-book">
         <div className="sb-spread">
           {page(left, "left")}
