@@ -171,4 +171,4 @@
   70% { transform: rotate(-4deg); }
 }
 @media (prefers-reduced-motion: reduce) { .footer-cat-tail { animation: none; } }
-@media (max-width: 768px) { .footer-cat { left: auto; right: 24px; width: 110px; } }
+@media (max-width: 768px) { .footer-cat { left: auto; right: 20px; width: 76px; } }
