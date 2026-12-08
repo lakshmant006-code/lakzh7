@@ -2,7 +2,7 @@
  * Tiny UI sounds for hover and press, generated with ElevenLabs sound effects.
  *
  * - "pop" plays when the pointer enters an image card, "tick" for links and
- *   buttons, "press" on click.
+ *   buttons, "press" on every mouse click.
  * - Only on devices with a real hover pointer (mouse or trackpad).
  * - Browsers keep audio locked until the visitor's first click or key press,
  *   so nothing plays before that.
@@ -217,11 +217,12 @@ export function initUiSounds() {
     if (!el || el.contains(e.relatedTarget)) return; // still inside the same element
     playSound(card ? "pop" : "tick");
   };
+  // every mouse click makes the click sound, anywhere on the page (the first one waits for audio to unlock)
   const onDown = (e) => {
     unlock();
-    if (!finePointer) return;
+    if (!finePointer || e.pointerType !== "mouse") return;
     if (e.button !== 0 || !(e.target instanceof Element) || isOff(e.target)) return;
-    if (e.target.closest(CARD) || e.target.closest(SMALL)) playSound("press");
+    playSoundOnClick("press");
   };
   // iOS only lets audio start from a touch that ends or begins in a handler.
   const onTouch = () => unlock();
