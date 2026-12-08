@@ -138,7 +138,7 @@ const Sketchbook = () => {
   const right = turning === 1 ? (spread + 1) * 2 + 1 : spread * 2 + 1;
   return (
     <div className="sketchbook">
-      {/* the black cat from Figma stands on top of the book, swishing its tail */}
+      {/* the black cat from Figma (Group 23) lies on top of the book, its tail hanging down and swaying */}
       <span className="sb-cat" aria-hidden="true">
         <img className="sb-cat-tail" src="/footer/book-cat-tail.svg" alt="" draggable="false" />
         <img src="/footer/book-cat-body.svg" alt="" draggable="false" />
