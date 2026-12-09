@@ -6,6 +6,7 @@ import WorkFolders from "../../components/WorkFolders/WorkFolders";
 import useScrollReset from "../../hooks/useScrollReset";
 import useRiseUpOnScroll from "../../hooks/useRiseUpOnScroll";
 import "./About.css";
+import { playSound } from "../../utils/uiSounds";
 
 const HI_BEFORE = "Hi, I'm ";
 const HI_MID = ", a product designer. Interested in";
@@ -21,6 +22,7 @@ const GlitchText = ({ text }) => {
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
   const touch = (i) => {
     if (timers.current[i]) return;                           // already showing its icon
+    playSound("bubble");                                     // each letter pops with a little bubble sound
     const src = GLITCH_ICONS[Math.floor(Math.random() * GLITCH_ICONS.length)];
     const dir = Math.random() < 0.5 ? -1 : 1;
     setIcons((m) => ({ ...m, [i]: { src, dir } }));

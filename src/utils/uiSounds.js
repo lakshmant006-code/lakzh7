@@ -17,12 +17,13 @@ const FILES = {
   type: "/sounds/type.mp3",
   clickDown: "/sounds/mouse-down.wav",   // a real mouse click: a sharp press...
   clickUp: "/sounds/mouse-up.wav",       // ...and a lighter release
+  bubble: "/sounds/bubble.wav",          // hovering the letters of "interaction design"
 };
 // Per-sound loudness (the files are peak-normalised).
-const GAIN = { pop: 0.35, tick: 0.2, press: 0.4, horn: 0.2, woof: 0.35, type: 0.09, clickDown: 0.45, clickUp: 0.3 };
+const GAIN = { pop: 0.35, tick: 0.2, press: 0.4, horn: 0.2, woof: 0.35, type: 0.09, clickDown: 0.28, clickUp: 0.18, bubble: 0.35 };
 const MIN_GAP_MS = 70;
 // Typing clicks come fast, so they get a shorter gap.
-const GAP_MS = { type: 28, clickDown: 30, clickUp: 30 };
+const GAP_MS = { type: 28, clickDown: 30, clickUp: 30, bubble: 45 };
 
 const CARD =
   ".work-bento-item, .natural-play-bento-item, .cs-next-card, .expanding-photo-row-hitarea, .stack-container, [data-sound='pop']";
@@ -105,7 +106,7 @@ export function playSound(name) {
   source.buffer = buffers[name];
   // A touch of random pitch so repeated hovers don't sound mechanical.
   source.playbackRate.value =
-    name === "type" ? 0.9 + Math.random() * 0.22 : name.startsWith("click") ? 0.97 + Math.random() * 0.06 : 0.94 + Math.random() * 0.12;
+    name === "type" ? 0.9 + Math.random() * 0.22 : name === "bubble" ? 0.85 + Math.random() * 0.25 : name.startsWith("click") ? 0.97 + Math.random() * 0.06 : 0.94 + Math.random() * 0.12;
   const gain = ctx.createGain();
   gain.gain.value = GAIN[name];
   source.connect(gain).connect(ctx.destination);
