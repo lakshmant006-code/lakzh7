@@ -2,7 +2,7 @@
  * Tiny UI sounds for hover and press, generated with ElevenLabs sound effects.
  *
  * - "pop" plays when the pointer enters an image card, "tick" for links and
- *   buttons, "press" on every mouse click.
+ *   buttons, and a mouse click (press, then release) on every mouse click.
  * - Only on devices with a real hover pointer (mouse or trackpad).
  * - Browsers keep audio locked until the visitor's first click or key press,
  *   so nothing plays before that.
@@ -15,12 +15,14 @@ const FILES = {
   horn: "/sounds/auto-horn.mp3",
   woof: "/sounds/dog-woof.mp3",
   type: "/sounds/type.mp3",
+  clickDown: "/sounds/mouse-down.wav",   // a real mouse click: a sharp press...
+  clickUp: "/sounds/mouse-up.wav",       // ...and a lighter release
 };
 // Per-sound loudness (the files are peak-normalised).
-const GAIN = { pop: 0.35, tick: 0.2, press: 0.4, horn: 0.2, woof: 0.35, type: 0.09 };
+const GAIN = { pop: 0.35, tick: 0.2, press: 0.4, horn: 0.2, woof: 0.35, type: 0.09, clickDown: 0.45, clickUp: 0.3 };
 const MIN_GAP_MS = 70;
 // Typing clicks come fast, so they get a shorter gap.
-const GAP_MS = { type: 28 };
+const GAP_MS = { type: 28, clickDown: 30, clickUp: 30 };
 
 const CARD =
   ".work-bento-item, .natural-play-bento-item, .cs-next-card, .expanding-photo-row-hitarea, .stack-container, [data-sound='pop']";
@@ -103,7 +105,7 @@ export function playSound(name) {
   source.buffer = buffers[name];
   // A touch of random pitch so repeated hovers don't sound mechanical.
   source.playbackRate.value =
-    name === "type" ? 0.9 + Math.random() * 0.22 : 0.94 + Math.random() * 0.12;
+    name === "type" ? 0.9 + Math.random() * 0.22 : name.startsWith("click") ? 0.97 + Math.random() * 0.06 : 0.94 + Math.random() * 0.12;
   const gain = ctx.createGain();
   gain.gain.value = GAIN[name];
   source.connect(gain).connect(ctx.destination);
@@ -222,19 +224,26 @@ export function initUiSounds() {
     unlock();
     if (!finePointer || e.pointerType !== "mouse") return;
     if (e.button !== 0 || !(e.target instanceof Element) || isOff(e.target)) return;
-    playSoundOnClick("press");
+    playSoundOnClick("clickDown");
+  };
+  const onUp = (e) => {
+    if (!finePointer || e.pointerType !== "mouse" || e.button !== 0) return;
+    if (e.target instanceof Element && isOff(e.target)) return;
+    playSound("clickUp");
   };
   // iOS only lets audio start from a touch that ends or begins in a handler.
   const onTouch = () => unlock();
 
   if (finePointer) document.addEventListener("mouseover", onOver, true);
   document.addEventListener("pointerdown", onDown, true);
+  document.addEventListener("pointerup", onUp, true);
   document.addEventListener("touchstart", onTouch, { capture: true, passive: true });
   document.addEventListener("touchend", onTouch, { capture: true, passive: true });
   document.addEventListener("keydown", unlock, true);
   return () => {
     document.removeEventListener("mouseover", onOver, true);
     document.removeEventListener("pointerdown", onDown, true);
+    document.removeEventListener("pointerup", onUp, true);
     document.removeEventListener("touchstart", onTouch, true);
     document.removeEventListener("touchend", onTouch, true);
     document.removeEventListener("keydown", unlock, true);
