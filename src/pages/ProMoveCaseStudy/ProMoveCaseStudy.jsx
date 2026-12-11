@@ -110,12 +110,6 @@ const ProMoveCaseStudy = () => {
         />
       </CsSection>
 
-      <CsSection id="promove-feedback" label="Feedback" title="Reviewed with a Google product designer">
-        <CsPanel wide>
-          <CsVideo src={`${BASE}/feedback-naheel.mp4`} label="A video call with Naheel, a product designer at Google, reviewing the pro-move prototype on an iPad" />
-        </CsPanel>
-      </CsSection>
-
       <CsSection id="promove-takeaways" label="Reflections" title="Measure first, then make it move.">
         <CsText>Every way of bending a flat drawing has a cost, so we tested the same hard poses again and again.</CsText>
       </CsSection>
