@@ -7,23 +7,19 @@ import {
   CsIntro,
   CsSection,
   CsCallout,
+  CsText,
+  CsChapter,
+  CsNote,
+  CsSeeNext,
   CsPanel,
   CsGrid3,
-  CsSide,
   CsImg,
-  CsVideo,
-  CsSeeNext,
+  CsStats,
 } from "../../components/CsKit/CsKit";
 import "./SummerTypography.css";
 
 // Screens and clips captured from the shipped app
 const APP = "/work/time-management/app";
-const FEATURES = [
-  { video: `${APP}/sol-timer.mp4`, panel: "Time tracking", lead: "Pick a project, ", highlight: "start the timer.", text: "Time lands on the timesheet by itself." },
-  { video: `${APP}/sol-clients.mp4`, panel: "Clients", lead: "Every client ", highlight: "in one place.", text: "Contacts, projects and invoices on one profile." },
-  { video: `${APP}/sol-skills.mp4`, panel: "Skills", lead: "Employees list ", highlight: "what they are good at.", text: "So managers know who can take on more." },
-  { video: `${APP}/sol-roles.mp4`, panel: "Roles and access", lead: "Make a role, ", highlight: "switch modules on.", text: "Each role sees only what it needs." },
-];
 const SCREENS = [
   { src: `${APP}/emp-dashboard.webp`, label: "Employee home" },
   { src: `${APP}/emp-timesheet.webp`, label: "Timesheet" },
@@ -41,42 +37,75 @@ const TimeManagementCaseStudy = () => {
       </CsHero>
 
       <CsIntro
-        title="Summer: A Productivity Tracking Web App"
-        lead="See where the workday went: who is logged in, where time goes, and who has room for more."
+        title="Designing a time tracker for a team of 50+ that cut admin work by 30%"
         meta={[
-          { label: "Role", value: ["Product Designer", "Full Stack Developer"] },
+          { label: "Role", value: "End to end: research, design, code" },
+          { label: "Team", value: "Me, with the client" },
           { label: "Timeline", value: "Feb to Mar 2024" },
-          { label: "Tools", value: ["Figma", "Supabase"] },
+          { label: "Platform", value: "Web app for employees and admins" },
         ]}
       />
 
-      <CsSection id="time-management-context" label="Overview" title="One clear view for managers">
+      <CsSection id="time-management-context" label="Problem" title="Nobody could see the whole workday">
+        <CsText>Managers needed to know who was logged in, where time was going and who had room for more.</CsText>
         <CsPanel wide>
           <CsImg src={`${APP}/admin-dashboard.webp`} alt="Summer admin dashboard with active clients, open projects, and team activity" />
         </CsPanel>
+        <CsCallout>
+          The client&apos;s one rule: <span className="cs-accent">simple, not sophisticated.</span>
+        </CsCallout>
       </CsSection>
 
-      <CsSection id="solution-section" label="Final product" title="Built for a working week">
-        {FEATURES.map((f) => (
-          <CsSide
-            key={f.panel}
-            panelTitle={f.panel}
-            media={<CsVideo src={f.video} label={f.panel} />}
-            title={<>{f.lead}<span className="cs-accent">{f.highlight}</span></>}
-          >
-            {f.text}
-          </CsSide>
-        ))}
+      <CsSection id="solution-section" label="Decisions" title="Keeping it simple">
+        <CsChapter
+          title="Starting the clock in a few taps"
+          text="Pick a project, start the timer. The entry lands on the timesheet by itself."
+          panel="Time tracking"
+          video={`${APP}/sol-timer.mp4`}
+          label="Starting a timer on a client project, then stopping it"
+          no="Cleverer features and more screens"
+          yes="The shortest path to logging time"
+          because="the client kept asking for something simple and easy to use. Logging time is now just picking a client, project and activity, then pressing start."
+        />
+        <CsChapter
+          title="Giving each role only what it needs"
+          text="Employees and admins come to do different jobs, so employees get three simple screens with no sidebar. Admins get a dashboard and switch on only the modules each role needs, so access stays deliberate as the team grows."
+          panel="Roles and access"
+          video={`${APP}/sol-roles.mp4`}
+          label="Creating a role and switching on its modules"
+        />
+        <CsChapter
+          title="Helping employees grow, not just tracking them"
+          text="Employees add their skills and set a level, from Beginner to Certified. It gives them a clear view of where they stand, so they can focus on what they're actually lacking."
+          panel="Skills"
+          video={`${APP}/sol-skills.mp4`}
+          label="An employee adding a skill and its level"
+        />
+        <CsChapter
+          title="Putting every client in one place"
+          text="Client details used to be scattered across separate admin tasks. Now contacts, projects, hours and invoices all sit on one profile that admins can search."
+          panel="Clients"
+          video={`${APP}/sol-clients.mp4`}
+          label="Searching the client list and opening a client"
+        />
       </CsSection>
 
-      <CsSection id="time-management-screens" label="Screens" title="Employee and admin">
+      <CsSection id="time-management-screens" label="Final product" title="Employee and admin">
         <CsGrid3 items={SCREENS.map((s) => ({ media: <CsImg src={s.src} alt={`Summer ${s.label} screen`} />, caption: s.label }))} />
       </CsSection>
 
+      <CsSection id="time-management-impact" label="Outcome" title="What changed for the team">
+        <CsStats
+          items={[
+            { value: "50+", label: "Employees supported" },
+            { value: "20%", label: "More efficient" },
+            { value: "30%", label: "Less admin effort" },
+          ]}
+        />
+      </CsSection>
+
       <CsSection id="time-management-reflection" label="Reflections" title="Simple is the hard part">
-        <CsCallout>
-          The client asked for <span className="cs-accent">simple, not sophisticated</span>, and that shaped every screen.
-        </CsCallout>
+        <CsText>Building it end to end showed me how much restraint good design takes.</CsText>
       </CsSection>
 
       <CsSeeNext id="time-management-see-next" current="summer" />

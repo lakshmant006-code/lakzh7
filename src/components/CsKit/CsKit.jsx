@@ -22,11 +22,24 @@ function Reveal({ as: Tag = "div", className, children, ...rest }) {
   );
 }
 
+/* each project keeps the flower photo it has on the Work page */
+const BACKDROPS = { keep: 1, "pro-move": 2, promove: 2, quizai: 3, reef: 3, "time-management": 4, summer: 4, hiku: 5 };
+const backdrop = (key) => `url(/library/flower-${BACKDROPS[key] || 1}.webp)`;
+
+/** A screen set in the middle of the project's blurred photo, the way the Work tiles show it. */
+export function CsFrame({ children }) {
+  return (
+    <div className="cs-frame">
+      <div className="cs-frame-screen">{children}</div>
+    </div>
+  );
+}
+
 export function CsPage({ project, accent, tint, children }) {
   return (
     <div
       className={`cs-page cs-page--${project}`}
-      style={{ "--cs-accent": accent, "--cs-tint": tint }}
+      style={{ "--cs-accent": accent, "--cs-tint": tint, "--cs-backdrop": backdrop(project) }}
     >
       <CsSideNav />
       <main className="cs-main">{children}</main>
@@ -122,7 +135,11 @@ export function CsBreadcrumb({ current }) {
 }
 
 export function CsHero({ children }) {
-  return <div className="cs-hero">{children}</div>;
+  return (
+    <div className="cs-hero">
+      <CsFrame>{children}</CsFrame>
+    </div>
+  );
 }
 
 export function CsIntro({ title, lead, meta = [] }) {
@@ -255,6 +272,50 @@ export function CsSide({ panelTitle, media, title, children }) {
   );
 }
 
+/** The call that was made: what was passed over, what was chosen, and why. */
+export function CsDecision({ no, yes, because }) {
+  return (
+    <Reveal className="cs-decision">
+      <dl className="cs-decision-pair">
+        {no ? (
+          <div className="cs-decision-no">
+            <dt><span aria-hidden="true">✕ </span>Instead of</dt>
+            <dd>{no}</dd>
+          </div>
+        ) : null}
+        <div className="cs-decision-yes">
+          <dt><span aria-hidden="true">✓ </span>Chose</dt>
+          <dd>{yes}</dd>
+        </div>
+      </dl>
+      <p className="cs-decision-why"><strong>Because</strong> {because}</p>
+    </Reveal>
+  );
+}
+
+/** One decision, told the same way every time: headline, a line, the proof, the trade-off. */
+export function CsChapter({ title, text, panel, video, label, no, yes, because, children }) {
+  return (
+    <div className="cs-chapter">
+      <CsH3>{title}</CsH3>
+      <CsText>{text}</CsText>
+      {video ? (
+        <CsPanel title={panel}>
+          <CsVideo src={video} label={label} />
+        </CsPanel>
+      ) : (
+        children
+      )}
+      {yes ? <CsDecision no={no} yes={yes} because={because} /> : null}
+    </div>
+  );
+}
+
+/** A quiet line under numbers saying where they came from. */
+export function CsNote({ children }) {
+  return <p className="cs-note">{children}</p>;
+}
+
 export function CsStats({ items }) {
   return (
     <Reveal as="dl" className="cs-stats">
@@ -305,16 +366,18 @@ export function CsImg({ src, alt, style }) {
 
 export function CsVideo({ src, label, style }) {
   return (
-    <LazyVideo
-      src={src}
-      className="cs-media"
-      style={style}
-      aria-label={label}
-      autoPlay
-      loop
-      muted
-      playsInline
-    />
+    <CsFrame>
+      <LazyVideo
+        src={src}
+        className="cs-media"
+        style={style}
+        aria-label={label}
+        autoPlay
+        loop
+        muted
+        playsInline
+      />
+    </CsFrame>
   );
 }
 
@@ -374,15 +437,8 @@ export function CsSeeNext({ id, items, current }) {
             to={item.to}
             className="cs-next-card"
           >
-            <div className="cs-next-media">
-              <LazyVideo
-                src={item.video}
-                className="cs-media"
-                autoPlay
-                loop
-                muted
-                playsInline
-              />
+            <div className="cs-next-media" style={{ "--cs-backdrop": backdrop(item.key) }}>
+              <CsVideo src={item.video} />
             </div>
             <h3 className="cs-next-title">{item.title}</h3>
             <p className="cs-next-desc">{item.description}</p>

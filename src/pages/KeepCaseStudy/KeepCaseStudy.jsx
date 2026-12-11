@@ -7,43 +7,17 @@ import {
   CsIntro,
   CsSection,
   CsCallout,
+  CsText,
+  CsChapter,
+  CsNote,
+  CsSeeNext,
   CsGrid3,
-  CsSide,
   CsImg,
   CsVideo,
   CsStats,
-  CsSeeNext,
 } from "../../components/CsKit/CsKit";
 
 const SHOTS = "/work/keep/screens";
-
-// the product, one clip per idea, each with a single line
-const FEATURES = [
-  {
-    video: "/work/keep/sol-ask.mp4",
-    label: "Asking Keep where the user had coffee and opening the matching memories",
-    panel: "Ask",
-    lead: "Ask in plain words, ",
-    highlight: "get the original memory back.",
-    text: "Answers are the real photo, note or voice memo, never a summary.",
-  },
-  {
-    video: "/work/keep/sol-relive.mp4",
-    label: "Re-live on a phone: a 3D avatar standing on a real street and changing pose",
-    panel: "Re-live",
-    lead: "Stand where a photo was taken ",
-    highlight: "and see who was there.",
-    text: "A 3D avatar appears in the same spot and pose.",
-  },
-  {
-    video: "/work/keep/sol-calendar.mp4",
-    label: "Scrolling the calendar, opening a day with a voice note, and browsing the Insights page",
-    panel: "Calendar",
-    lead: "Everything lands on ",
-    highlight: "the day it happened.",
-    text: "One calendar for photos, voice, notes and places, with insights on top.",
-  },
-];
 
 const KeepCaseStudy = () => {
   useScrollReset();
@@ -56,12 +30,12 @@ const KeepCaseStudy = () => {
       </CsHero>
 
       <CsIntro
-        title="Keep: A Memory Calendar That Answers Back"
-        lead="A concept for Meta AI: ask your memories, get the original back, all on your own device."
+        title="Designing a memory calendar that answers with your real photos, not a summary"
         meta={[
-          { label: "Role", value: ["Product Designer", "Developer"] },
+          { label: "Role", value: "End to end: design and code" },
+          { label: "Team", value: "Just me" },
           { label: "Type", value: "Concept for Meta AI" },
-          { label: "Status", value: "Shipped, live" },
+          { label: "Platform", value: "Web app, live" },
         ]}
       />
 
@@ -72,17 +46,46 @@ const KeepCaseStudy = () => {
         <p className="cs-try-note">Best on a phone.</p>
       </div>
 
-      <CsSection id="solution-section" label="How it works" title="Three ideas">
-        {FEATURES.map((f) => (
-          <CsSide
-            key={f.panel}
-            panelTitle={f.panel}
-            media={<CsVideo src={f.video} label={f.label} />}
-            title={<>{f.lead}<span className="cs-accent">{f.highlight}</span></>}
-          >
-            {f.text}
-          </CsSide>
-        ))}
+      <CsSection id="keep-problem" label="Problem" title="Keeping is easy. Finding is not.">
+        <CsText>
+          Photos, voice notes and places pile up across apps that don&apos;t know about each other. The only way back is to scroll.
+        </CsText>
+        <CsCallout>
+          How might we make finding a memory feel like <span className="cs-accent">asking a friend?</span>
+        </CsCallout>
+      </CsSection>
+
+      <CsSection id="solution-section" label="Decisions" title="Three calls that shaped it">
+        <CsChapter
+          title="Answering with the original memory"
+          text="Ask in plain words and get the real photo, note or voice memo back. If nothing matches, Keep says so."
+          panel="Ask"
+          video="/work/keep/sol-ask.mp4"
+          label="Asking Keep where the user had coffee and opening the matching memories"
+          no="An AI summary of what happened"
+          yes="The memory itself"
+          because="a summary puts someone else's words between you and your own memory. Showing the real photo or voice note lets you judge it yourself, and Keep never invents a memory just to be helpful."
+        />
+        <CsChapter
+          title="Keeping everything on the phone"
+          text="Search, face matching and the 3D Re-live view all run on the device. There is no account."
+          panel="Re-live"
+          video="/work/keep/sol-relive.mp4"
+          label="Re-live on a phone: a 3D avatar standing on a real street and changing pose"
+          no="Uploading memories to a server"
+          yes="Everything stays on the device"
+          because="memories are personal, and the people in them never agreed to be analysed. So faces are matched on the phone and nothing is uploaded, even though it means memories don't sync between devices yet."
+        />
+        <CsChapter
+          title="Staying with patterns people already know"
+          text="Everything lands on a calendar, on the day it happened, using Meta's design system."
+          panel="Calendar"
+          video="/work/keep/sol-calendar.mp4"
+          label="Scrolling the calendar, opening a day with a voice note, and browsing the Insights page"
+          no="Inventing new interface patterns"
+          yes="Meta's patterns, with the new ideas on top"
+          because="familiarity is worth more than anything new I could invent. The hard part was making a memory still feel like a memory, not another list of results, with components built for other things."
+        />
       </CsSection>
 
       <CsSection id="keep-screens" label="Final product" title="On the phone">
@@ -95,7 +98,7 @@ const KeepCaseStudy = () => {
         />
       </CsSection>
 
-      <CsSection id="keep-traction" label="Traction" title="The first week live">
+      <CsSection id="keep-traction" label="Outcome" title="The first week live">
         <CsStats
           items={[
             { value: "20", label: "Active users" },
@@ -103,12 +106,11 @@ const KeepCaseStudy = () => {
             { value: "443", label: "Interactions" },
           ]}
         />
+        <CsNote>Google Analytics, 30 Oct to 5 Nov 2026.</CsNote>
       </CsSection>
 
       <CsSection id="keep-reflection" label="Reflections" title="Answer, but never replace.">
-        <CsCallout>
-          The hard part of an AI memory product is <span className="cs-accent">restraint</span>: keep the original in front.
-        </CsCallout>
+        <CsText>Still missing: sync between phones, and search that goes beyond keyword matching.</CsText>
       </CsSection>
 
       <CsSeeNext id="keep-see-next" current="keep" />

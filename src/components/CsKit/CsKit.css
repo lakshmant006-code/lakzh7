@@ -563,3 +563,126 @@
 }
 
 .cs-emoji { display: inline-block; margin-right: .45em; font-style: normal; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+
+/* Decision chapters */
+.cs-chapter {
+  margin: 0 0 56px;
+}
+.cs-chapter:last-child {
+  margin-bottom: 0;
+}
+.cs-decision {
+  margin: 16px 0 0;
+}
+.cs-decision-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.cs-decision-pair > div {
+  padding: 14px 16px;
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+}
+.cs-decision-pair > .cs-decision-yes {
+  background: var(--cs-tint);
+  border-color: transparent;
+}
+.cs-decision-pair dt {
+  font: 600 0.75rem/1.4 var(--cs-sans);
+  color: var(--cs-muted);
+  margin-bottom: 4px;
+}
+.cs-decision-yes dt {
+  color: var(--cs-accent);
+}
+.cs-decision-pair dd {
+  font: 500 0.95rem/1.45 var(--cs-sans);
+  color: var(--cs-ink);
+  margin: 0;
+}
+.cs-decision-no dd {
+  color: var(--cs-muted);
+}
+.cs-decision-why {
+  font: 400 0.95rem/1.55 var(--cs-sans);
+  color: var(--cs-muted);
+  margin: 0;
+}
+.cs-decision-why strong {
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+.cs-note {
+  font: 400 0.8rem/1.5 var(--cs-sans);
+  color: var(--cs-muted);
+  margin: -12px 0 0;
+}
+
+/* Screens sit centred on the project's blurred photo, like the Work tiles */
+.cs-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7%; /* the same on all four sides */
+  border-radius: 8px;
+  background: #ecebe6;
+}
+.cs-frame::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background: var(--cs-backdrop) center / cover no-repeat;
+  filter: blur(7px) saturate(1.1);
+}
+.cs-frame-screen {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+.cs-frame-screen > video,
+.cs-frame-screen > img,
+.cs-frame-screen > picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* a framed video inside the hero keeps just the one frame */
+.cs-frame .cs-frame {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.cs-frame .cs-frame::before {
+  content: none;
+}
+.cs-frame .cs-frame .cs-frame-screen {
+  width: 100%;
+  box-shadow: none;
+  border-radius: 0;
+}
+/* small "See next" cards: fill the card and centre the screen */
+.cs-next-media > .cs-frame {
+  position: absolute;
+  inset: 0;
+  padding: 8%;
+}
+.cs-next-media {
+  aspect-ratio: 4 / 3;
+}
+.cs-next-media .cs-frame-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+.cs-next-media .cs-frame-screen > video {
+  height: 100%;
+  object-fit: cover;
+}
