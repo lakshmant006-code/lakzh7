@@ -62,7 +62,7 @@ export default function LifePrototype() {
   return (
     <section className="od-proto" aria-label="Interactive concept: Life beyond the door">
       <header className="od-proto-head">
-        <span className="od-logo">opendoor</span>
+        <span className="od-logo">Opendoor</span>
         <ol className="od-steps">
           {STEPS.map((s, i) => <li key={s}><button type="button" className={i === step ? "on" : ""} aria-current={i === step ? "step" : undefined} onClick={() => go(i)}><em>0{i + 1}</em> {s}</button></li>)}
         </ol>
