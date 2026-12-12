@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { money } from "./lifeMath";
+import Numbers from "./Numbers";
 import "./OpenBook.css";
 
 /* OpenBook by Opendoor (/open-doorway): a concept for a customer advocate. The page is the product first:
@@ -44,6 +45,7 @@ function Demo() {
                 <div className="ob-actions">
                   <button type="button" className="ob-primary" onClick={() => setMore((m) => !m)} aria-expanded={more}>See what it affects</button>
                   <button type="button" className="ob-ghost" onClick={() => setOk(true)}>Continue anyway</button>
+                  <a className="ob-ghost" href="#numbers">See the full math</a>
                 </div>
                 {more ? (
                   <ul className="ob-affects">
@@ -107,6 +109,9 @@ export default function OpenDoorway() {
         </header>
 
         <Demo />
+      </article>
+      <Numbers />
+      <article className="ob-article">
         <Book />
 
         <section className="ob-more" aria-label="The thinking behind it">
