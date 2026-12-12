@@ -4,6 +4,7 @@ import { DEFAULTS, m$ } from "./homeMath";
 import { MODULES, makeCtx, retentionQs, rewardValue, REWARD_POINTS, WAIT_HOURS } from "./modules";
 import { loadNumbers, loadProgress, saveProgress, resetProgress, hasOwnNumbers } from "./learnStore";
 import "./OpenBook.css";
+import { Motion, MotionTile, MODULE_MOTION, MOTIONS, usePausedMotion } from "./Motion";
 import "./Learn.css";
 
 const useProgress = () => {
@@ -12,9 +13,14 @@ const useProgress = () => {
   const update = (fn) => { const cur = loadProgress(), n = fn({ ...cur, done: { ...cur.done }, seed: { ...cur.seed } }); saveProgress(n); setP(n); };
   return [p, update];
 };
+function PauseButton() {
+  const [paused, toggle] = usePausedMotion();
+  return <button type="button" className="ln-pause" aria-pressed={paused} onClick={toggle}>{paused ? "Resume animations" : "Pause animations"}</button>;
+}
 const hoursLeft = (doneAt) => (doneAt ? Math.max(0, WAIT_HOURS - (Date.now() - doneAt) / 36e5) : WAIT_HOURS);
 
 function Shell({ children, wide }) {
+  usePausedMotion();
   useEffect(() => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"; document.head.appendChild(l); return () => l.remove(); }, []);
   return <main className="ob-page ln-page"><div className={`ln-wrap${wide ? " wide" : ""}`}>{children}</div></main>;
 }
@@ -28,8 +34,13 @@ function Hub() {
   return (
     <Shell wide>
       <Link className="ln-back" to="/open-doorway">← OpenBook</Link>
-      <h1 className="ln-h1">Learn it your way, in small steps.</h1>
-      <p className="ln-lede">Seven short modules. Each one asks you to guess first, then shows you the answer from your own numbers.</p>
+      <header className="ln-hero">
+        <p className="ln-kicker light">OpenBook / Learn</p>
+        <h1 className="ln-h1">Understanding begins with empathy.</h1>
+        <p className="ln-lede">Seven short modules. Each one asks you to guess first, then shows you the answer from your own numbers.</p>
+        <div className="ln-empathy" aria-hidden="true">{["emotional", "cognitive", "financial", "situational"].map((k) => <Motion key={k} id={k} />)}</div>
+        <PauseButton />
+      </header>
       <div className="ln-overall"><div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label="Modules finished"><i style={{ width: `${(n / total) * 100}%` }} /></div><span>{n} of {total} done</span></div>
       <p className="ln-note">{hasOwnNumbers() ? "Using the numbers you set in " : "Using example numbers. Set your own in "}<Link to="/open-doorway#numbers">Your numbers</Link>.</p>
 
@@ -39,8 +50,8 @@ function Hub() {
           return (
             <li key={m.id} className={st}>
               <Link to={`/open-doorway/learn/${m.id}`}>
-                <i aria-hidden="true">{st === "done" ? "✓" : i + 1}</i>
-                <span><b>{m.title}</b><em>{m.blurb}</em><small>{m.min} min · {st === "done" ? "Review" : st === "going" ? "Continue" : "Start"}</small></span>
+                <span className="ln-icon" aria-hidden="true"><Motion id={MODULE_MOTION[m.id]} />{st === "done" ? <em>✓</em> : null}</span>
+                <span className="ln-txt"><b>{m.title}</b><em>{m.blurb}</em><small>{m.min} min · {st === "done" ? "Review" : st === "going" ? "Continue" : "Start"}</small></span>
               </Link>
             </li>
           );
@@ -152,6 +163,7 @@ function Player({ mod }) {
     <Shell>
       <div className="ln-top"><Link className="ln-back" to="/open-doorway/learn" aria-label="Back to all modules">← Modules</Link><span>Module {idx + 1} of {MODULES.length}</span></div>
       <div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(i, steps.length)} aria-label="Progress in this module"><i style={{ width: `${(Math.min(i, steps.length) / steps.length) * 100}%` }} /></div>
+      <MotionTile id={MODULE_MOTION[mod.id]} className="ln-motion" />
       <p className="ln-kicker">{mod.title}</p>
       {finished ? (
         <div className="ln-done"><h2>Module done.</h2><p className="ln-why">You now understand: {mod.blurb.toLowerCase()}</p>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadProgress } from "./learnStore";
+import { MotionTile, usePausedMotion } from "./Motion";
 import { money } from "./lifeMath";
 import Numbers from "./Numbers";
 import "./OpenBook.css";
@@ -95,6 +96,7 @@ function Book() {
 const Fold = ({ title, children }) => <details className="ob-fold"><summary>{title}</summary><div>{children}</div></details>;
 
 export default function OpenDoorway() {
+  usePausedMotion();
   useEffect(() => {
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"; document.head.appendChild(l);
     return () => l.remove();
@@ -124,7 +126,11 @@ export default function OpenDoorway() {
             <ul><li><b>Education.</b> Help me understand what I don't know.</li><li><b>Transparency.</b> Show me what I might be overlooking.</li><li><b>Agency.</b> Give me the tools to decide.</li><li><b>Advocacy.</b> Protect my ability to act in my own interests.</li></ul>
           </Fold>
           <Fold title="Four kinds of empathy">
-            <ul><li><b>Emotional.</b> Buying is overwhelming, so: reassurance, no judgment.</li><li><b>Cognitive.</b> Finance is hard to follow, so: interactive learning, one step at a time.</li><li><b>Financial.</b> Qualifying isn't affording, so: protect your budget and savings.</li><li><b>Situational.</b> No two households match, so: adapt to your income, family and plans.</li></ul>
+            <div className="ob-motions">
+              {[["emotional", "Buying is overwhelming, so: reassurance, no judgment."], ["cognitive", "Finance is hard to follow, so: interactive learning, one step at a time."], ["financial", "Qualifying isn't affording, so: protect your budget and savings."], ["situational", "No two households match, so: adapt to your income, family and plans."]].map(([k, t]) => (
+                <div key={k}><MotionTile id={k} label /><p>{t}</p></div>
+              ))}
+            </div>
           </Fold>
           <Fold title="Research first">
             <ul><li>What are customers afraid of, and why can't they say it?</li><li>What do they think they understand, but don't?</li><li>What costs do affordability tools overlook?</li><li>How do life circumstances change what owning means?</li></ul>

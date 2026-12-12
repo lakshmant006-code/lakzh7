@@ -1,0 +1,24 @@
+/* OpenBook motion system: blue ground, light-blue line, white for what moves */
+:root { --ob-blue: #142bd7; --ob-line: #b9caff; }
+.om-tile { margin: 0; background: var(--ob-blue); color: #fff; border-radius: 18px; padding: 1.1rem 1.1rem 1rem; }
+.om-svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--ob-line); stroke-width: .8; stroke-linejoin: round; }
+.om-tile figcaption { margin-top: .9rem; } .om-tile figcaption b { display: block; font-weight: 500; font-size: 1.02rem; } .om-tile figcaption span { display: block; margin-top: .2rem; font-size: .86rem; color: var(--ob-line); }
+.om-faint { opacity: .25; }
+.om-draw { stroke: #fff; stroke-dasharray: 1; stroke-dashoffset: 1; animation: omDraw 6s infinite; }
+.om-pulse { transform-origin: 100px 70px; animation: omPulse 4s infinite; }
+.om-delay { animation-delay: 2s !important; }
+.om-balance { transform-origin: 100px 55px; animation: omBalance 6s ease-in-out infinite; }
+.om-orbit { animation: omOrbit 6s ease-in-out infinite; } .om-orbit2 { animation: omOrbit2 6s ease-in-out infinite; }
+.om-bar { transform-box: fill-box; transform-origin: left; animation: omBar 5s ease-in-out infinite; }
+.om-roof { animation: omRoof 5s ease-in-out infinite; } .om-floor { animation: omFloor 5s ease-in-out infinite; }
+.om-reserve { transform-box: fill-box; transform-origin: bottom; animation: omReserve 5s ease-in-out infinite; }
+.om-fade { animation: omFade 5s infinite; }
+@keyframes omDraw { 0% { stroke-dashoffset: 1; opacity: 1; } 65%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes omPulse { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes omBalance { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes omOrbit { 50% { transform: translate(20px, -12px); } } @keyframes omOrbit2 { 50% { transform: translate(-20px, -12px); } }
+@keyframes omBar { 0%, 100% { transform: scaleX(.35); } 50% { transform: scaleX(1); } }
+@keyframes omRoof { 50% { transform: translateY(-15px); } } @keyframes omFloor { 50% { transform: translateY(-6px); } }
+@keyframes omReserve { 50% { transform: scaleY(.35); } } @keyframes omFade { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .om-svg * { animation: none !important; } .om-draw { stroke-dashoffset: 0; } }
+body.om-paused .om-svg * { animation-play-state: paused !important; }
