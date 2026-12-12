@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { loadProgress } from "./learnStore";
 import { money } from "./lifeMath";
 import Numbers from "./Numbers";
 import "./OpenBook.css";
@@ -15,6 +17,7 @@ const RIGHTS = [
   ["Decide independently", "Loan comparisons, lender incentives, contractual obligations and alternatives to purchasing.", "An informed decision without sales pressure."],
 ];
 const SAVINGS = 800;
+const MODULE_IDS = ["finances", "borrowing", "cost", "tradeoffs", "eligibility", "uncertainty", "decide"];
 
 function Demo() {
   const [budget, setBudget] = useState(2300), [cost, setCost] = useState(2850);
@@ -71,22 +74,20 @@ function Demo() {
 }
 
 function Book() {
-  const [done, setDone] = useState([true, false, false, false, false, false, false]);
-  const n = done.filter(Boolean).length;
+  const p = loadProgress();                                        // real progress from the modules
+  const n = RIGHTS.filter((_, i) => p.done[MODULE_IDS[i]]).length;
   return (
     <section className="ob-book" aria-label="Your OpenBook">
       <h2>Your OpenBook</h2>
-      <p className="ob-sub">Seven things every buyer has a right to understand.</p>
-      <div className="ob-progress" role="progressbar" aria-valuemin={0} aria-valuemax={7} aria-valuenow={n} aria-label="Rights understood"><i style={{ width: `${(n / 7) * 100}%` }} /></div>
-      <p className="ob-count">{n} of 7 understood</p>
+      <p className="ob-sub">Seven things every buyer has a right to understand. Each is a short module.</p>
+      <div className="ob-progress" role="progressbar" aria-valuemin={0} aria-valuemax={7} aria-valuenow={n} aria-label="Modules finished"><i style={{ width: `${(n / 7) * 100}%` }} /></div>
+      <p className="ob-count">{n} of 7 done</p>
       <ul className="ob-rights">
-        {RIGHTS.map(([t, c, o], i) => (
-          <li key={t}>
-            <label><input type="checkbox" checked={done[i]} onChange={() => setDone((d) => d.map((v, k) => (k === i ? !v : v)))} /><span>{t}</span></label>
-            <details><summary>Details</summary><p>{c}</p><p><b>You get:</b> {o}</p></details>
-          </li>
+        {RIGHTS.map(([t], i) => (
+          <li key={t}><Link className="ob-right" to={`/open-doorway/learn/${MODULE_IDS[i]}`}><span className={p.done[MODULE_IDS[i]] ? "on" : ""} aria-hidden="true">{p.done[MODULE_IDS[i]] ? "✓" : i + 1}</span>{t}<em aria-hidden="true">→</em></Link></li>
         ))}
       </ul>
+      <Link className="ob-primary ob-cta" to="/open-doorway/learn">{n ? "Continue learning" : "Start learning"}</Link>
     </section>
   );
 }
@@ -105,7 +106,7 @@ export default function OpenDoorway() {
           <p className="ob-kicker">OpenBook by Opendoor · a concept</p>
           <h1>On your side, before you sign.</h1>
           <p className="ob-lede">An advocate that helps you understand a home's cost before you commit.</p>
-          <a className="ob-primary ob-cta" href="#try">Try it</a>
+          <div className="ob-hero-cta"><Link className="ob-primary ob-cta" to="/open-doorway/learn">Start learning</Link><a className="ob-ghost" href="#try">Try the advocate</a></div>
         </header>
 
         <Demo />

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { loadNumbers, saveNumbers } from "./learnStore";
 import { DEFAULTS, PLANS, LIMITS, calc, verdict, maxPrice, stress, m$, pct } from "./homeMath";
 
 /* "Your numbers": the advocate's dashboard. Everything a buyer needs to see in one place (monthly cost, debt-to-income, cash needed,
@@ -16,7 +17,8 @@ const STATUS = { ok: ["Comfortable", "ok"], tight: ["A stretch", "tight"], short
 const Pill = ({ s }) => <em className={`nb-pill ${STATUS[s][1]}`}>{STATUS[s][0]}</em>;
 
 export default function Numbers() {
-  const [s, setS] = useState(DEFAULTS);
+  const [s, setS] = useState(() => loadNumbers(DEFAULTS));
+  useEffect(() => { saveNumbers(s); }, [s]);                 // the learning modules use these same numbers
   const up = (k) => (v) => setS((o) => ({ ...o, [k]: v }));
   const c = useMemo(() => calc(s), [s]);
   const vd = verdict(c);

@@ -79,6 +79,12 @@
       "description": "A concept case study: OpenBook, a customer advocacy product that uses financial education, transparency and empathetic design to help people before they sign.",
       "heading": "OpenBook by Opendoor",
       "image": "/open-doorway/mid.webp"
+    },
+    "/open-doorway/learn": {
+      "title": "Learn with OpenBook | Lakshman Thota",
+      "description": "OpenBook's learning modules: small, discovery-based steps about homebuying, with your own numbers, short checks and a reward.",
+      "heading": "Learn with OpenBook",
+      "image": "/open-doorway/mid.webp"
     }
   }
 }
