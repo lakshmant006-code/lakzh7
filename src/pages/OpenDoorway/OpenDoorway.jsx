@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadProgress } from "./learnStore";
 import { MotionTile, usePausedMotion } from "./Motion";
+import MobileIntro from "./MobileIntro";
+import "./MobileIntro.css";
 import { money } from "./lifeMath";
 import Numbers from "./Numbers";
 import "./OpenBook.css";
@@ -104,6 +106,7 @@ export default function OpenDoorway() {
   return (
     <main className="ob-page">
       <article className="ob-article">
+        <MobileIntro />
         <header className="ob-hero">
           <p className="ob-kicker">OpenBook by Opendoor · a concept</p>
           <h1>On your side, before you sign.</h1>

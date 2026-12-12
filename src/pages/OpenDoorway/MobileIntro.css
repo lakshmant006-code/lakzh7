@@ -1,0 +1,47 @@
+/* the phone intro. Shown on small screens only, in place of the desktop hero. */
+.mi { display: none; }
+@media (max-width: 640px) {
+  .ob-hero { display: none; }
+  .mi { display: grid; grid-template-rows: auto 1fr auto auto auto auto; position: relative; overflow: hidden; border-radius: 34px; min-height: min(calc(100svh - 7.5rem), 720px); margin: 0 0 1.25rem; padding: 1.1rem 1.25rem 1.1rem; background: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 0 #e3e7f2, 0 18px 50px rgba(40, 50, 120, .14); }
+  .mi-bg { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+  .mi-bg.on { opacity: 1; }
+  .mi-bg.blue { background: radial-gradient(70% 38% at 30% 10%, rgba(255, 255, 255, .55), transparent 70%), linear-gradient(180deg, #6f9bff 0%, #a9c3ff 34%, #e9f0ff 58%, #fff 74%); }
+  .mi-bg.purple { background: radial-gradient(70% 38% at 70% 8%, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(180deg, #9b78ee 0%, #c2aef6 34%, #efe9fd 58%, #fff 74%); }
+  .mi-bg.green { background: radial-gradient(70% 38% at 40% 12%, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(180deg, #4cb99a 0%, #8fd9be 34%, #e6f7f0 58%, #fff 74%); }
+  .mi > *:not(.mi-bg) { position: relative; }
+  .mi-brand { margin: 0; text-align: center; font-size: .95rem; font-weight: 600; letter-spacing: -.01em; color: #0b1220; } .mi-brand b { font-weight: 700; } .mi-brand em { font-style: normal; font-weight: 500; font-size: .72rem; opacity: .6; margin-left: .2rem; }
+  .mi-stage { position: relative; min-height: 270px; margin-top: .7rem; }
+  .mi-slide { position: absolute; inset: 0; opacity: 0; transform: scale(.96) translateY(8px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; display: grid; place-items: center; }
+  .mi-slide.on { opacity: 1; transform: none; }
+  .mi-copy { display: grid; text-align: center; min-height: 8.4rem; margin-top: .3rem; } .mi-text { grid-area: 1 / 1; opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; } .mi-text.on { opacity: 1; transform: none; transition-delay: .15s; }
+  .mi-text h1 { margin: 0 0 .55rem; font-size: 1.75rem; line-height: 1.1; letter-spacing: -.035em; font-weight: 700; color: #0b1220; text-wrap: balance; }
+  .mi-text p { margin: 0 auto; max-width: 28ch; font-size: .98rem; line-height: 1.45; color: #3c465c; }
+  .mi-dots { display: flex; justify-content: center; gap: .4rem; margin: .5rem 0 1rem; } .mi-dots button { all: unset; cursor: pointer; width: .42rem; height: .42rem; border-radius: 999px; background: rgba(11, 18, 32, .2); transition: width .35s, background .35s; } .mi-dots button.on { width: 1.5rem; background: #0b1220; } .mi-dots button:focus-visible { outline: 2px solid #142bd7; outline-offset: 3px; }
+  .mi-cta { display: flex; justify-content: center; align-items: center; gap: .5rem; padding: 1rem; border-radius: 999px; background: #17181c; color: #fff; text-decoration: none; font-size: 1.02rem; font-weight: 600; } .mi-cta:active { transform: scale(.99); }
+  .mi-skip { margin-top: .9rem; text-align: center; font-size: .9rem; color: #55607a; text-decoration: none; padding: .3rem; }
+  .mi a:focus-visible { outline: 2px solid #142bd7; outline-offset: 3px; }
+
+  /* 1: cards swap */
+  .mi-cards { position: relative; width: min(100%, 300px); height: 150px; }
+  .mi-card { position: absolute; left: 0; right: 0; top: 0; padding: .9rem 1rem; border-radius: 20px; background: rgba(255, 255, 255, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(40, 60, 140, .16), inset 0 0 0 1px rgba(255, 255, 255, .7); opacity: 0; transform: translateY(26px) scale(.96); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .9, .25, 1); }
+  .mi-card.on { opacity: 1; transform: none; z-index: 2; } .mi-card.out { opacity: .5; transform: translateY(-14px) scale(.94); }
+  .mi-card span, .mi-card small { display: block; font-size: .78rem; color: #4a5368; } .mi-card b { display: block; margin: .25rem 0; font-size: 1.5rem; letter-spacing: -.03em; color: #0b1220; }
+  /* 2: numbers */
+  .mi-nums { width: min(100%, 300px); display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .mi-tile { position: relative; padding: .8rem .9rem; border-radius: 20px; background: rgba(255, 255, 255, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(80, 50, 160, .16), inset 0 0 0 1px rgba(255, 255, 255, .7); min-height: 96px; } .mi-tile.wide { grid-column: 1 / -1; min-height: 0; }
+  .mi-tile span { display: block; font-size: .76rem; color: #4a5368; } .mi-tile b { display: block; margin-top: .25rem; font-size: 1.45rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #0b1220; }
+  .mi-tile svg { position: absolute; right: .6rem; top: .55rem; width: 3.1rem; height: 3.1rem; transform: rotate(-90deg); } .mi-tile svg circle { fill: none; stroke-width: 6; } .mi-tile svg .bg { stroke: rgba(11, 18, 32, .1); } .mi-tile svg .fg { stroke: #6b45d8; stroke-linecap: round; transition: stroke-dashoffset .1s linear; }
+  .mi-tile b.dtival { margin-top: 1.6rem; font-size: 1.3rem; }
+  .mi-tile .bar { display: block; height: 6px; margin-top: .55rem; border-radius: 3px; background: rgba(11, 18, 32, .1); overflow: hidden; } .mi-tile .bar u { display: block; height: 100%; background: #6b45d8; border-radius: 3px; text-decoration: none; transition: width 1.2s cubic-bezier(.2, .9, .25, 1); }
+  /* 3: an orb with questions */
+  .mi-orb { position: relative; width: min(100%, 320px); height: 260px; }
+  .mi-orb .core { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; display: grid; place-items: center; border-radius: 50%; background: #17181c; color: #fff; font-size: 1.3rem; font-weight: 700; box-shadow: 0 8px 24px rgba(10, 40, 30, .35); }
+  .mi-orb .ring { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8); opacity: 0; }
+  .mi-orb.on .ring { animation: miRing 2.8s ease-out infinite; } .mi-orb.on .r2 { animation-delay: 1.4s; }
+  .mi-orb .q { position: absolute; transform: translate(-50%, -50%) scale(.6); padding: .4rem .7rem; border-radius: 999px; background: rgba(255, 255, 255, .85); box-shadow: 0 6px 20px rgba(20, 80, 60, .18); font-size: .78rem; font-weight: 500; color: #0b1220; white-space: nowrap; opacity: 0; }
+  .mi-orb.on .q { animation: miPop .6s cubic-bezier(.2, 1.3, .4, 1) forwards, miFloat 4s ease-in-out infinite; animation-delay: inherit, 1s; }
+  @keyframes miRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(5); opacity: 0; } }
+  @keyframes miPop { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  @keyframes miFloat { 50% { margin-top: -6px; } }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .mi-bg, .mi-slide, .mi-text, .mi-card, .mi-dots button { transition: none; } .mi-orb .ring { animation: none !important; } .mi-orb .q { animation: none !important; opacity: 1; transform: translate(-50%, -50%); } }
