@@ -22,6 +22,7 @@ export default function OpenDoorway() {
           <p className="od-kicker">Concept case study · Independent design exploration, not affiliated with Opendoor</p>
           <h1>Opendoor: Life Beyond the Door</h1>
           <p className="od-lede">Don't just explore the home. Explore the life that comes with it.</p>
+          <figure className="od-banner"><img src="/open-doorway/door.webp" alt="A blue front door standing open onto a sunlit living room" /></figure>
         </header>
 
         <section className="od-sec">
@@ -29,8 +30,8 @@ export default function OpenDoorway() {
           <p>The problem isn't that people lack financial knowledge. It's that they struggle to translate financial information into something meaningful in their everyday lives. Someone can understand that one house costs $350,000 and another $450,000, and still not understand what that $100,000 difference means for their freedom, relationships, career, family and future.</p>
           <p>When someone shops for a home, they're imagining a future version of themselves: their children in the backyard, friends around the table, a workspace of their own, a place to finally call home. The financial experience interrupts that journey with percentages, terminology, calculators and paperwork.</p>
           <div className="od-two">
-            <div><h3>What customers see</h3><p>Bedrooms, kitchens, backyards, beautiful interiors and possibilities.</p></div>
-            <div><h3>What customers need to understand</h3><p>Financial commitments, personal sacrifices, flexibility and future responsibilities.</p></div>
+            <div><img src="/open-doorway/mid.webp" alt="" loading="lazy" /><h3>What customers see</h3><p>Bedrooms, kitchens, backyards, beautiful interiors and possibilities.</p></div>
+            <div className="od-needs"><h3>What customers need to understand</h3><p>Financial commitments, personal sacrifices, flexibility and future responsibilities.</p><span aria-hidden="true">$ · time · freedom · family</span></div>
           </div>
           <p>What if Opendoor could bridge these two experiences?</p>
         </section>
@@ -60,6 +61,7 @@ export default function OpenDoorway() {
 
         <section className="od-sec">
           <h2><em>05</em> Why this works as an Opendoor product</h2>
+          <figure className="od-banner od-banner-sm"><img src="/open-doorway/large.webp" alt="A large farmhouse-style home with a blue front door" loading="lazy" /></figure>
           <p>It wouldn't be a separate application. It lives inside the existing home discovery journey, so financial education happens naturally inside the decision. When someone meets APR, DTI or an adjustable rate, the concept is explained through its effect on their life simulation. There is no financial literacy course to complete.</p>
         </section>
 

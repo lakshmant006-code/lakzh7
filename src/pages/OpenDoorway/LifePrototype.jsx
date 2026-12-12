@@ -19,17 +19,15 @@ const PROTECT = {
 const STEPS = ["Your life", "Life Slider", "Your futures"];
 const MIN = 250000, MAX = 600000, STEP = 5000;
 
-function House({ price }) {
-  const k = 0.78 + ((price - MIN) / (MAX - MIN)) * 0.5;                          // an illustration that grows a little with the price
+const TIERS = [["small", "A cosy starter home"], ["mid", "A family home"], ["large", "A big home with room to grow"]];
+const tierOf = (price) => (price < 330000 ? 0 : price < 480000 ? 1 : 2);
+/* the photo follows the price: three homes that crossfade as you slide */
+function Photo({ price, className = "" }) {
+  const t = tierOf(price);
   return (
-    <svg className="od-house" viewBox="0 0 120 80" aria-hidden="true">
-      <g transform={`translate(60 74) scale(${k}) translate(-60 -74)`}>
-        <path d="M16 74V38L60 8l44 30v36z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M50 74V50h20v24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-        <rect x="26" y="42" width="14" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" />
-        <rect x="80" y="42" width="14" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      </g>
-    </svg>
+    <div className={`od-photo ${className}`} role="img" aria-label={TIERS[t][1]}>
+      {TIERS.map(([name], i) => <img key={name} src={`/open-doorway/${name}.webp`} alt="" draggable="false" className={i === t ? "on" : ""} />)}
+    </div>
   );
 }
 
@@ -72,6 +70,7 @@ export default function LifePrototype() {
 
       {step === 0 && (
         <div className="od-screen">
+          <div className="od-door"><img src="/open-doorway/door.webp" alt="" draggable="false" /></div>
           <p className="od-eyebrow">Onboarding / 01</p>
           <h3>A home is part of your life. Not all of it.</h3>
           <p className="od-sub">Before we explore what you can afford, we'd love to understand what matters to you.</p>
@@ -86,9 +85,9 @@ export default function LifePrototype() {
         <div className="od-screen">
           <p className="od-eyebrow">Life beyond the door</p>
           <h3>Explore your possibilities</h3>
-          <div className="od-slider-row">
-            <House price={price} />
-            <div className="od-price" aria-live="polite">{money(price)}</div>
+          <div className="od-hero-photo">
+            <Photo price={price} />
+            <div className="od-price" aria-live="polite">{money(price)}<small>{TIERS[tierOf(price)][1]}</small></div>
           </div>
           <input className="od-range" type="range" min={MIN} max={MAX} step={STEP} value={price} onChange={(e) => setPrice(+e.target.value)} aria-label="Price of the home" aria-valuetext={money(price)} />
           <div className="od-range-ends"><span>{money(MIN)}</span><span>{money(MAX)}</span></div>
@@ -118,6 +117,7 @@ export default function LifePrototype() {
           <div className="od-futures">
             {[["A", a, setA], ["B", b, setB]].map(([label, p, set]) => (
               <div key={label} className="od-future">
+                <Photo price={p} className="od-photo-sm" />
                 <span className="od-eyebrow">Future {label}</span>
                 <b className="od-big">{money(p)}</b>
                 <input className="od-range" type="range" min={MIN} max={MAX} step={STEP} value={p} onChange={(e) => set(+e.target.value)} aria-label={`Price for future ${label}`} aria-valuetext={money(p)} />
