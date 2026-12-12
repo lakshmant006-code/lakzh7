@@ -1,0 +1,77 @@
+/* OpenBook by Opendoor: the pieces that are new on top of OpenDoorway.css */
+.ob-by { margin: 0 0 .75rem !important; font: 500 .8rem/1 ui-monospace, "SF Mono", Menlo, monospace !important; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .85) !important; max-width: none !important; }
+.ob-figure { margin: 1.5rem 0; padding: 1.5rem 1rem 1rem; border-radius: 22px; background: #f6f1ee; text-align: center; }
+.ob-balance { width: min(100%, 520px); height: auto; }
+.ob-figure figcaption { margin-top: .5rem; font: 500 .72rem/1.3 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a8a86; }
+.od-sec .ob-pull { font-size: clamp(1.2rem, 2.8vw, 1.55rem); line-height: 1.35; letter-spacing: -.02em; color: #111; font-weight: 500; }
+.ob-four { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; margin: 1.25rem 0; }
+.ob-four > div { padding: 1.2rem; border-radius: 18px; background: #f6f1ee; }
+.ob-four em, .ob-mod em, .ob-phase { font: 500 .7rem/1 ui-monospace, Menlo, monospace; font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: #2f7d4f; }
+.ob-four b { display: block; margin: .6rem 0 .3rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+.ob-four p { margin: 0; font-size: 1rem; line-height: 1.45; }
+.ob-table3 .od-tr { grid-template-columns: .9fr 1.1fr 1.3fr; }
+.ob-modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; margin-top: 1.25rem; }
+.ob-mod { padding: 1.25rem; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px #e6dfd9; display: flex; flex-direction: column; gap: .4rem; }
+.ob-mod h3 { margin: .2rem 0 .1rem; font-size: 1.2rem; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; }
+.ob-mod p { margin: 0; font-size: .95rem; line-height: 1.5; color: #55554f; }
+.ob-mod small { margin-top: auto; padding-top: .6rem; font-size: .85rem; color: #1740ff; font-weight: 500; }
+.ob-mod-link { margin-top: .5rem; font-size: .88rem; font-weight: 600; color: #111; text-decoration: none; border-bottom: 1px solid rgba(0, 0, 0, .3); align-self: flex-start; }
+.ob-journey { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 1.5rem 0; padding: 0; list-style: none; position: relative; }
+.ob-journey li { position: relative; display: grid; justify-items: center; gap: .55rem; text-align: center; padding-top: .2rem; }
+.ob-journey li:not(:last-child)::after { content: ""; position: absolute; top: 1.2rem; left: 58%; right: -42%; height: 2px; background: repeating-linear-gradient(90deg, #1740ff 0 6px, transparent 6px 11px); }
+.ob-journey i { z-index: 1; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #1740ff; color: #fff; font-style: normal; font-weight: 600; }
+.ob-journey b { font-size: .95rem; }
+.ob-phase { display: block; margin-bottom: .5rem; }
+.ob-disclaimer { margin-top: 1.25rem; }
+.ob-statement .od-q { font: 600 clamp(1.7rem, 4.6vw, 2.6rem)/1.15 "Newsreader", Georgia, serif; letter-spacing: -.02em; }
+.od-primary-link { padding: .75rem 1.2rem; border-radius: 999px; background: #1740ff; color: #fff !important; font-size: .92rem; font-weight: 600; text-decoration: none; }
+
+/* Your OpenBook (the dashboard) */
+.ob-dash { margin: 2rem 0 0; padding: clamp(1rem, 3vw, 1.75rem); border-radius: 26px; background: #fff; color: #0b1220; box-shadow: 0 0 0 1px #e6dfd9, 0 28px 70px rgba(60, 40, 30, .14); }
+.ob-dash-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.ob-mark { display: inline-flex; align-items: baseline; gap: .45rem; }
+.ob-mark b { font: 600 1.4rem/1 "Newsreader", Georgia, serif; letter-spacing: -.01em; }
+.ob-mark small { font-size: .72rem; color: #7b849a; }
+.ob-body h3 { margin: 0 0 1rem; font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 600; }
+.ob-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: .6rem 0 1rem; }
+.ob-stat { display: block; padding: .95rem 1.05rem; border-radius: 16px; background: #f4f1ee; }
+.ob-stat span { display: block; font-size: .78rem; color: #6b625c; }
+.ob-stat b { display: block; margin: .25rem 0 .35rem; font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ob-stat input { width: 100%; height: 22px; margin: 0; accent-color: #1740ff; cursor: pointer; }
+.ob-dots { display: flex; gap: 5px; margin-top: .6rem; }
+.ob-dots i { flex: 1; height: 8px; border-radius: 4px; background: #e2dcd7; transition: background .25s; }
+.ob-dots i.on { background: #1740ff; }
+.ob-note { padding: 1.1rem 1.2rem; border-radius: 16px; background: #eef2ff; box-shadow: inset 0 0 0 1px #d6defc; }
+.ob-note b { font-size: .95rem; } .ob-note p { margin: .3rem 0 0; font-size: 1.05rem; line-height: 1.45; color: #1b2a66; }
+.ob-modules { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.ob-modules button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 2rem 1fr; gap: .85rem; align-items: start; padding: .9rem 1rem; border-radius: 16px; background: #f4f1ee; cursor: pointer; transition: background .2s; }
+.ob-modules button:hover { background: #ece7e2; }
+.ob-modules button:focus-visible { outline: 2px solid #1740ff; outline-offset: 2px; }
+.ob-modules li.done button { background: #e8edff; box-shadow: inset 0 0 0 1.5px #1740ff; }
+.ob-modules i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; color: #1740ff; font-style: normal; font-weight: 600; box-shadow: inset 0 0 0 1.5px #cfc7c0; }
+.ob-modules li.done i { background: #1740ff; color: #fff; box-shadow: none; }
+.ob-modules span b, .ob-modules span em, .ob-modules span small { display: block; }
+.ob-modules span b { font-size: 1rem; font-weight: 600; } .ob-modules span em { margin-top: .2rem; font-style: normal; font-size: .88rem; color: #55554f; line-height: 1.4; } .ob-modules span small { margin-top: .3rem; font-size: .8rem; color: #1740ff; }
+.ob-progress { margin: 1rem 0 0; font: 500 .8rem/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; color: #6b625c; }
+.ob-watch { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.ob-watch li { padding: 1rem 1.1rem; border-radius: 16px; background: #f4f1ee; }
+.ob-watch b { display: block; font-size: 1rem; } .ob-watch span { display: block; margin-top: .25rem; font-size: .92rem; color: #55554f; line-height: 1.45; }
+
+/* the advocate's moment */
+.ob-moment { margin: 2rem 0 0; padding: clamp(1rem, 3vw, 1.5rem); border-radius: 26px; background: #f6f1ee; }
+.ob-moment-home { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 8; background: #dfe6fa; }
+.ob-moment-home img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ob-home-meta { position: absolute; left: .9rem; bottom: .9rem; padding: .45rem .85rem .55rem; border-radius: 14px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ob-home-meta b { font-size: 1.7rem; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .ob-home-meta b small { font-size: .8rem; font-weight: 500; color: #6b625c; } .ob-home-meta span { display: block; font-size: .72rem; color: #6b625c; }
+.ob-moment-slider { display: block; margin: .9rem 0 .4rem; } .ob-moment-slider span { display: block; font-size: .78rem; color: #6b625c; margin-bottom: .1rem; }
+.ob-card { margin-top: .6rem; padding: clamp(1rem, 3vw, 1.5rem); border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px #e6dfd9; }
+.ob-card.over { box-shadow: 0 0 0 1.5px #1740ff, 0 18px 40px rgba(23, 64, 255, .12); }
+.ob-card h4 { margin: .4rem 0 .5rem; font: 600 clamp(1.25rem, 3vw, 1.6rem)/1.2 "Newsreader", Georgia, serif; letter-spacing: -.01em; }
+.ob-card p { margin: 0 0 .75rem; font-size: 1rem; line-height: 1.55; color: #2b2b2e; }
+.ob-card dl { margin: 1rem 0; display: grid; gap: .5rem; }
+.ob-card dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem .9rem; border-radius: 12px; background: #f4f1ee; font-size: .95rem; }
+.ob-card dt { color: #55554f; } .ob-card dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ob-card dl .hi { background: #eef2ff; color: #1740ff; } .ob-card dl .hi dt { color: #1740ff; }
+.ob-card-actions { justify-content: flex-start; flex-wrap: wrap; }
+.ob-ack { padding: .75rem .9rem; border-radius: 12px; background: #e9f9f2; color: #25594a !important; font-size: .95rem !important; }
+@media (max-width: 640px) { .ob-four, .ob-modules-grid, .ob-stats { grid-template-columns: 1fr; } .ob-table3 .od-tr { grid-template-columns: 1fr; } .ob-journey { grid-template-columns: 1fr; gap: .9rem; } .ob-journey li { grid-template-columns: 2.4rem 1fr; justify-items: start; text-align: left; align-items: center; } .ob-journey li::after { display: none; } .ob-moment-home { aspect-ratio: 16 / 10; } }

@@ -125,3 +125,4 @@
 .od-three > div { background: #f6f1ee; }
 .od-proto { box-shadow: 0 0 0 1px #e6dfd9, 0 28px 70px rgba(60, 40, 30, .14); }
 @media (max-width: 640px) { .od-search em { font-size: .86rem; } .od-search b { padding: .65rem .9rem; font-size: .82rem; } .od-polaroid { float: none; margin: 0 auto 1.25rem; width: min(70%, 260px); } }
+.od-back { display: inline-block; margin-bottom: .9rem; font-size: .9rem; color: #55554f; text-decoration: none; border-bottom: 1px solid rgba(0, 0, 0, .2); }
