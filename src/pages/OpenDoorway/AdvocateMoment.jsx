@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import { money } from "./lifeMath";
 
 /* "A moment from your advocate": when a home's cost passes the budget the customer set, OpenBook pauses to reflect, then leaves the choice with them. */
-const BUDGET = 2300;
+const BUDGET = 2300, SAVINGS = 800;
 export default function AdvocateMoment() {
   const [cost, setCost] = useState(2850);
-  const [ack, setAck] = useState(false);
+  const [ack, setAck] = useState(false), [trade, setTrade] = useState(false);
   const over = cost > BUDGET, extra = (cost - BUDGET) * 60;
   return (
     <section className="ob-moment" aria-label="Interactive concept: an advocate that intervenes">
@@ -15,7 +14,7 @@ export default function AdvocateMoment() {
         <div className="ob-home-meta"><b>{money(cost)}<small> / month</small></b><span>Estimated ownership cost</span></div>
       </div>
       <label className="ob-moment-slider"><span>Try a different home</span>
-        <input className="od-range" type="range" min={1800} max={3600} step={50} value={cost} onChange={(e) => { setCost(+e.target.value); setAck(false); }} aria-label="Estimated monthly ownership cost of the home" aria-valuetext={`${money(cost)} a month`} />
+        <input className="od-range" type="range" min={1800} max={3600} step={50} value={cost} onChange={(e) => { setCost(+e.target.value); setAck(false); setTrade(false); }} aria-label="Estimated monthly ownership cost of the home" aria-valuetext={`${money(cost)} a month`} />
       </label>
       <div className={`ob-card${over ? " over" : ""}`} aria-live="polite">
         {over ? (
@@ -30,9 +29,19 @@ export default function AdvocateMoment() {
             </dl>
             <p>This doesn't necessarily mean this home is the wrong choice. But it's worth understanding how the additional cost could affect your other priorities.</p>
             <div className="od-actions ob-card-actions">
-              <Link to="/open-doorway/life-beyond-the-door" className="od-primary-link">Explore the trade-offs</Link>
+              <button type="button" className="od-primary" onClick={() => setTrade((t) => !t)} aria-expanded={trade}>Explore the trade-offs</button>
               <button type="button" onClick={() => setAck(true)}>I understand and want to continue</button>
             </div>
+            {trade ? (
+              <div className="ob-trade" role="region" aria-label="What the extra cost could affect">
+                <p className="od-eyebrow">What {money(cost - BUDGET)} a month could affect</p>
+                <ul>
+                  <li><b>Protected savings</b><span>{money(SAVINGS)} a month today. If the extra cost comes out of savings: {money(Math.max(0, SAVINGS - (cost - BUDGET)))} a month.</span></li>
+                  <li><b>Over five years</b><span>{money(extra)} that could have stayed in your emergency fund, a move, or a career change.</span></li>
+                  <li><b>A cheaper home</b><span>A home at {money(BUDGET)} a month keeps your whole budget intact. Other homes may offer the space or commute you want for less.</span></li>
+                </ul>
+              </div>
+            ) : null}
             {ack ? <p className="ob-ack" role="status">Noted. Your choice, and nothing is held back. Your advocate keeps your budget in view as you go.</p> : null}
             <p className="od-fine">Illustrative scenario assuming a constant {money(cost - BUDGET)} monthly difference.</p>
           </>

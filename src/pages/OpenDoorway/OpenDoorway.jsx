@@ -1,12 +1,11 @@
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
 import BookDashboard, { MODULES } from "./BookDashboard";
 import AdvocateMoment from "./AdvocateMoment";
 import "./OpenDoorway.css";
 import "./OpenBook.css";
 
 /* Open Doorway (/open-doorway): the case study "OpenBook by Opendoor", a customer advocacy concept.
-   Its Module 04 grew out of the first concept, Life Beyond the Door (/open-doorway/life-beyond-the-door). Everything for the project lives in this folder. */
+   Everything for the project lives in this folder. */
 const DIMENSIONS = [
   ["Emotional empathy", "Buying a home can be overwhelming.", "Provides reassurance, autonomy and a judgment-free learning environment."],
   ["Cognitive empathy", "Financial systems can be difficult to understand.", "Uses interactive learning and progressive disclosure."],
@@ -63,7 +62,7 @@ export default function OpenDoorway() {
     <main className="open-doorway">
       <article className="od-article">
         <header className="od-hero">
-          <a className="od-promo" href="#openbook">A new idea: a product that stands on the customer's side. See Your OpenBook <span aria-hidden="true">→</span></a>
+          <a className="od-promo" href="#openbook">A product that stands on the customer's side. Try Your OpenBook <span aria-hidden="true">→</span></a>
           <div className="od-hero-card">
             <img src="/open-doorway/mid.webp" alt="A cream two-storey home with a blue front door at golden hour" />
             <div className="od-hero-copy">
@@ -80,6 +79,21 @@ export default function OpenDoorway() {
         <section className="od-sec">
           <p>I would establish OpenBook as a product that represents the interests of the customer, not just one that facilitates the transaction. Its responsibility is to make sure customers understand their financial circumstances, recognize potential risks, evaluate alternatives and make decisions independently.</p>
           <p>The ambition is to move Opendoor from being a real estate marketplace toward becoming a trusted homeownership partner.</p>
+        </section>
+
+        <section className="od-sec ob-product" id="openbook">
+          <h2>Your <span className="od-accent">OpenBook</span></h2>
+          <p>Rather than a traditional learning dashboard, every customer receives a living financial blueprint that develops as they explore the seven modules. Try it: change the numbers, open the learning journey, tick a module.</p>
+        </section>
+        <BookDashboard />
+
+        <section className="od-sec ob-product">
+          <h2>An advocate that <span className="od-accent">intervenes</span></h2>
+          <p>This is where OpenBook becomes something more than education. Imagine a customer has set a comfortable monthly housing budget of $2,300. They then find a beautiful home with estimated ownership costs of $2,850 a month. Instead of simply encouraging them to apply for financing, OpenBook introduces a moment of reflection. Move the cost to see it.</p>
+        </section>
+        <AdvocateMoment />
+        <section className="od-sec">
+          <p>This is what I would call an <b>empathetic intervention</b>. The product recognizes a potential conflict between the customer's current decision and their previously expressed priorities. It creates an opportunity for reflection without taking away their autonomy.</p>
         </section>
 
         <section className="od-sec">
@@ -117,29 +131,15 @@ export default function OpenDoorway() {
             {MODULES.map(([t, c, o], i) => (
               <div key={t} className="ob-mod">
                 <em>Module 0{i + 1}</em><h3>{t}</h3><p>{c}</p><small>Outcome: {o}</small>
-                {i === 3 ? <Link to="/open-doorway/life-beyond-the-door" className="ob-mod-link">Try the Life Slider →</Link> : null}
               </div>
             ))}
           </div>
         </section>
 
-        <section className="od-sec" id="openbook">
-          <h2><em>05</em> The flagship <span className="od-accent">product experience</span></h2>
-          <p>Rather than a traditional learning dashboard, every customer receives a living financial blueprint, <b>Your OpenBook</b>, that develops as they explore the modules.</p>
-        </section>
-        <BookDashboard />
+
 
         <section className="od-sec">
-          <h2><em>06</em> The differentiating feature: <span className="od-accent">an advocate that intervenes</span></h2>
-          <p>This is where OpenBook becomes something more than education. Imagine a customer has set a comfortable monthly housing budget of $2,300. They then find a beautiful home with estimated ownership costs of $2,850 a month. Instead of simply encouraging them to apply for financing, OpenBook introduces a moment of reflection. Move the cost to see it.</p>
-        </section>
-        <AdvocateMoment />
-        <section className="od-sec">
-          <p>This is what I would call an <b>empathetic intervention</b>. The product recognizes a potential conflict between the customer's current decision and their previously expressed priorities. It creates an opportunity for reflection without taking away their autonomy.</p>
-        </section>
-
-        <section className="od-sec">
-          <h2><em>07</em> The customer <span className="od-accent">advocacy system</span></h2>
+          <h2><em>05</em> The customer <span className="od-accent">advocacy system</span></h2>
           <p>This becomes a continuous system throughout the homebuying journey, not a one-time educational experience.</p>
           <ol className="ob-journey">
             {JOURNEY.map((s, i) => <li key={s}><i>{i + 1}</i><b>{s}</b></li>)}
@@ -147,7 +147,7 @@ export default function OpenDoorway() {
         </section>
 
         <section className="od-sec od-warm">
-          <h2><em>08</em> Researching the <span className="od-accent">customer</span>, not just the interface</h2>
+          <h2><em>06</em> Researching the <span className="od-accent">customer</span>, not just the interface</h2>
           <p>I would establish four research questions corresponding to the four dimensions of empathy.</p>
           <div className="od-table" role="table" aria-label="Research questions">
             <div className="od-tr od-th" role="row"><span role="columnheader">Research focus</span><span role="columnheader">Fundamental question</span></div>
@@ -157,7 +157,7 @@ export default function OpenDoorway() {
         </section>
 
         <section className="od-sec">
-          <h2><em>09</em> Measuring success <span className="od-accent">differently</span></h2>
+          <h2><em>07</em> Measuring success <span className="od-accent">differently</span></h2>
           <p>A conventional real estate platform might prioritize conversion. OpenBook should also measure customer outcomes.</p>
           <div className="od-table" role="table" aria-label="Metrics">
             <div className="od-tr od-th" role="row"><span role="columnheader">Conventional metric</span><span role="columnheader">Customer advocacy metric</span></div>
@@ -167,7 +167,7 @@ export default function OpenDoorway() {
         </section>
 
         <section className="od-sec">
-          <h2><em>10</em> The long-term <span className="od-accent">vision</span></h2>
+          <h2><em>08</em> The long-term <span className="od-accent">vision</span></h2>
           <div className="od-three">
             {PHASES.map(([p, t, d]) => <div key={p}><em className="ob-phase">{p}</em><b>{t}</b><p>{d}</p></div>)}
           </div>
@@ -179,7 +179,6 @@ export default function OpenDoorway() {
           <p className="od-q">The door to homeownership should also be a door to financial understanding.</p>
           <p className="od-philosophy">OpenBook by Opendoor: customer advocacy through financial education.</p>
           <p>I would build the entire case study around the idea that access to homeownership should not come at the expense of financial understanding. We're not just making mortgages easier to understand. We're designing a product that stands beside the customer when they are making one of the most consequential decisions of their life.</p>
-          <p><Link to="/open-doorway/life-beyond-the-door" className="od-back">The first concept behind Module 04: Life Beyond the Door →</Link></p>
         </section>
       </article>
     </main>
