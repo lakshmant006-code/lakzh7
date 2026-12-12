@@ -14,6 +14,7 @@ const KeepCaseStudy = lazy(() => import("./pages/KeepCaseStudy/KeepCaseStudy"));
 const ProMoveCaseStudy = lazy(() => import("./pages/ProMoveCaseStudy/ProMoveCaseStudy"));
 const ChimeCaseStudy = lazy(() => import("./pages/ChimeCaseStudy/ChimeCaseStudy"));
 const CraftHub = lazy(() => import("./pages/CraftHub/CraftHub"));
+const OpenDoorway = lazy(() => import("./pages/OpenDoorway/OpenDoorway"));
 const Hands = lazy(() => import("./pages/Hands/Hands"));
 import RouteSeo from "./components/Seo/RouteSeo";
 import HandStudio from "./components/HandStudio/HandStudio";
@@ -94,6 +95,7 @@ function App() {
             <Route path="/quizai" element={<QuizAICaseStudy />} />
             <Route path="/hiku" element={<Navigate to="/" replace />} />
             <Route path="/pro-move" element={<ProMoveCaseStudy />} />
+            <Route path="/open-doorway" element={<OpenDoorway />} />
             <Route path="/craft" element={<CraftHub />} />
             <Route path="/craft/works" element={<Navigate to="/craft" replace />} />
             <Route path="/craft/chime" element={<ChimeCaseStudy />} />

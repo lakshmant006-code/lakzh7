@@ -73,6 +73,12 @@
       "heading": "Chime: Every Noise Complaint Gets a Heartbeat",
       "image": "/projects/chime/media/chime-app.webp",
       "case": true
+    },
+    "/open-doorway": {
+      "title": "Open Doorway | Lakshman Thota",
+      "description": "Open Doorway, a new project by Lakshman Thota. In progress.",
+      "heading": "Open Doorway",
+      "image": "/og/lakshman-thota-portrait.jpg"
     }
   }
 }
