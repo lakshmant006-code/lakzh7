@@ -11,7 +11,7 @@ import "./Workspace.css";
    Middle: the seven modules. Right: the budget tool, using the same numbers the modules use. All blue, one tone. */
 const ICON = { finances: "flow", borrowing: "layers", cost: "dimension", tradeoffs: "scale", eligibility: "value", uncertainty: "volume", decide: "deploy" };
 const ico = (n, s = 28) => <img src={`/open-doorway/icons/${n}.svg`} alt="" width={s} height={s} />;
-const NAV = [["budget", "Budget", "performance"], ["reading", "Reading", "layers"], ["reward", "Reward", "value"], ["about", "How it works", "matrix"]];
+const NAV = [["home", "Home", "dimension"], ["budget", "Budget", "performance"], ["reading", "Reading", "layers"], ["reward", "Reward", "value"], ["about", "How it works", "matrix"]];
 const READS = [
   ["What is debt-to-income?", "Your monthly debts, plus the new housing cost, divided by your income before tax. Lenders like it under 36%, and rarely accept more than 43%."],
   ["Why take-home beats gross", "A lender sizes your loan on income before tax. Your life runs on what is left after it. Plan with take-home."],
@@ -70,7 +70,7 @@ const Field = ({ label, value, set, min, max, step, fmt = m$ }) => (
 export default function Workspace() {
   const root = React.useRef(null);
   useColumnScroll(root);
-  const [tab, setTab] = useState("budget");
+  const [tab, setTab] = useState("home");
   const [s, setS] = useState(() => loadNumbers(DEFAULTS));
   const [open, setOpen] = useState(0);
   const [p, update] = useProgress();
@@ -120,6 +120,25 @@ export default function Workspace() {
         </main>
 
         <section className="ws-right" aria-live="polite">
+          {tab === "home" && (() => {
+            const steps = [s.income !== DEFAULTS.income || s.cash !== DEFAULTS.cash, done > 0, done === MODULES.length, p.retention, p.call], got = steps.filter(Boolean).length;
+            const next = got === 0 ? ["Set your own numbers to continue", "budget", "View task"] : done < MODULES.length ? ["Finish your modules to continue", null, "Continue"] : !p.retention ? ["Take the day-later check to continue", "reward", "View task"] : !p.call ? ["Book your 10-minute call to finish", "reward", "View task"] : ["You have finished every step", "reward", "See reward"];
+            const go = () => (next[1] ? setTab(next[1]) : setView((MODULES.find((m) => !p.done[m.id]) || MODULES[0]).id));
+            return (<>
+              <h3 className="ws-h">Your home</h3>
+              <div className="ws-hs">
+                <div className="ws-hs-card"><img src="/open-doorway/mid.webp" alt="" /><div className="ws-hs-t"><b>An example home</b><small>3 bed · 2 bath · {m$(s.price)}</small></div>
+                  <div className="ws-hs-r"><span className="ws-steps" role="img" aria-label={`${got} of 5 steps`}>{steps.map((on, i) => <i key={i} className={on ? "on" : ""} />)}</span><small>{got === 5 ? "All steps done" : ["Set your numbers", "Start a module", "Finish the modules", "Take the check", "Book the call"][got]}</small></div></div>
+                <div className="ws-hs-bar"><span>{next[0]}</span><button type="button" onClick={go}>{next[2]}</button></div>
+              </div>
+              <h3 className="ws-h">Home purchases</h3>
+              <div className="ws-hp"><span>No offers yet. OpenBook helps you understand a home before you make one.</span><button type="button" onClick={() => setTab("reading")}>Start reading</button></div>
+              <div className="ws-hq">
+                <button type="button" onClick={() => setTab("budget")}><span className="ws-chip">{ico("performance", 30)}</span><b>Your budget</b><small>{label}: {pct(c.back)} debt-to-income</small></button>
+                <button type="button" onClick={() => setTab("about")}><span className="ws-chip">{ico("matrix", 30)}</span><b>How it works</b><small>The thinking behind OpenBook</small></button>
+              </div>
+            </>);
+          })()}
           {tab === "budget" && (<>
             <header className="ws-rh"><div><small>Your budget</small><h2>{label}</h2></div><span className={`ws-badge ${vd}`}>{pct(c.back)} debt-to-income</span></header>
             <h3>My numbers</h3>
