@@ -6,6 +6,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/open-doorway/hello",
+      "destination": "/open-doorway",
+      "permanent": false
+    },
+    {
+      "source": "/open-doorway/hello.html",
+      "destination": "/open-doorway",
+      "permanent": false
+    },
+    {
       "source": "/courtroom/:path*",
       "destination": "https://courtroom.lakzh7.art/:path*",
       "permanent": false
