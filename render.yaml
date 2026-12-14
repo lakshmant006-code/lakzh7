@@ -16,6 +16,13 @@ services:
       - type: redirect
         source: /courtroom/*
         destination: https://courtroom.lakzh7.art/*
+      # Aizuri, the rooftop game: a self-contained page in public/azuri; must come before the catch-all
+      - type: rewrite
+        source: /azuri
+        destination: /azuri/index.html
+      - type: rewrite
+        source: /azuri/
+        destination: /azuri/index.html
       - type: rewrite
         source: /*
         destination: /index.html
