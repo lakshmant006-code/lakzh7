@@ -1,0 +1,95 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Blue gradient icons &#226;&#128;&#148; editable recreation">
+<rect width="482" height="618" transform="translate(-64 -55)" fill="white"/>
+<g id="Icon row 1">
+<g id="Performance">
+<g id="Performance shapes">
+<g id="Three convex lenses and axis">
+<g id="Convex lens 1">
+<ellipse cx="22.5" cy="31.9992" rx="9.5" ry="18.8" fill="url(#paint0_radial_0_1)"/>
+<ellipse cx="22.5" cy="31.9992" rx="9.5" ry="18.8" fill="url(#paint1_linear_0_1)" fill-opacity="0.76" style="mix-blend-mode:multiply"/>
+<ellipse cx="22.5" cy="31.9992" rx="9.5" ry="18.8" fill="url(#paint2_radial_0_1)"/>
+</g>
+<g id="Convex lens 2">
+<ellipse cx="32.1992" cy="32.0004" rx="9.5" ry="23.6" fill="url(#paint3_radial_0_1)"/>
+<ellipse cx="32.1992" cy="32.0004" rx="9.5" ry="23.6" fill="url(#paint4_linear_0_1)" fill-opacity="0.76" style="mix-blend-mode:multiply"/>
+<ellipse cx="32.1992" cy="32.0004" rx="9.5" ry="23.6" fill="url(#paint5_radial_0_1)"/>
+</g>
+<g id="Convex lens 3">
+<ellipse cx="41.5496" cy="32" rx="9.45" ry="28.5" fill="url(#paint6_radial_0_1)"/>
+<ellipse cx="41.5496" cy="32" rx="9.45" ry="28.5" fill="url(#paint7_linear_0_1)" fill-opacity="0.76" style="mix-blend-mode:multiply"/>
+<ellipse cx="41.5496" cy="32" rx="9.45" ry="28.5" fill="url(#paint8_radial_0_1)"/>
+</g>
+<line id="Forward axis" x1="3.80078" y1="31.685" x2="60.3008" y2="31.685" stroke-width="0.63" stroke="url(#paint9_linear_0_1)"/>
+<line id="Forward axis arrowhead" x1="60.5223" y1="32.2239" x2="57.0388" y2="35.67" stroke-width="0.63" stroke="#2D3BB8"/>
+<line id="Forward axis arrowhead_2" x1="60.0792" y1="32.2239" x2="56.5958" y2="28.7779" stroke-width="0.63" stroke="#2D3BB8"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(27.82 32.3752) scale(13.49 20.116)">
+<stop stop-color="#F7F6FF"/>
+<stop offset="0.36" stop-color="#ECECFB"/>
+<stop offset="0.62" stop-color="#C9CDF9"/>
+<stop offset="0.84" stop-color="#8B97F7"/>
+<stop offset="1" stop-color="#3445E3"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_1" x1="22.5" y1="13.1992" x2="22.5" y2="50.7992" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4C60F0" stop-opacity="0.22"/>
+<stop offset="0.22" stop-color="#4C60F0" stop-opacity="0.1"/>
+<stop offset="0.53" stop-color="#4C60F0" stop-opacity="0"/>
+<stop offset="0.76" stop-color="#4C60F0" stop-opacity="0.06"/>
+<stop offset="1" stop-color="#4C60F0" stop-opacity="0.25"/>
+</linearGradient>
+<radialGradient id="paint2_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(29.53 31.6232) scale(4.37 15.792)">
+<stop stop-color="#D6DEFC" stop-opacity="0.18"/>
+<stop offset="0.64" stop-color="#D6DEFC" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#F5F4FE" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint3_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(37.5192 32.4724) scale(13.49 25.252)">
+<stop stop-color="#F7F6FF"/>
+<stop offset="0.36" stop-color="#ECECFB"/>
+<stop offset="0.62" stop-color="#C9CDF9"/>
+<stop offset="0.84" stop-color="#8B97F7"/>
+<stop offset="1" stop-color="#3445E3"/>
+</radialGradient>
+<linearGradient id="paint4_linear_0_1" x1="32.1992" y1="8.40039" x2="32.1992" y2="55.6004" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4C60F0" stop-opacity="0.22"/>
+<stop offset="0.22" stop-color="#4C60F0" stop-opacity="0.1"/>
+<stop offset="0.53" stop-color="#4C60F0" stop-opacity="0"/>
+<stop offset="0.76" stop-color="#4C60F0" stop-opacity="0.06"/>
+<stop offset="1" stop-color="#4C60F0" stop-opacity="0.25"/>
+</linearGradient>
+<radialGradient id="paint5_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(39.2292 31.5284) scale(4.37 19.824)">
+<stop stop-color="#D6DEFC" stop-opacity="0.18"/>
+<stop offset="0.64" stop-color="#D6DEFC" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#F5F4FE" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint6_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46.8416 32.57) scale(13.419 30.495)">
+<stop stop-color="#F7F6FF"/>
+<stop offset="0.36" stop-color="#ECECFB"/>
+<stop offset="0.62" stop-color="#C9CDF9"/>
+<stop offset="0.84" stop-color="#8B97F7"/>
+<stop offset="1" stop-color="#3445E3"/>
+</radialGradient>
+<linearGradient id="paint7_linear_0_1" x1="41.5496" y1="3.5" x2="41.5496" y2="60.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4C60F0" stop-opacity="0.22"/>
+<stop offset="0.22" stop-color="#4C60F0" stop-opacity="0.1"/>
+<stop offset="0.53" stop-color="#4C60F0" stop-opacity="0"/>
+<stop offset="0.76" stop-color="#4C60F0" stop-opacity="0.06"/>
+<stop offset="1" stop-color="#4C60F0" stop-opacity="0.25"/>
+</linearGradient>
+<radialGradient id="paint8_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(48.5426 31.43) scale(4.347 23.94)">
+<stop stop-color="#D6DEFC" stop-opacity="0.18"/>
+<stop offset="0.64" stop-color="#D6DEFC" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#F5F4FE" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint9_linear_0_1" x1="3.80078" y1="32.5" x2="60.3008" y2="32.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2D3BB8" stop-opacity="0.03"/>
+<stop offset="0.25" stop-color="#2D3BB8" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#2D3BB8"/>
+</linearGradient>
+</defs>
+</svg>

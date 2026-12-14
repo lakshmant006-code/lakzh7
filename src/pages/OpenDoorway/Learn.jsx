@@ -4,6 +4,7 @@ import { DEFAULTS, m$ } from "./homeMath";
 import { MODULES, makeCtx, retentionQs, rewardValue, REWARD_POINTS, WAIT_HOURS } from "./modules";
 import { loadNumbers, loadProgress, saveProgress, resetProgress, hasOwnNumbers } from "./learnStore";
 import "./OpenBook.css";
+export const MODULE_ICON = { finances: "flow", borrowing: "layers", cost: "dimension", tradeoffs: "scale", eligibility: "value", uncertainty: "volume", decide: "deploy" };
 import { Motion, MotionTile, MODULE_MOTION, MOTIONS, usePausedMotion } from "./Motion";
 import Slider from "./Slider";
 import "./Learn.css";
@@ -56,7 +57,7 @@ function Hub() {
           return (
             <Link key={m.id} to={`/open-doorway/learn/${m.id}`} className={`bn-tile ln-t-mod tone${i % 4}${i === MODULES.length - 1 ? " last" : ""} ${st}`}>
               <div className="ln-t-top"><span className="bn-pill">Module 0{i + 1}</span>{st === "done" ? <span className="ln-t-tick" aria-label="Done">✓</span> : null}</div>
-              <span className="ln-icon" aria-hidden="true"><Motion id={MODULE_MOTION[m.id]} /></span>
+              <span className="ln-icon" aria-hidden="true"><img src={`/open-doorway/icons/${MODULE_ICON[m.id]}.svg`} alt="" width="64" height="64" /></span>
               <h3>{m.title}</h3>
               <p>{m.blurb}</p>
               <span className="ln-t-go">{m.min} min · {st === "done" ? "Review" : st === "going" ? "Continue" : "Start"} <b aria-hidden="true">↗</b></span>
@@ -175,7 +176,7 @@ function Player({ mod }) {
           <div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(i, steps.length)} aria-label="Progress in this module"><i style={{ width: `${(Math.min(i, steps.length) / steps.length) * 100}%` }} /></div>
           <p className="ln-p-title">{mod.title}</p>
         </div>
-        <div className="bn-tile ln-p-motion"><MotionTile id={MODULE_MOTION[mod.id]} className="ln-motion" /></div>
+        <div className="bn-tile ln-p-motion"><img className="ln-p-icon" src={`/open-doorway/icons/${MODULE_ICON[mod.id]}.svg`} alt="" width="64" height="64" /></div>
         <div className="bn-tile ln-p-body">
           {finished ? (
             <div className="ln-done"><h2>Module done.</h2><p className="ln-why">You now understand: {mod.blurb.toLowerCase()}</p>
