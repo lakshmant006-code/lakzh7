@@ -50,6 +50,15 @@ const LenisScrollTriggerIntegration = () => {
 };
 
 function App() {
+  /* Gentle deterrents: no saving or dragging pictures and video out of the page. (Anything a browser shows can still be captured; this keeps casual copying away.) */
+  useEffect(() => {
+    const media = (e) => e.target && e.target.closest && e.target.closest("img, video, canvas, picture");
+    const noMenu = (e) => { if (media(e)) e.preventDefault(); };
+    const noDrag = (e) => { if (media(e)) e.preventDefault(); };
+    document.addEventListener("contextmenu", noMenu);
+    document.addEventListener("dragstart", noDrag);
+    return () => { document.removeEventListener("contextmenu", noMenu); document.removeEventListener("dragstart", noDrag); };
+  }, []);
   return (
     <ReactLenis
       root
