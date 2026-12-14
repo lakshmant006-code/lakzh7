@@ -43,7 +43,7 @@ export function Step({ step, onDone, last }) {
   const next = (ok) => <button type="button" className="ob-primary ln-next" disabled={!ok} onClick={onDone}>{last ? "Finish" : "Continue"}</button>;
 
   if (step.type === "video") {
-    return (<div><h2 className="ln-q">{step.q}</h2><Explainer scenes={step.scenes} onEnd={() => setTouched(true)} />
+    return (<div className="ln-vid"><h2 className="ln-q">{step.q}</h2><Explainer scenes={step.scenes} onEnd={() => setTouched(true)} />
       {next(touched)}</div>);
   }
   if (step.type === "guess") {

@@ -29,7 +29,7 @@ export default function Explainer({ scenes, onEnd }) {
     const fallback = () => { timer = setTimeout(() => nextRef.current(), SCENE_MS); };
     if (sc.audio && typeof Audio !== "undefined") {
       const a = audio.current && audio.current.dataset.src === sc.audio ? audio.current : new Audio(sc.audio);
-      a.dataset.src = sc.audio; a.muted = muted; audio.current = a;
+      a.dataset.src = sc.audio; a.muted = muted; a.volume = 0.4; audio.current = a;
       a.onended = () => { timer = setTimeout(() => nextRef.current(), 900); };
       a.onerror = fallback;
       const p = a.currentTime > 0 && a.currentTime < (a.duration || 0) ? a.play() : (a.currentTime = 0, a.play());
