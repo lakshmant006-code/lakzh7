@@ -113,3 +113,4 @@
 /* Figma blue-gradient icons on module tiles */
 .ln-t-mod .ln-icon { width: 5.2rem; height: 5.2rem; padding: 0; background: #fff; border-radius: 16px; display: grid; place-items: center; } .ln-t-mod .ln-icon img { width: 86%; height: 86%; display: block; }
 .ln-p-motion { background: #fff !important; display: grid; place-items: center; } .ln-p-icon { width: min(100%, 11rem); height: auto; display: block; }
+.ln-p-body { grid-column: 1 / -1; }

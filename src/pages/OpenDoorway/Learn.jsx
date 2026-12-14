@@ -106,7 +106,6 @@ export function Lesson({ mod, onBack, onGo }) {
           <div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(i, steps.length)} aria-label="Progress in this module"><i style={{ width: `${(Math.min(i, steps.length) / steps.length) * 100}%` }} /></div>
           <p className="ln-p-title">{mod.title}</p>
         </div>
-        <div className="bn-tile ln-p-motion"><img className="ln-p-icon" src={`/open-doorway/icons/${MODULE_ICON[mod.id]}.svg`} alt="" width="64" height="64" /></div>
         <div className="bn-tile ln-p-body">
           {finished ? (
             <div className="ln-done"><h2>Module done.</h2><p className="ln-why">You now understand: {mod.blurb.toLowerCase()}</p>
