@@ -9,7 +9,7 @@ import { Motion, MotionTile, MODULE_MOTION, MOTIONS, usePausedMotion } from "./M
 import Slider from "./Slider";
 import "./Learn.css";
 
-const useProgress = () => {
+export const useProgress = () => {
   const [p, setP] = useState(loadProgress);
   // always start from what is saved, and save at once, so a page change straight after a click can't lose it
   const update = (fn) => { const cur = loadProgress(), n = fn({ ...cur, done: { ...cur.done }, seed: { ...cur.seed } }); saveProgress(n); setP(n); };
@@ -19,81 +19,12 @@ function PauseButton() {
   const [paused, toggle] = usePausedMotion();
   return <button type="button" className="ln-pause" aria-pressed={paused} onClick={toggle}>{paused ? "Resume animations" : "Pause animations"}</button>;
 }
-const hoursLeft = (doneAt) => (doneAt ? Math.max(0, WAIT_HOURS - (Date.now() - doneAt) / 36e5) : WAIT_HOURS);
+export const hoursLeft = (doneAt) => (doneAt ? Math.max(0, WAIT_HOURS - (Date.now() - doneAt) / 36e5) : WAIT_HOURS);
 
 function Shell({ children, wide }) {
   usePausedMotion();
   useEffect(() => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"; document.head.appendChild(l); return () => l.remove(); }, []);
   return <main className="ob-page ln-page"><div className={`ln-wrap${wide ? " wide" : ""}`}>{children}</div></main>;
-}
-
-/* ---------------------------------- the hub: modules, progress and the reward ---------------------------------- */
-function Hub() {
-  const [p, update] = useProgress();
-  const s = loadNumbers(DEFAULTS), total = MODULES.length, n = MODULES.filter((m) => p.done[m.id]).length;
-  const all = n === total, left = hoursLeft(p.doneAt), ready = all && left === 0, rv = rewardValue(s);
-  const unlocked = all && p.retention && p.call;
-  return (
-    <Shell wide>
-      <Link className="ln-back ln-back-top" to="/open-doorway">← OpenBook</Link>
-      <div className="bn-frame"><div className="bn-grid ln-grid">
-        <header className="bn-tile ln-t-hero">
-          <p className="ln-kicker light">OpenBook / Learn</p>
-          <h1 className="ln-h1">Understanding begins with empathy.</h1>
-          <p className="ln-lede">Seven short modules. Each one asks you to guess first, then shows you the answer from your own numbers.</p>
-          <div className="ln-empathy" aria-hidden="true">{["emotional", "cognitive", "financial", "situational"].map((k) => <Motion key={k} id={k} />)}</div>
-          <PauseButton />
-        </header>
-
-        <div className="bn-tile ln-t-prog">
-          <span className="bn-pill dark">Your progress</span>
-          <div className="bn-stat"><span>modules<br />done</span><b>{n}<small> / {total}</small></b></div>
-          <div className="bn-meter dark" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label="Modules finished"><i style={{ width: `${(n / total) * 100}%` }} /></div>
-          <p className="bn-small">{hasOwnNumbers() ? "Using the numbers you set in " : "Using example numbers. Set your own in "}<Link to="/open-doorway#numbers">Your numbers</Link>.</p>
-        </div>
-
-        {MODULES.map((m, i) => {
-          const st = p.done[m.id] ? "done" : p.seed[m.id] != null ? "going" : "new";
-          return (
-            <Link key={m.id} to={`/open-doorway/learn/${m.id}`} className={`bn-tile ln-t-mod tone${i % 4}${i === MODULES.length - 1 ? " last" : ""} ${st}`}>
-              <div className="ln-t-top"><span className="bn-pill">Module 0{i + 1}</span>{st === "done" ? <span className="ln-t-tick" aria-label="Done">✓</span> : null}</div>
-              <span className="ln-icon" aria-hidden="true"><img src={`/open-doorway/icons/${MODULE_ICON[m.id]}.svg`} alt="" width="64" height="64" /></span>
-              <h3>{m.title}</h3>
-              <p>{m.blurb}</p>
-              <span className="ln-t-go">{m.min} min · {st === "done" ? "Review" : st === "going" ? "Continue" : "Start"} <b aria-hidden="true">↗</b></span>
-            </Link>
-          );
-        })}
-
-        <section className="bn-tile ln-t-reward" aria-label="Your reward">
-          <span className="bn-pill">Your reward</span>
-          <h2>{unlocked ? "You earned it." : "Finish, then two quick steps."}</h2>
-          {unlocked ? (
-            <div className="ln-won"><b>{REWARD_POINTS} point off your rate</b><p>On your numbers that's about <b>{m$(rv.monthly)}</b> a month, or <b>{m$(rv.total)}</b> over {s.term} years. (An illustrative reward for this concept.)</p></div>
-          ) : (
-            <p className="ln-sub">Each step is there so the reward goes to people who actually learned it.</p>
-          )}
-          <ol className="ln-gates">
-            <li className={all ? "ok" : ""}><i>{all ? "✓" : "1"}</i><span><b>Finish the seven modules</b><small>{n} of {total}</small></span></li>
-            <li className={p.retention ? "ok" : ""}><i>{p.retention ? "✓" : "2"}</i><span><b>Pass a short check, a day later</b><small>{p.retention ? "Passed" : !all ? "Opens after the modules" : left > 0 ? `Opens in about ${Math.ceil(left)} hours` : "Ready now"}</small></span>
-              {all && !p.retention ? (ready ? <Link className="ob-primary ln-small" to="/open-doorway/learn/check">Start</Link> : <button type="button" className="ln-skip" onClick={() => update((o) => ({ ...o, doneAt: Date.now() - (WAIT_HOURS + 1) * 36e5 }))}>Demo: skip the wait</button>) : null}</li>
-            <li className={p.call ? "ok" : ""}><i>{p.call ? "✓" : "3"}</i><span><b>A 10-minute call with a person</b><small>{p.call ? "Booked" : "A real advisor, no sales pitch"}</small></span>
-              {p.retention && !p.call ? <button type="button" className="ob-primary ln-small" onClick={() => update((o) => ({ ...o, call: true }))}>Book</button> : null}</li>
-          </ol>
-          <details className="ln-fair"><summary>How the reward stays fair</summary>
-            <ul>
-              <li><b>It's about you.</b> Questions use your own numbers, and they shift a little each attempt. There's no answer key to share.</li>
-              <li><b>Guess first.</b> Every question asks for your guess before showing the answer, so you can't just skim to the end.</li>
-              <li><b>A day later.</b> A short check opens 24 hours after you finish. It tests what stuck, not what you clicked.</li>
-              <li><b>A real person.</b> The last step is a short conversation with an advisor, which an automated tool can't do for you.</li>
-              <li><b>Honest limits.</b> No system is cheat-proof. The aim is to make learning easier than cheating. Any behaviour checks would need privacy and regulatory review.</li>
-            </ul>
-          </details>
-          {p.doneAt || n > 0 ? <button type="button" className="ln-reset" onClick={() => { resetProgress(); window.location.reload(); }}>Start over</button> : null}
-        </section>
-      </div></div>
-    </Shell>
-  );
 }
 
 /* ---------------------------------- one step ---------------------------------- */
@@ -103,7 +34,7 @@ function Dwell({ secs, children }) { // a short pause before Continue unlocks, s
   return children(t <= 0, t);
 }
 
-function Step({ step, onDone, last }) {
+export function Step({ step, onDone, last }) {
   const [guess, setGuess] = useState(step.type === "guess" ? Math.round((step.min + step.max) / 2) : null);
   const [shown, setShown] = useState(false), [pick, setPick] = useState(null), [multi, setMulti] = useState([]), [touched, setTouched] = useState(false);
   const [frame, setFrame] = useState(0), [ans, setAns] = useState({});
@@ -153,8 +84,7 @@ function Step({ step, onDone, last }) {
 }
 
 /* ---------------------------------- a module, start to finish ---------------------------------- */
-function Player({ mod }) {
-  const nav = useNavigate();
+export function Lesson({ mod, onBack, onGo }) {
   const [p, update] = useProgress();
   const seed = p.seed[mod.id] ?? 0;
   const ctx = useMemo(() => makeCtx(loadNumbers(DEFAULTS), seed), [seed]);
@@ -169,10 +99,10 @@ function Player({ mod }) {
   };
   const idx = MODULES.findIndex((m) => m.id === mod.id), nextMod = MODULES[idx + 1];
   return (
-    <Shell wide>
+    <div className="ln-inline">
       <div className="bn-frame"><div className="bn-grid ln-pgrid">
         <div className="bn-tile ln-p-head">
-          <div className="ln-top"><Link className="ln-back" to="/open-doorway/learn" aria-label="Back to all modules">← Modules</Link><span>Module {idx + 1} of {MODULES.length}</span></div>
+          <div className="ln-top"><button type="button" className="ln-back" onClick={onBack} aria-label="Back to all modules">← Modules</button><span>Module {idx + 1} of {MODULES.length}</span></div>
           <div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(i, steps.length)} aria-label="Progress in this module"><i style={{ width: `${(Math.min(i, steps.length) / steps.length) * 100}%` }} /></div>
           <p className="ln-p-title">{mod.title}</p>
         </div>
@@ -180,37 +110,30 @@ function Player({ mod }) {
         <div className="bn-tile ln-p-body">
           {finished ? (
             <div className="ln-done"><h2>Module done.</h2><p className="ln-why">You now understand: {mod.blurb.toLowerCase()}</p>
-              <div className="ln-actions">{nextMod ? <button type="button" className="ob-primary" onClick={() => { setI(0); nav(`/open-doorway/learn/${nextMod.id}`); }}>Next: {nextMod.title}</button> : null}<Link className="ob-ghost" to="/open-doorway/learn">All modules</Link></div></div>
+              <div className="ln-actions">{nextMod ? <button type="button" className="ob-primary" onClick={() => { setI(0); onGo(nextMod.id); }}>Next: {nextMod.title}</button> : null}<button type="button" className="ob-ghost" onClick={onBack}>All modules</button></div></div>
           ) : <Step key={`${mod.id}-${seed}-${i}`} step={steps[i]} onDone={onDone} last={i === steps.length - 1} />}
         </div>
       </div></div>
-    </Shell>
+    </div>
   );
 }
 
 /* ---------------------------------- the day-later check ---------------------------------- */
-function Check() {
-  const nav = useNavigate(); const [p, update] = useProgress();
+export function CheckView({ onBack }) {
+  const [p, update] = useProgress();
   const ctx = useMemo(() => makeCtx(loadNumbers(DEFAULTS), 7 + Math.floor(Date.now() / 864e5)), []);
   const qs = useMemo(() => retentionQs(ctx), [ctx]);
   const [ans, setAns] = useState({}); const all = qs.every((_, i) => ans[i] !== undefined), good = qs.filter((q, i) => ans[i] === q.a).length, pass = good >= 2;
   const allDone = MODULES.every((m) => p.done[m.id]);
-  if (!allDone) return <Shell><p className="ln-lede">Finish the seven modules first.</p><Link className="ob-primary" to="/open-doorway/learn">Back to modules</Link></Shell>;
-  if (hoursLeft(p.doneAt) > 0) return <Shell><p className="ln-lede">The check opens in about {Math.ceil(hoursLeft(p.doneAt))} hours. Come back then.</p><Link className="ob-primary" to="/open-doorway/learn">Back</Link></Shell>;
+  if (!allDone) return <div className="ln-inline"><p className="ln-lede">Finish the seven modules first.</p><button type="button" className="ob-primary" onClick={onBack}>Back</button></div>;
+  if (hoursLeft(p.doneAt) > 0) return <div className="ln-inline"><p className="ln-lede">The check opens in about {Math.ceil(hoursLeft(p.doneAt))} hours. Come back then.</p><button type="button" className="ob-primary" onClick={onBack}>Back</button></div>;
   return (
-    <Shell>
-      <div className="ln-top"><Link className="ln-back" to="/open-doorway/learn">← Modules</Link><span>The check</span></div>
+    <div className="ln-inline">
+      <div className="ln-top"><button type="button" className="ln-back" onClick={onBack}>← Back</button><span>The check</span></div>
       <h1 className="ln-h1 sm">What stuck?</h1><p className="ln-lede">Three questions. Pass two. They use your numbers.</p>
       {qs.map((q, i) => (<fieldset key={q.q} className="ln-quiz"><legend>{q.q}</legend>{q.o.map((o, k) => <button key={o} type="button" className={`${ans[i] === k ? "on" : ""}${ans[i] !== undefined ? (k === q.a ? " right" : ans[i] === k ? " wrong" : "") : ""}`} disabled={ans[i] !== undefined} onClick={() => setAns((a) => ({ ...a, [i]: k }))}>{o}</button>)}{ans[i] !== undefined ? <p className="ln-why">{q.why}</p> : null}</fieldset>))}
-      {all ? (pass ? <button type="button" className="ob-primary ln-next" onClick={() => { update((o) => ({ ...o, retention: true })); nav("/open-doorway/learn"); }}>Passed. Continue</button> : <p className="ln-why">{good} of 3. Review a module and try again tomorrow. <Link to="/open-doorway/learn">Back to modules</Link></p>) : null}
-    </Shell>
+      {all ? (pass ? <button type="button" className="ob-primary ln-next" onClick={() => { update((o) => ({ ...o, retention: true })); onBack(); }}>Passed. Continue</button> : <p className="ln-why">{good} of 3. Review a module and try again tomorrow. <button type="button" className="ln-link" onClick={onBack}>Back</button></p>) : null}
+    </div>
   );
 }
 
-export default function Learn() {
-  const { id } = useParams();
-  if (!id) return <Hub />;
-  if (id === "check") return <Check />;
-  const mod = MODULES.find((m) => m.id === id);
-  return mod ? <Player mod={mod} key={id} /> : <Hub />;
-}

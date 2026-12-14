@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { MODULES, REWARD_POINTS } from "./modules";
-import { loadNumbers, saveNumbers, loadProgress } from "./learnStore";
+import { MODULES, REWARD_POINTS, WAIT_HOURS, rewardValue } from "./modules";
+import { loadNumbers, saveNumbers, resetProgress } from "./learnStore";
+import { Lesson, CheckView, useProgress, hoursLeft } from "./Learn";
+import { MotionTile, usePausedMotion } from "./Motion";
 import { DEFAULTS, LIMITS, calc, verdict, maxPrice, stress, m$, pct } from "./homeMath";
 import Slider from "./Slider";
 import "./Workspace.css";
@@ -10,7 +11,7 @@ import "./Workspace.css";
    Middle: the seven modules. Right: the budget tool, using the same numbers the modules use. All blue, one tone. */
 const ICON = { finances: "flow", borrowing: "layers", cost: "dimension", tradeoffs: "scale", eligibility: "value", uncertainty: "volume", decide: "deploy" };
 const ico = (n, s = 28) => <img src={`/open-doorway/icons/${n}.svg`} alt="" width={s} height={s} />;
-const NAV = [["budget", "Budget", "performance"], ["reading", "Reading", "layers"], ["reward", "Reward", "value"]];
+const NAV = [["budget", "Budget", "performance"], ["reading", "Reading", "layers"], ["reward", "Reward", "value"], ["about", "How it works", "matrix"]];
 const READS = [
   ["What is debt-to-income?", "Your monthly debts, plus the new housing cost, divided by your income before tax. Lenders like it under 36%, and rarely accept more than 43%."],
   ["Why take-home beats gross", "A lender sizes your loan on income before tax. Your life runs on what is left after it. Plan with take-home."],
@@ -19,6 +20,14 @@ const READS = [
   ["Questions to ask a lender", "What is the total interest over the loan? What happens to my payment if rates move? Are there fees for paying early?"],
 ];
 
+const ABOUT = [
+  ["The problem", "Lenders know the system. Customers know their lives. No one should have to become a mortgage expert to protect their own interests."],
+  ["What it believes", "Education: help me understand what I do not know. Transparency: show me what I might be overlooking. Agency: give me the tools to decide. Advocacy: protect my ability to act in my own interest."],
+  ["Four kinds of empathy", "Emotional: buying is overwhelming, so reassurance and no judgment. Cognitive: finance is hard to follow, so one step at a time. Financial: qualifying is not affording, so protect budget and savings. Situational: life changes what owning means."],
+  ["Research first", "What are customers afraid of, and why can not they say it? What do they think they understand, but do not? What costs do affordability tools overlook? Interviews, observation, journey mapping and think-aloud tests."],
+  ["How we would measure it", "Informed applications, not just applications. Understanding, not just time to purchase. Affordability that lasts, not just approval. A customer who decides not to buy because they now understand the cost is a success too."],
+  ["Where it goes", "1. Education: mortgage and money modules. 2. Advocacy: personal nudges, simulations and independent loan comparisons. 3. Companion: equity, refinancing, maintenance and selling, for life."],
+];
 function Ring({ v, label }) {
   const p = Math.max(0, Math.min(1, v)), R = 15.5, C = 2 * Math.PI * R;
   return <svg className="wsr" viewBox="0 0 40 40" role="img" aria-label={`${label} ${Math.round(p * 100)}%`}><circle cx="20" cy="20" r={R} /><circle className="f" cx="20" cy="20" r={R} strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 20 20)" /><text x="20" y="23.5">{Math.round(p * 100)}%</text></svg>;
@@ -34,7 +43,10 @@ export default function Workspace() {
   const [tab, setTab] = useState("budget");
   const [s, setS] = useState(() => loadNumbers(DEFAULTS));
   const [open, setOpen] = useState(0);
-  const p = useMemo(loadProgress, []);
+  const [p, update] = useProgress();
+  const [view, setView] = useState(null);   // null | module id | "check"
+  usePausedMotion();
+  useEffect(() => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"; document.head.appendChild(l); return () => l.remove(); }, []);
   useEffect(() => { saveNumbers(s); }, [s]);
   const up = (k) => (v) => setS((o) => ({ ...o, [k]: v }));
   const c = useMemo(() => calc(s), [s]);
@@ -49,27 +61,28 @@ export default function Workspace() {
     <div className="ws">
       <div className="ws-card">
         <aside className="ws-side">
-          <Link to="/open-doorway" className="ws-logo"><i /> OpenBook</Link>
+          <div className="ws-logo"><i /> OpenBook</div>
           <nav aria-label="Workspace">
-            {NAV.map(([id, name, ic]) => <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => setTab(id)} aria-pressed={tab === id}>{ico(ic, 22)}<span>{name}</span></button>)}
+            {NAV.map(([id, name, ic]) => <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => { setTab(id); setView(null); }} aria-pressed={tab === id}>{ico(ic, 22)}<span>{name}</span></button>)}
           </nav>
-          <div className="ws-up"><p>Want a second opinion? Talk to a real person, no sales pitch.</p><Link to="/open-doorway/learn">10-minute call <b>→</b></Link></div>
+          <div className="ws-up"><p>Want a second opinion? Talk to a real person, no sales pitch.</p><button type="button" onClick={() => { setTab("reward"); setView(null); }}>10-minute call <b>→</b></button></div>
         </aside>
 
+        {view ? <section className="ws-lesson">{view === "check" ? <CheckView onBack={() => setView(null)} /> : <Lesson key={view} mod={MODULES.find((m) => m.id === view)} onBack={() => setView(null)} onGo={setView} />}</section> : (<>
         <main className="ws-mid">
-          <header><div><h1>Your modules</h1><p>{done} of {MODULES.length} done</p></div><Link className="ws-plus" to="/open-doorway/learn" aria-label="All modules, full view">+</Link></header>
+          <header><div><h1>Your modules</h1><p>{done} of {MODULES.length} done</p></div><span className="ws-plus" aria-hidden="true">{done}/{MODULES.length}</span></header>
           <div className="ws-meter" role="progressbar" aria-valuemin={0} aria-valuemax={MODULES.length} aria-valuenow={done}><i style={{ width: `${(done / MODULES.length) * 100}%` }} /></div>
           <ul className="ws-mods">
             {MODULES.map((m, i) => {
               const st = p.done[m.id] ? "Review" : p.seed[m.id] != null ? "Continue" : "Start";
               return (
                 <li key={m.id}>
-                  <Link to={`/open-doorway/learn/${m.id}`} className={`ws-mod t${i % 4}`}>
+                  <button type="button" onClick={() => setView(m.id)} className={`ws-mod t${i % 4}`}>
                     <span className="ws-mi">{ico(ICON[m.id], 44)}</span>
                     <span className="ws-mt"><b>{m.title}</b><small>{m.blurb}</small><i className="ws-bar"><u style={{ width: p.done[m.id] ? "100%" : p.seed[m.id] != null ? "45%" : "6%" }} /></i></span>
                     <span className="ws-mn"><b>{m.min}</b><small>min</small></span>
                     <span className="ws-go">{st} <b>→</b></span>
-                  </Link>
+                  </button>
                 </li>
               );
             })}
@@ -106,16 +119,42 @@ export default function Workspace() {
             </ul>
           </>)}
 
-          {tab === "reward" && (<>
-            <header className="ws-rh"><div><small>Your reward</small><h2>{REWARD_POINTS} point off your rate</h2></div></header>
-            <ul className="ws-gate">
-              <li className={done === MODULES.length ? "ok" : ""}><span>1</span><div><b>Finish the seven modules</b><small>{done} of {MODULES.length}</small></div></li>
-              <li className={p.retention ? "ok" : ""}><span>2</span><div><b>Pass a short check, a day later</b><small>Opens after the modules</small></div></li>
-              <li className={p.call ? "ok" : ""}><span>3</span><div><b>A 10-minute call with a person</b><small>A real advisor, no sales pitch</small></div></li>
+          {tab === "reward" && (() => {
+            const all = done === MODULES.length, left = hoursLeft(p.doneAt), ready = all && left === 0, unlocked = all && p.retention && p.call, rv = rewardValue(s);
+            return (<>
+              <header className="ws-rh"><div><small>Your reward</small><h2>{unlocked ? "You earned it" : `${REWARD_POINTS} point off your rate`}</h2></div></header>
+              {unlocked ? <p className="ws-sub">On your numbers that is about <b>{m$(rv.monthly)}</b> a month, or <b>{m$(rv.total)}</b> over {s.term} years. (An illustrative reward for this concept.)</p> : <p className="ws-sub">Each step is there so the reward goes to people who actually learned it.</p>}
+              <ul className="ws-gate">
+                <li className={all ? "ok" : ""}><span>{all ? "✓" : "1"}</span><div><b>Finish the seven modules</b><small>{done} of {MODULES.length}</small></div></li>
+                <li className={p.retention ? "ok" : ""}><span>{p.retention ? "✓" : "2"}</span><div><b>Pass a short check, a day later</b><small>{p.retention ? "Passed" : !all ? "Opens after the modules" : left > 0 ? `Opens in about ${Math.ceil(left)} hours` : "Ready now"}</small></div>
+                  {all && !p.retention ? (ready ? <button type="button" className="ws-sm" onClick={() => setView("check")}>Start</button> : <button type="button" className="ws-sm ghost" onClick={() => update((o) => ({ ...o, doneAt: Date.now() - (WAIT_HOURS + 1) * 36e5 }))}>Demo: skip the wait</button>) : null}</li>
+                <li className={p.call ? "ok" : ""}><span>{p.call ? "✓" : "3"}</span><div><b>A 10-minute call with a person</b><small>{p.call ? "Booked" : "A real advisor, no sales pitch"}</small></div>
+                  {p.retention && !p.call ? <button type="button" className="ws-sm" onClick={() => update((o) => ({ ...o, call: true }))}>Book</button> : null}</li>
+              </ul>
+              <details className="ws-fair"><summary>How the reward stays fair</summary>
+                <ul>
+                  <li><b>It is about you.</b> Questions use your own numbers and shift a little each attempt, so there is no answer key to share.</li>
+                  <li><b>Guess first.</b> Every question asks for your guess before showing the answer.</li>
+                  <li><b>A day later.</b> A short check opens 24 hours after you finish and tests what stuck.</li>
+                  <li><b>A real person.</b> The last step is a conversation with an advisor, which an automated tool cannot do for you.</li>
+                  <li><b>Honest limits.</b> No system is cheat-proof. The aim is to make learning easier than cheating.</li>
+                </ul>
+              </details>
+              {p.doneAt || done > 0 ? <button type="button" className="ws-reset" onClick={() => { resetProgress(); window.location.reload(); }}>Start over</button> : null}
+            </>);
+          })()}
+
+          {tab === "about" && (<>
+            <header className="ws-rh"><div><small>OpenBook by Opendoor, a concept</small><h2>On your side, before you sign.</h2></div></header>
+            <p className="ws-sub">An advocate that helps people understand a home's cost before they commit. Lenders know the system. Customers know their lives. OpenBook narrows that gap.</p>
+            <div className="ws-mot">{["emotional", "cognitive", "financial", "situational"].map((k) => <MotionTile key={k} id={k} />)}</div>
+            <ul className="ws-read">
+              {ABOUT.map(([t, b], i) => <li key={t} className={open === 10 + i ? "on" : ""}><button type="button" onClick={() => setOpen(open === 10 + i ? -1 : 10 + i)} aria-expanded={open === 10 + i}><span className="ws-chip">{ico(["performance", "evolve", "depth", "align", "cycle", "update"][i], 26)}</span><b>{t}</b><i>{open === 10 + i ? "−" : "+"}</i></button>{open === 10 + i ? <p>{b}</p> : null}</li>)}
             </ul>
-            <p className="ws-fine">An illustrative reward for this concept.</p>
+            <p className="ws-fine">A concept. It would need customer research and professional, regulatory and privacy review.</p>
           </>)}
         </section>
+        </>)}
       </div>
     </div>
   );
