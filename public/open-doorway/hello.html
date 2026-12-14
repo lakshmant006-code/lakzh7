@@ -70,7 +70,7 @@
   </div>
 </div>
 <div class="screen" id="stage" hidden>
-  <video id="video" src="/open-doorway/intro.mp4" playsinline preload="auto"></video>
+  <video id="video" src="/open-doorway/intro.mp4" playsinline preload="auto" style="background:#fbf7f1"></video>
   <button id="skip">Skip</button>
 </div>
 <main id="mail" hidden>
@@ -99,23 +99,27 @@ $("subject").textContent = SUBJECT;
 $("body").textContent = BODY;
 $("body").innerHTML = $("body").innerHTML.replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 function reveal(){ $("video").pause(); window.location.href = "/open-doorway"; }
+let started = false;
 function play(){
+  started = true;
+  const v = $("video");
   $("start").hidden = true; $("mail").hidden = true; $("stage").hidden = false;
-  $("video").currentTime = 0;
-  $("video").play().catch(reveal);
+  v.currentTime = 0;
+  v.play().catch(() => { v.muted = true; v.play().catch(() => { v.controls = true; }); });
 }
 $("open").onclick = () => {
   const v = $("video"), cta = document.querySelector(".cta");
   if (cta.classList.contains("awake")) return;
   cta.classList.add("awake");
-  const p = v.play();             // start inside the click so phones allow sound
-  if (p) p.then(() => { v.pause(); v.currentTime = 0; }).catch(() => {});
-  setTimeout(play, 900);          // let the cat wake up first
+  v.muted = true;                 // unlock playback inside the click
+  const p = v.play();
+  if (p) p.then(() => { if (!started) { v.pause(); v.currentTime = 0; } }).catch(() => {});
+  setTimeout(() => { v.muted = false; play(); }, 900);   // let the cat wake up first
 };
 $("replay").onclick = play;
 $("skip").onclick = reveal;
 $("video").onended = reveal;
-$("video").onerror = () => { $("open").onclick = reveal; };
+$("video").onerror = () => { setTimeout(reveal, 1500); };
 </script>
 </body>
 </html>
