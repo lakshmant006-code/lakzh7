@@ -212,7 +212,7 @@ function Dashboard() {
 /* The OpenBook intro plays first (once per visit), then the dashboard opens. */
 function Intro({ onDone }) {
   const v = React.useRef(null), [needTap, setNeedTap] = useState(false), [out, setOut] = useState(false);
-  const finish = () => { setOut(true); try { sessionStorage.setItem("ob-intro", "1"); } catch (e) { /* private mode */ } setTimeout(onDone, 500); };
+  const finish = () => { setOut(true); try { localStorage.setItem("ob-intro", "1"); } catch (e) { /* private mode */ } setTimeout(onDone, 500); };
   useEffect(() => {
     const el = v.current; if (!el) return;
     el.play().catch(() => { el.muted = true; el.play().then(() => setNeedTap(true)).catch(() => setNeedTap(true)); });
@@ -228,6 +228,6 @@ function Intro({ onDone }) {
 }
 
 export default function Workspace() {
-  const [intro, setIntro] = useState(() => { try { return !sessionStorage.getItem("ob-intro"); } catch (e) { return true; } });
+  const [intro, setIntro] = useState(() => { try { return /[?&]intro\b/.test(window.location.search) || !localStorage.getItem("ob-intro"); } catch (e) { return true; } });
   return (<>{intro ? <Intro onDone={() => setIntro(false)} /> : null}<Dashboard /></>);
 }
