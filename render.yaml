@@ -9,6 +9,13 @@ services:
       - type: rewrite
         source: /api/*
         destination: https://lakzh7-api.onrender.com/api/*
+      # the courtroom app lives on its own subdomain; these must come before the catch-all
+      - type: redirect
+        source: /courtroom
+        destination: https://courtroom.lakzh7.art/
+      - type: redirect
+        source: /courtroom/*
+        destination: https://courtroom.lakzh7.art/*
       - type: rewrite
         source: /*
         destination: /index.html
