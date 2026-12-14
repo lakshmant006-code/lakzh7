@@ -7,12 +7,12 @@
   "redirects": [
     {
       "source": "/open-doorway/hello",
-      "destination": "/open-doorway",
+      "destination": "/open-doorway?utm_source=email&utm_medium=outreach&utm_campaign=opendoor_bautista&utm_content=asu_email",
       "permanent": false
     },
     {
       "source": "/open-doorway/hello.html",
-      "destination": "/open-doorway",
+      "destination": "/open-doorway?utm_source=email&utm_medium=outreach&utm_campaign=opendoor_bautista&utm_content=asu_email",
       "permanent": false
     },
     {
