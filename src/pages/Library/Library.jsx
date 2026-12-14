@@ -19,6 +19,16 @@ function Tile({ c, onOpen, onCopy }) {
   );
 }
 
+/* Aizuri is a whole page of its own (public/azuri), so its tile is a plain link rather than a registry component. */
+function GameTile() {
+  return (
+    <a className="lib-tile lib-tile-link" href="/azuri" aria-label="Aizuri: play the rooftop game">
+      <img className="lib-tile-shot" src="/azuri/thumb.jpg" alt="" />
+      <div className="lib-tile-foot"><span>Aizuri</span><em>Game</em></div>
+    </a>
+  );
+}
+
 function Detail({ c, onClose, onCopy }) {
   const [vals, setVals] = useState(() => defaultsOf(c));
   const Comp = c.Component;
@@ -89,7 +99,7 @@ export default function Library() {
 
   return (
     <main className="lib">
-      {list.length ? <div className="lib-grid">{list.map((c) => <Tile key={c.id} c={c} onOpen={setOpen} onCopy={onCopy} />)}</div> : <p className="lib-empty">Nothing matches "{q}".</p>}
+      {list.length ? <div className="lib-grid"><GameTile />{list.map((c) => <Tile key={c.id} c={c} onOpen={setOpen} onCopy={onCopy} />)}</div> : <p className="lib-empty">Nothing matches "{q}".</p>}
       {current && <Detail c={current} onClose={() => setOpen(null)} onCopy={onCopy} />}
       <div className={`lib-toast${toast ? " on" : ""}`} role="status">{toast}</div>
     </main>
