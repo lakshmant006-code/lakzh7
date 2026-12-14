@@ -67,7 +67,7 @@ const Field = ({ label, value, set, min, max, step, fmt = m$ }) => (
   <label className="ws-field"><span>{label}</span><Slider theme="light" label={label} value={value} set={set} min={min} max={max} step={step} fmt={fmt} /></label>
 );
 
-function Dashboard() {
+function Dashboard({ onIntro }) {
   const root = React.useRef(null);
   useColumnScroll(root);
   const [tab, setTab] = useState("home");
@@ -95,6 +95,7 @@ function Dashboard() {
           <nav aria-label="Workspace">
             {NAV.map(([id, name, ic]) => <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => { setTab(id); setView(null); }} aria-pressed={tab === id}>{ico(ic, 22)}<span>{name}</span></button>)}
           </nav>
+          <button type="button" className="ws-watch" onClick={onIntro}>▶ Watch the intro</button>
           <div className="ws-up"><p>Want a second opinion? Talk to a real person, no sales pitch.</p><button type="button" onClick={() => { setTab("reward"); setView(null); }}>10-minute call <b>→</b></button></div>
         </aside>
 
@@ -211,8 +212,8 @@ function Dashboard() {
 
 /* The OpenBook intro plays first on every visit, then the dashboard opens. */
 function Intro({ onDone }) {
-  const v = React.useRef(null), [needTap, setNeedTap] = useState(false), [out, setOut] = useState(false);
-  const finish = () => { setOut(true); setTimeout(onDone, 500); };
+  const v = React.useRef(null), [needTap, setNeedTap] = useState(false), [out, setOut] = useState(false), [loading, setLoading] = useState(true);
+  const finish = () => { setOut(true); setTimeout(onDone, 500); }, leave = finish;
   useEffect(() => {
     const el = v.current; if (!el) return;
     el.play().catch(() => { el.muted = true; el.play().then(() => setNeedTap(true)).catch(() => setNeedTap(true)); });
@@ -220,8 +221,9 @@ function Intro({ onDone }) {
   const unmute = () => { const el = v.current; if (!el) return; el.muted = false; el.currentTime = 0; el.play(); setNeedTap(false); };
   return (
     <div className={"ws-intro" + (out ? " out" : "")} role="dialog" aria-label="OpenBook intro">
-      <video ref={v} src="/open-doorway/intro.mp4" playsInline preload="auto" onEnded={finish} onError={finish} disablePictureInPicture controlsList="nodownload noplaybackrate" />
-      {needTap ? <button type="button" className="ws-intro-tap" onClick={unmute}>Play with sound</button> : null}
+      <video ref={v} src="/open-doorway/intro.mp4" playsInline preload="auto" onEnded={finish} onError={leave} onPlaying={() => setLoading(false)} onWaiting={() => setLoading(true)} disablePictureInPicture controlsList="nodownload noplaybackrate" />
+      {loading && !needTap ? <p className="ws-intro-load">Loading the intro…</p> : null}
+      {needTap ? <button type="button" className="ws-intro-tap" onClick={unmute}>▶ Play with sound</button> : null}
       <button type="button" className="ws-intro-skip" onClick={finish}>Skip intro</button>
     </div>
   );
@@ -230,5 +232,5 @@ function Intro({ onDone }) {
 export default function Workspace() {
   // Play the intro on every visit; add ?nointro to the link to go straight to the dashboard.
   const [intro, setIntro] = useState(() => !/[?&]nointro\b/.test(window.location.search));
-  return (<>{intro ? <Intro onDone={() => setIntro(false)} /> : null}<Dashboard /></>);
+  return (<>{intro ? <Intro onDone={() => setIntro(false)} /> : null}<Dashboard onIntro={() => setIntro(true)} /></>);
 }
