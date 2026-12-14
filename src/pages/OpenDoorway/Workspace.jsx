@@ -28,6 +28,34 @@ const ABOUT = [
   ["How we would measure it", "Informed applications, not just applications. Understanding, not just time to purchase. Affordability that lasts, not just approval. A customer who decides not to buy because they now understand the cost is a success too."],
   ["Where it goes", "1. Education: mortgage and money modules. 2. Advocacy: personal nudges, simulations and independent loan comparisons. 3. Companion: equity, refinancing, maintenance and selling, for life."],
 ];
+
+/* Smooth wheel scrolling inside the dashboard's columns (the site's page-level smooth scroll would otherwise swallow the wheel). */
+function useColumnScroll(ref) {
+  useEffect(() => {
+    const root = ref.current; if (!root) return undefined;
+    const st = new Map(); let raf = 0;
+    const tick = () => {
+      raf = 0;
+      st.forEach((o, el) => {
+        const d = o.t - el.scrollTop;
+        if (Math.abs(d) < 0.5) { el.scrollTop = o.t; st.delete(el); } else el.scrollTop += d * 0.14;
+      });
+      if (st.size) raf = requestAnimationFrame(tick);
+    };
+    const scroller = (n) => { for (; n && n !== root.parentNode; n = n.parentNode) { if (n.nodeType === 1 && n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n; } return null; };
+    const onWheel = (e) => {
+      if (e.ctrlKey) return;
+      const el = scroller(e.target); if (!el) return;
+      e.preventDefault();
+      const o = st.get(el) || { t: el.scrollTop };
+      o.t = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, o.t + e.deltaY * (e.deltaMode === 1 ? 32 : 1)));
+      st.set(el, o); if (!raf) raf = requestAnimationFrame(tick);
+    };
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => { root.removeEventListener("wheel", onWheel); cancelAnimationFrame(raf); };
+  }, [ref]);
+}
+
 function Ring({ v, label }) {
   const p = Math.max(0, Math.min(1, v)), R = 15.5, C = 2 * Math.PI * R;
   return <svg className="wsr" viewBox="0 0 40 40" role="img" aria-label={`${label} ${Math.round(p * 100)}%`}><circle cx="20" cy="20" r={R} /><circle className="f" cx="20" cy="20" r={R} strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 20 20)" /><text x="20" y="23.5">{Math.round(p * 100)}%</text></svg>;
@@ -40,6 +68,8 @@ const Field = ({ label, value, set, min, max, step, fmt = m$ }) => (
 );
 
 export default function Workspace() {
+  const root = React.useRef(null);
+  useColumnScroll(root);
   const [tab, setTab] = useState("budget");
   const [s, setS] = useState(() => loadNumbers(DEFAULTS));
   const [open, setOpen] = useState(0);
@@ -58,7 +88,7 @@ export default function Workspace() {
   const bar = { ok: 100, tight: 66, short: 33 };
 
   return (
-    <div className="ws">
+    <div className="ws" ref={root} data-lenis-prevent>
       <div className="ws-card">
         <aside className="ws-side">
           <div className="ws-logo"><i /> OpenBook</div>
