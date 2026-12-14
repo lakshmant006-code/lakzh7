@@ -30,7 +30,7 @@
 .ws-read, .ws-gate { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; } .ws-read li { background: #f3f5ff; border-radius: 16px; } .ws-read li.on { background: #eaefff; }
 .ws-read button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; border: 0; background: transparent; padding: .7rem .8rem; text-align: left; color: #0d1a6b; } .ws-read button i { font-style: normal; color: #142bd7; font-size: 1.3rem; } .ws-read p { margin: 0; padding: 0 1rem 1rem 4.3rem; font-size: .85rem; line-height: 1.5; color: #4a58a6; }
 .ws-gate li { display: flex; gap: .9rem; align-items: center; background: #f3f5ff; border-radius: 16px; padding: .9rem 1rem; } .ws-gate li span { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid #142bd7; color: #142bd7; display: grid; place-items: center; font-weight: 800; } .ws-gate li.ok span { background: #142bd7; color: #fff; } .ws-gate b { display: block; } .ws-gate small { color: #8a94c4; }
-@media (max-width: 1020px) { .ws-card { grid-template-columns: 1fr; } .ws-side { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.2rem; } .ws-side nav { display: flex; flex-wrap: wrap; } .ws-up { display: none; } .ws-mid { margin: 0 .6rem; } .ws-right { max-height: none; } }
+@media (max-width: 1020px), (hover: none) and (pointer: coarse) { .ws-card { grid-template-columns: 1fr; } .ws-side { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.2rem; } .ws-side nav { display: flex; flex-wrap: wrap; } .ws-up { display: none; } .ws-mid { margin: 0 .6rem; } .ws-right { max-height: none; } }
 @media (max-width: 640px) { .ws { padding: 4.5rem .5rem 1rem; } .ws-mod { grid-template-columns: auto 1fr; grid-template-areas: "i t" "n go"; } .ws-go { text-align: left; } .ws-mn { width: auto; display: flex; gap: .3rem; padding: .3rem .6rem; align-items: baseline; } }
 
 /* one fixed dashboard: the page never scrolls, each column does */
@@ -50,7 +50,7 @@ html:has(.ws), body:has(.ws) { overflow: hidden; }
 .ws-fair { margin-top: 1rem; background: #f3f5ff; border-radius: 16px; padding: .8rem 1rem; font-size: .84rem; color: #4a58a6; } .ws-fair summary { cursor: pointer; font-weight: 700; color: #142bd7; } .ws-fair ul { margin: .7rem 0 0; padding-left: 1.1rem; display: grid; gap: .5rem; line-height: 1.45; }
 .ws-reset { margin-top: 1rem; border: 0; background: none; color: #8a94c4; text-decoration: underline; }
 .ws-mot { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0 0 1rem; } .ws-mot .om-tile { margin: 0; border-radius: 12px; }
-@media (max-width: 1020px) {
+@media (max-width: 1020px), (hover: none) and (pointer: coarse) {
   html:has(.ws), body:has(.ws) { overflow: auto; }
   .ws { height: auto; min-height: 100dvh; overflow: visible; } .ws-card { height: auto; } .ws-lesson { grid-column: 1; margin: 0 .6rem .6rem; }
 }
