@@ -34,56 +34,63 @@ function Hub() {
   const unlocked = all && p.retention && p.call;
   return (
     <Shell wide>
-      <Link className="ln-back" to="/open-doorway">← OpenBook</Link>
-      <header className="ln-hero">
-        <p className="ln-kicker light">OpenBook / Learn</p>
-        <h1 className="ln-h1">Understanding begins with empathy.</h1>
-        <p className="ln-lede">Seven short modules. Each one asks you to guess first, then shows you the answer from your own numbers.</p>
-        <div className="ln-empathy" aria-hidden="true">{["emotional", "cognitive", "financial", "situational"].map((k) => <Motion key={k} id={k} />)}</div>
-        <PauseButton />
-      </header>
-      <div className="ln-overall"><div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label="Modules finished"><i style={{ width: `${(n / total) * 100}%` }} /></div><span>{n} of {total} done</span></div>
-      <p className="ln-note">{hasOwnNumbers() ? "Using the numbers you set in " : "Using example numbers. Set your own in "}<Link to="/open-doorway#numbers">Your numbers</Link>.</p>
+      <Link className="ln-back ln-back-top" to="/open-doorway">← OpenBook</Link>
+      <div className="bn-frame"><div className="bn-grid ln-grid">
+        <header className="bn-tile ln-t-hero">
+          <p className="ln-kicker light">OpenBook / Learn</p>
+          <h1 className="ln-h1">Understanding begins with empathy.</h1>
+          <p className="ln-lede">Seven short modules. Each one asks you to guess first, then shows you the answer from your own numbers.</p>
+          <div className="ln-empathy" aria-hidden="true">{["emotional", "cognitive", "financial", "situational"].map((k) => <Motion key={k} id={k} />)}</div>
+          <PauseButton />
+        </header>
 
-      <ul className="ln-cards">
+        <div className="bn-tile ln-t-prog">
+          <span className="bn-pill dark">Your progress</span>
+          <div className="bn-stat"><span>modules<br />done</span><b>{n}<small> / {total}</small></b></div>
+          <div className="bn-meter dark" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={n} aria-label="Modules finished"><i style={{ width: `${(n / total) * 100}%` }} /></div>
+          <p className="bn-small">{hasOwnNumbers() ? "Using the numbers you set in " : "Using example numbers. Set your own in "}<Link to="/open-doorway#numbers">Your numbers</Link>.</p>
+        </div>
+
         {MODULES.map((m, i) => {
           const st = p.done[m.id] ? "done" : p.seed[m.id] != null ? "going" : "new";
           return (
-            <li key={m.id} className={st}>
-              <Link to={`/open-doorway/learn/${m.id}`}>
-                <span className="ln-icon" aria-hidden="true"><Motion id={MODULE_MOTION[m.id]} />{st === "done" ? <em>✓</em> : null}</span>
-                <span className="ln-txt"><b>{m.title}</b><em>{m.blurb}</em><small>{m.min} min · {st === "done" ? "Review" : st === "going" ? "Continue" : "Start"}</small></span>
-              </Link>
-            </li>
+            <Link key={m.id} to={`/open-doorway/learn/${m.id}`} className={`bn-tile ln-t-mod tone${i % 4}${i === MODULES.length - 1 ? " last" : ""} ${st}`}>
+              <div className="ln-t-top"><span className="bn-pill">Module 0{i + 1}</span>{st === "done" ? <span className="ln-t-tick" aria-label="Done">✓</span> : null}</div>
+              <span className="ln-icon" aria-hidden="true"><Motion id={MODULE_MOTION[m.id]} /></span>
+              <h3>{m.title}</h3>
+              <p>{m.blurb}</p>
+              <span className="ln-t-go">{m.min} min · {st === "done" ? "Review" : st === "going" ? "Continue" : "Start"} <b aria-hidden="true">↗</b></span>
+            </Link>
           );
         })}
-      </ul>
 
-      <section className="ln-reward" aria-label="Your reward">
-        <h2>{unlocked ? "You earned it." : "Your reward"}</h2>
-        {unlocked ? (
-          <div className="ln-won"><b>{REWARD_POINTS} point off your rate</b><p>On your numbers that's about <b>{m$(rv.monthly)}</b> a month, or <b>{m$(rv.total)}</b> over {s.term} years. (An illustrative reward for this concept.)</p></div>
-        ) : (
-          <p className="ln-sub">Finish all seven, then two quick steps. Each one is there so the reward goes to people who actually learned it.</p>
-        )}
-        <ol className="ln-gates">
-          <li className={all ? "ok" : ""}><i>{all ? "✓" : "1"}</i><span><b>Finish the seven modules</b><small>{n} of {total}</small></span></li>
-          <li className={p.retention ? "ok" : ""}><i>{p.retention ? "✓" : "2"}</i><span><b>Pass a short check, a day later</b><small>{p.retention ? "Passed" : !all ? "Opens after the modules" : left > 0 ? `Opens in about ${Math.ceil(left)} hours` : "Ready now"}</small></span>
-            {all && !p.retention ? (ready ? <Link className="ob-primary ln-small" to="/open-doorway/learn/check">Start</Link> : <button type="button" className="ln-skip" onClick={() => update((o) => ({ ...o, doneAt: Date.now() - (WAIT_HOURS + 1) * 36e5 }))}>Demo: skip the wait</button>) : null}</li>
-          <li className={p.call ? "ok" : ""}><i>{p.call ? "✓" : "3"}</i><span><b>A 10-minute call with a person</b><small>{p.call ? "Booked" : "A real advisor, no sales pitch"}</small></span>
-            {p.retention && !p.call ? <button type="button" className="ob-primary ln-small" onClick={() => update((o) => ({ ...o, call: true }))}>Book</button> : null}</li>
-        </ol>
-        <details className="ln-fair"><summary>How the reward stays fair</summary>
-          <ul>
-            <li><b>It's about you.</b> Questions use your own numbers, and they shift a little each attempt. There's no answer key to share.</li>
-            <li><b>Guess first.</b> Every question asks for your guess before showing the answer, so you can't just skim to the end.</li>
-            <li><b>A day later.</b> A short check opens 24 hours after you finish. It tests what stuck, not what you clicked.</li>
-            <li><b>A real person.</b> The last step is a short conversation with an advisor, which an automated tool can't do for you.</li>
-            <li><b>Honest limits.</b> No system is cheat-proof. The aim is to make learning easier than cheating. Any behaviour checks would need privacy and regulatory review.</li>
-          </ul>
-        </details>
-        {p.doneAt || n > 0 ? <button type="button" className="ln-reset" onClick={() => { resetProgress(); window.location.reload(); }}>Start over</button> : null}
-      </section>
+        <section className="bn-tile ln-t-reward" aria-label="Your reward">
+          <span className="bn-pill">Your reward</span>
+          <h2>{unlocked ? "You earned it." : "Finish, then two quick steps."}</h2>
+          {unlocked ? (
+            <div className="ln-won"><b>{REWARD_POINTS} point off your rate</b><p>On your numbers that's about <b>{m$(rv.monthly)}</b> a month, or <b>{m$(rv.total)}</b> over {s.term} years. (An illustrative reward for this concept.)</p></div>
+          ) : (
+            <p className="ln-sub">Each step is there so the reward goes to people who actually learned it.</p>
+          )}
+          <ol className="ln-gates">
+            <li className={all ? "ok" : ""}><i>{all ? "✓" : "1"}</i><span><b>Finish the seven modules</b><small>{n} of {total}</small></span></li>
+            <li className={p.retention ? "ok" : ""}><i>{p.retention ? "✓" : "2"}</i><span><b>Pass a short check, a day later</b><small>{p.retention ? "Passed" : !all ? "Opens after the modules" : left > 0 ? `Opens in about ${Math.ceil(left)} hours` : "Ready now"}</small></span>
+              {all && !p.retention ? (ready ? <Link className="ob-primary ln-small" to="/open-doorway/learn/check">Start</Link> : <button type="button" className="ln-skip" onClick={() => update((o) => ({ ...o, doneAt: Date.now() - (WAIT_HOURS + 1) * 36e5 }))}>Demo: skip the wait</button>) : null}</li>
+            <li className={p.call ? "ok" : ""}><i>{p.call ? "✓" : "3"}</i><span><b>A 10-minute call with a person</b><small>{p.call ? "Booked" : "A real advisor, no sales pitch"}</small></span>
+              {p.retention && !p.call ? <button type="button" className="ob-primary ln-small" onClick={() => update((o) => ({ ...o, call: true }))}>Book</button> : null}</li>
+          </ol>
+          <details className="ln-fair"><summary>How the reward stays fair</summary>
+            <ul>
+              <li><b>It's about you.</b> Questions use your own numbers, and they shift a little each attempt. There's no answer key to share.</li>
+              <li><b>Guess first.</b> Every question asks for your guess before showing the answer, so you can't just skim to the end.</li>
+              <li><b>A day later.</b> A short check opens 24 hours after you finish. It tests what stuck, not what you clicked.</li>
+              <li><b>A real person.</b> The last step is a short conversation with an advisor, which an automated tool can't do for you.</li>
+              <li><b>Honest limits.</b> No system is cheat-proof. The aim is to make learning easier than cheating. Any behaviour checks would need privacy and regulatory review.</li>
+            </ul>
+          </details>
+          {p.doneAt || n > 0 ? <button type="button" className="ln-reset" onClick={() => { resetProgress(); window.location.reload(); }}>Start over</button> : null}
+        </section>
+      </div></div>
     </Shell>
   );
 }
@@ -161,15 +168,21 @@ function Player({ mod }) {
   };
   const idx = MODULES.findIndex((m) => m.id === mod.id), nextMod = MODULES[idx + 1];
   return (
-    <Shell>
-      <div className="ln-top"><Link className="ln-back" to="/open-doorway/learn" aria-label="Back to all modules">← Modules</Link><span>Module {idx + 1} of {MODULES.length}</span></div>
-      <div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(i, steps.length)} aria-label="Progress in this module"><i style={{ width: `${(Math.min(i, steps.length) / steps.length) * 100}%` }} /></div>
-      <MotionTile id={MODULE_MOTION[mod.id]} className="ln-motion" />
-      <p className="ln-kicker">{mod.title}</p>
-      {finished ? (
-        <div className="ln-done"><h2>Module done.</h2><p className="ln-why">You now understand: {mod.blurb.toLowerCase()}</p>
-          <div className="ln-actions">{nextMod ? <button type="button" className="ob-primary" onClick={() => { setI(0); nav(`/open-doorway/learn/${nextMod.id}`); }}>Next: {nextMod.title}</button> : null}<Link className="ob-ghost" to="/open-doorway/learn">All modules</Link></div></div>
-      ) : <Step key={`${mod.id}-${seed}-${i}`} step={steps[i]} onDone={onDone} last={i === steps.length - 1} />}
+    <Shell wide>
+      <div className="bn-frame"><div className="bn-grid ln-pgrid">
+        <div className="bn-tile ln-p-head">
+          <div className="ln-top"><Link className="ln-back" to="/open-doorway/learn" aria-label="Back to all modules">← Modules</Link><span>Module {idx + 1} of {MODULES.length}</span></div>
+          <div className="ln-track" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.min(i, steps.length)} aria-label="Progress in this module"><i style={{ width: `${(Math.min(i, steps.length) / steps.length) * 100}%` }} /></div>
+          <p className="ln-p-title">{mod.title}</p>
+        </div>
+        <div className="bn-tile ln-p-motion"><MotionTile id={MODULE_MOTION[mod.id]} className="ln-motion" /></div>
+        <div className="bn-tile ln-p-body">
+          {finished ? (
+            <div className="ln-done"><h2>Module done.</h2><p className="ln-why">You now understand: {mod.blurb.toLowerCase()}</p>
+              <div className="ln-actions">{nextMod ? <button type="button" className="ob-primary" onClick={() => { setI(0); nav(`/open-doorway/learn/${nextMod.id}`); }}>Next: {nextMod.title}</button> : null}<Link className="ob-ghost" to="/open-doorway/learn">All modules</Link></div></div>
+          ) : <Step key={`${mod.id}-${seed}-${i}`} step={steps[i]} onDone={onDone} last={i === steps.length - 1} />}
+        </div>
+      </div></div>
     </Shell>
   );
 }
