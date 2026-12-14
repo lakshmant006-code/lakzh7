@@ -1,0 +1,64 @@
+/* @import url() FONT IMPORTS MUST ALWAYS BE AT THE VERY TOP OF THIS FILE, ABOVE THE TAILWIND IMPORT */
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-cobalt: #142ad7;
+  --color-cobalt-deep: #0e1fa8;
+  --color-lavender: #f4f4fb;
+  --color-tint: #e9edff;
+  --color-warm: #f5f1ed;
+  --color-ink: #0c0f24;
+  --color-ink-soft: #4a4e68;
+  --color-ink-mute: #7c8099;
+  --color-line: #e3e4f0;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.paused *,
+.paused *::before,
+.paused *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes icon-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes icon-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+}
+@keyframes icon-sway {
+  0%, 100% { transform: rotate(-7deg) translateY(0); }
+  50% { transform: rotate(7deg) translateY(-4px); }
+}
+
+.icon-float { animation: icon-float 4.5s ease-in-out infinite; }
+.icon-spin { animation: icon-spin 22s linear infinite; }
+.icon-breathe { animation: icon-breathe 3.6s ease-in-out infinite; }
+.icon-sway { animation: icon-sway 5.5s ease-in-out infinite; }
+
+/* module rows: icon lifts a little on hover */
+.icon-hover { transition: transform 200ms ease-out; }
+button:hover .icon-hover { transform: scale(1.08) rotate(-3deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-float, .icon-spin, .icon-breathe, .icon-sway { animation: none; }
+}

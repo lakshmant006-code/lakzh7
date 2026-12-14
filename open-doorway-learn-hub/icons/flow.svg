@@ -1,0 +1,48 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<g id="Blue gradient icons &#226;&#128;&#148; editable recreation">
+
+<g id="Icon row 2">
+<g id="Flow">
+<g id="Flow shapes">
+<g id="Pulse and interrupted ripples">
+<circle id="Glass outer rim" cx="32" cy="32" r="28.5" fill="url(#paint0_radial_0_1)" stroke-width="0.59" stroke="url(#paint1_linear_0_1)"/>
+<path id="Outer interrupted ripple" d="M32.0187 55.5C27.3702 55.5037 22.8251 54.1287 18.9582 51.5489C15.0912 48.9692 12.0763 45.3005 10.2946 41.007C8.51297 36.7135 8.04466 31.9881 8.94895 27.4285C9.85324 22.8688 12.0895 18.6797 15.3748 15.3911C18.6602 12.1026 22.847 9.86221 27.4058 8.95345C31.9646 8.04469 36.6905 8.50835 40.9857 10.2858C45.281 12.0632 48.9526 15.0746 51.5361 18.939C54.1197 22.8034 55.4991 27.3472 55.5 31.9956" stroke-width="0.61" stroke="#142BD7" stroke-opacity="0.89"/>
+<path id="Middle interrupted ripple" d="M51 32C51 36.2916 49.5471 40.4568 46.8779 43.8173C44.2086 47.1779 40.4803 49.5357 36.3 50.507C32.1198 51.4783 27.7338 51.0057 23.8564 49.1663C19.979 47.3269 16.8385 44.2289 14.9464 40.377C13.0542 36.525 12.5219 32.1459 13.4361 27.9528C14.3502 23.7596 16.657 19.9995 19.9808 17.2847C23.3047 14.5699 27.4497 13.0603 31.7409 13.0018C36.0321 12.9432 40.2167 14.3392 43.6133 16.9624" stroke-width="0.6" stroke="#142BD7" stroke-opacity="0.9"/>
+<path id="Inner interrupted ripple" d="M31.9651 17.6993C35.5825 17.6906 39.0689 19.0533 41.7216 21.5128C44.3744 23.9723 45.9964 27.3458 46.2609 30.9536C46.5255 34.5614 45.4128 38.1354 43.1471 40.9555C40.8814 43.7756 37.6311 45.6322 34.051 46.1513C30.471 46.6703 26.8272 45.8132 23.8539 43.7527C20.8806 41.6922 18.7988 38.5814 18.0278 35.047C17.2568 31.5126 17.854 27.8174 19.699 24.7058C21.544 21.5942 24.4998 19.2974 27.9708 18.2784" stroke-width="0.56" stroke="#142BD7" stroke-opacity="0.85"/>
+<g id="Pulse core">
+<circle cx="32.0004" cy="32.0004" r="9.6" fill="url(#paint2_radial_0_1)"/>
+<circle cx="32.0004" cy="32.0004" r="9.6" fill="url(#paint3_radial_0_1)" style="mix-blend-mode:screen"/>
+<circle cx="32.0004" cy="32.0004" r="9.6" stroke-width="0.59" stroke="#142BD7" stroke-opacity="0.87"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32.57 30.29) scale(29.925)">
+<stop stop-color="#B3BAF2" stop-opacity="0"/>
+<stop offset="0.85" stop-color="#B3BAF2" stop-opacity="0"/>
+<stop offset="0.94" stop-color="#B3BAF2" stop-opacity="0.18"/>
+<stop offset="1" stop-color="#6876E5" stop-opacity="0.48"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_1" x1="32" y1="3.5" x2="32" y2="60.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7" stop-opacity="0.96"/>
+<stop offset="0.55" stop-color="#142BD7" stop-opacity="0.77"/>
+<stop offset="1" stop-color="#6473E5" stop-opacity="0.56"/>
+</linearGradient>
+<radialGradient id="paint2_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(31.2324 31.4244) scale(9.6)">
+<stop stop-color="#142BD7"/>
+<stop offset="0.41" stop-color="#2D42DB"/>
+<stop offset="0.69" stop-color="#7886E8"/>
+<stop offset="0.9" stop-color="#B8BFF3"/>
+<stop offset="1" stop-color="#DCE0F9"/>
+</radialGradient>
+<radialGradient id="paint3_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(28.5444 27.7764) scale(6.048 5.664)">
+<stop stop-color="#F1F2FD" stop-opacity="0.42"/>
+<stop offset="0.51" stop-color="#F1F2FD" stop-opacity="0.23"/>
+<stop offset="1" stop-color="#F1F2FD" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

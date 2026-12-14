@@ -1,0 +1,105 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+
+<g id="Blue gradient icons &#226;&#128;&#148; editable recreation">
+
+<g id="Icon row 2">
+<g id="Value">
+<g id="Value shapes">
+<g id="Faceted jewel">
+<path id="Upper left &#194;&#183; cobalt plane" d="M32 3.70095L21.4 34.401L4.80003 32.101L32 3.70095Z" fill="url(#paint0_linear_0_1)"/>
+<g id="Upper right &#194;&#183; translucent plane">
+<use xlink:href="#stroke0_0_1" fill="url(#paint1_linear_0_1)"/>
+<use xlink:href="#stroke0_0_1" fill="url(#paint2_radial_0_1)" fill-opacity="0.67" style="mix-blend-mode:screen"/>
+</g>
+<g id="Upper center &#194;&#183; illuminated plane">
+<use xlink:href="#stroke1_0_1" fill="url(#paint3_linear_0_1)"/>
+<use xlink:href="#stroke1_0_1" fill="url(#paint4_linear_0_1)" fill-opacity="0.42" style="mix-blend-mode:multiply"/>
+</g>
+<path id="Lower left &#194;&#183; reflective plane" d="M32 60.5002L4.79997 32.1002L21.4 34.4002L32 60.5002Z" fill="url(#paint5_linear_0_1)"/>
+<path id="Lower right &#194;&#183; lavender plane" d="M32.0002 60.4991L42.8002 29.6991L59.2002 32.0991L32.0002 60.4991Z" fill="url(#paint6_linear_0_1)"/>
+<g id="Lower center &#194;&#183; cobalt plane">
+<use xlink:href="#stroke2_0_1" fill="url(#paint7_linear_0_1)"/>
+<use xlink:href="#stroke2_0_1" fill="url(#paint8_radial_0_1)" style="mix-blend-mode:screen"/>
+</g>
+<path id="Front edge &#194;&#183; glass flash" d="M59.199 32.1009L42.799 29.7009L21.399 34.4009L59.199 32.1009Z" fill="url(#paint9_linear_0_1)"/>
+<line id="Near edge" x1="21.3864" y1="34.1708" x2="59.1864" y2="31.8708" stroke-width="0.46" stroke="url(#paint10_linear_0_1)"/>
+<line id="Upper internal edge" x1="32.1986" y1="3.61674" x2="42.9986" y2="29.6167" stroke-width="0.43" stroke="url(#paint11_linear_0_1)"/>
+<line id="Lower internal edge" x1="42.999" y1="29.7687" x2="32.199" y2="60.5687" stroke-width="0.42" stroke="url(#paint12_linear_0_1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_1" x1="18" y1="11.001" x2="21.4" y2="34.401" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F4F5FD"/>
+<stop offset="0.54" stop-color="#8D98EC"/>
+<stop offset="0.82" stop-color="#4356DF"/>
+<stop offset="1" stop-color="#142BD7"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_1" x1="31.9998" y1="3.70009" x2="54.9998" y2="32.0001" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7"/>
+<stop offset="0.49" stop-color="#717FE7"/>
+<stop offset="1" stop-color="#D2D7F7"/>
+</linearGradient>
+<radialGradient id="paint2_radial_0_1" cx="0" cy="0" r="1" gradientTransform="matrix(6.5333 0.956092 7.85333 11.2427 56.7424 31.0893)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F1F2FD" stop-opacity="0.48"/>
+<stop offset="0.59" stop-color="#F1F2FD" stop-opacity="0.16"/>
+<stop offset="1" stop-color="#F1F2FD" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint3_linear_0_1" x1="31.9998" y1="3.70052" x2="30.9998" y2="34.0005" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7"/>
+<stop offset="0.38" stop-color="#5B6BE3"/>
+<stop offset="0.77" stop-color="#CFD3F7"/>
+<stop offset="1" stop-color="#F4F5FD"/>
+</linearGradient>
+<linearGradient id="paint4_linear_0_1" x1="21.5707" y1="3.75749" x2="53.2388" y2="26.7182" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8591EA" stop-opacity="0"/>
+<stop offset="0.38" stop-color="#8591EA" stop-opacity="0"/>
+<stop offset="0.79" stop-color="#9FA9EF" stop-opacity="0.24"/>
+<stop offset="1" stop-color="#B0B8F2" stop-opacity="0.12"/>
+</linearGradient>
+<linearGradient id="paint5_linear_0_1" x1="14" y1="35.0002" x2="32" y2="60.5002" gradientUnits="userSpaceOnUse">
+<stop stop-color="#DCE0F9"/>
+<stop offset="0.38" stop-color="#9AA3EE"/>
+<stop offset="0.72" stop-color="#5162E1"/>
+<stop offset="1" stop-color="#142BD7"/>
+</linearGradient>
+<linearGradient id="paint6_linear_0_1" x1="25.0002" y1="57.9991" x2="47.0002" y2="32.9991" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6A79E6"/>
+<stop offset="0.55" stop-color="#A5AEF0"/>
+<stop offset="1" stop-color="#D0D4F7"/>
+</linearGradient>
+<linearGradient id="paint7_linear_0_1" x1="21.4002" y1="34.4007" x2="44.0002" y2="49.0007" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7"/>
+<stop offset="0.28" stop-color="#5364E2"/>
+<stop offset="0.68" stop-color="#9EA7EE"/>
+<stop offset="1" stop-color="#C5CAF5"/>
+</linearGradient>
+<radialGradient id="paint8_radial_0_1" cx="0" cy="0" r="1" gradientTransform="matrix(-9.63713 2.11657 0.07 -19.915 27.1194 44.1367)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F1F2FD" stop-opacity="0.3"/>
+<stop offset="0.59" stop-color="#F1F2FD" stop-opacity="0.18"/>
+<stop offset="1" stop-color="#F1F2FD" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint9_linear_0_1" x1="31.999" y1="34.0009" x2="48.999" y2="30.0009" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E2E5FA"/>
+<stop offset="1" stop-color="#CDD2F6"/>
+</linearGradient>
+<linearGradient id="paint10_linear_0_1" x1="21.4308" y1="34.8995" x2="59.2308" y2="32.5995" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7" stop-opacity="0.82"/>
+<stop offset="1" stop-color="#142BD7" stop-opacity="0.2"/>
+</linearGradient>
+<linearGradient id="paint11_linear_0_1" x1="31.5383" y1="3.89102" x2="42.3383" y2="29.891" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7" stop-opacity="0.07"/>
+<stop offset="0.76" stop-color="#142BD7" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#142BD7" stop-opacity="0.38"/>
+</linearGradient>
+<linearGradient id="paint12_linear_0_1" x1="42.3289" y1="29.5338" x2="31.5289" y2="60.3338" gradientUnits="userSpaceOnUse">
+<stop stop-color="#142BD7" stop-opacity="0.46"/>
+<stop offset="1" stop-color="#142BD7" stop-opacity="0.12"/>
+</linearGradient>
+<path id="stroke0_0_1" d="M31.9998 3.70009L59.1998 32.1001L42.7998 29.7001L31.9998 3.70009Z"/>
+<path id="stroke1_0_1" d="M31.9998 3.70052L42.7998 29.7005L21.3998 34.4005L31.9998 3.70052Z"/>
+<path id="stroke2_0_1" d="M32.0002 60.5007L21.4002 34.4007L42.8002 29.7007L32.0002 60.5007Z"/>
+</defs>
+</svg>
