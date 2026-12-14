@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { MODULES, REWARD_POINTS, WAIT_HOURS, rewardValue } from "./modules";
 import { loadNumbers, saveNumbers, resetProgress } from "./learnStore";
 import { Lesson, CheckView, useProgress, hoursLeft } from "./Learn";
-import { MotionTile, usePausedMotion } from "./Motion";
+import { usePausedMotion } from "./Motion";
 import { DEFAULTS, LIMITS, calc, verdict, maxPrice, stress, m$, pct } from "./homeMath";
 import Slider from "./Slider";
 import "./Workspace.css";
@@ -177,7 +177,7 @@ export default function Workspace() {
           {tab === "about" && (<>
             <header className="ws-rh"><div><small>OpenBook by Opendoor, a concept</small><h2>On your side, before you sign.</h2></div></header>
             <p className="ws-sub">An advocate that helps people understand a home's cost before they commit. Lenders know the system. Customers know their lives. OpenBook narrows that gap.</p>
-            <div className="ws-mot">{["emotional", "cognitive", "financial", "situational"].map((k) => <MotionTile key={k} id={k} />)}</div>
+            <div className="ws-mot">{[["evolve", "Emotional", "spin"], ["layers", "Cognitive", "float"], ["scale", "Financial", "tilt"], ["cycle", "Situational", "pulse"]].map(([ic, t, a]) => <figure key={t} className={`ws-mt4 ${a}`}>{ico(ic, 64)}<figcaption>{t}</figcaption></figure>)}</div>
             <ul className="ws-read">
               {ABOUT.map(([t, b], i) => <li key={t} className={open === 10 + i ? "on" : ""}><button type="button" onClick={() => setOpen(open === 10 + i ? -1 : 10 + i)} aria-expanded={open === 10 + i}><span className="ws-chip">{ico(["performance", "evolve", "depth", "align", "cycle", "update"][i], 26)}</span><b>{t}</b><i>{open === 10 + i ? "−" : "+"}</i></button>{open === 10 + i ? <p>{b}</p> : null}</li>)}
             </ul>

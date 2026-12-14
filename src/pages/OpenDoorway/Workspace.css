@@ -59,3 +59,10 @@ html:has(.ws), body:has(.ws) { overflow: hidden; }
 .ws, .ws * { scrollbar-width: none; -ms-overflow-style: none; }
 .ws *::-webkit-scrollbar, html:has(.ws)::-webkit-scrollbar, body:has(.ws)::-webkit-scrollbar { display: none; width: 0; height: 0; }
 html:has(.ws), body:has(.ws) { scrollbar-width: none; }
+
+/* the four kinds of empathy, as the Figma icons with one slow movement each */
+.ws-mot { gap: .6rem; } .ws .ws-mt4 { margin: 0; background: linear-gradient(160deg, #f3f5ff, #dfe6ff); border-radius: 16px; padding: 1rem .5rem .7rem; display: grid; justify-items: center; gap: .6rem; }
+.ws-mt4 img { width: 64px; height: 64px; } .ws-mt4 figcaption { font-size: .72rem; font-weight: 700; color: #142bd7; letter-spacing: .02em; }
+.ws-mt4.spin img { animation: wsSpin 14s linear infinite; } .ws-mt4.float img { animation: wsFloat 3.4s ease-in-out infinite; } .ws-mt4.tilt img { animation: wsTilt 4s ease-in-out infinite; transform-origin: 50% 80%; } .ws-mt4.pulse img { animation: wsPulse 3s ease-in-out infinite; }
+@keyframes wsSpin { to { transform: rotate(360deg); } } @keyframes wsFloat { 50% { transform: translateY(-7px); } } @keyframes wsTilt { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } } @keyframes wsPulse { 50% { transform: scale(1.1); } }
+body.om-paused .ws-mt4 img, .ws-mt4.off img { animation: none; } @media (prefers-reduced-motion: reduce) { .ws-mt4 img { animation: none !important; } }
