@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { calc, m$, pct } from "./homeMath";
+import Slider from "./Slider";
 
 /* The seven modules. Each is a few small steps and is built to be discovered, not read:
    guess first, then see the answer worked out from YOUR numbers, then play with it, then a short check.
@@ -12,7 +13,7 @@ export const makeCtx = (s0, seed = 0) => { const s = variant(s0, seed); const c 
 
 /* ---------- small interactive examples ---------- */
 const Slide = ({ label, value, set, min, max, step, fmt = m$ }) => (
-  <label className="ln-slide"><span>{label}<b>{fmt(value)}</b></span><input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(+e.target.value)} aria-label={label} aria-valuetext={fmt(value)} /></label>
+  <div className="ln-slide"><span>{label}</span><Slider label={label} value={value} set={set} min={min} max={max} step={step} fmt={fmt} /></div>
 );
 const Bar = ({ parts }) => {
   const total = parts.reduce((a, p) => a + Math.max(0, p.v), 0) || 1;

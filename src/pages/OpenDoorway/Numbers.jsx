@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { loadNumbers, saveNumbers } from "./learnStore";
+import Slider from "./Slider";
 import { DEFAULTS, PLANS, LIMITS, calc, verdict, maxPrice, stress, m$, pct } from "./homeMath";
 
 /* "Your numbers": the advocate's dashboard. Everything a buyer needs to see in one place (monthly cost, debt-to-income, cash needed,
    what it takes, what if), and every figure can show the maths that made it. Hypothetical estimates, not financial advice. */
 const Field = ({ label, value, set, min, max, step, fmt = m$, hint }) => (
-  <label className="nb-field">
-    <span className="nb-flabel">{label}<b>{fmt(value)}</b></span>
-    <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(+e.target.value)} aria-label={label} aria-valuetext={fmt(value)} />
+  <div className="nb-field">
+    <span className="nb-flabel">{label}</span>
+    <Slider theme="dark" label={label} value={value} set={set} min={min} max={max} step={step} fmt={fmt} />
     {hint ? <small>{hint}</small> : null}
-  </label>
+  </div>
 );
 const Math2 = ({ children }) => <details className="nb-math"><summary>Show the math</summary><div>{children}</div></details>;
 const Line = ({ a, b, bold }) => <p className={`nb-line${bold ? " b" : ""}`}><span>{a}</span><i>{b}</i></p>;

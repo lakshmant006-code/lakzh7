@@ -5,6 +5,7 @@ import { MODULES, makeCtx, retentionQs, rewardValue, REWARD_POINTS, WAIT_HOURS }
 import { loadNumbers, loadProgress, saveProgress, resetProgress, hasOwnNumbers } from "./learnStore";
 import "./OpenBook.css";
 import { Motion, MotionTile, MODULE_MOTION, MOTIONS, usePausedMotion } from "./Motion";
+import Slider from "./Slider";
 import "./Learn.css";
 
 const useProgress = () => {
@@ -104,7 +105,7 @@ function Step({ step, onDone, last }) {
   if (step.type === "guess") {
     const diff = shown ? Math.abs(guess - step.answer) : 0;
     return (<div><h2 className="ln-q">{step.q}</h2>
-      <div className="ln-guess"><b>{step.fmt(guess)}</b><input type="range" min={step.min} max={step.max} step={step.step} value={guess} onChange={(e) => setGuess(+e.target.value)} disabled={shown} aria-label="Your guess" aria-valuetext={step.fmt(guess)} /></div>
+      <div className="ln-guess"><b>{step.fmt(guess)}</b><Slider bubble={false} label="Your guess" value={guess} set={setGuess} min={step.min} max={step.max} step={step.step} fmt={step.fmt} disabled={shown} /></div>
       {!shown ? <button type="button" className="ob-primary ln-next" onClick={() => setShown(true)}>Lock in my guess</button> : (
         <Dwell secs={3}>{(ok) => (<div className="ln-reveal" aria-live="polite"><p className="ln-ans">The answer: <b>{step.fmt(step.answer)}</b></p><p className="ln-why">You guessed {step.fmt(guess)}{diff === 0 ? ". Spot on." : "."} {step.why(step.answer)}</p>{next(ok)}</div>)}</Dwell>)}
     </div>);

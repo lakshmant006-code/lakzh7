@@ -1,0 +1,22 @@
+/* the OpenBook slider */
+.sl { --t: 16px; --sl-fill: #142bd7; --sl-track: #dfe3f0; --sl-thumb: #fff; --sl-bub-bg: #0b1220; --sl-bub-fg: #fff; position: relative; padding-top: 28px; }
+.sl.dark { --sl-fill: #e8ff3a; --sl-track: #333; --sl-thumb: #1d1d1d; --sl-bub-bg: #2e2e2e; --sl-bub-fg: #fff; }
+.sl.nobubble { padding-top: 0; }
+.sl-input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; }
+.sl-input:disabled { cursor: default; opacity: .6; }
+.sl-input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--sl-fill) 0, var(--sl-fill) calc(var(--t) / 2 + var(--p) * (100% - var(--t))), var(--sl-track) calc(var(--t) / 2 + var(--p) * (100% - var(--t))), var(--sl-track) 100%); }
+.sl-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--t); height: var(--t); margin-top: -6px; border-radius: 50%; background: var(--sl-thumb); border: 3px solid var(--sl-fill); box-sizing: border-box; transition: transform .15s; }
+.sl-input:active::-webkit-slider-thumb { transform: scale(1.15); }
+.sl-input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--sl-track); }
+.sl-input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--sl-fill); }
+.sl-input::-moz-range-thumb { width: var(--t); height: var(--t); border-radius: 50%; background: var(--sl-thumb); border: 3px solid var(--sl-fill); box-sizing: border-box; }
+.sl-input:focus-visible { outline: none; }
+.sl-input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-fill) 35%, transparent); }
+.sl-input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-fill) 35%, transparent); }
+/* the bubble rides above the thumb */
+.sl-bubble { position: absolute; top: 0; left: calc(var(--t) / 2 + var(--p) * (100% - var(--t))); transform: translateX(-50%); padding: .2rem .5rem; border-radius: 6px; background: var(--sl-bub-bg); color: var(--sl-bub-fg); font: 600 .74rem/1.3 "Satoshi", system-ui, sans-serif; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.sl-bubble::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 1px; }
+.sl-roll { display: inline-flex; overflow: hidden; vertical-align: top; }
+.sl-ch { display: inline-block; animation: slRoll .22s cubic-bezier(.2, .9, .25, 1); }
+@keyframes slRoll { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sl-ch { animation: none; } .sl-input::-webkit-slider-thumb { transition: none; } }

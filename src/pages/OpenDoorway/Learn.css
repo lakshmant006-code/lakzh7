@@ -65,3 +65,6 @@
 .ln-cards li.done i, .ln-cards li.going i { all: unset; }
 .ln-motion { margin: 0 0 .4rem; padding: .6rem 1rem; } .ln-motion .om-svg { max-height: 150px; margin: 0 auto; }
 @media (max-width: 640px) { .ln-cards a { grid-template-columns: 4.2rem 1fr; } .ln-empathy { grid-template-columns: repeat(2, 1fr); } }
+
+.ln-slide { display: block; margin-bottom: 1rem; } .ln-slide > span { display: block; font-size: .95rem; margin-bottom: .1rem; }
+.ln-guess .sl { margin-top: .2rem; }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { loadProgress } from "./learnStore";
 import { MotionTile, usePausedMotion } from "./Motion";
 import MobileIntro from "./MobileIntro";
+import Slider from "./Slider";
 import "./MobileIntro.css";
 import { money } from "./lifeMath";
 import Numbers from "./Numbers";
@@ -33,13 +34,13 @@ function Demo() {
         <li>
           <h2><i>1</i> Set your budget</h2>
           <div className="ob-big">{money(budget)}<small> a month</small></div>
-          <input className="ob-range" type="range" min={1500} max={4000} step={50} value={budget} onChange={(e) => { setBudget(+e.target.value); reset(); }} aria-label="Your monthly housing budget" aria-valuetext={`${money(budget)} a month`} />
+          <Slider label="Your monthly housing budget" value={budget} set={(v) => { setBudget(v); reset(); }} min={1500} max={4000} step={50} fmt={money} />
         </li>
         <li>
           <h2><i>2</i> Pick a home</h2>
           <img className="ob-home" src="/open-doorway/mid.webp" alt="A two-storey home with a blue front door" />
           <div className="ob-big">{money(cost)}<small> a month to own</small></div>
-          <input className="ob-range" type="range" min={1800} max={3600} step={50} value={cost} onChange={(e) => { setCost(+e.target.value); reset(); }} aria-label="This home's monthly ownership cost" aria-valuetext={`${money(cost)} a month`} />
+          <Slider label="This home's monthly ownership cost" value={cost} set={(v) => { setCost(v); reset(); }} min={1800} max={3600} step={50} fmt={money} />
         </li>
         <li>
           <h2><i>3</i> Hear from your advocate</h2>
