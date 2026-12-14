@@ -7,6 +7,7 @@ import "./OpenBook.css";
 export const MODULE_ICON = { finances: "flow", borrowing: "layers", cost: "dimension", tradeoffs: "scale", eligibility: "value", uncertainty: "volume", decide: "deploy" };
 import { Motion, MotionTile, MODULE_MOTION, MOTIONS, usePausedMotion } from "./Motion";
 import Slider from "./Slider";
+import Explainer from "./Explainer";
 import "./Learn.css";
 
 export const useProgress = () => {
@@ -41,6 +42,10 @@ export function Step({ step, onDone, last }) {
   useEffect(() => { if (step.type !== "watch") return undefined; if (frame >= step.frames.length) return undefined; const id = setTimeout(() => setFrame((f) => f + 1), 3200); return () => clearTimeout(id); }, [frame, step]);
   const next = (ok) => <button type="button" className="ob-primary ln-next" disabled={!ok} onClick={onDone}>{last ? "Finish" : "Continue"}</button>;
 
+  if (step.type === "video") {
+    return (<div><h2 className="ln-q">{step.q}</h2><Explainer scenes={step.scenes} onEnd={() => setTouched(true)} />
+      <p className="ln-hint">A short animated explainer. Press play, pause or jump to any scene. Continue unlocks when it finishes.</p>{next(touched)}</div>);
+  }
   if (step.type === "guess") {
     const diff = shown ? Math.abs(guess - step.answer) : 0;
     return (<div><h2 className="ln-q">{step.q}</h2>

@@ -114,3 +114,19 @@
 .ln-t-mod .ln-icon { width: 5.2rem; height: 5.2rem; padding: 0; background: #fff; border-radius: 16px; display: grid; place-items: center; } .ln-t-mod .ln-icon img { width: 86%; height: 86%; display: block; }
 .ln-p-motion { background: #fff !important; display: grid; place-items: center; } .ln-p-icon { width: min(100%, 11rem); height: auto; display: block; }
 .ln-p-body { grid-column: 1 / -1; }
+
+/* explainer videos */
+.ln-ex { background: #f3f5ff; border-radius: 22px; padding: 1.2rem; margin: 1rem 0; color: #0d1a6b; }
+.ln-ex-stage { min-height: 15rem; display: flex; flex-direction: column; gap: 1rem; animation: lnExIn .5s ease both; }
+@keyframes lnExIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ln-ex-head { margin: 0; font-weight: 700; color: #142bd7; letter-spacing: -.02em; font-size: 1.05rem; }
+.ln-ex-big small { display: block; color: #6b7aa8; font-size: .85rem; } .ln-ex-big b { display: block; font-size: clamp(2.4rem, 6vw, 3.8rem); letter-spacing: -.05em; line-height: 1; margin-top: .2rem; font-weight: 600; }
+.ln-ex-bar { position: relative; display: flex; height: 34px; border-radius: 12px; overflow: visible; background: #e1e7fb; } .ln-ex-bar i { display: block; height: 100%; transform-origin: left; animation: lnExGrow .9s cubic-bezier(.2, .8, .2, 1) both; } .ln-ex-bar i:first-child { border-radius: 12px 0 0 12px; } .ln-ex-bar i:last-of-type { border-radius: 0 12px 12px 0; } .ln-ex-bar i:only-of-type { border-radius: 12px; }
+@keyframes lnExGrow { from { transform: scaleX(0); opacity: .3; } to { transform: none; opacity: 1; } }
+.ln-ex-bar em { position: absolute; top: -8px; bottom: -8px; width: 2px; background: #0d1a6b; } .ln-ex-bar em span { position: absolute; top: -1.4rem; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .75rem; font-weight: 700; }
+.ln-ex-leg { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .45rem; } .ln-ex-leg li { display: flex; align-items: center; gap: .6rem; font-size: .92rem; opacity: 0; animation: lnExIn .5s ease both; } .ln-ex-leg li i { width: .7rem; height: .7rem; border-radius: 50%; } .ln-ex-leg li b { margin-left: auto; }
+.ln-ex-note { margin: 0; padding: .7rem .9rem; background: #fff; border-radius: 12px; font-size: .9rem; color: #4a58a6; }
+.ln-ex-say { margin: 1rem 0 .9rem; padding: .9rem 1rem; background: #0d1a6b; color: #fff; border-radius: 14px; font-size: 1.05rem; line-height: 1.45; min-height: 4.4rem; }
+.ln-ex-ctl { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; } .ln-ex-ctl > button { border: 1px solid #c9d3f8; background: #fff; color: #142bd7; border-radius: 99px; padding: .5rem 1rem; font-weight: 700; font-size: .85rem; cursor: pointer; } .ln-ex-ctl > button.on { background: #142bd7; color: #fff; }
+.ln-ex-dots { display: flex; gap: .4rem; flex: 1; justify-content: center; } .ln-ex-dots button { width: 2.2rem; height: .5rem; border: 0; border-radius: 9px; background: #c9d3f8; padding: 0; cursor: pointer; } .ln-ex-dots button.past { background: #7e90f5; } .ln-ex-dots button.on { background: #142bd7; }
+.ln-p-body .ln-hint { color: #2a3566; font-size: 1.02rem; line-height: 1.5; margin: .8rem 0 1rem; max-width: 60ch; }
