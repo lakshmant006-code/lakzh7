@@ -83,3 +83,10 @@ body.om-paused .ws-mt4 img, .ws-mt4.off img { animation: none; } @media (prefers
 .ws .ws-mod:hover { box-shadow: 0 14px 26px -14px #142bd766; border-color: #b9c4f5; }
 .ws-mi { background: #f3f5ff; } .ws-mt small { color: #7f8ab8; opacity: 1; } .ws-bar { background: #e4e9fb; } .ws-bar u { background: #142bd7; }
 .ws-mn { background: #eef1ff; } .ws-go { color: #142bd7; }
+
+.ws-intro { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .5s ease; }
+.ws-intro.out { opacity: 0; pointer-events: none; }
+.ws-intro video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.ws-intro button { position: absolute; border: 0; cursor: pointer; font: inherit; font-weight: 600; border-radius: 99px; }
+.ws-intro-skip { right: 1.2rem; bottom: 1.2rem; padding: .55rem 1.1rem; background: rgba(255, 255, 255, .16); color: #fff; backdrop-filter: blur(8px); }
+.ws-intro-tap { padding: .9rem 1.6rem; background: #142bd7; color: #fff; font-size: 1.05rem; box-shadow: 0 10px 30px rgba(20, 43, 215, .5); }

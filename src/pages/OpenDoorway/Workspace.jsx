@@ -67,7 +67,7 @@ const Field = ({ label, value, set, min, max, step, fmt = m$ }) => (
   <label className="ws-field"><span>{label}</span><Slider theme="light" label={label} value={value} set={set} min={min} max={max} step={step} fmt={fmt} /></label>
 );
 
-export default function Workspace() {
+function Dashboard() {
   const root = React.useRef(null);
   useColumnScroll(root);
   const [tab, setTab] = useState("home");
@@ -207,4 +207,27 @@ export default function Workspace() {
       </div>
     </div>
   );
+}
+
+/* The OpenBook intro plays first (once per visit), then the dashboard opens. */
+function Intro({ onDone }) {
+  const v = React.useRef(null), [needTap, setNeedTap] = useState(false), [out, setOut] = useState(false);
+  const finish = () => { setOut(true); try { sessionStorage.setItem("ob-intro", "1"); } catch (e) { /* private mode */ } setTimeout(onDone, 500); };
+  useEffect(() => {
+    const el = v.current; if (!el) return;
+    el.play().catch(() => { el.muted = true; el.play().then(() => setNeedTap(true)).catch(() => setNeedTap(true)); });
+  }, []);
+  const unmute = () => { const el = v.current; if (!el) return; el.muted = false; el.currentTime = 0; el.play(); setNeedTap(false); };
+  return (
+    <div className={"ws-intro" + (out ? " out" : "")} role="dialog" aria-label="OpenBook intro">
+      <video ref={v} src="/open-doorway/intro.mp4" playsInline preload="auto" onEnded={finish} onError={finish} disablePictureInPicture controlsList="nodownload noplaybackrate" />
+      {needTap ? <button type="button" className="ws-intro-tap" onClick={unmute}>Play with sound</button> : null}
+      <button type="button" className="ws-intro-skip" onClick={finish}>Skip intro</button>
+    </div>
+  );
+}
+
+export default function Workspace() {
+  const [intro, setIntro] = useState(() => { try { return !sessionStorage.getItem("ob-intro"); } catch (e) { return true; } });
+  return (<>{intro ? <Intro onDone={() => setIntro(false)} /> : null}<Dashboard /></>);
 }
