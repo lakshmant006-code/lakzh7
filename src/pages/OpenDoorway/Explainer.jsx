@@ -17,20 +17,30 @@ export default function Explainer({ scenes, onEnd }) {
   const sc = scenes[i], total = sc.parts ? sc.parts.reduce((a, p) => a + Math.max(0, p.v), 0) || 1 : 1;
   const endRef = useRef(onEnd); endRef.current = onEnd;
 
-  useEffect(() => {
-    if (!playing) return undefined;
-    const id = setTimeout(() => { if (i + 1 < scenes.length) setI(i + 1); else { setPlaying(false); setEnded(true); endRef.current && endRef.current(); } }, SCENE_MS);
-    return () => clearTimeout(id);
-  }, [i, playing, scenes.length]);
+  const audio = useRef(null);
+  const [muted, setMuted] = useState(false);
+  const next = () => { if (i + 1 < scenes.length) setI((v) => v + 1); else { setPlaying(false); setEnded(true); endRef.current && endRef.current(); } };
+  const nextRef = useRef(next); nextRef.current = next;
 
+  /* each scene plays its recorded narration and moves on when it ends; with no audio it falls back to a timer */
   useEffect(() => {
-    if (!voice || !playing || typeof window === "undefined" || !window.speechSynthesis) return undefined;
-    window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sc.say); u.rate = 0.95; window.speechSynthesis.speak(u);
-    return () => window.speechSynthesis.cancel();
-  }, [i, voice, playing, sc.say]);
-  useEffect(() => () => { if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel(); }, []);
+    if (!playing) { if (audio.current) audio.current.pause(); return undefined; }
+    let timer;
+    const fallback = () => { timer = setTimeout(() => nextRef.current(), SCENE_MS); };
+    if (sc.audio && typeof Audio !== "undefined") {
+      const a = audio.current && audio.current.dataset.src === sc.audio ? audio.current : new Audio(sc.audio);
+      a.dataset.src = sc.audio; a.muted = muted; audio.current = a;
+      a.onended = () => { timer = setTimeout(() => nextRef.current(), 900); };
+      a.onerror = fallback;
+      const p = a.currentTime > 0 && a.currentTime < (a.duration || 0) ? a.play() : (a.currentTime = 0, a.play());
+      if (p && p.catch) p.catch(() => { setPlaying(false); });
+    } else fallback();
+    return () => { clearTimeout(timer); if (audio.current) { audio.current.onended = null; audio.current.onerror = null; } };
+  }, [i, playing, sc.audio]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (audio.current) audio.current.muted = muted; }, [muted]);
+  useEffect(() => () => { if (audio.current) { audio.current.pause(); audio.current = null; } }, []);
 
-  const replay = () => { setI(0); setEnded(false); setPlaying(true); };
+  const replay = () => { if (audio.current) audio.current.currentTime = 0; setI(0); setEnded(false); setPlaying(true); };
   return (
     <div className="ln-ex" aria-live="polite">
       <div className="ln-ex-stage" key={i}>
@@ -50,8 +60,8 @@ export default function Explainer({ scenes, onEnd }) {
       <p className="ln-ex-say">{sc.say}</p>
       <div className="ln-ex-ctl">
         <button type="button" onClick={() => (ended ? replay() : setPlaying((p) => !p))}>{ended ? "Replay" : playing ? "Pause" : "Play"}</button>
-        <span className="ln-ex-dots" role="tablist" aria-label="Scenes">{scenes.map((s, k) => <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={`Scene ${k + 1}: ${s.head}`} className={k === i ? "on" : k < i ? "past" : ""} onClick={() => { setI(k); setEnded(false); }} />)}</span>
-        {typeof window !== "undefined" && window.speechSynthesis ? <button type="button" className={voice ? "on" : ""} aria-pressed={voice} onClick={() => { setVoice((v) => !v); if (voice) window.speechSynthesis.cancel(); }}>{voice ? "Read aloud: on" : "Read aloud"}</button> : null}
+        <span className="ln-ex-dots" role="tablist" aria-label="Scenes">{scenes.map((s, k) => <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={`Scene ${k + 1}: ${s.head}`} className={k === i ? "on" : k < i ? "past" : ""} onClick={() => { if (audio.current) { audio.current.pause(); audio.current.currentTime = 0; } setI(k); setEnded(false); setPlaying(true); }} />)}</span>
+        <button type="button" className={muted ? "" : "on"} aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>{muted ? "Sound off" : "Sound on"}</button>
       </div>
     </div>
   );
