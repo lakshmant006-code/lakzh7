@@ -130,3 +130,10 @@
 .ln-ex-ctl { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; } .ln-ex-ctl > button { border: 1px solid #c9d3f8; background: #fff; color: #142bd7; border-radius: 99px; padding: .5rem 1rem; font-weight: 700; font-size: .85rem; cursor: pointer; } .ln-ex-ctl > button.on { background: #142bd7; color: #fff; }
 .ln-ex-dots { display: flex; gap: .4rem; flex: 1; justify-content: center; } .ln-ex-dots button { width: 2.2rem; height: .5rem; border: 0; border-radius: 9px; background: #c9d3f8; padding: 0; cursor: pointer; } .ln-ex-dots button.past { background: #7e90f5; } .ln-ex-dots button.on { background: #142bd7; }
 .ln-p-body .ln-hint { color: #2a3566; font-size: 1.02rem; line-height: 1.5; margin: .8rem 0 1rem; max-width: 60ch; }
+
+.ln-ex-term { display: grid; gap: .35rem; } .ln-ex-term b { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.05em; line-height: 1; font-weight: 600; color: #142bd7; animation: lnRise .5s both; }
+.ln-ex-term span { font-size: 1.05rem; color: #0d1a6b; max-width: 34ch; animation: lnRise .5s .25s both; }
+.ln-ex-nots, .ln-ex-chips { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.ln-ex-nots li, .ln-ex-chips li { padding: .45rem .8rem; border-radius: 999px; font-size: .9rem; font-weight: 500; background: #eef2ff; color: #142bd7; animation: lnRise .45s both; }
+.ln-ex-nots li { color: #6b7aa8; text-decoration: line-through; text-decoration-color: #142bd7; text-decoration-thickness: 2px; }
+@keyframes lnRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

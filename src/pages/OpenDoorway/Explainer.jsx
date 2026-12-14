@@ -45,6 +45,9 @@ export default function Explainer({ scenes, onEnd }) {
     <div className="ln-ex" aria-live="polite">
       <div className="ln-ex-stage" key={i}>
         <p className="ln-ex-head">{sc.head}</p>
+        {sc.term ? <div className="ln-ex-term"><b>{sc.term.word}</b><span>{sc.term.def}</span></div> : null}
+        {sc.nots ? <ul className="ln-ex-nots">{sc.nots.map((n, k) => <li key={n} style={{ animationDelay: `${0.3 + k * 0.4}s` }}>{n}</li>)}</ul> : null}
+        {sc.chips ? <ul className="ln-ex-chips">{sc.chips.map((n, k) => <li key={n} style={{ animationDelay: `${0.25 + k * 0.3}s` }}>{n}</li>)}</ul> : null}
         {sc.big ? <div className="ln-ex-big"><small>{sc.big.label}</small><b><Count value={sc.big.value} fmt={sc.big.fmt || money} /></b></div> : null}
         {sc.parts ? (
           <div className="ln-ex-wrap">

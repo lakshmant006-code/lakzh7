@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { calc, m$, pct } from "./homeMath";
 import Slider from "./Slider";
-import { VIDEOS } from "./videos";
+import { VIDEOS, DEFINE } from "./videos";
 
 /* The seven modules. Each is a few small steps and is built to be discovered, not read:
    guess first, then see the answer worked out from YOUR numbers, then play with it, then a short check.
@@ -71,6 +71,7 @@ function BreakEven({ ctx, touch }) {
 /* ---------- the modules ---------- */
 export const MODULES = [
   { id: "finances", title: "Understand your finances", blurb: "What you really keep, and where it goes.", min: 6, steps: (x) => [
+    { type: "video", q: "What does a budget mean?", scenes: DEFINE.finances(x) },
     { type: "video", q: "Watch first: where your money really goes", scenes: VIDEOS.finances(x) },
     { type: "guess", q: "Out of every $100 you earn before tax, how much do you think you keep?", min: 50, max: 100, step: 1, fmt: (v) => "$" + v, answer: 100 - x.s.taxRate, why: (a) => `With the tax rate in your numbers, you keep about $${a}. A lender talks about your income before tax. Your life runs on what's left.` },
     { type: "explore", q: "Where does your month go?", hint: `Each month you take home ${m$(x.c.takeHome)}. Your home, your debts and your saving are paid first. "Everyday living" is food, fuel and fun. Drag it and the green bar shows what is left over for you.`, node: (t) => <SpendBar ctx={x} touch={t} /> },
@@ -78,6 +79,7 @@ export const MODULES = [
     { type: "quiz", qs: [{ q: "Which is NOT part of your monthly obligations?", o: ["Student loan payment", "Groceries", "Your yearly bonus you hope for"], a: 2, why: "Plan with money you can count on, not money you hope for." }, { q: "Why keep a cash safety net?", o: ["It earns the highest interest", "It covers bills if income stops", "Lenders require exactly 6 months"], a: 1, why: "It keeps one surprise from becoming a crisis." }] },
   ] },
   { id: "borrowing", title: "Understand what you're borrowing", blurb: "Rates, interest and what a loan really costs.", min: 6, steps: (x) => [
+    { type: "video", q: "What does a loan mean?", scenes: DEFINE.borrowing(x) },
     { type: "video", q: "Watch first: what a loan really costs", scenes: VIDEOS.borrowing(x) },
     { type: "guess", q: `You borrow ${m$(x.c.loan)} at ${x.s.rate}% for ${x.s.term} years. How much interest will you pay in total?`, min: 0, max: Math.round(x.c.loan * 1.6 / 1000) * 1000, step: 1000, fmt: m$, answer: Math.round(x.totalInterest), why: (a) => `About ${m$(a)}, nearly ${Math.round((a / x.c.loan) * 100)}% of what you borrowed. That is why a small change in rate matters so much.` },
     { type: "explore", q: "What does one point of rate do?", hint: "The interest rate is the price of borrowing. Drag it up and down: the first number is what you pay each month, the second is all the interest you pay by the end.", node: (t) => <RateSlide ctx={x} touch={t} /> },
@@ -85,12 +87,14 @@ export const MODULES = [
     { type: "quiz", qs: [{ q: "A lower rate always means a cheaper loan.", o: ["True", "False: fees can outweigh it"], a: 1, why: "That is exactly why APR exists." }, { q: "What happens to total interest on a 15-year loan vs 30?", o: ["Much lower", "About the same", "Higher"], a: 0, why: "Higher monthly payment, far less interest." }] },
   ] },
   { id: "cost", title: "Know the complete cost", blurb: "Everything owning adds besides the loan.", min: 6, steps: (x) => [
+    { type: "video", q: "What does total cost mean?", scenes: DEFINE.cost(x) },
     { type: "video", q: "Watch first: everything owning adds", scenes: VIDEOS.cost(x) },
     { type: "multi", q: "Besides the loan payment, what else do you pay every month to own a home? Pick everything you think applies.", options: [{ l: "Property tax", y: true }, { l: "Insurance", y: true }, { l: "Repairs and upkeep", y: true }, { l: "Utilities", y: true }, { l: "A fee to Opendoor for owning", y: false }], why: `Four of those are real. For your home: tax ${m$(x.c.tax)}, insurance ${m$(x.c.ins)}, upkeep ${m$(x.c.maint)}, utilities ${m$(x.s.utilities)}${x.c.pmi ? `, mortgage insurance ${m$(x.c.pmi)}` : ""}.` },
     { type: "explore", q: "What most ads show, and what it really costs", hint: "Ads show only the loan payment. Tap the second tab to add everything else you pay every month.", node: (t) => <CostStack ctx={x} touch={t} /> },
     { type: "quiz", qs: [{ q: "Which cost is easiest to forget?", o: ["The loan payment", "Repairs and upkeep", "The down payment"], a: 1, why: "Plan about 1% of the price per year." }, { q: "Closing costs are paid…", o: ["Monthly", "Once, at the start", "Never, the seller pays all"], a: 1, why: `About ${m$(x.c.closing)} on your numbers.` }] },
   ] },
   { id: "tradeoffs", title: "Understand your trade-offs", blurb: "What a bigger home costs the rest of your life.", min: 6, steps: (x) => [
+    { type: "video", q: "What does a trade-off mean?", scenes: DEFINE.tradeoffs(x) },
     { type: "video", q: "Watch first: what a bigger home trades away", scenes: VIDEOS.tradeoffs(x) },
     { type: "guess", q: `A home $50,000 pricier than ${m$(x.s.price)}. How much more does it cost each month to own?`, min: 0, max: 800, step: 10, fmt: m$, answer: Math.round(calc(x.s, { price: x.s.price + 50000 }).ownership - x.c.ownership), why: (a) => `About ${m$(a)} more a month, or ${m$(a * 60)} over five years. That is the trade, in cash.` },
     { type: "explore", q: "Two futures, side by side", hint: "Future A is the home you have in mind. Drag Future B to a different price and compare the money you would have left each month.", node: (t) => <Futures ctx={x} touch={t} /> },
@@ -98,6 +102,7 @@ export const MODULES = [
     { type: "quiz", qs: [{ q: "Opportunity cost is…", o: ["The cheapest option", "The value of what you give up by choosing", "A lender fee"], a: 1, why: "The next-best thing you didn't pick." }, { q: "Is the cheaper home always the better choice?", o: ["Yes", "No, it depends on what you value"], a: 1, why: "Neither future is inherently better." }] },
   ] },
   { id: "eligibility", title: "Understand your eligibility", blurb: "Debt-to-income, credit and what lenders look at.", min: 6, steps: (x) => [
+    { type: "video", q: "What does eligible mean?", scenes: DEFINE.eligibility(x) },
     { type: "video", q: "Watch first: what lenders look at", scenes: VIDEOS.eligibility(x) },
     { type: "guess", q: "What share of your income before tax would housing plus all your debts take with this home?", min: 10, max: 70, step: 1, fmt: (v) => v + "%", answer: Math.round(x.c.back * 100), why: (a) => `${a}%. Lenders call this debt-to-income. Under 36% is comfortable and most stop near 43%.` },
     { type: "explore", q: "Pay down debt, watch your ratio", hint: "Lenders compare what you owe each month to what you earn. Drag to pay off some monthly debt and watch that share fall.", node: (t) => <DebtDti ctx={x} touch={t} /> },
@@ -105,6 +110,7 @@ export const MODULES = [
     { type: "quiz", qs: [{ q: "Debt-to-income compares…", o: ["Debt to savings", "Monthly debts to monthly income", "Price to income"], a: 1, why: "What you owe each month against what you earn before tax." }, { q: "A bigger down payment can…", o: ["Lower your payment", "Raise your rate always", "Do nothing"], a: 0, why: "And may remove mortgage insurance at 20%." }] },
   ] },
   { id: "uncertainty", title: "Prepare for uncertainty", blurb: "Plan for the month nothing goes to plan.", min: 6, steps: (x) => [
+    { type: "video", q: "What does uncertainty mean?", scenes: DEFINE.uncertainty(x) },
     { type: "video", q: "Watch first: the month nothing goes to plan", scenes: VIDEOS.uncertainty(x) },
     { type: "choice", q: "Your income drops 20% for 3 months. What do you reach for first?", options: ["A credit card", "Your safety net", "Selling the home"], correct: 1, why: `That is what the net is for. After closing you'd have ${m$(x.s.cash - x.c.cashToClose)}, which covers about ${Math.max(0, (x.s.cash - x.c.cashToClose) / x.c.essentials).toFixed(1)} months of bills.` },
     { type: "explore", q: "How long could your cash last?", hint: "After you pay to close, the cash you keep is your safety net. Drag it to see how many months of bills it would cover if your pay stopped.", node: (t) => <Runway ctx={x} touch={t} /> },
@@ -112,6 +118,7 @@ export const MODULES = [
     { type: "quiz", qs: [{ q: "A $10,000 repair appears. Where does it come from?", o: ["Your safety net, by design", "A new loan always", "You skip the mortgage"], a: 0, why: "A net exists for this. Rebuild it after." }, { q: "A rate that can rise is called…", o: ["Fixed", "Adjustable", "Capped by law"], a: 1, why: "Plan for the higher payment, not only the starting one." }] },
   ] },
   { id: "decide", title: "Make an independent decision", blurb: "Compare loans without sales pressure.", min: 6, steps: (x) => [
+    { type: "video", q: "What is an independent decision?", scenes: DEFINE.decide(x) },
     { type: "video", q: "Watch first: how to compare loans fairly", scenes: VIDEOS.decide(x) },
     { type: "choice", q: "Loan A has a lower rate and $4,000 extra fees. Loan B has a higher rate and no fees. Which is cheaper?", options: ["A, always", "B, always", "It depends on how long you'll stay"], correct: 2, why: "Fees are paid up front, savings arrive monthly. Where they cross is the break-even." },
     { type: "explore", q: "Find the break-even", hint: "A lower rate can come with extra fees. Break-even is how many months of savings it takes to earn those fees back.", node: (t) => <BreakEven ctx={x} touch={t} /> },

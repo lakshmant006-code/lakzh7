@@ -55,3 +55,44 @@ export const VIDEOS = {
     sc("decide", 4, { head: "4. It depends on how long you stay", say: "If you'll keep the loan longer than that, A is cheaper. If you might move or refinance sooner, B wins. Always ask what every fee is, and what happens if you walk away.", note: "A good advisor welcomes that question." }),
   ]; },
 };
+
+const dsc = (mod, n, o) => ({ audio: `/open-doorway/voice/${mod}-def-${n}.mp3`, ...o });
+
+/* "What does it mean?" — a ~30 second plain-language definition for each module (voice: Andrew, ElevenLabs). */
+export const DEFINE = {
+  finances: () => [
+    dsc("finances", 1, { head: "What does \"budget\" mean?", say: "Let's start with a word everyone uses: budget. A budget is not about saving, and it is not about spending less. It is simply a plan for your money.", term: { word: "Budget", def: "A plan for your money." }, nots: ["Not saving", "Not spending less"] }),
+    dsc("finances", 2, { head: "A plan, decided before the month", say: "Before the month starts, you decide where each dollar goes: your home, your debts, everyday life, and your future. Nothing is left to chance.", chips: ["Your home", "Your debts", "Everyday life", "Your future"] }),
+    dsc("finances", 3, { head: "The one question it answers", say: "So a budget answers one question: after everything I owe, what is truly mine to use? Once you know that, every decision gets easier.", term: { word: "What is truly mine to use?", def: "After everything you owe." } }),
+  ],
+  borrowing: () => [
+    dsc("borrowing", 1, { head: "What does \"a loan\" mean?", say: "A loan means borrowing money you don't have yet, and paying it back over many years. The amount you borrow is called the principal.", term: { word: "Principal", def: "The amount you borrow." } }),
+    dsc("borrowing", 2, { head: "Interest is the price", say: "The lender charges you for waiting. That charge is the interest rate, and it's the price of the loan, just like a price tag.", term: { word: "Interest rate", def: "The price of borrowing." } }),
+    dsc("borrowing", 3, { head: "Three things make a loan", say: "So a loan is three things: how much you borrow, how long you take, and what it costs. Change any one, and your monthly payment changes.", chips: ["How much", "How long", "What it costs"] }),
+  ],
+  cost: () => [
+    dsc("cost", 1, { head: "What does \"total cost\" mean?", say: "The total cost of a home is more than its price. The price is just the first number you hear.", term: { word: "Price ≠ cost", def: "The price is only the first number." } }),
+    dsc("cost", 2, { head: "What owning adds", say: "Owning also means paying tax, insurance, repairs, and utilities, again and again, for as long as you live there.", chips: ["Tax", "Insurance", "Repairs", "Utilities"] }),
+    dsc("cost", 3, { head: "The number to compare", say: "Add them up each month and you see the true cost of owning. That is the number to compare against your budget, not the price tag.", term: { word: "True monthly cost", def: "Compare this with your budget." } }),
+  ],
+  tradeoffs: () => [
+    dsc("tradeoffs", 1, { head: "What does \"trade-off\" mean?", say: "A trade-off means choosing one thing, and giving up another. It is not good or bad. It is simply how money works.", term: { word: "Trade-off", def: "Choose one thing, give up another." }, nots: ["Not good", "Not bad"] }),
+    dsc("tradeoffs", 2, { head: "What you give up has a name", say: "Every dollar you commit to a home is a dollar you can't use for travel, saving, or other goals. Economists call that the opportunity cost.", term: { word: "Opportunity cost", def: "What you give up by choosing." }, chips: ["Travel", "Saving", "Other goals"] }),
+    dsc("tradeoffs", 3, { head: "Ask one question", say: "So before you choose, ask: what am I giving up for this? If you're happy with the answer, it's the right trade for you.", term: { word: "What am I giving up?", def: "Happy with the answer? Then it's the right trade." } }),
+  ],
+  eligibility: () => [
+    dsc("eligibility", 1, { head: "What does \"eligible\" mean?", say: "Eligibility means whether a lender is willing to lend to you. It's their decision, based on a few simple checks.", term: { word: "Eligible", def: "A lender is willing to lend to you." } }),
+    dsc("eligibility", 2, { head: "What they check", say: "They look at your income, your debts, and your credit history. Together, these show how safely you can repay.", chips: ["Your income", "Your debts", "Your credit history"] }),
+    dsc("eligibility", 3, { head: "Eligible is not affordable", say: "But being eligible does not mean it's affordable. Eligible is the lender's answer. Affordable is yours, and only you can decide it.", chips: ["Eligible: the lender's answer", "Affordable: yours"] }),
+  ],
+  uncertainty: () => [
+    dsc("uncertainty", 1, { head: "What does \"uncertainty\" mean?", say: "Uncertainty means that things will not always go to plan. Jobs change, bills appear, and roofs leak.", term: { word: "Uncertainty", def: "Things won't always go to plan." }, chips: ["Jobs change", "Bills appear", "Roofs leak"] }),
+    dsc("uncertainty", 2, { head: "Don't worry, prepare", say: "The answer is not to worry. It is to prepare. A cushion of savings turns a surprise into a small problem, not a crisis.", term: { word: "Cushion", def: "Savings that turn a crisis into a small problem." }, nots: ["Not worry"] }),
+    dsc("uncertainty", 3, { head: "How to prepare", say: "Preparing means keeping a few months of bills in cash after you buy, and choosing a payment you could still carry on a harder month.", chips: ["A few months of bills in cash", "A payment you can still carry"] }),
+  ],
+  decide: () => [
+    dsc("decide", 1, { head: "What does \"independent\" mean?", say: "Making an independent decision means choosing for yourself, with your own numbers, not because someone is pushing you.", term: { word: "Independent decision", def: "Your choice, your numbers." } }),
+    dsc("decide", 2, { head: "What to ask", say: "Compare offers side by side. Ask what every fee is, how long you'll stay, and what happens if your plans change.", chips: ["What is every fee?", "How long will I stay?", "What if plans change?"] }),
+    dsc("decide", 3, { head: "A calm decision", say: "A good decision feels calm, not rushed. You understand the choice, you know the trade, and you can explain why. That is what independence looks like.", chips: ["I understand it", "I know the trade", "I can explain why"] }),
+  ],
+};
