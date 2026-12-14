@@ -44,7 +44,7 @@ export function Step({ step, onDone, last }) {
 
   if (step.type === "video") {
     return (<div><h2 className="ln-q">{step.q}</h2><Explainer scenes={step.scenes} onEnd={() => setTouched(true)} />
-      <p className="ln-hint">A short animated explainer. Press play, pause or jump to any scene. Continue unlocks when it finishes.</p>{next(touched)}</div>);
+      {next(touched)}</div>);
   }
   if (step.type === "guess") {
     const diff = shown ? Math.abs(guess - step.answer) : 0;
