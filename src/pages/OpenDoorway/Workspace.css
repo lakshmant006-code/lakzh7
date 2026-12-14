@@ -77,3 +77,9 @@ body.om-paused .ws-mt4 img, .ws-mt4.off img { animation: none; } @media (prefers
 .ws-hp { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid #dfe5fb; border-radius: 18px; padding: 1.1rem 1.2rem; font-size: .9rem; color: #4a58a6; } .ws-hp button { flex: none; border: 1px solid #c9d3f8; background: #fff; color: #0d1a6b; border-radius: 99px; padding: .7rem 1.2rem; font-weight: 700; }
 .ws-hq { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; } .ws-hq button { text-align: left; border: 1px solid #dfe5fb; background: #fff; border-radius: 18px; padding: 1rem; display: grid; gap: .3rem; color: #0d1a6b; } .ws-hq b { font-size: 1rem; margin-top: .4rem; } .ws-hq small { color: #7f8ab8; }
 @media (max-width: 640px) { .ws-hs-card { grid-template-columns: 1fr; } .ws-hs-card img { height: 9rem; } .ws-hs-r { text-align: left; justify-items: start; padding: 0 1rem 1rem; } .ws-hs-bar, .ws-hp { flex-direction: column; align-items: stretch; } }
+
+/* modules: white cards, only the icons carry the blue */
+.ws .ws-mod, .ws .ws-mod.t0, .ws .ws-mod.t1, .ws .ws-mod.t2, .ws .ws-mod.t3 { --bg: #fff; background: #fff; color: #0d1a6b; border: 1px solid #dfe5fb; }
+.ws .ws-mod:hover { box-shadow: 0 14px 26px -14px #142bd766; border-color: #b9c4f5; }
+.ws-mi { background: #f3f5ff; } .ws-mt small { color: #7f8ab8; opacity: 1; } .ws-bar { background: #e4e9fb; } .ws-bar u { background: #142bd7; }
+.ws-mn { background: #eef1ff; } .ws-go { color: #142bd7; }
