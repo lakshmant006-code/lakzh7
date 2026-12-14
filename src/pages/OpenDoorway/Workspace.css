@@ -54,3 +54,8 @@ html:has(.ws), body:has(.ws) { overflow: hidden; }
   html:has(.ws), body:has(.ws) { overflow: auto; }
   .ws { height: auto; min-height: 100dvh; overflow: visible; } .ws-card { height: auto; } .ws-lesson { grid-column: 1; margin: 0 .6rem .6rem; }
 }
+
+/* no visible scrollbars: columns still scroll with wheel, trackpad, touch and keys */
+.ws, .ws * { scrollbar-width: none; -ms-overflow-style: none; }
+.ws *::-webkit-scrollbar, html:has(.ws)::-webkit-scrollbar, body:has(.ws)::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html:has(.ws), body:has(.ws) { scrollbar-width: none; }
