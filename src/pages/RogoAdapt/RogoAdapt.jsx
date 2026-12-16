@@ -20,9 +20,9 @@ const SCREENS = [
 const OUTCOMES = ["Worked well", "Needed changes", "Didn’t help"];
 
 const ASSIGNMENTS = [
-  { id: "b", icon: "agent-stone.png", title: "Presentation workflow rollout", meta: "Firm B · Needs review" },
-  { id: "c", icon: "agent-blue.png", title: "Internal reporting connection", meta: "Firm C · Needs review" },
-  { id: "d", icon: "agent-light.png", title: "Recurring research brief", meta: "Firm D · Completed" },
+  { id: "b", title: "Presentation workflow rollout", meta: "Firm B · Needs review" },
+  { id: "c", title: "Internal reporting connection", meta: "Firm C · Needs review" },
+  { id: "d", title: "Recurring research brief", meta: "Firm D · Completed" },
 ];
 
 const FIRM_B = { crumb: "Implementation  /  Firm B", title: "Presentation workflow rollout", goal: "Set up a presentation agent for the firm’s house style." };
@@ -269,7 +269,7 @@ function Prototype({ screen, go, back, discovery, setDiscovery, outcome, setOutc
     else if (id === "b" && screen === "firmC") back();
   };
   const nav = [
-    ["Agents", <img key="a" src={A("agent-dark.png")} alt="" width={16} height={16} />],
+    ["Agents", <Icon key="a" src="icon-agent.svg" w={13.1} h={13.1} inset={{ left: 1.45, top: 1.45 }} />],
     ["Intelligence", <Icon key="s" src="icon-spark.svg" w={14.43} h={14.43} inset={{ left: 0.78, top: 0.78 }} />],
     ["Library", <Icon key="l" src="icon-books.svg" w={11.1} h={10.43} inset={{ left: 2.12, top: 2.78 }} />],
   ];
@@ -312,7 +312,6 @@ function Prototype({ screen, go, back, discovery, setDiscovery, outcome, setOutc
                 onClick={() => openAssignment(a.id)}
                 disabled={!clickable}
               >
-                <img src={A(a.icon)} alt="" width={22} height={22} />
                 <span className="rg-text">
                   <span className="rg-row-t">{a.title}</span>
                   <span className="rg-row-m">{a.meta}</span>
