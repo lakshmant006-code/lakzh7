@@ -98,6 +98,10 @@ const HANDOFF = [
 ];
 
 const planSteps = (a) => {
+  const t = (xs) => xs.map((x) => ({ ...x, s: "" }));
+  return t(planStepsFull(a));
+};
+const planStepsFull = (a) => {
   const p = PRECEDENTS[a.precedent];
   if (a.match === "none") return [...DISCOVERY, BUILD_STEP].map(([t, s]) => ({ t, s, reused: false }));
   const reused = (a.match === "partial" ? p.methods.slice(0, 2) : p.methods).map(([t, s]) => ({ t, s, reused: true }));
@@ -146,7 +150,7 @@ function Steps({ items, include, onToggle, numbered }) {
                   {it.reused === false && <span className="rg-tag">New</span>}
                   {it.reused === true && <span className="rg-tag rg-tag--reuse">Reused</span>}
                 </p>
-                <p className="rg-t13">{it.s}</p>
+                {it.s && <p className="rg-t13">{it.s}</p>}
               </div>
             </div>
           </React.Fragment>
@@ -206,11 +210,10 @@ function Analyzing({ a }) {
   const labels = ANALYSIS.map(([, l], i) => (i === 1 && a.phase >= 1 ? `Searching ${found} authorized rollout summaries` : l));
   return (
     <div className="rg-analyze">
-      <PixelGrid size={132} mode={mode} label="Adapt is analyzing" />
+      <PixelGrid size={64} mode={mode} label="Adapt is analyzing" />
       <div className="rg-analyze-log">
         <p className="rg-h23">{a.phase >= 4 ? "Analysis complete" : "Adapt is reviewing context"}</p>
         <Log items={labels} phase={a.phase} />
-        <p className="rg-t12">Only authorized summaries are read. Customer files never leave their firm.</p>
       </div>
     </div>
   );
@@ -247,20 +250,13 @@ function Review({ a, onNext }) {
           </div>
         </div>
         <span className={a.match === "none" ? "rg-badge rg-badge--muted" : "rg-badge"}>{copy[2]}</span>
-        <div className="rg-rule" />
-        <div className="rg-evidence">
-          <p className="rg-t14">Approved evidence</p>
-          <p className="rg-t13 rg-t13--ev">
-            {p.owner}’s rollout at {p.source} (authorized summary, {p.date}) · {FIRMS[a.firm].name} assignment
-          </p>
-        </div>
+        <p className="rg-t12">Source: {p.owner} · {p.source}</p>
       </div>
       <div className="rg-col16 rg-rise" style={{ animationDelay: "120ms" }}>
         <p className="rg-h21">{a.match === "none" ? "Discovery steps" : "Methods to carry forward"}</p>
         <Steps items={steps} numbered={a.match === "none"} />
       </div>
-      <Note icon={I.lock} title="Private context stays with its firm." body="No customer files, prompts, figures, or configurations transfer." />
-      <Bar hint={a.match === "none" ? "Fresh discovery recommended" : `${steps.filter((s) => s.reused).length} reusable methods found`}>
+      <Bar hint={<>{I.lock} Private context stays with its firm</>}>
         <Btn onClick={onNext}>{a.match === "none" ? "Prepare discovery plan" : "Prepare rollout plan"} {I.arrow}</Btn>
       </Bar>
     </>
@@ -275,14 +271,10 @@ function Plan({ a, update, onBack, onApprove }) {
   return (
     <>
       <div className="rg-col16 rg-rise">
-        <div className="rg-g2">
-          <p className="rg-h23">{a.match === "none" ? "Draft discovery plan" : "Draft rollout plan"}</p>
-          <p className="rg-t13">Untick any step you want to leave out. The specialist sees exactly this list.</p>
-        </div>
+        <p className="rg-h23">{a.match === "none" ? "Discovery plan" : "Rollout plan"}</p>
         <Steps items={steps} include={include} onToggle={(i) => update({ include: include.map((v, k) => (k === i ? !v : v)) })} />
       </div>
       <div className="rg-row2 rg-rise" style={{ animationDelay: "120ms" }}>
-        <Note icon={I.lock} title="Validate before approval." body="The customer champion and specialist review the workflow locally." />
         <label className="rg-field">
           <span className="rg-t12m">Specialist</span>
           <select value={who} onChange={(e) => setWho(e.target.value)}>
@@ -290,7 +282,7 @@ function Plan({ a, update, onBack, onApprove }) {
           </select>
         </label>
       </div>
-      <Bar hint={`${count} of ${steps.length} steps included`}>
+      <Bar hint={`${count} of ${steps.length} steps`}>
         <Btn ghost onClick={onBack}>{I.left} Back to context</Btn>
         <Btn onClick={() => onApprove(who)} disabled={!count}>{I.checkBtn} Approve handoff</Btn>
       </Bar>
@@ -301,11 +293,10 @@ function Plan({ a, update, onBack, onApprove }) {
 function Approving({ a }) {
   return (
     <div className="rg-analyze">
-      <PixelGrid size={132} mode={a.phase >= 4 ? "check" : "ripple"} label="Handing off" />
+      <PixelGrid size={64} mode={a.phase >= 4 ? "check" : "ripple"} label="Handing off" />
       <div className="rg-analyze-log">
         <p className="rg-h23">{a.phase >= 4 ? "Handoff approved" : "Preparing the handoff"}</p>
         <Log items={HANDOFF} phase={a.phase} />
-        <p className="rg-t12">No live action is sent to {FIRMS[a.firm].name}.</p>
       </div>
     </div>
   );
@@ -317,7 +308,7 @@ function Handoff({ a, onPilot }) {
   return (
     <>
       <div className="rg-rise">
-        <Note tinted icon={<DrawCheck />} title={a.match === "none" ? "Discovery plan approved" : "Implementation plan approved"} body={`Ready for handoff to ${a.specialist || SPECIALISTS[0]}. No live action is sent.`} />
+        <Note tinted icon={<DrawCheck />} title={a.match === "none" ? "Discovery plan approved" : "Implementation plan approved"} body={`Assigned to ${a.specialist || SPECIALISTS[0]}`} />
       </div>
       <div className="rg-totals rg-rise" style={{ animationDelay: "100ms" }}>
         {[[used, "Reused methods"], [0, "Private files transferred"], [1, "Specialist-approved plan"]].map(([n, l]) => (
@@ -326,10 +317,6 @@ function Handoff({ a, onPilot }) {
             <p className="rg-t12">{l}</p>
           </div>
         ))}
-      </div>
-      <div className="rg-card rg-rise rg-pilot-intro" style={{ animationDelay: "180ms" }}>
-        <p className="rg-t14">Next: a supervised pilot</p>
-        <p className="rg-t13">Adapt runs the plan on {a.pilot.n} {a.pilot.noun} in a sandbox. A reviewer checks every result.</p>
       </div>
       <Bar>
         <Btn onClick={onPilot}>Run pilot {I.arrow}</Btn>
@@ -344,10 +331,10 @@ function Pilot({ a }) {
   return (
     <div className="rg-card rg-rise rg-run">
       <div className="rg-run-head">
-        <PixelGrid size={44} mode="wave" />
+        <PixelGrid size={28} mode="wave" />
         <div className="rg-g2">
           <p className="rg-h23">Pilot running</p>
-          <p className="rg-t13">Processing {n} {a.pilot.noun} in a sandbox · {a.done} of {n} reviewed</p>
+          <p className="rg-t13">{a.done} of {n} {a.pilot.noun}</p>
         </div>
       </div>
       <div className="rg-progress"><i style={{ width: `${(a.done / n) * 100}%` }} /></div>
@@ -356,7 +343,7 @@ function Pilot({ a }) {
           <span key={i} className={i < a.done ? (i === flagAt ? "is-flag" : "is-pass") : i === a.done ? "is-now" : ""} title={`${a.pilot.noun} ${i + 1}`} />
         ))}
       </div>
-      <p className="rg-t12">{a.done > flagAt && flagAt >= 0 ? `Flagged: ${a.pilot.flag}` : "No issues so far."}</p>
+      {a.done > flagAt && flagAt >= 0 && <p className="rg-t12">Flagged: {a.pilot.flag}</p>}
     </div>
   );
 }
@@ -369,7 +356,7 @@ function Outcome({ a, update, onRecord }) {
         <div className="rg-g2">
           <p className="rg-h23">Pilot outcome</p>
           <p className="rg-t13">
-            {a.pilot.n - flagged} of {a.pilot.n} {a.pilot.noun} passed review{flagged ? `. ${a.pilot.flag}` : "."} How did the method perform?
+            {a.pilot.n - flagged} of {a.pilot.n} passed{flagged ? ` · ${a.pilot.flag}` : ""}
           </p>
         </div>
         <div className="rg-choices" role="radiogroup" aria-label="Pilot outcome">
@@ -381,11 +368,11 @@ function Outcome({ a, update, onRecord }) {
           ))}
         </div>
         <label className="rg-col4">
-          <span className="rg-t12m">Implementation lesson</span>
+          <span className="rg-t12m">Lesson</span>
           <textarea className="rg-lesson" rows={2} value={a.lesson} onChange={(e) => update({ lesson: e.target.value })} />
         </label>
       </div>
-      <Bar hint="Only the outcome and lesson are saved. No profile update will be made.">
+      <Bar>
         <Btn onClick={onRecord} disabled={!a.outcome}>{I.checkBtn} Record outcome</Btn>
       </Bar>
     </>
@@ -395,10 +382,9 @@ function Outcome({ a, update, onRecord }) {
 function Recording() {
   return (
     <div className="rg-analyze">
-      <PixelGrid size={132} mode="check" label="Outcome recorded" />
+      <PixelGrid size={64} mode="check" label="Outcome recorded" />
       <div className="rg-analyze-log">
         <p className="rg-h23">Recording outcome</p>
-        <p className="rg-t13">Updating the method library with the lesson only.</p>
       </div>
     </div>
   );
@@ -411,12 +397,9 @@ function Done({ a, onNext, hasNext }) {
         <p className="rg-h23">Pilot outcome</p>
         <div className="rg-recorded"><DrawCheck /> {a.outcome}</div>
         <div className="rg-col4">
-          <p className="rg-t12m">Implementation lesson</p>
+          <p className="rg-t12m">Lesson</p>
           <div className="rg-lesson">{a.lesson || "No lesson recorded."}</div>
         </div>
-      </div>
-      <div className="rg-rise" style={{ animationDelay: "120ms" }}>
-        <Note tinted icon={<DrawCheck />} title="Outcome recorded" body="An Intelligence update requires separate authorization." />
       </div>
       <Bar>
         <Btn onClick={onNext} disabled={!hasNext}>{hasNext ? "Review next assignment" : "Queue is clear"} {I.arrow}</Btn>
@@ -446,15 +429,11 @@ function Detail({ a, actions, hasNext, onBackMobile }) {
       <div className="rg-work-in" key={a.id}>
         <button type="button" className="rg-mback" onClick={onBackMobile}>{I.left} Inbox</button>
         <div className="rg-head">
-          <p className="rg-crumb">Implementation  /  {f.name}</p>
           <div className="rg-title-row">
             <p className="rg-h37">{a.title}</p>
             <Pill status={a.status} />
           </div>
-          <p className="rg-t14r">{a.goal}</p>
-          <p className="rg-owner">
-            <FirmMark firm={a.firm} size={18} /> {f.sector} · {a.owner} · Suggested by Adapt
-          </p>
+          <p className="rg-owner"><FirmMark firm={a.firm} size={18} /> {f.name}</p>
         </div>
         <ol className="rg-stepper" aria-label="Progress">
           {["Review context", "Prepare plan", "Handoff", "Outcome"].map((s, i) => (
@@ -476,9 +455,7 @@ function AgentsView({ agents }) {
     <div className="rg-page" data-lenis-prevent>
       <div className="rg-page-in">
         <div className="rg-head">
-          <p className="rg-crumb">Workspace</p>
           <p className="rg-h37">Agents</p>
-          <p className="rg-t14r">Agents running for your firms. Each one only sees its own firm’s data.</p>
         </div>
         <div className="rg-agents">
           {agents.map((g, i) => (
@@ -512,11 +489,8 @@ function IntelligenceView({ methods, lessons }) {
     <div className="rg-page" data-lenis-prevent>
       <div className="rg-page-in">
         <div className="rg-head">
-          <p className="rg-crumb">Workspace</p>
           <p className="rg-h37">Intelligence</p>
-          <p className="rg-t14r">Methods Adapt has learned from authorized rollouts, and how they performed.</p>
         </div>
-        <div className="rg-rise"><Note tinted icon={I.lock} title="Methods only." body="No customer files, prompts, figures or configurations are stored here." /></div>
         <div className="rg-col16">
           <p className="rg-h21">Method library</p>
           <div className="rg-methods">
@@ -566,9 +540,7 @@ function LibraryView() {
     <div className="rg-page" data-lenis-prevent>
       <div className="rg-page-in">
         <div className="rg-head">
-          <p className="rg-crumb">Workspace</p>
           <p className="rg-h37">Library</p>
-          <p className="rg-t14r">Authorized rollout summaries. These are the only sources Adapt reads.</p>
         </div>
         <div className="rg-lib">
           {Object.entries(PRECEDENTS).map(([k, p], i) => (
@@ -623,7 +595,6 @@ function NewTask({ onClose, onCreate }) {
         <label className="rg-field"><span className="rg-t12m">Customer goal</span>
           <textarea rows={3} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="e.g. Draft investment committee memos from the deal team’s notes." />
         </label>
-        <p className="rg-t12">Adapt looks for an authorized precedent as soon as you create it.</p>
         <div className="rg-bar">
           <Btn ghost onClick={onClose}>Cancel</Btn>
           <button type="submit" className="rg-btn" disabled={!ok}>Create and analyze {I.arrow}</button>
