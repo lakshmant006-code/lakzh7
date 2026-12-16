@@ -133,7 +133,7 @@ export const SEED = [
   {
     ...base, id: "a6", firm: "pellham", title: "Weekly comps refresh",
     goal: "Refresh comparable transactions for each sector coverage team.",
-    match: "strong", score: 87, precedent: "comps", status: "handoff", time: "Yesterday",
+    match: "strong", score: 87, precedent: "comps", status: "handoff", time: "Yesterday", specialist: "Jordan Lee",
     pilot: { noun: "sector comp sets", n: 9, flag: "One set mixed currencies before conversion." },
     lessonDefault: "Lock the currency rule before the first refresh.",
   },
@@ -179,4 +179,68 @@ export function guessMatch(text) {
   if (/(monitor|alert|earnings|guidance|track)/.test(t)) return { match: "strong", score: 82, precedent: "monitor" };
   if (/(comp|comparable|valuation|multiple)/.test(t)) return { match: "strong", score: 85, precedent: "comps" };
   return { match: "partial", score: 57, precedent: "brief" };
+}
+
+/* Rogo's own people: the internal team that runs implementations. Fictional. */
+export const TEAM = [
+  { id: "mr", name: "Michael Reed", role: "Implementation lead", mono: "MR", tone: "#2f5d50", status: "online", firms: ["corvane", "lumen"], week: [6, 8, 5, 9, 7, 2, 0] },
+  { id: "jl", name: "Jordan Lee", role: "Solutions specialist", mono: "JL", tone: "#5f7487", status: "online", firms: ["pellham"], week: [4, 6, 7, 5, 8, 1, 0] },
+  { id: "ao", name: "Amara Okafor", role: "Solutions specialist", mono: "AO", tone: "#8a6a74", status: "in a call", firms: ["halden", "northbeam"], week: [7, 5, 6, 8, 6, 0, 1] },
+  { id: "tb", name: "Tom Becker", role: "Integration engineer", mono: "TB", tone: "#86705f", status: "focus", firms: ["meridian"], week: [3, 5, 4, 6, 5, 0, 0] },
+  { id: "sk", name: "Sarah K.", role: "Forward deployed engineer", mono: "SK", tone: "#6f8060", status: "online", firms: ["corvane", "tidewater"], week: [5, 7, 6, 4, 6, 2, 0] },
+  { id: "do", name: "Daniel O.", role: "Forward deployed engineer", mono: "DO", tone: "#76688a", status: "away", firms: ["halden"], week: [6, 4, 5, 3, 2, 0, 0] },
+  { id: "ps", name: "Priya S.", role: "Applied AI engineer", mono: "PS", tone: "#64808a", status: "online", firms: ["northbeam", "ashgrove"], week: [8, 6, 9, 7, 5, 1, 0] },
+];
+
+/* Background activity from the team, so the floor feels alive. */
+export const AMBIENT = [
+  ["sk", "Shipped a connector update", "tidewater"],
+  ["ps", "Tuned coverage digest thresholds", "northbeam"],
+  ["ao", "Ran a calibration session", "halden"],
+  ["tb", "Opened a permissions request", "meridian"],
+  ["jl", "Reviewed a comps sample", "pellham"],
+  ["do", "Updated screening criteria", "halden"],
+  ["sk", "Paired with the champion on formatting", "corvane"],
+  ["ps", "Added three lessons to the library", "ashgrove"],
+  ["ao", "Booked a pilot review", "northbeam"],
+  ["tb", "Mapped two new data sources", "meridian"],
+];
+
+export const FEED = [
+  { who: "ps", text: "Coverage digest ran for 40 names", firm: "northbeam", s: 95 },
+  { who: "jl", text: "Took the comps refresh handoff", firm: "pellham", s: 640 },
+  { who: "mr", text: "Recorded an outcome · Recurring research brief", firm: "ashgrove", s: 2900 },
+  { who: "sk", text: "Shipped the board pack formatter", firm: "corvane", s: 5400 },
+];
+
+/* What Adapt looks at while analysing: deterministic per assignment, so the charts are stable. */
+const rng = (str) => {
+  let h = 2166136261;
+  for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    return h / 4294967296;
+  };
+};
+const SECTORS = ["Investment banks", "Private equity", "Hedge funds", "Asset managers", "Private credit", "Advisory"];
+export const SEARCHED = 214;
+export function insightFor(a) {
+  const r = rng(a.id + a.title);
+  const w = SECTORS.map(() => 0.35 + r());
+  const tot = w.reduce((x, y) => x + y, 0);
+  const counts = w.map((x) => Math.round((x / tot) * SEARCHED));
+  counts[0] += SEARCHED - counts.reduce((x, y) => x + y, 0);
+  const sectors = SECTORS.map((l, i) => [l, counts[i]]).sort((x, y) => y[1] - x[1]);
+  const hiBin = Math.min(9, Math.floor(a.score / 10));
+  const bins = Array.from({ length: 10 }, (_, i) => {
+    const c = i * 10 + 5;
+    return Math.max(1, Math.round(44 * Math.exp(-((c - 30) ** 2) / (2 * 15 ** 2)) + r() * 5));
+  });
+  bins[hiBin] = Math.max(bins[hiBin], a.match === "none" ? bins[hiBin] : 2 + Math.round(r() * 3));
+  const others = Object.keys(PRECEDENTS).filter((k) => k !== a.precedent);
+  const candidates = [
+    [PRECEDENTS[a.precedent].title, a.score],
+    ...others.slice(0, 3).map((k, i) => [PRECEDENTS[k].title, Math.max(6, Math.round(a.score - 14 - i * 9 - r() * 10))]),
+  ];
+  return { sectors, bins, hiBin, candidates };
 }

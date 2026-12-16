@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import PixelGrid from "./PixelGrid";
-import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, guessMatch } from "./data";
+import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
+import { Menu, Select, Disclosure, HBars, Columns, G, Glyph } from "./Ui";
+import TeamView, { Avatar } from "./TeamView";
 import "./RogoAdapt.css";
 
 /* Rogo workspace with Adapt (/rogo): a full-screen, working demo. Each assignment runs the real flow:
@@ -86,7 +88,7 @@ const bucket = (s) => (s === "new" || s === "review" ? "review" : s === "done" ?
 
 const ANALYSIS = [
   ["scan", "Reading the assignment goal"],
-  ["wave", "Searching 214 authorized rollout summaries"],
+  ["wave", "Searching authorized rollout summaries"],
   ["search", "Comparing reusable methods"],
   ["ripple", "Checking the privacy boundary"],
 ];
@@ -206,14 +208,48 @@ function Log({ items, phase }) {
 /* ---------- assignment detail, one view per stage ---------- */
 function Analyzing({ a }) {
   const mode = a.phase >= 4 ? "check" : ANALYSIS[a.phase][0];
-  const found = useCountUp(a.phase >= 1 ? 214 : 0, 1100);
-  const labels = ANALYSIS.map(([, l], i) => (i === 1 && a.phase >= 1 ? `Searching ${found} authorized rollout summaries` : l));
+  const labels = ANALYSIS.map(([, l], i) => (i === 1 ? `Searching ${SEARCHED} authorized rollout summaries` : l));
   return (
+    <>
     <div className="rg-analyze">
       <PixelGrid size={64} mode={mode} label="Adapt is analyzing" />
       <div className="rg-analyze-log">
         <p className="rg-h23">{a.phase >= 4 ? "Analysis complete" : "Adapt is reviewing context"}</p>
         <Log items={labels} phase={a.phase} />
+      </div>
+    </div>
+    <AnalysisData a={a} phase={a.phase} />
+    </>
+  );
+}
+
+/* What Adapt is looking at, drawn as it happens. `phase` drives which charts have data. */
+function AnalysisData({ a, phase }) {
+  const d = useMemo(() => insightFor(a), [a]);
+  const found = useCountUp(phase >= 1 ? SEARCHED : 0, 1100);
+  const best = d.candidates[0][0];
+  return (
+    <div className="rg-viz">
+      <div className={`rg-card rg-viz-card${phase === 1 ? " is-live" : ""}`}>
+        <div className="rg-viz-h">
+          <p className="rg-t12m">Summaries searched</p>
+          <p className="rg-num20">{found}</p>
+        </div>
+        <HBars rows={d.sectors} on={phase >= 1} />
+      </div>
+      <div className={`rg-card rg-viz-card${phase === 2 ? " is-live" : ""}`}>
+        <div className="rg-viz-h">
+          <p className="rg-t12m">Similarity</p>
+          <p className="rg-t12">{phase >= 3 ? `Best ${a.score}%` : phase >= 2 ? "Scoring" : "Waiting"}</p>
+        </div>
+        <Columns values={d.bins} on={phase >= 2} hi={phase >= 3 ? d.hiBin : -1} labels={["0", "", "", "", "", "50", "", "", "", "100"]} height={118} />
+      </div>
+      <div className={`rg-card rg-viz-card rg-viz-wide${phase === 3 ? " is-live" : ""}`}>
+        <div className="rg-viz-h">
+          <p className="rg-t12m">Closest methods</p>
+          <p className="rg-t12">{phase >= 4 ? "0 files · 0 prompts · 0 figures shared" : phase >= 2 ? "Ranking" : "Waiting"}</p>
+        </div>
+        <HBars rows={d.candidates} on={phase >= 2} hi={phase >= 3 ? best : null} fmt={(v) => `${v}%`} max={100} />
       </div>
     </div>
   );
@@ -251,6 +287,9 @@ function Review({ a, onNext }) {
         </div>
         <span className={a.match === "none" ? "rg-badge rg-badge--muted" : "rg-badge"}>{copy[2]}</span>
         <p className="rg-t12">Source: {p.owner} · {p.source}</p>
+        <Disclosure className="rg-disc--flush" head="How Adapt decided" meta={`${SEARCHED} summaries`}>
+          {(open) => <AnalysisData a={a} phase={open ? 4 : 0} />}
+        </Disclosure>
       </div>
       <div className="rg-col16 rg-rise" style={{ animationDelay: "120ms" }}>
         <p className="rg-h21">{a.match === "none" ? "Discovery steps" : "Methods to carry forward"}</p>
@@ -267,7 +306,7 @@ function Plan({ a, update, onBack, onApprove }) {
   const steps = planSteps(a);
   const include = a.include || steps.map(() => true);
   const count = include.filter(Boolean).length;
-  const [who, setWho] = useState(SPECIALISTS[0]);
+  const [who, setWho] = useState(a.specialist || SPECIALISTS[0]);
   return (
     <>
       <div className="rg-col16 rg-rise">
@@ -275,12 +314,13 @@ function Plan({ a, update, onBack, onApprove }) {
         <Steps items={steps} include={include} onToggle={(i) => update({ include: include.map((v, k) => (k === i ? !v : v)) })} />
       </div>
       <div className="rg-row2 rg-rise" style={{ animationDelay: "120ms" }}>
-        <label className="rg-field">
+        <div className="rg-field">
           <span className="rg-t12m">Specialist</span>
-          <select value={who} onChange={(e) => setWho(e.target.value)}>
-            {SPECIALISTS.map((s) => <option key={s}>{s}</option>)}
-          </select>
-        </label>
+          <Select label="Specialist" value={who} onChange={setWho} options={SPECIALISTS.map((n) => {
+            const t = TEAM.find((x) => x.name === n);
+            return { value: n, label: n, meta: t.role.split(" ")[0], mark: <Avatar p={t} size={20} dot={false} /> };
+          })} />
+        </div>
       </div>
       <Bar hint={`${count} of ${steps.length} steps`}>
         <Btn ghost onClick={onBack}>{I.left} Back to context</Btn>
@@ -408,9 +448,58 @@ function Done({ a, onNext, hasNext }) {
   );
 }
 
-function Detail({ a, actions, hasNext, onBackMobile }) {
+function detailMenu(a, actions) {
+  const busy = ["analyzing", "approving", "pilot", "recording"].includes(a.status);
+  return [
+    { label: "Rerun analysis", icon: G.refresh, disabled: busy || a.status === "done", onSelect: () => actions.rerun(a.id) },
+    {
+      label: "Reassign",
+      icon: G.reassign,
+      items: SPECIALISTS.map((n) => {
+        const t = TEAM.find((x) => x.name === n);
+        return { label: n, mark: <Avatar p={t} size={18} dot={false} />, checked: a.specialist === n, onSelect: () => actions.reassign(a.id, n) };
+      }),
+    },
+    { label: "View in Team", icon: G.team, onSelect: () => actions.viewTeam(a) },
+    { label: "Copy link", icon: G.link, onSelect: () => actions.copy(a) },
+    { sep: true },
+    { label: "Archive", icon: G.archive, danger: true, onSelect: () => actions.archive(a.id) },
+  ];
+}
+
+function Detail({ a, actions, hasNext, onBackMobile, fly }) {
   const f = FIRMS[a.firm];
   const stage = STAGE[a.status];
+  const work = useRef(null);
+  const inner = useRef(null);
+  /* card expand: a ghost of the tapped row grows into the workspace, then the content rises in */
+  useLayoutEffect(() => {
+    if (!fly || fly.id !== a.id || !work.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = work.current.getBoundingClientRect();
+    const from = fly.rect;
+    if (!to.width || !from) return;
+    const g = document.createElement("div");
+    g.className = "rg-fly";
+    Object.assign(g.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
+    work.current.closest(".rg-app").appendChild(g);
+    const sx = from.width / to.width;
+    const sy = from.height / to.height;
+    const anim = g.animate(
+      [
+        { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})`, opacity: 1 },
+        { transform: "none", opacity: 1, offset: 0.62 },
+        { transform: "none", opacity: 0 },
+      ],
+      { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" },
+    );
+    anim.onfinish = () => g.remove();
+    inner.current?.animate(
+      [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 0, transform: "translateY(14px)", offset: 0.4 }, { opacity: 1, transform: "none" }],
+      { duration: 620, easing: "cubic-bezier(.2, .8, .2, 1)" },
+    );
+    return () => { anim.cancel(); g.remove(); };
+  }, [fly, a.id]);
   let body;
   switch (a.status) {
     case "new":
@@ -425,15 +514,16 @@ function Detail({ a, actions, hasNext, onBackMobile }) {
     default: body = <Done a={a} onNext={actions.next} hasNext={hasNext} />;
   }
   return (
-    <div className="rg-work" data-lenis-prevent>
-      <div className="rg-work-in" key={a.id}>
+    <div className="rg-work" data-lenis-prevent ref={work}>
+      <div className="rg-work-in" key={a.id} ref={inner}>
         <button type="button" className="rg-mback" onClick={onBackMobile}>{I.left} Inbox</button>
         <div className="rg-head">
           <div className="rg-title-row">
             <p className="rg-h37">{a.title}</p>
             <Pill status={a.status} />
+            <Menu items={detailMenu(a, actions)} label="Assignment actions" />
           </div>
-          <p className="rg-owner"><FirmMark firm={a.firm} size={18} /> {f.name}</p>
+          <p className="rg-owner"><FirmMark firm={a.firm} size={18} /> {f.name}{a.specialist ? <> · {a.specialist}</> : null}</p>
         </div>
         <ol className="rg-stepper" aria-label="Progress">
           {["Review context", "Prepare plan", "Handoff", "Outcome"].map((s, i) => (
@@ -450,7 +540,7 @@ function Detail({ a, actions, hasNext, onBackMobile }) {
 }
 
 /* ---------- other destinations ---------- */
-function AgentsView({ agents }) {
+function AgentsView({ agents, onAgent }) {
   return (
     <div className="rg-page" data-lenis-prevent>
       <div className="rg-page-in">
@@ -467,6 +557,14 @@ function AgentsView({ agents }) {
                   <p className="rg-t12">{FIRMS[g.firm].name}</p>
                 </div>
                 <span className={`rg-state rg-state--${g.state}`}>{g.state === "live" ? <PixelGrid size={11} mode="wave" /> : <i />}{g.state}</span>
+                <Menu label={`Actions for ${g.name}`} items={[
+                  { label: "Run now", icon: G.bolt, disabled: g.state === "paused", onSelect: () => onAgent(g.id, "run") },
+                  g.state === "paused"
+                    ? { label: "Resume", icon: G.play, onSelect: () => onAgent(g.id, "resume") }
+                    : { label: "Pause", icon: G.pause, onSelect: () => onAgent(g.id, "pause") },
+                  { sep: true },
+                  { label: "Remove agent", icon: G.trash, danger: true, onSelect: () => onAgent(g.id, "remove") },
+                ]} />
               </div>
               <div className={`rg-spark${g.state === "live" ? " is-live" : ""}`} aria-hidden="true">
                 {Array.from({ length: 24 }, (_, k) => <i key={k} style={{ animationDelay: `${(k * 137) % 1200}ms`, height: `${20 + ((k * 53 + g.id.length * 17) % 70)}%` }} />)}
@@ -544,19 +642,19 @@ function LibraryView() {
         </div>
         <div className="rg-lib">
           {Object.entries(PRECEDENTS).map(([k, p], i) => (
-            <div key={k} className={`rg-card rg-libcard rg-rise${open === k ? " is-open" : ""}`} style={{ animationDelay: `${i * 60}ms` }}>
-              <button type="button" className="rg-libhead" onClick={() => setOpen(open === k ? null : k)} aria-expanded={open === k}>
-                <div className="rg-g2">
-                  <p className="rg-t14">{p.title}</p>
-                  <p className="rg-t12">{p.owner} · {p.source} · {p.date}</p>
-                </div>
-                <span className="rg-badge">Authorized summary</span>
-              </button>
-              {open === k && (
-                <div className="rg-libbody">
-                  <Steps items={p.methods.map(([t, s]) => ({ t, s }))} />
-                </div>
-              )}
+            <div key={k} className="rg-card rg-libcard rg-rise" style={{ animationDelay: `${i * 60}ms` }}>
+              <Disclosure
+                open={open === k}
+                onToggle={(o) => setOpen(o ? k : null)}
+                head={<span className="rg-g2"><span className="rg-t14">{p.title}</span><span className="rg-t12">{p.owner} · {p.source} · {p.date}</span></span>}
+                meta={<span className="rg-badge">{p.reused} reuses</span>}
+              >
+                {(o) => (
+                  <div className="rg-libbody">
+                    {o && <Steps items={p.methods.map(([t, s]) => ({ t, s }))} />}
+                  </div>
+                )}
+              </Disclosure>
             </div>
           ))}
         </div>
@@ -572,7 +670,7 @@ function NewTask({ onClose, onCreate }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current?.focus();
-    const k = (e) => e.key === "Escape" && onClose();
+    const k = (e) => e.key === "Escape" && !e.defaultPrevented && onClose();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
@@ -584,11 +682,10 @@ function NewTask({ onClose, onCreate }) {
           <p className="rg-h23">New task</p>
           <button type="button" className="rg-x" onClick={onClose} aria-label="Close"><Svg d={CLOSE} /></button>
         </div>
-        <label className="rg-field"><span className="rg-t12m">Firm</span>
-          <select value={firm} onChange={(e) => setFirm(e.target.value)}>
-            {Object.entries(FIRMS).map(([k, f]) => <option key={k} value={k}>{f.name} · {f.sector}</option>)}
-          </select>
-        </label>
+        <div className="rg-field"><span className="rg-t12m">Firm</span>
+          <Select label="Firm" value={firm} onChange={setFirm} className="rg-select--full"
+            options={Object.entries(FIRMS).map(([k, f]) => ({ value: k, label: f.name, meta: f.sector, mark: <FirmMark firm={k} size={20} /> }))} />
+        </div>
         <label className="rg-field"><span className="rg-t12m">Assignment</span>
           <input ref={ref} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. IC memo first drafts" />
         </label>
@@ -619,12 +716,20 @@ export default function RogoAdapt() {
   const [toasts, setToasts] = useState([]);
   const [composer, setComposer] = useState(false);
   const [mDetail, setMDetail] = useState(false);
+  const [team, setTeam] = useState(TEAM);
+  const [feed, setFeed] = useState(() => FEED.map((e, i) => ({ ...e, id: `f${i}`, at: Date.now() - e.s * 1000 })));
+  const [person, setPerson] = useState(null);
+  const [sort, setSort] = useState("newest");
+  const [fly, setFly] = useState(null);
   const timers = useRef([]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
   const later = useCallback((ms, fn) => { timers.current.push(setTimeout(fn, ms)); }, []);
   const patch = useCallback((id, p) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, ...(typeof p === "function" ? p(x) : p) } : x))), []);
+  const log = useCallback((who, text, firm) => {
+    setFeed((f) => [{ id: Math.random().toString(36).slice(2), who, text, firm, at: Date.now() }, ...f].slice(0, 30));
+  }, []);
   const toast = useCallback((title, body) => {
     const id = Math.random().toString(36).slice(2);
     setToasts((t) => [...t.slice(-2), { id, title, body }]);
@@ -643,10 +748,12 @@ export default function RogoAdapt() {
   }, []);
 
   const analyze = useCallback((id) => {
+    const a = itemsRef.current.find((x) => x.id === id);
+    if (a) log("adapt", `Started analyzing · ${a.title}`, a.firm);
     patch(id, { status: "analyzing", phase: 0 });
     [900, 2000, 3000, 3900].forEach((t, i) => later(t, () => patch(id, { phase: i + 1 })));
     later(4700, () => patch(id, { status: "review", phase: 0 }));
-  }, [patch, later]);
+  }, [patch, later, log]);
 
   /* opening a fresh assignment starts its analysis, the way Adapt would on arrival */
   useEffect(() => {
@@ -667,13 +774,21 @@ export default function RogoAdapt() {
         return { ...g, runs: g.runs + (ran ? 1 : 0), last: ran ? 0 : g.last + 2 };
       }));
     }, 2000);
-    return () => clearInterval(id);
-  }, [later, toast]);
+    let k = 0;
+    const amb = setInterval(() => {
+      const [who, text, firm] = AMBIENT[k % AMBIENT.length];
+      k += 1;
+      log(who, text, firm);
+    }, 7000);
+    return () => { clearInterval(id); clearInterval(amb); };
+  }, [later, toast, log]);
 
   const actions = {
     patch,
     go: (id, status) => patch(id, { status }),
     approve: (id, who) => {
+      const a = itemsRef.current.find((x) => x.id === id);
+      log("mr", `Handed off to ${who.split(" ")[0]} · ${a.title}`, a.firm);
       patch(id, { status: "approving", phase: 0, specialist: who });
       [650, 1300, 1950, 2600].forEach((t, i) => later(t, () => patch(id, { phase: i + 1 })));
       later(3400, () => patch(id, { status: "handoff", phase: 0 }));
@@ -685,6 +800,7 @@ export default function RogoAdapt() {
       later(a.pilot.n * 380 + 700, () => {
         patch(id, (x) => ({ status: "outcome", outcome: x.pilot.flag ? "Needed changes" : "Worked well", lesson: x.lesson || x.lessonDefault }));
         toast("Pilot finished", `${FIRMS[a.firm].name} · ready for your review`);
+        log("adapt", `Pilot finished · ${a.title}`, a.firm);
       });
     },
     record: (id) => {
@@ -696,12 +812,80 @@ export default function RogoAdapt() {
         setLessons((ls) => [{ firm: a.firm, method: PRECEDENTS[a.precedent].title, text: a.lesson || a.lessonDefault, outcome: a.outcome, when: "Just now" }, ...ls]);
         setAgents((gs) => [{ id: `g-${id}`, name: a.title, firm: a.firm, state: a.outcome === "Worked well" ? "live" : "scheduled", runs: 0, last: 0, fresh: true }, ...gs.filter((g) => g.id !== `g-${id}`)]);
         toast("Outcome recorded", "Method library updated with the lesson only.");
+        log("mr", `Recorded an outcome · ${a.title}`, a.firm);
       });
     },
     next: () => {
       const n = itemsRef.current.find((x) => x.status === "new" || x.status === "review");
       if (n) setSel(n.id);
     },
+    rerun: (id) => {
+      patch(id, { include: null });
+      analyze(id);
+    },
+    reassign: (id, who) => {
+      const a = itemsRef.current.find((x) => x.id === id);
+      patch(id, { specialist: who });
+      toast("Reassigned", `${a.title} · ${who}`);
+      log("mr", `Reassigned to ${who.split(" ")[0]} · ${a.title}`, a.firm);
+    },
+    viewTeam: (a) => {
+      const t = TEAM.find((x) => x.name === (a.specialist || "Michael Reed"));
+      setView("team");
+      setMDetail(false);
+      setPerson(t.id);
+    },
+    copy: (a) => {
+      const url = `${window.location.origin}/rogo#${a.id}`;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      toast("Link copied", a.title);
+    },
+    archive: (id) => {
+      const a = itemsRef.current.find((x) => x.id === id);
+      const rest = itemsRef.current.filter((x) => x.id !== id);
+      setItems(rest);
+      setSel(rest.find((x) => x.status === "new" || x.status === "review")?.id || rest[0]?.id || null);
+      setMDetail(false);
+      toast("Archived", a.title);
+      log("mr", `Archived · ${a.title}`, a.firm);
+    },
+  };
+
+  const teamAct = {
+    message: (pid) => {
+      const t = team.find((x) => x.id === pid);
+      toast("Message sent", `To ${t.name}`);
+    },
+    assignNext: (pid) => {
+      const t = team.find((x) => x.id === pid);
+      const n = itemsRef.current.find((x) => (x.status === "new" || x.status === "review") && x.specialist !== t.name);
+      if (!n) { toast("Queue is clear", "Nothing waiting to assign."); return; }
+      patch(n.id, { specialist: t.name });
+      toast("Assigned", `${n.title} · ${t.name}`);
+      log("mr", `Assigned to ${t.name.split(" ")[0]} · ${n.title}`, n.firm);
+    },
+    focus: (pid) => setTeam((ts) => ts.map((x) => (x.id === pid ? { ...x, status: x.status === "focus" ? "online" : "focus" } : x))),
+    openItem: (id) => {
+      setPerson(null);
+      setView("inbox");
+      setFilter("all");
+      setQuery("");
+      setSel(id);
+      setMDetail(true);
+    },
+  };
+
+  const onAgent = (gid, what) => {
+    const g = agents.find((x) => x.id === gid);
+    if (what === "remove") { setAgents((gs) => gs.filter((x) => x.id !== gid)); toast("Agent removed", g.name); return; }
+    setAgents((gs) => gs.map((x) => {
+      if (x.id !== gid) return x;
+      if (what === "run") return { ...x, runs: x.runs + 1, last: 0 };
+      if (what === "pause") return { ...x, state: "paused" };
+      return { ...x, state: "live", last: 0 };
+    }));
+    toast(what === "run" ? "Run started" : what === "pause" ? "Agent paused" : "Agent resumed", g.name);
+    if (what === "run") log("adapt", `Ran ${g.name}`, g.firm);
   };
 
   const create = ({ firm, title, goal }) => {
@@ -731,6 +915,9 @@ export default function RogoAdapt() {
     setAgents(AGENTS);
     setMethods(freshMethods());
     setLessons(LESSONS);
+    setTeam(TEAM);
+    setPerson(null);
+    setSort("newest");
     setToasts([]);
     setView("inbox");
     setFilter("all");
@@ -745,8 +932,15 @@ export default function RogoAdapt() {
     items.forEach((x) => { c[bucket(x.status)] += 1; });
     return c;
   }, [items]);
-  const shown = items.filter((x) => (filter === "all" || bucket(x.status) === filter) && `${x.title} ${FIRMS[x.firm].name} ${FIRMS[x.firm].sector}`.toLowerCase().includes(query.toLowerCase()));
+  const filtered = items.filter((x) => (filter === "all" || bucket(x.status) === filter) && `${x.title} ${FIRMS[x.firm].name} ${FIRMS[x.firm].sector}`.toLowerCase().includes(query.toLowerCase()));
+  const shown = sort === "match" ? [...filtered].sort((x, y) => y.score - x.score) : sort === "firm" ? [...filtered].sort((x, y) => FIRMS[x.firm].name.localeCompare(FIRMS[y.firm].name)) : filtered;
   const current = items.find((x) => x.id === sel) || null;
+  const stats = {
+    active: items.filter((x) => x.status !== "done").length,
+    review: counts.review,
+    live: agents.filter((g) => g.state === "live").length,
+    reused: Object.values(methods).reduce((n, m) => n + m.reused, 0),
+  };
   const hasNext = items.some((x) => x.id !== sel && (x.status === "new" || x.status === "review"));
   const liveAgents = agents.filter((g) => g.state === "live").length;
 
@@ -755,6 +949,7 @@ export default function RogoAdapt() {
     ["agents", "Agents", I.agent, liveAgents],
     ["intelligence", "Intelligence", I.spark],
     ["library", "Library", I.books],
+    ["team", "Team", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.team} /></span>],
   ];
 
   return (
@@ -786,7 +981,22 @@ export default function RogoAdapt() {
       {view === "inbox" ? (
         <>
           <section className="rg-inbox" data-lenis-prevent>
-            <p className="rg-h35">Inbox</p>
+            <div className="rg-inbox-head">
+              <p className="rg-h35">Inbox</p>
+              <Menu
+                label="Sort inbox"
+                renderTrigger={({ open, toggle, ref }) => (
+                  <button ref={ref} type="button" className={`rg-chipbtn${open ? " is-open" : ""}`} onClick={toggle} aria-haspopup="menu" aria-expanded={open}>
+                    <Glyph d={G.sort} size={14} /> {{ newest: "Newest", match: "Best match", firm: "Firm" }[sort]}
+                  </button>
+                )}
+                items={[
+                  { label: "Newest", checked: sort === "newest", onSelect: () => setSort("newest") },
+                  { label: "Best match", checked: sort === "match", onSelect: () => setSort("match") },
+                  { label: "Firm", checked: sort === "firm", onSelect: () => setSort("firm") },
+                ]}
+              />
+            </div>
             <label className="rg-search">
               <Svg d={SEARCH} />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search firms or assignments" aria-label="Search" />
@@ -800,7 +1010,7 @@ export default function RogoAdapt() {
             </div>
             <div className="rg-list">
               {shown.map((x) => (
-                <button key={x.id} type="button" className={`rg-row${x.id === current?.id ? " is-on" : ""}${x.arrived ? " is-new" : ""}`} onClick={() => { setSel(x.id); setMDetail(true); }}>
+                <button key={x.id} type="button" className={`rg-row${x.id === current?.id ? " is-on" : ""}${x.arrived ? " is-new" : ""}`} onClick={(e) => { setFly({ id: x.id, rect: e.currentTarget.getBoundingClientRect(), n: Date.now() }); setSel(x.id); setMDetail(true); }}>
                   <FirmMark firm={x.firm} />
                   <span className="rg-text">
                     <span className="rg-row-t">{x.title}</span>
@@ -812,12 +1022,14 @@ export default function RogoAdapt() {
               {!shown.length && <p className="rg-empty">Nothing here.</p>}
             </div>
           </section>
-          {current ? <Detail a={current} actions={actions} hasNext={hasNext} onBackMobile={() => setMDetail(false)} /> : <div className="rg-work" />}
+          {current ? <Detail a={current} actions={actions} hasNext={hasNext} fly={fly} onBackMobile={() => setMDetail(false)} /> : <div className="rg-work" />}
         </>
       ) : view === "agents" ? (
-        <AgentsView agents={agents} />
+        <AgentsView agents={agents} onAgent={onAgent} />
       ) : view === "intelligence" ? (
         <IntelligenceView methods={methods} lessons={lessons} />
+      ) : view === "team" ? (
+        <TeamView team={team} items={items} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />
       ) : (
         <LibraryView />
       )}

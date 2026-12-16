@@ -1,0 +1,224 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+
+/* Shared interaction pieces for the Rogo workspace: context menus with submenus, dropdown selects,
+   animated disclosures and small charts. Menus spring out of their trigger and close with a short exit. */
+
+export const G = {
+  refresh: "M13 8a5 5 0 1 1-1.5-3.55M13 2.5v3h-3",
+  reassign: "M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 13.5c.6-2.3 2.3-3.5 4.5-3.5 1.2 0 2.2.3 3 1M11 9.5h3.5M12.8 7.8l1.7 1.7-1.7 1.7",
+  team: "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM11 7a2 2 0 1 0 0-4M1.5 13c.5-2 2-3 4-3s3.5 1 4 3M11 10c1.8 0 3 1 3.5 3",
+  link: "M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1",
+  archive: "M2 3.5h12v3H2zM3 6.5v6h10v-6M6.5 9h3",
+  bolt: "M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z",
+  pause: "M5.5 3.5v9M10.5 3.5v9",
+  play: "M5 3.5v9l7-4.5z",
+  trash: "M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5",
+  down: "M4 6l4 4 4-4",
+  right: "M6 4l4 4-4 4",
+  left: "M10 4 6 8l4 4",
+  check: "M3.5 8.5l3 3 6-6.5",
+  sort: "M4.5 3v10M2.5 11l2 2 2-2M11.5 13V3M9.5 5l2-2 2 2",
+  message: "M2.5 3.5h11v7.5h-6l-3 2.5v-2.5h-2z",
+  moon: "M12.5 10A5.5 5.5 0 0 1 6 3.5a5.5 5.5 0 1 0 6.5 6.5Z",
+  inbox: "M2 9.5h3.5l1 1.5h3l1-1.5H14M2 9.5 4 3.5h8l2 6V13H2z",
+  eye: "M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  close: "M4 4l8 8M12 4l-8 8",
+};
+
+export const Glyph = ({ d, size = 16, className }) => (
+  <svg className={className} width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+const Dots = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+    <circle cx="3.5" cy="8" r="1.2" />
+    <circle cx="8" cy="8" r="1.2" />
+    <circle cx="12.5" cy="8" r="1.2" />
+  </svg>
+);
+
+/* items: { label, icon, mark, meta, onSelect, danger, disabled, checked, items (submenu) } or { sep: true } */
+export function Menu({ items, label = "More actions", align = "right", renderTrigger, className = "", onOpenChange }) {
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [page, setPage] = useState(null);
+  const wrap = useRef(null);
+  const btn = useRef(null);
+  const pop = useRef(null);
+  const t = useRef(0);
+
+  const close = useCallback((refocus) => {
+    setClosing(true);
+    clearTimeout(t.current);
+    t.current = setTimeout(() => { setOpen(false); setClosing(false); setPage(null); }, 150);
+    if (refocus) btn.current?.focus({ preventScroll: true });
+  }, []);
+  const toggle = () => (open ? close() : setOpen(true));
+
+  useEffect(() => () => clearTimeout(t.current), []);
+  useEffect(() => { onOpenChange?.(open && !closing); }, [open, closing, onOpenChange]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (wrap.current && !wrap.current.contains(e.target)) close(); };
+    const key = (e) => {
+      const els = [...(pop.current?.querySelectorAll("[role^=menuitem]:not(:disabled)") || [])];
+      const i = els.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (page != null) setPage(null); else close(true); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); els[(i + 1) % els.length]?.focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); els[(i - 1 + els.length) % els.length]?.focus(); }
+      else if (e.key === "ArrowLeft" && page != null) { e.preventDefault(); setPage(null); }
+      else if (e.key === "Tab") close();
+    };
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key, true);
+    return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key, true); };
+  }, [open, page, close]);
+  useEffect(() => {
+    if (!open || closing) return;
+    const el = pop.current?.querySelector(page != null ? ".rg-pop-page [role^=menuitem]" : "[role^=menuitem][aria-checked=true], [role^=menuitem]");
+    el?.focus({ preventScroll: true });
+  }, [open, page, closing]);
+
+  const list = page != null ? items[page].items : items;
+  return (
+    <div ref={wrap} className={`rg-menu ${className}`}>
+      {renderTrigger ? (
+        renderTrigger({ open, toggle, ref: btn })
+      ) : (
+        <button ref={btn} type="button" className={`rg-more${open ? " is-open" : ""}`} onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={label}>
+          <Dots />
+        </button>
+      )}
+      {open && (
+        <div ref={pop} role="menu" aria-label={label} className={`rg-pop rg-pop--${align}${closing ? " is-closing" : ""}`}>
+          {page != null && (
+            <button type="button" role="menuitem" className="rg-mi rg-mi--back" onClick={() => setPage(null)}>
+              <span className="rg-mi-ico"><Glyph d={G.left} /></span>
+              <span className="rg-mi-l">{items[page].label}</span>
+            </button>
+          )}
+          <div className={`rg-pop-page${page != null ? " is-sub" : ""}`} key={page ?? "root"}>
+            {list.map((it, i) =>
+              it.sep ? (
+                <div key={`s${i}`} className="rg-pop-sep" />
+              ) : (
+                <button
+                  key={it.label}
+                  type="button"
+                  role={it.checked !== undefined ? "menuitemradio" : "menuitem"}
+                  aria-checked={it.checked !== undefined ? !!it.checked : undefined}
+                  aria-haspopup={it.items ? "menu" : undefined}
+                  className={`rg-mi${it.danger ? " is-danger" : ""}`}
+                  style={{ animationDelay: `${i * 22}ms` }}
+                  disabled={it.disabled}
+                  onClick={() => {
+                    if (it.items) { setPage(i); return; }
+                    close(true);
+                    it.onSelect?.();
+                  }}
+                >
+                  <span className="rg-mi-ico">{it.icon ? <Glyph d={it.icon} /> : it.mark || null}</span>
+                  <span className="rg-mi-l">{it.label}</span>
+                  {it.meta && <span className="rg-mi-meta">{it.meta}</span>}
+                  {it.items && <Glyph d={G.right} size={14} className="rg-mi-end" />}
+                  {it.checked && <Glyph d={G.check} size={14} className="rg-mi-end" />}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* Dropdown select in the same style as the menus. options: { value, label, mark, meta } */
+export function Select({ value, options, onChange, label, className = "" }) {
+  const cur = options.find((o) => o.value === value) || options[0];
+  return (
+    <Menu
+      label={label}
+      align="left"
+      className={`rg-select-wrap ${className}`}
+      items={options.map((o) => ({ label: o.label, mark: o.mark, meta: o.meta, checked: o.value === value, onSelect: () => onChange(o.value) }))}
+      renderTrigger={({ open, toggle, ref }) => (
+        <button ref={ref} type="button" className={`rg-select${open ? " is-open" : ""}`} onClick={toggle} aria-haspopup="menu" aria-expanded={open} aria-label={label}>
+          {cur.mark}
+          <span className="rg-select-l">{cur.label}</span>
+          <Glyph d={G.down} size={14} className="rg-select-chev" />
+        </button>
+      )}
+    />
+  );
+}
+
+/* Disclosure that animates its height. children may be a function of `open`, so charts inside can grow on open. */
+export function Disclosure({ head, meta, defaultOpen = false, open: ctrl, onToggle, className = "", children }) {
+  const [own, setOwn] = useState(defaultOpen);
+  const open = ctrl ?? own;
+  const flip = () => (onToggle ? onToggle(!open) : setOwn(!open));
+  return (
+    <div className={`rg-disc${open ? " is-open" : ""} ${className}`}>
+      <button type="button" className="rg-disc-head" onClick={flip} aria-expanded={open}>
+        <span className="rg-disc-t">{head}</span>
+        {meta && <span className="rg-disc-meta">{meta}</span>}
+        <Glyph d={G.down} className="rg-disc-chev" />
+      </button>
+      <div className="rg-disc-body" aria-hidden={!open}>
+        <div>{typeof children === "function" ? children(open) : children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* Horizontal bars. rows: [label, value]. Bars grow from zero when `on` turns true. */
+export function HBars({ rows, on, hi, fmt = (v) => v, max }) {
+  const top = max || Math.max(...rows.map((r) => r[1]), 1);
+  return (
+    <div className="rg-hbars">
+      {rows.map(([l, v], i) => (
+        <div key={l} className={`rg-hbar${hi === l ? " is-hi" : ""}`}>
+          <span className="rg-hbar-l">{l}</span>
+          <span className="rg-hbar-t"><i style={{ width: on ? `${(v / top) * 100}%` : 0, transitionDelay: `${i * 70}ms` }} /></span>
+          <span className="rg-hbar-v">{on ? fmt(v) : "–"}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Vertical columns, for histograms and weekly activity. */
+export function Columns({ values, on, hi = -1, labels, height = 96 }) {
+  const top = Math.max(...values, 1);
+  return (
+    <div className="rg-cols" style={{ height }}>
+      {values.map((v, i) => (
+        <div key={i} className={`rg-colc${i === hi ? " is-hi" : ""}`}>
+          <div className="rg-colc-t"><i style={{ height: on ? `${Math.max(4, (v / top) * 100)}%` : "4%", transitionDelay: `${i * 45}ms` }} /></div>
+          {labels && <span>{labels[i]}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Turns true one frame after mount, so CSS transitions can run from their empty state. */
+export function useMounted(delay = 30) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setOn(true), delay);
+    return () => clearTimeout(id);
+  }, [delay]);
+  return on;
+}
+
+export function useNow(every = 5000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), every);
+    return () => clearInterval(id);
+  }, [every]);
+  return now;
+}
