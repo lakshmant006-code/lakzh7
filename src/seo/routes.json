@@ -73,6 +73,12 @@
       "description": "A concept case study: OpenBook, a customer advocacy product that uses financial education, transparency and empathetic design to help people before they sign.",
       "heading": "OpenBook by Opendoor",
       "image": "/open-doorway/mid.webp"
+    },
+    "/rogo": {
+      "title": "Adapt for Rogo | Lakshman Thota",
+      "description": "A concept for Rogo: Adapt helps implementation specialists reuse proven rollout methods across customer firms, without moving any private context. Interactive prototype included.",
+      "heading": "Adapt for Rogo",
+      "image": "/og/lakshman-thota-portrait.jpg"
     }
   }
 }
