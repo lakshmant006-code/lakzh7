@@ -108,6 +108,7 @@ function App() {
             <Route path="/open-doorway" element={<OpenDoorway />} />
             <Route path="/open-doorway/*" element={<Navigate to="/open-doorway" replace />} />
             <Route path="/rogo" element={<RogoAdapt />} />
+            <Route path="/logo" element={<Navigate to="/rogo" replace />} />
             <Route path="/craft" element={<CraftHub />} />
             <Route path="/craft/works" element={<Navigate to="/craft" replace />} />
             <Route path="/craft/chime" element={<ChimeCaseStudy />} />

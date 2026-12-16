@@ -7,27 +7,26 @@ const YEARS = [
   {
     year: "2026",
     items: [
-      { name: "Rogo", note: "Adapt: reuse proven rollouts across firms, never their private data", to: "/rogo", image: "/rogo/rogo-thumb.jpg", bg: 6, cut: "most" },
-      { name: "Keep", note: "A memory calendar that answers back", to: "/keep", video: "/work/keep/keep-thumb.mp4", bg: 1, cut: "three" },
-      { name: "pro-move", note: "A motion capture concept for Procreate", to: "/pro-move", video: "/projects/promove/promove.mp4", bg: 2, cut: "half" },
+      { name: "Keep", note: "A memory calendar that answers back", to: "/keep", video: "/work/keep/keep-thumb.mp4", bg: 1 },
+      { name: "pro-move", note: "A motion capture concept for Procreate", to: "/pro-move", video: "/projects/promove/promove.mp4", bg: 2 },
     ],
   },
   {
     year: "2025",
     items: [
-      { name: "UBC BIM", note: "A website for a building design and detailing company", href: "https://ubcbim.com/", image: "/work/ubcbim/ubcbim-thumb.jpg", bg: 5, cut: "most" },
+      { name: "UBC BIM", note: "A website for a building design and detailing company", href: "https://ubcbim.com/", image: "/work/ubcbim/ubcbim-thumb.jpg", bg: 5 },
     ],
   },
   {
     year: "2024",
     items: [
-      { name: "Reef", note: "AI powered notetaking application", to: "/quizai", video: "/work/reef/reef-thumb.mp4", bg: 3, cut: "half" },
-      { name: "Summer", note: "A productivity tracking web app", to: "/time-management", video: "/work/time-management/summer-launch.mp4", bg: 4, cut: "three" },
+      { name: "Reef", note: "AI powered notetaking application", to: "/quizai", video: "/work/reef/reef-thumb.mp4", bg: 3 },
+      { name: "Summer", note: "A productivity tracking web app", to: "/time-management", video: "/work/time-management/summer-launch.mp4", bg: 4 },
     ],
   },
 ];
 
-// fallback for items without their own `cut`: how much of each project video shows inside its tile: the rest runs off the edge (3/4, half, 1/4 of the frame)
+// how much of each project video shows inside its tile: the rest runs off the edge (3/4, half, 1/4 of the frame)
 const CUTS = ["three", "half", "most", "half", "three"];   // "most": the UBC BIM site screenshot, mostly in view
 
 const WorkFolders = () => {
@@ -84,7 +83,7 @@ const WorkFolders = () => {
           const inner = (
             <>
               <img className="wf-bg" src={`/library/flower-${it.bg}.webp`} alt="" aria-hidden="true" loading="lazy" draggable="false" />
-              <span className={`wf-card wf-cut-${it.cut || CUTS[i % CUTS.length]}`}>{media}</span>
+              <span className={`wf-card wf-cut-${CUTS[i % CUTS.length]}`}>{media}</span>
             </>
           );
           return (
