@@ -112,6 +112,8 @@ body.rogo-fullscreen .back-to-top-button { display: none !important; }
 /* ---------- workspace ---------- */
 .rg-work, .rg-page { flex: 1 0 0; min-width: 0; height: 100%; overflow-y: auto; }
 .rg-work-in, .rg-page-in { max-width: 920px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; animation: rg-in .35s ease both; }
+/* opening an inbox message: a quiet fade, nothing moves */
+.rg-work-in { animation: rg-fade .2s ease-out both; }
 .rg-page-in { max-width: 1080px; }
 .rg-head { display: flex; flex-direction: column; gap: 4px; }
 .rg-title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -297,7 +299,8 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-pop--left { left: 0; transform-origin: top left; }
 .rg-pop.is-closing { animation: rg-pop-out .15s ease both; }
 .rg-pop-page { display: flex; flex-direction: column; }
-.rg-pop-page.is-sub { animation: rg-slide-in .24s cubic-bezier(.2, .8, .2, 1) both; }
+/* submenus glide (see Menu in Ui.jsx); once paged, rows never fade */
+.rg-pop.is-paged .rg-mi { animation: none; }
 .rg-pop-sep { height: 1px; margin: 5px 8px; background: rgba(0, 0, 0, .07); }
 .rg-mi {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; box-sizing: border-box; border: 0; border-radius: 9px; background: transparent;
@@ -345,7 +348,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-disc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1); }
 .rg-disc.is-open .rg-disc-body { grid-template-rows: 1fr; }
 .rg-disc-body > div { min-height: 0; overflow: hidden; }
-.rg-disc--flush .rg-disc-body > div > .rg-viz { padding: 0 16px 16px; }
+.rg-disc--flush .rg-disc-body > div > .rg-viz { padding: 12px 16px 16px; }
 .rg-libcard .rg-disc { border-top: 0; }
 .rg-libcard .rg-disc-head { padding: 16px; }
 .rg-libcard .rg-disc-head .rg-badge { font-weight: 500; }
@@ -356,7 +359,8 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-viz-card { gap: 14px; position: relative; overflow: hidden; transition: box-shadow .3s ease, border-color .3s ease; }
 .rg-viz-card.is-live { box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 20px -8px rgba(47, 93, 80, .22), 0 0 0 1px #c9ddd3, 0 0 0 4px #eef5f1; }
 .rg-viz-card.is-live::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(47, 93, 80, .06) 50%, transparent 70%); animation: rg-shine 1.6s linear infinite; pointer-events: none; }
-.rg-viz-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rg-viz-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 20px; }
+.rg-viz-h .rg-t12 { font-variant-numeric: tabular-nums; }
 .rg-num20 { font: 400 20px/24px var(--rg-serif); font-variant-numeric: tabular-nums; }
 .rg-hbars { display: flex; flex-direction: column; gap: 8px; }
 .rg-hbar { display: grid; grid-template-columns: minmax(96px, 34%) 1fr 40px; align-items: center; gap: 10px; font: 400 12px/17px var(--rg-sans); color: var(--rg-mute); transition: color .3s ease; }
@@ -544,12 +548,10 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @keyframes rg-orb-drift { to { transform: rotate(calc(var(--ang) + 360deg)); } }
 
 /* card expand ghost */
-.rg-fly { position: fixed; z-index: 4; pointer-events: none; border-radius: 12px; background: #eeeeed; transform-origin: 0 0; }
 
 @keyframes rg-pop-in { from { opacity: 0; transform: scale(.82) translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes rg-pop-out { to { opacity: 0; transform: scale(.94) translateY(-4px); } }
 @keyframes rg-mi-in { from { opacity: 0; transform: translateY(-4px); } }
-@keyframes rg-slide-in { from { opacity: 0; transform: translateX(18px); } }
 @keyframes rg-feed-in { from { opacity: 0; transform: translateY(-8px); background: #eef5f1; } }
 @keyframes rg-fade-out { to { opacity: 0; } }
 @keyframes rg-sheet-in { from { transform: translateX(100%); } }
@@ -563,6 +565,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @keyframes px-ripple { 0% { opacity: .9; transform: scale(1); } 60%, 100% { opacity: .08; transform: scale(.6); } }
 @keyframes px-dim { to { opacity: .08; transform: scale(.7); } }
 @keyframes px-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes rg-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes rg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .rg-rise { animation: rg-rise .45s cubic-bezier(.2, .8, .2, 1) both; }

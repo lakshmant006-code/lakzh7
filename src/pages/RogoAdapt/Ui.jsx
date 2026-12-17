@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 /* Shared interaction pieces for the Rogo workspace: context menus with submenus, dropdown selects,
@@ -51,6 +51,9 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
   const [closing, setClosing] = useState(false);
   const [page, setPage] = useState(null);
   const wrap = useRef(null);
+  const body = useRef(null);
+  const glide = useRef(null);
+  const paged = useRef(false);
   const btn = useRef(null);
   const pop = useRef(null);
   const t = useRef(0);
@@ -66,6 +69,7 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
   const toggle = () => {
     if (open) return close();
     setSheet(window.matchMedia("(max-width: 760px)").matches);
+    paged.current = false;
     setOpen(true);
   };
 
@@ -77,10 +81,10 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
     const key = (e) => {
       const els = [...(pop.current?.querySelectorAll("[role^=menuitem]:not(:disabled)") || [])];
       const i = els.indexOf(document.activeElement);
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (page != null) setPage(null); else close(true); }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (page != null) go(null); else close(true); }
       else if (e.key === "ArrowDown") { e.preventDefault(); els[(i + 1) % els.length]?.focus(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); els[(i - 1 + els.length) % els.length]?.focus(); }
-      else if (e.key === "ArrowLeft" && page != null) { e.preventDefault(); setPage(null); }
+      else if (e.key === "ArrowLeft" && page != null) { e.preventDefault(); go(null); }
       else if (e.key === "Tab") close();
     };
     document.addEventListener("pointerdown", down);
@@ -92,6 +96,32 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
     const el = pop.current?.querySelector(page != null ? ".rg-pop-page [role^=menuitem]" : "[role^=menuitem][aria-checked=true], [role^=menuitem]");
     el?.focus({ preventScroll: true });
   }, [open, page, closing]);
+
+  /* moving between a menu and its submenu: the chosen row glides up into the header and the list rides
+     up with it, like it is being dragged; nothing fades */
+  const go = (next, row) => {
+    paged.current = true;
+    const b = body.current;
+    if (b) {
+      const at = row ? row.offsetTop : b.querySelector(".rg-mi--back")?.offsetTop ?? 0;
+      glide.current = { at, h: pop.current?.offsetHeight || 0, dir: next != null ? 1 : -1, idx: next ?? page };
+    }
+    setPage(next);
+  };
+  useLayoutEffect(() => {
+    const g = glide.current;
+    glide.current = null;
+    const b = body.current;
+    if (!g || !b || !pop.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const ease = "cubic-bezier(.2, .8, .2, 1)";
+    /* forward: the back row now sits where the tapped row was; back: the tapped row returns to its place */
+    const target = g.dir > 0 ? b.querySelector(".rg-mi--back") : b.querySelectorAll(".rg-pop-page > *")[g.idx];
+    const dy = g.dir > 0 ? g.at - (target?.offsetTop ?? 0) : g.at - (target?.offsetTop ?? 0);
+    const a1 = b.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 340, easing: ease });
+    const h = pop.current.offsetHeight;
+    const a2 = g.h && g.h !== h ? pop.current.animate([{ height: `${g.h}px` }, { height: `${h}px` }], { duration: 340, easing: ease }) : null;
+    return () => { a1.cancel(); a2?.cancel(); };
+  }, [page]);
 
   const list = page != null ? items[page].items : items;
   return (
@@ -105,15 +135,16 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
       )}
       {open && portal(sheet, <div className={`rg-pop-scrim${closing ? " is-closing" : ""}`} onClick={() => close()} aria-hidden="true" />, wrap)}
       {open && portal(sheet, (
-        <div ref={pop} role="menu" aria-label={label} className={`rg-pop rg-pop--${align}${sheet ? " is-sheet" : ""}${closing ? " is-closing" : ""}`}>
+        <div ref={pop} role="menu" aria-label={label} className={`rg-pop rg-pop--${align}${sheet ? " is-sheet" : ""}${paged.current ? " is-paged" : ""}${closing ? " is-closing" : ""}`}>
           <p className="rg-pop-title">{label}</p>
+          <div ref={body} className="rg-pop-body">
           {page != null && (
-            <button type="button" role="menuitem" className="rg-mi rg-mi--back" onClick={() => setPage(null)}>
+            <button type="button" role="menuitem" className="rg-mi rg-mi--back" onClick={() => go(null)}>
               <span className="rg-mi-ico"><Glyph d={G.left} /></span>
               <span className="rg-mi-l">{items[page].label}</span>
             </button>
           )}
-          <div className={`rg-pop-page${page != null ? " is-sub" : ""}`} key={page ?? "root"}>
+          <div className={`rg-pop-page${page != null ? " is-sub" : ""}`}>
             {list.map((it, i) =>
               it.sep ? (
                 <div key={`s${i}`} className="rg-pop-sep" />
@@ -125,10 +156,10 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
                   aria-checked={it.checked !== undefined ? !!it.checked : undefined}
                   aria-haspopup={it.items ? "menu" : undefined}
                   className={`rg-mi${it.danger ? " is-danger" : ""}`}
-                  style={{ animationDelay: `${i * 22}ms` }}
+                  style={paged.current ? undefined : { animationDelay: `${i * 22}ms` }}
                   disabled={it.disabled}
-                  onClick={() => {
-                    if (it.items) { setPage(i); return; }
+                  onClick={(e) => {
+                    if (it.items) { go(i, e.currentTarget); return; }
                     close(true);
                     it.onSelect?.();
                   }}
@@ -141,6 +172,7 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
                 </button>
               ),
             )}
+          </div>
           </div>
         </div>
       ), wrap)}

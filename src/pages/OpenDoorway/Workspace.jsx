@@ -6,6 +6,7 @@ import { usePausedMotion } from "./Motion";
 import { DEFAULTS, LIMITS, calc, verdict, maxPrice, stress, m$, pct } from "./homeMath";
 import Slider from "./Slider";
 import "./Workspace.css";
+import { track, trackEngagement } from "../../lib/track";
 
 /* OpenBook workspace (/open-doorway/app): everything on one page. Left: where to go (budget, reading, reward).
    Middle: the seven modules. Right: the budget tool, using the same numbers the modules use. All blue, one tone. */
@@ -213,18 +214,23 @@ function Dashboard({ onIntro }) {
 /* The OpenBook intro plays first on every visit, then the dashboard opens. */
 function Intro({ onDone }) {
   const v = React.useRef(null), [needTap, setNeedTap] = useState(false), [out, setOut] = useState(false), [loading, setLoading] = useState(true);
+  const started = React.useRef(false);
+  const at = () => Math.round(v.current?.currentTime || 0);
   const finish = () => { setOut(true); setTimeout(onDone, 500); }, leave = finish;
+  const ended = () => { track("od_intro_complete", { seconds: at() }); finish(); };
+  const skip = () => { track("od_intro_skip", { seconds: at() }); finish(); };
+  const playing = () => { setLoading(false); if (!started.current) { started.current = true; track("od_intro_play"); } };
   useEffect(() => {
     const el = v.current; if (!el) return;
     el.play().catch(() => { el.muted = true; el.play().then(() => setNeedTap(true)).catch(() => setNeedTap(true)); });
   }, []);
-  const unmute = () => { const el = v.current; if (!el) return; el.muted = false; el.currentTime = 0; el.play(); setNeedTap(false); };
+  const unmute = () => { const el = v.current; if (!el) return; track("od_intro_sound"); el.muted = false; el.currentTime = 0; el.play(); setNeedTap(false); };
   return (
     <div className={"ws-intro" + (out ? " out" : "")} role="dialog" aria-label="OpenBook intro">
-      <video ref={v} src="/open-doorway/intro.mp4" playsInline preload="auto" onEnded={finish} onError={leave} onPlaying={() => setLoading(false)} onWaiting={() => setLoading(true)} disablePictureInPicture controlsList="nodownload noplaybackrate" />
+      <video ref={v} src="/open-doorway/intro.mp4" playsInline preload="auto" onEnded={ended} onError={leave} onPlaying={playing} onWaiting={() => setLoading(true)} disablePictureInPicture controlsList="nodownload noplaybackrate" />
       {loading && !needTap ? <p className="ws-intro-load">Loading the intro…</p> : null}
       {needTap ? <button type="button" className="ws-intro-tap" onClick={unmute}>▶ Play with sound</button> : null}
-      <button type="button" className="ws-intro-skip" onClick={finish}>Skip intro</button>
+      <button type="button" className="ws-intro-skip" onClick={skip}>Skip intro</button>
     </div>
   );
 }
@@ -232,5 +238,6 @@ function Intro({ onDone }) {
 export default function Workspace() {
   // Play the intro on every visit; add ?nointro to the link to go straight to the dashboard.
   const [intro, setIntro] = useState(() => !/[?&]nointro\b/.test(window.location.search));
+  useEffect(() => trackEngagement("od"), []);   // opened, engaged time, clicks by label, leaving
   return (<>{intro ? <Intro onDone={() => setIntro(false)} /> : null}<Dashboard onIntro={() => setIntro(true)} /></>);
 }

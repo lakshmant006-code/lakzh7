@@ -54,11 +54,13 @@
         window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
         var g = document.createElement('script'); g.async = true;
         g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MNMM395Z'; document.head.appendChild(g);
-        function gtag() { window.dataLayer.push(arguments); }
-        gtag('js', new Date()); gtag('config', 'G-YZRZ8Z411D');
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date()); window.gtag('config', 'G-YZRZ8Z411D');
         var t = document.createElement('script'); t.async = true;
         t.src = 'https://www.googletagmanager.com/gtag/js?id=G-YZRZ8Z411D'; document.head.appendChild(t);
       }
+      // a tracked outreach link (utm_campaign) starts right away, so even a quick look is counted
+      if (/[?&]utm_campaign=/.test(location.search)) { start(); return; }
       ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (e) { addEventListener(e, start, { once: true, passive: true }); });
       addEventListener('load', function () { setTimeout(start, 2500); });
     })();

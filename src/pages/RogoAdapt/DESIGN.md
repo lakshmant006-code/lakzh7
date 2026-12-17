@@ -11,7 +11,7 @@ All clients, people and figures in the demo are fictional.
 1. **Quiet by default.** White canvas, warm greys, one deep green. Colour appears only to signal state.
 2. **Serif for voice, sans for work.** Headings and numbers use Libre Baskerville. Everything you read or act on uses Inter.
 3. **Short copy.** One line of explanation at most. No eyebrows, no marketing.
-4. **Motion explains change.** Things rise in, expand from where you clicked, and settle with a soft spring. Nothing loops unless it is live.
+4. **Motion explains change.** Things rise in and settle with a soft spring. Opening a message is a quiet fade, never a jump. Nothing loops unless it is live.
 5. **Elevation through rings, not borders.** A raised surface never has a border plus a shadow; it uses a smooth shadow ring (§5).
 6. **No visible scrollbars.** Panes still scroll; inner scrollers carry `data-lenis-prevent`.
 
@@ -134,7 +134,8 @@ Rule: a raised surface uses `border: 0` plus an `--ssr-*` shadow. Flat panels (K
 | 14 s loop | Live agent orb streaks drifting |
 
 Patterns:
-- **Card expand:** an inbox row flies into the detail view (FLIP with WAAPI).
+- **Submenus (Reassign):** the tapped row glides up into the header and the list rides up with it while the menu height eases; reverses on Back. Opacity never changes.
+- **Open message:** the detail content fades in over 200ms (`rg-fade`). No movement, no scale, no ghost card.
 - **Spring menu:** ⋯ opens a popover that springs from its anchor; submenus slide in; Archive is red.
 - **Disclosure:** height via `grid-template-rows: 0fr → 1fr`.
 - **Progress:** fills by width only. No shimmer, no crawl.
