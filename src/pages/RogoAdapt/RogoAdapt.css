@@ -524,6 +524,26 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @keyframes rg-halo { 0%, 100% { transform: scale(.96); opacity: .6; } 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes rg-read { from { opacity: 0; transform: translateY(6px); } }
 
+/* ---------- agent orbs ---------- */
+.rg-orb-ico {
+  position: relative; display: inline-block; flex-shrink: 0; border-radius: 50%; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(65% 55% at 30% 24%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .12) 45%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(130% 130% at 38% 28%, var(--o1) 0%, var(--o2) 100%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(0, 0, 0, .05), 0 8px 14px -8px rgba(0, 0, 0, .45), inset 0 -5px 9px rgba(0, 0, 0, .16), inset 0 2px 3px rgba(255, 255, 255, .35);
+}
+/* soft, blurred streaks like a photo seen through frosted glass */
+.rg-orb-ico i {
+  position: absolute; inset: -30%; border-radius: 50%; z-index: -1; filter: blur(2px); opacity: 1; transform: rotate(var(--ang));
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .5) 40%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(100deg, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .3) 62%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(40% 30% at 70% 75%, rgba(0, 0, 0, .18), rgba(0, 0, 0, 0));
+}
+.rg-orb-ico::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='80' height='80' filter='url(%23n)'/></svg>") center / 80px; mix-blend-mode: soft-light; opacity: .8; }
+.rg-orb-ico.is-live i { animation: rg-orb-drift 14s linear infinite; }
+@keyframes rg-orb-drift { to { transform: rotate(calc(var(--ang) + 360deg)); } }
+
 /* card expand ghost */
 .rg-fly { position: fixed; z-index: 4; pointer-events: none; border-radius: 12px; background: #eeeeed; transform-origin: 0 0; }
 

@@ -222,3 +222,28 @@ export function useNow(every = 5000) {
   }, [every]);
   return now;
 }
+
+/* Agent orbs: frosted, glassy spheres with a soft photographic texture, one tone per agent.
+   Live agents drift very slowly inside their orb. */
+const ORB_TONES = [
+  ["#9cc3b1", "#4f7f6c"],
+  ["#a9c8de", "#56809f"],
+  ["#c2bcb0", "#77715f"],
+  ["#93c2b2", "#447d6c"],
+  ["#b4b4b1", "#575754"],
+  ["#c4d9e8", "#7a9dba"],
+];
+const orbHash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
+export function Orb({ seed, size = 36, live = false, tone }) {
+  const h = orbHash(seed);
+  const [a, b] = ORB_TONES[(tone ?? h) % ORB_TONES.length];
+  return (
+    <span
+      className={`rg-orb-ico${live ? " is-live" : ""}`}
+      style={{ width: size, height: size, "--o1": a, "--o2": b, "--ang": `${(h >> 3) % 360}deg` }}
+      aria-hidden="true"
+    >
+      <i />
+    </span>
+  );
+}

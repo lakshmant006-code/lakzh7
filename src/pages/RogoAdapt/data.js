@@ -157,12 +157,12 @@ export const INCOMING = {
 };
 
 export const AGENTS = [
-  { id: "g1", name: "Weekly macro brief", firm: "ashgrove", state: "live", runs: 38, last: 12 },
-  { id: "g2", name: "Credit memo drafter", firm: "halden", state: "live", runs: 21, last: 48 },
-  { id: "g3", name: "Coverage digest", firm: "northbeam", state: "live", runs: 64, last: 5 },
-  { id: "g4", name: "Comps refresher", firm: "pellham", state: "scheduled", runs: 9, last: 3600 },
-  { id: "g5", name: "Covenant watcher", firm: "meridian", state: "paused", runs: 0, last: 86400 },
-  { id: "g6", name: "Board pack formatter", firm: "corvane", state: "live", runs: 17, last: 140 },
+  { id: "g1", orb: 0, name: "Weekly macro brief", firm: "ashgrove", state: "live", runs: 38, last: 12 },
+  { id: "g2", orb: 1, name: "Credit memo drafter", firm: "halden", state: "live", runs: 21, last: 48 },
+  { id: "g3", orb: 3, name: "Coverage digest", firm: "northbeam", state: "live", runs: 64, last: 5 },
+  { id: "g4", orb: 2, name: "Comps refresher", firm: "pellham", state: "scheduled", runs: 9, last: 3600 },
+  { id: "g5", orb: 4, name: "Covenant watcher", firm: "meridian", state: "paused", runs: 0, last: 86400 },
+  { id: "g6", orb: 5, name: "Board pack formatter", firm: "corvane", state: "live", runs: 17, last: 140 },
 ];
 
 export const LESSONS = [
