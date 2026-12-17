@@ -984,6 +984,14 @@ export default function RogoAdapt() {
       log("mr", `Assigned to ${t.name.split(" ")[0]} · ${n.title}`, n.firm);
     },
     focus: (pid) => setTeam((ts) => ts.map((x) => (x.id === pid ? { ...x, status: x.status === "focus" ? "online" : "focus" } : x))),
+    openFirm: (firm) => {
+      setPerson(null);
+      setView("inbox");
+      setFilter("all");
+      setQuery(FIRMS[firm].name);
+      setMDetail(false);
+    },
+    openAgents: () => { setPerson(null); setView("agents"); },
     openItem: (id) => {
       setPerson(null);
       setView("inbox");
@@ -1148,7 +1156,7 @@ export default function RogoAdapt() {
       ) : view === "intelligence" ? (
         <IntelligenceView methods={methods} lessons={lessons} />
       ) : view === "team" ? (
-        <TeamView team={team} items={items} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />
+        <TeamView team={team} items={items} agents={agents} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />
       ) : (
         <LibraryView />
       )}
