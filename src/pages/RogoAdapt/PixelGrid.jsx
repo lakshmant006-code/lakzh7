@@ -48,7 +48,7 @@ export default function PixelGrid({ size = 72, mode = "wave", label }) {
   );
 }
 
-/* Recessed loading bar (Figma "Recessed loading bar"), filled with the loader's green pixels instead of liquid.
+/* Pixel loading bar: a flat track filled with the loader's green pixels.
    The front edge creeps forward smoothly; each column lights up cell by cell as it is reached, and the leading
    columns keep shimmering so the fill looks like it is crawling toward the end. `flag` marks one sample's columns. */
 const CELL = 7;
