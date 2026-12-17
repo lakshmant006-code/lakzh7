@@ -162,6 +162,7 @@ Patterns:
 | Team map | `BubbleCloud.jsx` | Honeycomb of white spheres centred on "You", hairline links, fisheye scale |
 | Person sheet | `.rg-sheet` | Side sheet with workload and firms |
 | Toast | `.rg-toast` | Bottom right, 12px radius, `--ssr-lg` |
+| Recessed pixel bar | `PixelBar` in `PixelGrid.jsx`, `.rg-rbar*` | Pilot progress, after the Figma "Recessed loading bar" retoned to greys: light plate, bevelled rim (dark top lip, lit bottom), sunken track with inset shadow, percentage on the right. The fill is a 4-row field of the loader's green pixels; the front creeps forward smoothly, each column lights bottom-up with a pop, the leading three columns shimmer so it crawls, and a flagged sample shows as pale gold pixels |
 | Pixel loader | `PixelGrid.jsx` | 9×9 shaded cells; wave, check-mark and idle modes |
 
 ---

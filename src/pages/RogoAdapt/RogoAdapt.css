@@ -204,11 +204,6 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-progress i { display: block; height: 100%; border-radius: 6px; background: var(--rg-green); transition: width .35s ease; position: relative; overflow: hidden; }
 
 .rg-progress--thin { height: 4px; }
-.rg-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
-.rg-cells span { height: 34px; border-radius: 6px; background: #f5f5f4; transition: background .3s ease; }
-.rg-cells span.is-now { background: #dfe9e4; animation: rg-pulse .8s ease-in-out infinite; }
-.rg-cells span.is-pass { background: #3f7462; animation: rg-pop .35s ease both; }
-.rg-cells span.is-flag { background: #d9a85b; animation: rg-pop .35s ease both; }
 .rg-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .rg-choice { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 8px 16px; box-sizing: border-box; background: #fff; border: 1px solid var(--rg-line); border-radius: 8px; font: 500 13px/18px var(--rg-sans); transition: background .15s ease, border-color .15s ease; }
 .rg-choice:hover { background: var(--rg-stone); }
@@ -816,3 +811,50 @@ textarea.rg-lesson { color: var(--rg-ink); }
   .rg-glass-stats p { font-size: 24px; line-height: 30px; }
   .rg-hrow { min-height: 52px; }
 }
+
+/* ---------- Recessed pixel loading bar (Figma "Recessed loading bar", retoned to the app's greys) ---------- */
+.rg-rbar {
+  padding: 8px; border-radius: 14px;
+  background: linear-gradient(165deg, #f7f7f6 8%, #eeeeec 47%, #e5e5e3 79%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(0, 0, 0, .05), var(--rg-ring);
+}
+/* the bevelled rim: dark at the top lip, catching light at the bottom */
+.rg-rbar-rim {
+  padding: 3px 2px 2px; border-radius: 13px;
+  background: linear-gradient(180deg, #9c9f9c 0%, #b5b8b5 20%, #d5d7d4 60%, #ecedeb 88%, #fbfbfa 100%);
+}
+/* the sunken track */
+.rg-rbar-track {
+  position: relative; display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 18px 0 9px; border-radius: 11px; overflow: hidden;
+  background: linear-gradient(180deg, #ccd0cc 0%, #dadcd9 16%, #e3e5e2 40%, #e8eae7 75%, #eceeeb 100%);
+}
+.rg-rbar-track::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 -1px 2px rgba(255, 255, 255, .45), inset 1px 6px 12px rgba(24, 33, 28, .28);
+}
+.rg-rbar-px { flex: 1 0 0; min-width: 0; display: grid; gap: 2px; align-content: center; overflow: hidden; }
+/* off pixels sit in the track as faint dimples */
+.rg-rbar-px i {
+  display: block; width: 7px; height: 7px; border-radius: 1.5px;
+  background: rgba(30, 45, 38, .07); box-shadow: inset 0 1px 1px rgba(0, 0, 0, .06);
+}
+/* lit pixels: the loader's shaded greens, popping in as the front reaches them */
+.rg-rbar-px i.on {
+  background:
+    radial-gradient(120% 120% at 28% 22%, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, var(--px) 0%, color-mix(in srgb, var(--px) 70%, #000) 100%);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .2), 0 0 5px -1px color-mix(in srgb, var(--px) 60%, transparent);
+  animation: rg-px-in .32s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+/* the leading columns keep crawling */
+.rg-rbar-px i.on.is-edge { animation: rg-px-in .32s cubic-bezier(.3, 1.6, .5, 1) both, rg-px-crawl .9s ease-in-out infinite alternate; }
+.rg-rbar-pct {
+  position: relative; z-index: 1; flex-shrink: 0; min-width: 3ch; text-align: right;
+  font: 600 22px/28px var(--rg-sans); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #3a3f3c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+}
+.rg-rbar.is-done .rg-rbar-pct { color: var(--rg-green); animation: rg-pop .35s ease both; }
+@keyframes rg-px-in { from { transform: scale(.2); opacity: 0; } }
+@keyframes rg-px-crawl { from { filter: brightness(1); transform: translateY(0); } to { filter: brightness(1.35); transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .rg-rbar-px i.on, .rg-rbar-px i.on.is-edge { animation: none; } }
+@media (max-width: 760px) { .rg-rbar-track { height: 44px; padding-right: 14px; gap: 10px; } .rg-rbar-pct { font-size: 18px; } }

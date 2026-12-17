@@ -47,3 +47,81 @@ export default function PixelGrid({ size = 72, mode = "wave", label }) {
     </div>
   );
 }
+
+/* Recessed loading bar (Figma "Recessed loading bar"), filled with the loader's green pixels instead of liquid.
+   The front edge creeps forward smoothly; each column lights up cell by cell as it is reached, and the leading
+   columns keep shimmering so the fill looks like it is crawling toward the end. `flag` marks one sample's columns. */
+const CELL = 7;
+const GAP = 2;
+const ROWS = 4;
+export function PixelBar({ value = 0, flag = -1, total = 1, label }) {
+  const trackRef = React.useRef(null);
+  const [cols, setCols] = React.useState(0);
+  const [front, setFront] = React.useState(0);
+  const frontRef = React.useRef(0);
+
+  React.useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return undefined;
+    const fit = () => setCols(Math.max(8, Math.floor((el.clientWidth + GAP) / (CELL + GAP))));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* ease the front toward the target so it creeps instead of jumping a sample at a time */
+  React.useEffect(() => {
+    const target = Math.max(0, Math.min(1, value)) * cols;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { frontRef.current = target; setFront(target); return undefined; }
+    let raf = 0;
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const f = frontRef.current;
+      const next = f + Math.sign(target - f) * Math.min(Math.abs(target - f), Math.max(0.03, Math.abs(target - f) * 0.09) * (dt / 16));
+      frontRef.current = next;
+      setFront(next);
+      if (Math.abs(target - next) > 0.01) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, cols]);
+
+  const cells = useMemo(
+    () => Array.from({ length: cols * ROWS }, (_, i) => ({ c: Math.floor(i / ROWS), r: ROWS - 1 - (i % ROWS), tone: TONES[Math.floor(hash(i + 7) * 4)] })),
+    [cols]
+  );
+  const flagFrom = flag >= 0 ? Math.floor((flag / total) * cols) : -1;
+  const flagTo = flag >= 0 ? Math.floor(((flag + 1) / total) * cols) : -1;
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  const done = value >= 1;
+
+  return (
+    <div className={`rg-rbar${done ? " is-done" : ""}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div className="rg-rbar-rim">
+        <div className="rg-rbar-track">
+          <div ref={trackRef} className="rg-rbar-px" style={{ gridTemplateColumns: `repeat(${cols}, ${CELL}px)`, gridTemplateRows: `repeat(${ROWS}, ${CELL}px)` }} aria-hidden="true">
+            {cells.map(({ c, r, tone }) => {
+              /* a column fills bottom-up as the front passes through it */
+              const into = front - c;
+              const lit = into >= (r + 1) / (ROWS + 1);
+              const edge = lit && !done && front - c < 3;
+              const flagged = c >= flagFrom && c < flagTo;
+              return (
+                <i
+                  key={`${c}-${r}`}
+                  className={lit ? (edge ? "on is-edge" : "on") : undefined}
+                  style={{ gridColumn: c + 1, gridRow: r + 1, "--px": flagged ? "#dcbb76" : tone, animationDelay: edge ? `${(r * 90 + c * 40) % 600}ms` : undefined }}
+                />
+              );
+            })}
+          </div>
+          <span className="rg-rbar-pct" key={done ? "d" : "p"}>{pct}%</span>
+        </div>
+      </div>
+    </div>
+  );
+}
