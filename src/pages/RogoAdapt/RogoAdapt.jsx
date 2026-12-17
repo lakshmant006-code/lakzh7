@@ -100,6 +100,7 @@ const HANDOFF = [
 ];
 
 const planSteps = (a) => {
+  if (a.mode === "custom") return (a.custom || []).filter((x) => x.t.trim()).map((x) => ({ t: x.t.trim(), s: "" }));
   const t = (xs) => xs.map((x) => ({ ...x, s: "" }));
   return t(planStepsFull(a));
 };
@@ -255,7 +256,111 @@ function AnalysisData({ a, phase }) {
   );
 }
 
-function Review({ a, onNext }) {
+/* Proven method or the team's own workflow: a two-way toggle with a sliding pill. */
+function Approach({ mode, onChange, none }) {
+  const own = mode === "custom";
+  return (
+    <div className={`rg-seg${own ? " is-own" : ""}`} role="radiogroup" aria-label="Approach">
+      <i className="rg-seg-pill" aria-hidden="true" />
+      <button type="button" role="radio" aria-checked={!own} onClick={() => onChange("proven")}>{none ? "Suggested steps" : "Proven method"}</button>
+      <button type="button" role="radio" aria-checked={own} onClick={() => onChange("custom")}>My own workflow</button>
+    </div>
+  );
+}
+
+const IDEAS = [
+  "Kickoff with the champion",
+  "Map data sources and permissions",
+  "Agree on the output format",
+  "Draft a first version",
+  "Reviewer sign-off",
+  "Pilot with real samples",
+  "Train the team",
+  "Go live and monitor",
+];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const GRIP = "M6 3.5h.01M10 3.5h.01M6 8h.01M10 8h.01M6 12.5h.01M10 12.5h.01";
+const UP = "M8 12.5v-9M4.5 7 8 3.5 11.5 7";
+const DOWN = "M8 3.5v9M4.5 9 8 12.5 11.5 9";
+
+/* Build a workflow from scratch: write, rename, reorder (drag the grip or use the arrows), remove. */
+function Builder({ steps, onChange }) {
+  const [draft, setDraft] = useState("");
+  const [drag, setDrag] = useState(null);
+  const [armed, setArmed] = useState(null);
+  const [moved, setMoved] = useState(null);
+  const listRef = useRef(null);
+  const add = (text) => {
+    const v = text.trim();
+    if (!v) return;
+    const id = uid();
+    onChange([...steps, { id, t: v }]);
+    setDraft("");
+    setMoved(id);
+  };
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= steps.length) return;
+    const xs = [...steps];
+    [xs[i], xs[j]] = [xs[j], xs[i]];
+    onChange(xs);
+    setMoved(xs[j].id);
+  };
+  const ideas = IDEAS.filter((x) => !steps.some((st) => st.t.trim().toLowerCase() === x.toLowerCase()));
+  return (
+    <div className="rg-builder">
+      {steps.length ? (
+        <ol className="rg-wf" ref={listRef}>
+          {steps.map((st, i) => (
+            <li
+              key={st.id}
+              className={`rg-wf-i${moved === st.id ? " is-moved" : ""}${drag === st.id ? " is-drag" : ""}`}
+              draggable={armed === st.id}
+              onDragStart={(e) => { setDrag(st.id); e.dataTransfer.effectAllowed = "move"; }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                const from = steps.findIndex((x) => x.id === drag);
+                if (from < 0 || from === i) return;
+                const xs = [...steps];
+                const [m] = xs.splice(from, 1);
+                xs.splice(i, 0, m);
+                onChange(xs);
+              }}
+              onDragEnd={() => { setDrag(null); setArmed(null); setMoved(st.id); }}
+              onAnimationEnd={() => moved === st.id && setMoved(null)}
+            >
+              <span className="rg-wf-grip" onPointerDown={() => setArmed(st.id)} onPointerUp={() => setArmed(null)} title="Drag to reorder"><Svg d={GRIP} /></span>
+              <span className="rg-wf-n">{i + 1}</span>
+              <input className="rg-wf-t" value={st.t} onChange={(e) => onChange(steps.map((x) => (x.id === st.id ? { ...x, t: e.target.value } : x)))} aria-label={`Step ${i + 1}`} />
+              <span className="rg-wf-tools">
+                <button type="button" onClick={() => move(i, -1)} disabled={!i} aria-label="Move up"><Svg d={UP} /></button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === steps.length - 1} aria-label="Move down"><Svg d={DOWN} /></button>
+                <button type="button" className="is-del" onClick={() => onChange(steps.filter((x) => x.id !== st.id))} aria-label={`Remove ${st.t}`}><Svg d={CLOSE} /></button>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <div className="rg-wf-empty">
+          <PixelGrid size={28} mode="scan" />
+          <p className="rg-t13">Write your first step, or start from an idea below.</p>
+        </div>
+      )}
+      <form className="rg-wf-add" onSubmit={(e) => { e.preventDefault(); add(draft); }}>
+        <span className="rg-wf-n">{steps.length + 1}</span>
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a step" aria-label="New step" />
+        <button type="submit" className="rg-btn" disabled={!draft.trim()}>Add</button>
+      </form>
+      {ideas.length > 0 && (
+        <div className="rg-ideas" aria-label="Step ideas">
+          {ideas.map((x) => <button key={x} type="button" className="rg-idea" onClick={() => add(x)}>+ {x}</button>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Review({ a, onNext, onCustom }) {
   const p = PRECEDENTS[a.precedent];
   const steps = planSteps(a).slice(0, -1);
   const copy = {
@@ -296,22 +401,34 @@ function Review({ a, onNext }) {
         <Steps items={steps} numbered={a.match === "none"} />
       </div>
       <Bar hint={<>{I.lock} Private context stays with its firm</>}>
-        <Btn onClick={onNext}>{a.match === "none" ? "Prepare discovery plan" : "Prepare rollout plan"} {I.arrow}</Btn>
+        <Btn ghost onClick={onCustom}>Build my own</Btn>
+        <Btn onClick={onNext}>{a.match === "none" ? "Use suggested steps" : "Use proven method"} {I.arrow}</Btn>
       </Bar>
     </>
   );
 }
 
 function Plan({ a, update, onBack, onApprove }) {
+  const own = a.mode === "custom";
   const steps = planSteps(a);
-  const include = a.include || steps.map(() => true);
+  const include = own ? steps.map(() => true) : a.include || steps.map(() => true);
   const count = include.filter(Boolean).length;
   const [who, setWho] = useState(a.specialist || SPECIALISTS[0]);
+  const setMode = (m) => update(m === "custom" ? { mode: "custom", custom: a.custom || [] } : { mode: "proven" });
   return (
     <>
       <div className="rg-col16 rg-rise">
-        <p className="rg-h23">{a.match === "none" ? "Discovery plan" : "Rollout plan"}</p>
-        <Steps items={steps} include={include} onToggle={(i) => update({ include: include.map((v, k) => (k === i ? !v : v)) })} />
+        <div className="rg-plan-head">
+          <p className="rg-h23">{own ? "Your workflow" : a.match === "none" ? "Discovery plan" : "Rollout plan"}</p>
+          <Approach mode={a.mode} onChange={setMode} none={a.match === "none"} />
+        </div>
+        <div className="rg-stage" key={own ? "own" : "proven"}>
+          {own ? (
+            <Builder steps={a.custom || []} onChange={(xs) => update({ custom: xs })} />
+          ) : (
+            <Steps items={steps} include={include} onToggle={(i) => update({ include: include.map((v, k) => (k === i ? !v : v)) })} />
+          )}
+        </div>
       </div>
       <div className="rg-row2 rg-rise" style={{ animationDelay: "120ms" }}>
         <div className="rg-field">
@@ -322,7 +439,7 @@ function Plan({ a, update, onBack, onApprove }) {
           })} />
         </div>
       </div>
-      <Bar hint={`${count} of ${steps.length} steps`}>
+      <Bar hint={own ? `${count} ${count === 1 ? "step" : "steps"}` : `${count} of ${steps.length} steps`}>
         <Btn ghost onClick={onBack}>{I.left} Back to context</Btn>
         <Btn onClick={() => onApprove(who)} disabled={!count}>{I.checkBtn} Approve handoff</Btn>
       </Bar>
@@ -344,14 +461,15 @@ function Approving({ a }) {
 
 function Handoff({ a, onPilot }) {
   const steps = planSteps(a);
+  const own = a.mode === "custom";
   const used = steps.filter((s, i) => s.reused && (!a.include || a.include[i] !== false)).length;
   return (
     <>
       <div className="rg-rise">
-        <Note tinted icon={<DrawCheck />} title={a.match === "none" ? "Discovery plan approved" : "Implementation plan approved"} body={`Assigned to ${a.specialist || SPECIALISTS[0]}`} />
+        <Note tinted icon={<DrawCheck />} title={own ? "Your workflow is approved" : a.match === "none" ? "Discovery plan approved" : "Implementation plan approved"} body={`Assigned to ${a.specialist || SPECIALISTS[0]}`} />
       </div>
       <div className="rg-totals rg-rise" style={{ animationDelay: "100ms" }}>
-        {[[used, "Reused methods"], [0, "Private files transferred"], [1, "Specialist-approved plan"]].map(([n, l]) => (
+        {[own ? [steps.length, "Your steps"] : [used, "Reused methods"], [0, "Private files transferred"], [1, "Specialist-approved plan"]].map(([n, l]) => (
           <div key={l} className="rg-total">
             <p className="rg-num24"><Count to={n} /></p>
             <p className="rg-t12">{l}</p>
@@ -504,7 +622,7 @@ function Detail({ a, actions, hasNext, onBackMobile, fly }) {
   switch (a.status) {
     case "new":
     case "analyzing": body = <Analyzing a={a} />; break;
-    case "review": body = <Review a={a} onNext={() => actions.go(a.id, "plan")} />; break;
+    case "review": body = <Review a={a} onNext={() => { actions.patch(a.id, { mode: "proven" }); actions.go(a.id, "plan"); }} onCustom={() => { actions.patch(a.id, { mode: "custom", custom: a.custom || [] }); actions.go(a.id, "plan"); }} />; break;
     case "plan": body = <Plan a={a} update={(p) => actions.patch(a.id, p)} onBack={() => actions.go(a.id, "review")} onApprove={(who) => actions.approve(a.id, who)} />; break;
     case "approving": body = <Approving a={a} />; break;
     case "handoff": body = <Handoff a={a} onPilot={() => actions.pilot(a.id)} />; break;
@@ -808,8 +926,9 @@ export default function RogoAdapt() {
       patch(id, { status: "recording" });
       later(1500, () => {
         patch(id, { status: "done" });
-        setMethods((m) => ({ ...m, [a.precedent]: { ...m[a.precedent], reused: m[a.precedent].reused + 1, wins: m[a.precedent].wins + (a.outcome === "Worked well" ? 1 : 0), bumped: true } }));
-        setLessons((ls) => [{ firm: a.firm, method: PRECEDENTS[a.precedent].title, text: a.lesson || a.lessonDefault, outcome: a.outcome, when: "Just now" }, ...ls]);
+        const own = a.mode === "custom";
+        if (!own) setMethods((m) => ({ ...m, [a.precedent]: { ...m[a.precedent], reused: m[a.precedent].reused + 1, wins: m[a.precedent].wins + (a.outcome === "Worked well" ? 1 : 0), bumped: true } }));
+        setLessons((ls) => [{ firm: a.firm, method: own ? "Custom workflow" : PRECEDENTS[a.precedent].title, text: a.lesson || a.lessonDefault, outcome: a.outcome, when: "Just now" }, ...ls]);
         setAgents((gs) => [{ id: `g-${id}`, name: a.title, firm: a.firm, state: a.outcome === "Worked well" ? "live" : "scheduled", runs: 0, last: 0, fresh: true }, ...gs.filter((g) => g.id !== `g-${id}`)]);
         toast("Outcome recorded", "Method library updated with the lesson only.");
         log("mr", `Recorded an outcome · ${a.title}`, a.firm);
@@ -820,7 +939,7 @@ export default function RogoAdapt() {
       if (n) setSel(n.id);
     },
     rerun: (id) => {
-      patch(id, { include: null });
+      patch(id, { include: null, mode: null });
       analyze(id);
     },
     reassign: (id, who) => {
@@ -865,6 +984,14 @@ export default function RogoAdapt() {
       log("mr", `Assigned to ${t.name.split(" ")[0]} · ${n.title}`, n.firm);
     },
     focus: (pid) => setTeam((ts) => ts.map((x) => (x.id === pid ? { ...x, status: x.status === "focus" ? "online" : "focus" } : x))),
+    openFirm: (firm) => {
+      setPerson(null);
+      setView("inbox");
+      setFilter("all");
+      setQuery(FIRMS[firm].name);
+      setMDetail(false);
+    },
+    openAgents: () => { setPerson(null); setView("agents"); },
     openItem: (id) => {
       setPerson(null);
       setView("inbox");
@@ -1029,7 +1156,7 @@ export default function RogoAdapt() {
       ) : view === "intelligence" ? (
         <IntelligenceView methods={methods} lessons={lessons} />
       ) : view === "team" ? (
-        <TeamView team={team} items={items} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />
+        <TeamView team={team} items={items} agents={agents} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />
       ) : (
         <LibraryView />
       )}

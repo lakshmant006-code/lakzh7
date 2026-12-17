@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import PixelGrid from "./PixelGrid";
 import { FIRMS } from "./data";
 import { Menu, G, Glyph, HBars, Columns, useMounted, useNow } from "./Ui";
+import BubbleCloud from "./BubbleCloud";
 
 /* Team: Rogo's own floor. Who is on which firm, live workload, and what the team is doing right now.
    Click a person to open their profile sheet. */
@@ -112,7 +113,36 @@ function PersonSheet({ p, items, act, onClose }) {
   );
 }
 
-export default function TeamView({ team, items, feed, stats, person, setPerson, act }) {
+const initials = (s) => s.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+
+/* the map: you in the middle, your team around you, then the firms, then the agents */
+function mapNodes(team, items, agents) {
+  const me = team.find((p) => p.id === "mr");
+  const mine = workOf(me, items);
+  const size = (v, lo, hi, max) => Math.round(lo + (hi - lo) * Math.min(1, v / max));
+  const firmCount = (k) => items.filter((x) => x.firm === k && x.status !== "done").length + agents.filter((g) => g.firm === k).length;
+  return [
+    { key: "you", kind: "you", label: "You", sub: `${mine.live.length}x`, size: 96, kindLabel: "You", title: me.name, meta: `${me.role} · ${mine.live.length} live`, action: "Open profile", person: me.id, links: [...team.filter((p) => p.id !== "mr").map((p) => p.id), ...me.firms] },
+    ...team.filter((p) => p.id !== "mr").map((p) => {
+      const w = workOf(p, items);
+      return { key: p.id, kind: "person", label: p.mono, sub: `${w.load}x`, size: size(w.load, 58, 70, CAPACITY), dot: p.status.replace(/\s/g, ""), kindLabel: "Teammate", title: p.name, meta: `${p.role} · ${PRESENCE[p.status]} · ${w.load} of ${CAPACITY}`, action: "Open profile", person: p.id, links: w.firms };
+    }),
+    ...Object.entries(FIRMS).map(([k, f]) => {
+      const n = firmCount(k);
+      return { key: k, kind: "firm", label: f.mono, sub: `${n}x`, size: size(n, 56, 70, 3), kindLabel: f.sector, title: f.name, meta: `${n} active ${n === 1 ? "item" : "items"}`, action: "View assignments", firm: k };
+    }),
+    ...agents.map((g) => ({ key: g.id, kind: "agent", label: initials(g.name), sub: `${g.runs}`, size: size(g.runs, 52, 66, 60), kindLabel: `Agent · ${g.state}`, title: g.name, meta: `${FIRMS[g.firm].name} · ${g.runs} runs today`, action: "Open agents", links: [g.firm] })),
+  ];
+}
+
+export default function TeamView({ team, items, feed, stats, person, setPerson, act, agents = [] }) {
+  const [mode, setMode] = useState("map");
+  const nodes = useMemo(() => mapNodes(team, items, agents), [team, items, agents]);
+  const openNode = (n) => {
+    if (n.person) setPerson(n.person);
+    else if (n.firm) act.openFirm(n.firm);
+    else act.openAgents();
+  };
   const now = useNow(4000);
   const on = useMounted(120);
   const [sort, setSort] = useState("load");
@@ -125,9 +155,20 @@ export default function TeamView({ team, items, feed, stats, person, setPerson, 
       <div className="rg-page-in">
         <div className="rg-head rg-head--row">
           <p className="rg-h37">Team</p>
-          <span className="rg-live"><i /> {team.filter((p) => p.status !== "away").length} online</span>
+          <div className={`rg-seg rg-seg--sm${mode === "people" ? " is-own" : ""}`} role="radiogroup" aria-label="View">
+            <i className="rg-seg-pill" aria-hidden="true" />
+            <button type="button" role="radio" aria-checked={mode === "map"} onClick={() => setMode("map")}>Map</button>
+            <button type="button" role="radio" aria-checked={mode === "people"} onClick={() => setMode("people")}>People</button>
+          </div>
         </div>
 
+        {mode === "map" && (
+          <div className="rg-rise">
+            <BubbleCloud nodes={nodes} onOpen={openNode} />
+          </div>
+        )}
+
+        {mode === "people" && (<>
         <div className="rg-kpis">
           {[[stats.active, "Active assignments"], [stats.review, "Awaiting review"], [stats.live, "Live agents"], [stats.reused, "Methods reused"]].map(([n, l], i) => (
             <div key={l} className="rg-kpi rg-rise" style={{ animationDelay: `${i * 50}ms` }}>
@@ -204,6 +245,7 @@ export default function TeamView({ team, items, feed, stats, person, setPerson, 
             </div>
           </div>
         </div>
+        </>)}
       </div>
       {open && <PersonSheet key={open.id} p={open} items={items} act={a} onClose={() => setPerson(null)} />}
     </div>
