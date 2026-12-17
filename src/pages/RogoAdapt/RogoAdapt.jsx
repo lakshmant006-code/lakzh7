@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import PixelGrid from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
-import { Menu, Select, Disclosure, HBars, Columns, G, Glyph } from "./Ui";
+import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb } from "./Ui";
 import TeamView, { Avatar } from "./TeamView";
 import "./RogoAdapt.css";
 
@@ -669,12 +669,12 @@ function AgentsView({ agents, onAgent }) {
           {agents.map((g, i) => (
             <div key={g.id} className={`rg-card rg-agent rg-rise${g.fresh ? " is-fresh" : ""}`} style={{ animationDelay: `${i * 60}ms` }}>
               <div className="rg-agent-top">
-                <FirmMark firm={g.firm} />
+                <Orb seed={g.name} tone={g.orb} size={40} live={g.state === "live"} />
                 <div className="rg-g2">
                   <p className="rg-t14">{g.name}</p>
                   <p className="rg-t12">{FIRMS[g.firm].name}</p>
                 </div>
-                <span className={`rg-state rg-state--${g.state}`}>{g.state === "live" ? <PixelGrid size={11} mode="wave" /> : <i />}{g.state}</span>
+                <span className={`rg-state rg-state--${g.state}`}><i />{g.state}</span>
                 <Menu label={`Actions for ${g.name}`} items={[
                   { label: "Run now", icon: G.bolt, disabled: g.state === "paused", onSelect: () => onAgent(g.id, "run") },
                   g.state === "paused"
