@@ -185,6 +185,7 @@ Behaviour: live agents' streaks rotate once every 14 s; scheduled and paused age
 The first screen. A full-width card (18px radius, min 300px tall) with `public/rogo/meadow.webp` (sunlit grass) set as a `cover` background.
 
 - **Shade:** a dark green gradient (`rgba(12,28,10,.66)` → transparent) on the shadowed left keeps the type readable; the sunlit right stays bright. On mobile the shade runs top to bottom.
+- **Wind (three.js):** `MeadowCanvas.jsx` draws the photo on a WebGL quad. A fragment shader bends it with slow diagonal gusts, a gentle sway and fine flutter; sunlit grass moves about 3× more than shade, tips catch light as a gust passes, and the grass parts softly around the pointer. three.js loads lazily, rendering pauses off screen or in a background tab, and the CSS photo stays underneath as the fallback (no WebGL, reduced motion).
 - **Light:** a soft radial glow, blended with soft-light, drifts across the grass every 14s (off under reduced motion).
 - **Type:** date (12px, 72% white), serif greeting at 40/50 that follows the clock, one line of status.
 - **Actions:** a white pill (Open inbox) and a frosted glass pill (New task).

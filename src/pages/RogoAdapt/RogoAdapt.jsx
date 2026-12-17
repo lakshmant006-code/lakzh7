@@ -3,6 +3,7 @@ import PixelGrid from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
 import TeamView, { Avatar } from "./TeamView";
+import MeadowCanvas from "./MeadowCanvas";
 import "./RogoAdapt.css";
 
 /* Rogo workspace with Adapt (/rogo): a full-screen, working demo. Each assignment runs the real flow:
@@ -678,6 +679,7 @@ function HomeView({ items, agents, team, feed, stats, go }) {
     <div className="rg-page" data-lenis-prevent>
       <div className="rg-page-in rg-home">
         <section className="rg-hero">
+          <MeadowCanvas src="/rogo/meadow.webp" />
           <div className="rg-hero-in">
             <p className="rg-hero-date">{date}</p>
             <p className="rg-hero-h">{greet}, Michael</p>

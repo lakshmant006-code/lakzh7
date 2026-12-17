@@ -710,6 +710,9 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-hfeed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .rg-hfeed .rg-feed-i { align-items: center; }
 .rg-hfeed .rg-feed-i p { flex: 1 0 0; min-width: 0; }
+.rg-meadow { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.rg-meadow-gl { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
+.rg-meadow-gl.is-on { opacity: 1; }
 @keyframes rg-hero-in { from { opacity: 0; transform: translateY(10px) scale(.99); } }
 @keyframes rg-sun { from { transform: translate(-6%, 0); } to { transform: translate(6%, 4%); } }
 @media (prefers-reduced-motion: reduce) { .rg-hero::after, .rg-glass-dot::after { animation: none; } }
