@@ -235,7 +235,7 @@ function AnalysisData({ a, phase }) {
       <div className={`rg-card rg-viz-card${phase === 1 ? " is-live" : ""}`}>
         <div className="rg-viz-h">
           <p className="rg-t12m">Summaries searched</p>
-          <p className="rg-num20">{found}</p>
+          <p className="rg-t12">{phase >= 1 ? `${found} found` : "Waiting"}</p>
         </div>
         <HBars rows={d.sectors} on={phase >= 1} />
       </div>
