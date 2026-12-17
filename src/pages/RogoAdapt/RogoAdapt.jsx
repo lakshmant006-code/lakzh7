@@ -1182,26 +1182,28 @@ export default function RogoAdapt() {
   const liveAgents = agents.filter((g) => g.state === "live").length;
 
   const NAV = [
-    ["home", "Home", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.home} /></span>],
-    ["inbox", "Inbox", I.inbox, counts.review],
-    ["agents", "Agents", I.agent, liveAgents],
-    ["intelligence", "Intelligence", I.spark],
-    ["library", "Library", I.books],
-    ["team", "Team", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.team} /></span>],
+    ["home", "Home", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.home} /></span>, 0, "Home"],
+    ["inbox", "Inbox", I.inbox, counts.review, "Inbox"],
+    ["agents", "Agents", I.agent, liveAgents, "Agents"],
+    ["intelligence", "Intelligence", I.spark, 0, "Insights"],
+    ["library", "Library", I.books, 0, "Library"],
+    ["team", "Team", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.team} /></span>, 0, "Team"],
   ];
 
   return (
-    <main className={`rogo-page rg-app${mDetail ? " m-detail" : ""}`}>
+    <main className={`rogo-page rg-app v-${view}${mDetail ? " m-detail" : ""}`}>
       <aside className="rg-side">
         <div className="rg-col24">
           <p className="rg-logo">ROGO</p>
+          <div className="rg-col8">
+          <button type="button" className="rg-nav rg-nav--new" onClick={() => setComposer(true)} aria-label="New task">{I.compose}<span>New Task</span></button>
           <div className="rg-col8 rg-navs">
-            <button type="button" className="rg-nav rg-nav--new" onClick={() => setComposer(true)}>{I.compose}<span>New Task</span></button>
-            {NAV.map(([k, label, ic, badge]) => (
-              <button key={k} type="button" className={`rg-nav${view === k ? " rg-nav--on" : ""}`} onClick={() => { setView(k); setMDetail(false); }}>
-                {ic}<span>{label}</span>{badge ? <em key={badge} className="rg-bump">{badge}</em> : null}
+            {NAV.map(([k, label, ic, badge, short]) => (
+              <button key={k} type="button" className={`rg-nav${view === k ? " rg-nav--on" : ""}`} aria-current={view === k ? "page" : undefined} onClick={() => { setView(k); setMDetail(false); }}>
+                {ic}<span className="rg-nav-l">{label}</span><span className="rg-nav-s" aria-hidden="true">{short}</span>{badge ? <em key={badge} className="rg-bump">{badge}</em> : null}
               </button>
             ))}
+          </div>
           </div>
         </div>
         <div className="rg-side-foot">

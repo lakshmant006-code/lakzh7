@@ -724,3 +724,95 @@ textarea.rg-lesson { color: var(--rg-ink); }
   .rg-glass { min-width: 0; width: 100%; }
   .rg-home-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Mobile: a bottom tab bar, bottom-sheet menus and dialogs, thumb-reachable actions ---------- */
+.rg-nav-s, .rg-pop-title, .rg-pop-scrim { display: none; }
+.rg-home-grid > * { min-width: 0; }
+@keyframes rg-pop-up { from { transform: translateY(110%); } }
+@keyframes rg-pop-down { to { transform: translateY(110%); } }
+
+@media (max-width: 760px) {
+  .rg-app { --safe-b: env(safe-area-inset-bottom, 0px); --tabs: calc(62px + var(--safe-b)); }
+
+  /* header: logo left, New task right */
+  .rg-side { padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; min-height: 56px; background: rgba(250, 250, 249, .96); }
+  .rg-side .rg-logo { font-size: 22px; line-height: 30px; letter-spacing: -1.2px; text-align: left; }
+  .rg-side .rg-nav--new {
+    position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 8;
+    width: auto; height: 36px; padding: 0 14px 0 12px; gap: 6px; border-radius: 99px; background: #fff; box-shadow: var(--ssr-xs);
+  }
+  .rg-side .rg-nav--new > span:not(.rg-ico) { display: inline; font: 600 13px/18px var(--rg-sans); }
+
+  /* bottom tab bar */
+  .rg-navs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; width: auto;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0;
+    padding: 6px 4px calc(6px + var(--safe-b));
+    background: rgba(250, 250, 249, .9); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: 0 -1px 0 rgba(0, 0, 0, .06);
+  }
+  .rg-navs .rg-nav {
+    position: relative; isolation: isolate; flex-direction: column; justify-content: center; gap: 4px;
+    width: auto; height: 50px; padding: 0; border: 0; border-radius: 12px; background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rg-navs .rg-nav .rg-nav-l { display: none; }
+  .rg-navs .rg-nav .rg-nav-s { display: block; flex: none; font: 500 10.5px/13px var(--rg-sans); color: var(--rg-mute); letter-spacing: .01em; }
+  .rg-navs .rg-nav--on .rg-nav-s { color: var(--rg-ink) !important; font-weight: 600 !important; }
+  .rg-navs .rg-nav::before {
+    content: ""; position: absolute; z-index: -1; top: 4px; left: 50%; width: 48px; height: 26px; border-radius: 13px; background: #e7eeea;
+    transform: translateX(-50%) scale(.6); opacity: 0; transition: transform .3s cubic-bezier(.3, 1.35, .5, 1), opacity .2s ease;
+  }
+  .rg-navs .rg-nav--on::before { transform: translateX(-50%) scale(1); opacity: 1; }
+  .rg-navs .rg-nav:active { transform: scale(.94); }
+  .rg-navs .rg-nav em {
+    position: absolute; top: 2px; left: calc(50% + 7px); right: auto; min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px;
+    border-radius: 99px; background: var(--rg-green); color: #fff; font: 600 10px/16px var(--rg-sans); text-align: center;
+  }
+
+  /* room for the tab bar everywhere */
+  .rg-page-in { padding-bottom: calc(var(--tabs) + 24px); }
+  .rg-inbox { padding-bottom: calc(var(--tabs) + 16px); }
+
+  /* in an assignment the tab bar steps aside, and the next action stays under your thumb */
+  .rg-app.m-detail .rg-navs { display: none; }
+  .rg-work-in { padding-bottom: 0; }
+  .rg-work-in .rg-actions {
+    position: sticky; bottom: 0; z-index: 3; gap: 0; margin: 0 -16px; padding: 22px 16px calc(14px + var(--safe-b)); box-sizing: border-box; width: auto;
+    background: linear-gradient(rgba(255, 255, 255, 0), #fff 22px);
+  }
+  .rg-work-in .rg-actions .rg-rule { display: none; }
+  .rg-work-in .rg-bar .rg-btn, .rg-work-in .rg-bar > button { min-height: 44px; }
+
+  /* toasts slide in under the header, out of the way of the tab bar */
+  .rg-toasts { top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; left: 12px; right: 12px; }
+  .rg-toast { min-width: 0; max-width: none; }
+
+  /* menus become bottom sheets with a title and big rows */
+  .rg-pop-scrim { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(35, 35, 35, .3); animation: rg-fade .2s ease both; }
+  .rg-pop-scrim.is-closing { animation: rg-fade-out .15s ease both; }
+  .rg-pop.is-sheet {
+    position: fixed; top: auto; left: 8px; right: 8px; bottom: calc(8px + var(--safe-b)); z-index: 20;
+    min-width: 0; max-width: none; padding: 6px 8px 8px; border-radius: 20px; transform-origin: bottom center;
+    animation: rg-pop-up .34s cubic-bezier(.2, .9, .2, 1) both;
+  }
+  .rg-pop.is-sheet.is-closing { animation: rg-pop-down .18s ease-in both; }
+  .rg-pop.is-sheet .rg-pop-title { display: block; margin: 0; padding: 10px 12px 8px; font: 600 12px/17px var(--rg-sans); color: var(--rg-mute); text-align: center; }
+  .rg-pop.is-sheet .rg-mi { min-height: 50px; padding: 10px 12px; font-size: 15px; border-radius: 12px; }
+
+  /* New task rises as a sheet */
+  .rg-modal { place-items: end stretch; padding: 0; }
+  .rg-dialog { width: 100%; border-radius: 20px 20px 0 0; padding-bottom: calc(16px + var(--safe-b)); animation: rg-sheet-up .36s cubic-bezier(.2, .9, .2, 1) both; }
+
+  /* 16px fields so iOS doesn't zoom when you tap them */
+  .rg-app input, .rg-app textarea { font-size: 16px; }
+
+  /* Home: a calmer hero on a phone */
+  .rg-home { gap: 16px; }
+  .rg-hero { padding: 22px 20px 20px; gap: 18px; }
+  .rg-hero-cta { margin-top: 10px; }
+  .rg-hero-btn { height: 42px; padding: 0 18px; }
+  .rg-glass { padding: 14px 16px; }
+  .rg-glass-stats p { font-size: 24px; line-height: 30px; }
+  .rg-hrow { min-height: 52px; }
+}

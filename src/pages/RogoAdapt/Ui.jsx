@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /* Shared interaction pieces for the Rogo workspace: context menus with submenus, dropdown selects,
    animated disclosures and small charts. Menus spring out of their trigger and close with a short exit. */
@@ -42,6 +43,9 @@ const Dots = () => (
 );
 
 /* items: { label, icon, mark, meta, onSelect, danger, disabled, checked, items (submenu) } or { sep: true } */
+/* render inline, or (for phone sheets) into the app root */
+const portal = (on, node, wrap) => (on ? createPortal(node, wrap.current?.closest(".rg-app") || document.body) : node);
+
 export function Menu({ items, label = "More actions", align = "right", renderTrigger, className = "", onOpenChange }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -57,13 +61,19 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
     t.current = setTimeout(() => { setOpen(false); setClosing(false); setPage(null); }, 150);
     if (refocus) btn.current?.focus({ preventScroll: true });
   }, []);
-  const toggle = () => (open ? close() : setOpen(true));
+  /* on phones the menu opens as a bottom sheet, mounted at the app root so no animated ancestor can trap it */
+  const [sheet, setSheet] = useState(false);
+  const toggle = () => {
+    if (open) return close();
+    setSheet(window.matchMedia("(max-width: 760px)").matches);
+    setOpen(true);
+  };
 
   useEffect(() => () => clearTimeout(t.current), []);
   useEffect(() => { onOpenChange?.(open && !closing); }, [open, closing, onOpenChange]);
   useEffect(() => {
     if (!open) return undefined;
-    const down = (e) => { if (wrap.current && !wrap.current.contains(e.target)) close(); };
+    const down = (e) => { if (wrap.current && !wrap.current.contains(e.target) && !pop.current?.contains(e.target) && !e.target.closest?.(".rg-pop-scrim")) close(); };
     const key = (e) => {
       const els = [...(pop.current?.querySelectorAll("[role^=menuitem]:not(:disabled)") || [])];
       const i = els.indexOf(document.activeElement);
@@ -93,8 +103,10 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
           <Dots />
         </button>
       )}
-      {open && (
-        <div ref={pop} role="menu" aria-label={label} className={`rg-pop rg-pop--${align}${closing ? " is-closing" : ""}`}>
+      {open && portal(sheet, <div className={`rg-pop-scrim${closing ? " is-closing" : ""}`} onClick={() => close()} aria-hidden="true" />, wrap)}
+      {open && portal(sheet, (
+        <div ref={pop} role="menu" aria-label={label} className={`rg-pop rg-pop--${align}${sheet ? " is-sheet" : ""}${closing ? " is-closing" : ""}`}>
+          <p className="rg-pop-title">{label}</p>
           {page != null && (
             <button type="button" role="menuitem" className="rg-mi rg-mi--back" onClick={() => setPage(null)}>
               <span className="rg-mi-ico"><Glyph d={G.left} /></span>
@@ -131,7 +143,7 @@ export function Menu({ items, label = "More actions", align = "right", renderTri
             )}
           </div>
         </div>
-      )}
+      ), wrap)}
     </div>
   );
 }

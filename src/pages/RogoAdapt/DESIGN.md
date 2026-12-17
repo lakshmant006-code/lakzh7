@@ -193,12 +193,18 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 
 ## 10. Layout and breakpoints
 
-- Full-screen app (`position: fixed; inset: 0`); the portfolio nav is hidden while it's open.
+- Full-screen app (`position: fixed; inset: 0`); the portfolio nav is hidden while it's open. Home is the first screen.
 - Sidebar plus a main pane; detail views use a two-column grid.
-- `≤ 1180px`: the sidebar collapses to a 64px icon rail; the Team grid drops to one column.
-- `≤ 760px`: single column. The sidebar becomes a top bar, the inbox and detail swap with a back link, sheets rise from the bottom with a grab handle, and the Team map shrinks to 440px.
-
----
+- `≤ 1180px` (iPad): the sidebar collapses to a 64px icon rail; the hero's glass card drops under the greeting.
+- `≤ 760px` (phone):
+  - **Header:** ROGO on the left, a "New Task" pill on the right.
+  - **Bottom tab bar:** Home, Inbox, Agents, Insights, Library, Team, each with an icon and label. The active tab gets a soft green pill that springs in; counts sit as green badges. The bar is frosted and respects the home-indicator safe area.
+  - **Assignments:** opening one hides the tab bar, shows "← Inbox", and keeps the next action (Approve handoff, Run pilot…) pinned at the bottom under your thumb.
+  - **Menus:** every ⋯ menu opens as a bottom sheet with a title and 50px rows (submenus slide within it); tap outside to close. It's mounted at the app root so no animated parent can trap it.
+  - **Dialogs and sheets:** New task and the person sheet rise from the bottom with rounded top corners.
+  - **Toasts:** appear under the header, clear of the tab bar.
+  - **Fields:** 16px text so iOS doesn't zoom on focus.
+  - Single column throughout; the Team map shrinks to 440px.
 
 ## 11. Accessibility
 
