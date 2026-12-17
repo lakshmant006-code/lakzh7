@@ -146,7 +146,7 @@ Patterns:
 
 | Component | Where | Notes |
 |---|---|---|
-| Home dashboard | `HomeView` in `RogoAdapt.jsx` | Meadow photo hero (§9), KPI tiles, Needs you, Agents running, Team throughput, Live activity |
+| Home dashboard | `HomeView` in `RogoAdapt.jsx` | Diamond-pattern hero (§9), KPI tiles, Needs you, Agents running, Team throughput, Live activity |
 | Sidebar nav | `RogoAdapt.jsx` | 36px rows, count badge on the right, active row has a white fill |
 | Inbox row | `.rg-row` | Firm monogram, title, meta, status pill; new rows slide in |
 | Status pill | `.rg-pill`, `.rg-state` | 6px dot plus a label; Live dot pings |
@@ -182,14 +182,13 @@ Behaviour: live agents' streaks rotate once every 14 s; scheduled and paused age
 
 ## 9. Home hero
 
-The first screen. A full-width card (18px radius, min 300px tall) with `public/rogo/meadow.webp` (sunlit grass) set as a `cover` background.
+The first screen. A full-width card (18px radius, min 300px tall) with `public/rogo/hero-diamond.webp` set as a `cover` background: a forest-green diamond lattice on the left that fades into solid deep green (`#10302a`) on the right.
 
-- **Shade:** a dark green gradient (`rgba(12,28,10,.66)` → transparent) on the shadowed left keeps the type readable; the sunlit right stays bright. On mobile the shade runs top to bottom.
-- **Wind (three.js):** `MeadowCanvas.jsx` draws the photo on a WebGL quad. A fragment shader bends it with slow diagonal gusts, a gentle sway and fine flutter; sunlit grass moves about 3× more than shade, tips catch light as a gust passes, and the grass parts softly around the pointer. three.js loads lazily, rendering pauses off screen or in a background tab, and the CSS photo stays underneath as the fallback (no WebGL, reduced motion).
-- **Light:** a soft radial glow, blended with soft-light, drifts across the grass every 14s (off under reduced motion).
+- **Shade:** a faint dark wash at the foot so the buttons sit on solid ground. The image is dark enough for white type without more.
+- **Light:** a soft mint glow (`rgba(190,255,225,.35)`, soft-light) drifts across the diamonds every 16s (off under reduced motion).
 - **Type:** date (12px, 72% white), serif greeting at 40/50 that follows the clock, one line of status.
-- **Actions:** a white pill (Open inbox) and a frosted glass pill (New task).
-- **Glass card:** "Adapt today" with runs, hours saved and methods reused. Green-tinted glass, `backdrop-filter: blur(20px) saturate(1.5)`, a 1px inner white ring, and a pinging lime dot.
+- **Actions:** a white pill with deep-green text (Open inbox) and a frosted glass pill (New task).
+- **Glass card:** "Adapt today" with runs, hours saved and methods reused. Light glass (`rgba(255,255,255,.10 → .04)`), `backdrop-filter: blur(20px) saturate(1.5)`, a 1px inner white ring, and a pinging mint dot (`#8fe0b8`).
 
 ## 10. Layout and breakpoints
 

@@ -3,7 +3,6 @@ import PixelGrid from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
 import TeamView, { Avatar } from "./TeamView";
-import MeadowCanvas from "./MeadowCanvas";
 import "./RogoAdapt.css";
 
 /* Rogo workspace with Adapt (/rogo): a full-screen, working demo. Each assignment runs the real flow:
@@ -659,7 +658,7 @@ function Detail({ a, actions, hasNext, onBackMobile, fly }) {
 }
 
 /* ---------- other destinations ---------- */
-/* Home: a calm dashboard under a meadow photo. Everything on it is live from app state. */
+/* Home: a calm dashboard under a forest-green diamond banner. Everything on it is live from app state. */
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const agoShort = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? "now" : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`; };
 function HomeView({ items, agents, team, feed, stats, go }) {
@@ -679,7 +678,6 @@ function HomeView({ items, agents, team, feed, stats, go }) {
     <div className="rg-page" data-lenis-prevent>
       <div className="rg-page-in rg-home">
         <section className="rg-hero">
-          <MeadowCanvas src="/rogo/meadow.webp" />
           <div className="rg-hero-in">
             <p className="rg-hero-date">{date}</p>
             <p className="rg-hero-h">{greet}, Michael</p>
