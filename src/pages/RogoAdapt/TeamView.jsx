@@ -122,16 +122,16 @@ function mapNodes(team, items, agents) {
   const size = (v, lo, hi, max) => Math.round(lo + (hi - lo) * Math.min(1, v / max));
   const firmCount = (k) => items.filter((x) => x.firm === k && x.status !== "done").length + agents.filter((g) => g.firm === k).length;
   return [
-    { key: "you", kind: "you", label: "You", sub: `${mine.live.length}x`, size: 96, kindLabel: "You", title: me.name, meta: `${me.role} · ${mine.live.length} live`, action: "Open profile", person: me.id },
+    { key: "you", kind: "you", label: "You", sub: `${mine.live.length}x`, size: 96, kindLabel: "You", title: me.name, meta: `${me.role} · ${mine.live.length} live`, action: "Open profile", person: me.id, links: [...team.filter((p) => p.id !== "mr").map((p) => p.id), ...me.firms] },
     ...team.filter((p) => p.id !== "mr").map((p) => {
       const w = workOf(p, items);
-      return { key: p.id, kind: "person", label: p.mono, sub: `${w.load}x`, size: size(w.load, 58, 70, CAPACITY), dot: p.status.replace(/\s/g, ""), kindLabel: "Teammate", title: p.name, meta: `${p.role} · ${PRESENCE[p.status]} · ${w.load} of ${CAPACITY}`, action: "Open profile", person: p.id };
+      return { key: p.id, kind: "person", label: p.mono, sub: `${w.load}x`, size: size(w.load, 58, 70, CAPACITY), dot: p.status.replace(/\s/g, ""), kindLabel: "Teammate", title: p.name, meta: `${p.role} · ${PRESENCE[p.status]} · ${w.load} of ${CAPACITY}`, action: "Open profile", person: p.id, links: w.firms };
     }),
     ...Object.entries(FIRMS).map(([k, f]) => {
       const n = firmCount(k);
       return { key: k, kind: "firm", label: f.mono, sub: `${n}x`, size: size(n, 56, 70, 3), kindLabel: f.sector, title: f.name, meta: `${n} active ${n === 1 ? "item" : "items"}`, action: "View assignments", firm: k };
     }),
-    ...agents.map((g) => ({ key: g.id, kind: "agent", label: initials(g.name), sub: `${g.runs}`, size: size(g.runs, 52, 66, 60), kindLabel: `Agent · ${g.state}`, title: g.name, meta: `${FIRMS[g.firm].name} · ${g.runs} runs today`, action: "Open agents" })),
+    ...agents.map((g) => ({ key: g.id, kind: "agent", label: initials(g.name), sub: `${g.runs}`, size: size(g.runs, 52, 66, 60), kindLabel: `Agent · ${g.state}`, title: g.name, meta: `${FIRMS[g.firm].name} · ${g.runs} runs today`, action: "Open agents", links: [g.firm] })),
   ];
 }
 

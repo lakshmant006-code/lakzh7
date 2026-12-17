@@ -35,17 +35,30 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export default function BubbleCloud({ nodes, onOpen, gap = 76, height = 520 }) {
   /* complete the outer ring with blank spheres so the honeycomb reads as whole */
-  const { cells, all, maxRing } = useMemo(() => {
+  const { cells, all, maxRing, edges } = useMemo(() => {
     let total = 0;
     let k = 0;
     while (total < nodes.length) { total += ringSize(k); k += 1; }
     const list = [...nodes, ...Array.from({ length: total - nodes.length }, (_, i) => ({ key: `ghost${i}`, kind: "ghost" }))]
       .map((n) => ({ ...n, size: n.size || (n.kind === "ghost" ? 48 : 64) }));
-    return { cells: spiral(total), all: list, maxRing: k - 1 };
+    const at = Object.fromEntries(list.map((n, i) => [n.key, i]));
+    const seen = new Set();
+    const edges = [];
+    list.forEach((n, i) => (n.links || []).forEach((key) => {
+      const j = at[key];
+      if (j === undefined || j === i) return;
+      const id = i < j ? `${i}-${j}` : `${j}-${i}`;
+      if (seen.has(id)) return;
+      seen.add(id);
+      edges.push([i, j]);
+    }));
+    return { cells: spiral(total), all: list, maxRing: k - 1, edges };
   }, [nodes]);
 
   const box = useRef(null);
   const els = useRef([]);
+  const lines = useRef([]);
+  const pos = useRef([]);
   const st = useRef({ x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, drag: null, glide: null, raf: 0, born: 0, moved: 0, focus: 0 });
   const [focus, setFocus] = useState(0);
 
@@ -90,11 +103,24 @@ export default function BubbleCloud({ nodes, onOpen, gap = 76, height = 520 }) {
       el.style.opacity = (op * clamp(p * 1.6, 0, 1)).toFixed(3);
       el.style.zIndex = String(100 - Math.round(t * 20));
       el.style.pointerEvents = op > 0.25 ? "auto" : "none";
+      pos.current[i] = [px, py, op * clamp(p * 1.6, 0, 1)];
       if (n.kind !== "ghost" && d < bestD) { bestD = d; best = i; }
+    });
+    /* hairline links follow the spheres and fade with them */
+    edges.forEach(([a, b], k) => {
+      const ln = lines.current[k];
+      const pa = pos.current[a];
+      const pb = pos.current[b];
+      if (!ln || !pa || !pb) return;
+      ln.setAttribute("x1", pa[0].toFixed(1));
+      ln.setAttribute("y1", pa[1].toFixed(1));
+      ln.setAttribute("x2", pb[0].toFixed(1));
+      ln.setAttribute("y2", pb[1].toFixed(1));
+      ln.style.opacity = (Math.min(pa[2], pb[2]) ** 1.5).toFixed(3);
     });
     if (best !== s.focus) { s.focus = best; setFocus(best); }
     return intro;
-  }, [all, base, cells]);
+  }, [all, base, cells, edges]);
 
   /* settle on the bubble nearest the centre */
   const snapTarget = useCallback(() => {
@@ -255,6 +281,11 @@ export default function BubbleCloud({ nodes, onOpen, gap = 76, height = 520 }) {
         data-lenis-prevent
       >
         <div className="rg-cloud-origin">
+          <svg className="rg-cloud-lines" width="1" height="1" aria-hidden="true">
+            {edges.map(([a, b], k) => (
+              <line key={`${a}-${b}`} ref={(el) => { lines.current[k] = el; }} className={a === focus || b === focus ? "is-hot" : ""} />
+            ))}
+          </svg>
           {all.map((n, i) => (
             <div
               key={n.key}
