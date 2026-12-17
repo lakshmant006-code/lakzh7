@@ -134,6 +134,7 @@ Rule: a raised surface uses `border: 0` plus an `--ssr-*` shadow. Flat panels (K
 | 14 s loop | Live agent orb streaks drifting |
 
 Patterns:
+- **Submenus (Reassign):** the tapped row glides up into the header and the list rides up with it while the menu height eases; reverses on Back. Opacity never changes.
 - **Open message:** the detail content fades in over 200ms (`rg-fade`). No movement, no scale, no ghost card.
 - **Spring menu:** ⋯ opens a popover that springs from its anchor; submenus slide in; Archive is red.
 - **Disclosure:** height via `grid-template-rows: 0fr → 1fr`.

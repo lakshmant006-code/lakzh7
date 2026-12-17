@@ -299,7 +299,8 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-pop--left { left: 0; transform-origin: top left; }
 .rg-pop.is-closing { animation: rg-pop-out .15s ease both; }
 .rg-pop-page { display: flex; flex-direction: column; }
-.rg-pop-page.is-sub { animation: rg-slide-in .24s cubic-bezier(.2, .8, .2, 1) both; }
+/* submenus glide (see Menu in Ui.jsx); once paged, rows never fade */
+.rg-pop.is-paged .rg-mi { animation: none; }
 .rg-pop-sep { height: 1px; margin: 5px 8px; background: rgba(0, 0, 0, .07); }
 .rg-mi {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; box-sizing: border-box; border: 0; border-radius: 9px; background: transparent;
@@ -550,7 +551,6 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @keyframes rg-pop-in { from { opacity: 0; transform: scale(.82) translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes rg-pop-out { to { opacity: 0; transform: scale(.94) translateY(-4px); } }
 @keyframes rg-mi-in { from { opacity: 0; transform: translateY(-4px); } }
-@keyframes rg-slide-in { from { opacity: 0; transform: translateX(18px); } }
 @keyframes rg-feed-in { from { opacity: 0; transform: translateY(-8px); background: #eef5f1; } }
 @keyframes rg-fade-out { to { opacity: 0; } }
 @keyframes rg-sheet-in { from { transform: translateX(100%); } }
