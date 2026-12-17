@@ -112,6 +112,8 @@ body.rogo-fullscreen .back-to-top-button { display: none !important; }
 /* ---------- workspace ---------- */
 .rg-work, .rg-page { flex: 1 0 0; min-width: 0; height: 100%; overflow-y: auto; }
 .rg-work-in, .rg-page-in { max-width: 920px; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; animation: rg-in .35s ease both; }
+/* opening an inbox message: a quiet fade, nothing moves */
+.rg-work-in { animation: rg-fade .2s ease-out both; }
 .rg-page-in { max-width: 1080px; }
 .rg-head { display: flex; flex-direction: column; gap: 4px; }
 .rg-title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -544,7 +546,6 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @keyframes rg-orb-drift { to { transform: rotate(calc(var(--ang) + 360deg)); } }
 
 /* card expand ghost */
-.rg-fly { position: fixed; z-index: 4; pointer-events: none; border-radius: 12px; background: #eeeeed; transform-origin: 0 0; }
 
 @keyframes rg-pop-in { from { opacity: 0; transform: scale(.82) translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes rg-pop-out { to { opacity: 0; transform: scale(.94) translateY(-4px); } }
@@ -563,6 +564,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @keyframes px-ripple { 0% { opacity: .9; transform: scale(1); } 60%, 100% { opacity: .08; transform: scale(.6); } }
 @keyframes px-dim { to { opacity: .08; transform: scale(.7); } }
 @keyframes px-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes rg-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes rg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .rg-rise { animation: rg-rise .45s cubic-bezier(.2, .8, .2, 1) both; }

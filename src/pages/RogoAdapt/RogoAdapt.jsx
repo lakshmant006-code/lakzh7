@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PixelGrid, { PixelBar } from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
@@ -581,39 +581,9 @@ function detailMenu(a, actions) {
   ];
 }
 
-function Detail({ a, actions, hasNext, onBackMobile, fly }) {
+function Detail({ a, actions, hasNext, onBackMobile }) {
   const f = FIRMS[a.firm];
   const stage = STAGE[a.status];
-  const work = useRef(null);
-  const inner = useRef(null);
-  /* card expand: a ghost of the tapped row grows into the workspace, then the content rises in */
-  useLayoutEffect(() => {
-    if (!fly || fly.id !== a.id || !work.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const to = work.current.getBoundingClientRect();
-    const from = fly.rect;
-    if (!to.width || !from) return;
-    const g = document.createElement("div");
-    g.className = "rg-fly";
-    Object.assign(g.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
-    work.current.closest(".rg-app").appendChild(g);
-    const sx = from.width / to.width;
-    const sy = from.height / to.height;
-    const anim = g.animate(
-      [
-        { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})`, opacity: 1 },
-        { transform: "none", opacity: 1, offset: 0.62 },
-        { transform: "none", opacity: 0 },
-      ],
-      { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" },
-    );
-    anim.onfinish = () => g.remove();
-    inner.current?.animate(
-      [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 0, transform: "translateY(14px)", offset: 0.4 }, { opacity: 1, transform: "none" }],
-      { duration: 620, easing: "cubic-bezier(.2, .8, .2, 1)" },
-    );
-    return () => { anim.cancel(); g.remove(); };
-  }, [fly, a.id]);
   let body;
   switch (a.status) {
     case "new":
@@ -628,8 +598,8 @@ function Detail({ a, actions, hasNext, onBackMobile, fly }) {
     default: body = <Done a={a} onNext={actions.next} hasNext={hasNext} />;
   }
   return (
-    <div className="rg-work" data-lenis-prevent ref={work}>
-      <div className="rg-work-in" key={a.id} ref={inner}>
+    <div className="rg-work" data-lenis-prevent>
+      <div className="rg-work-in" key={a.id}>
         <button type="button" className="rg-mback" onClick={onBackMobile}>{I.left} Inbox</button>
         <div className="rg-head">
           <div className="rg-title-row">
@@ -943,7 +913,6 @@ export default function RogoAdapt() {
   const [feed, setFeed] = useState(() => FEED.map((e, i) => ({ ...e, id: `f${i}`, at: Date.now() - e.s * 1000 })));
   const [person, setPerson] = useState(null);
   const [sort, setSort] = useState("newest");
-  const [fly, setFly] = useState(null);
   const timers = useRef([]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -1247,7 +1216,7 @@ export default function RogoAdapt() {
             </div>
             <div className="rg-list">
               {shown.map((x) => (
-                <button key={x.id} type="button" className={`rg-row${x.id === current?.id ? " is-on" : ""}${x.arrived ? " is-new" : ""}`} onClick={(e) => { setFly({ id: x.id, rect: e.currentTarget.getBoundingClientRect(), n: Date.now() }); setSel(x.id); setMDetail(true); }}>
+                <button key={x.id} type="button" className={`rg-row${x.id === current?.id ? " is-on" : ""}${x.arrived ? " is-new" : ""}`} onClick={() => { setSel(x.id); setMDetail(true); }}>
                   <FirmMark firm={x.firm} />
                   <span className="rg-text">
                     <span className="rg-row-t">{x.title}</span>
@@ -1259,7 +1228,7 @@ export default function RogoAdapt() {
               {!shown.length && <p className="rg-empty">Nothing here.</p>}
             </div>
           </section>
-          {current ? <Detail a={current} actions={actions} hasNext={hasNext} fly={fly} onBackMobile={() => setMDetail(false)} /> : <div className="rg-work" />}
+          {current ? <Detail a={current} actions={actions} hasNext={hasNext} onBackMobile={() => setMDetail(false)} /> : <div className="rg-work" />}
         </>
       ) : view === "agents" ? (
         <AgentsView agents={agents} onAgent={onAgent} />
