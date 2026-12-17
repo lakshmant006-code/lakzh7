@@ -72,7 +72,8 @@ export function PixelBar({ value = 0, flag = -1, total = 1, label }) {
 
   /* ease the front toward the target so it creeps instead of jumping a sample at a time */
   React.useEffect(() => {
-    const target = Math.max(0, Math.min(1, value)) * cols;
+    /* at 100% run past the end so the ragged tail fills every column */
+    const target = value >= 1 ? cols + 3 : Math.max(0, Math.min(1, value)) * cols;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) { frontRef.current = target; setFront(target); return undefined; }
     let raf = 0;
@@ -90,8 +91,22 @@ export function PixelBar({ value = 0, flag = -1, total = 1, label }) {
     return () => cancelAnimationFrame(raf);
   }, [value, cols]);
 
+  /* every pixel gets its own random range: how far behind the front it lights, how bright, and how it glitches */
   const cells = useMemo(
-    () => Array.from({ length: cols * ROWS }, (_, i) => ({ c: Math.floor(i / ROWS), r: ROWS - 1 - (i % ROWS), tone: TONES[Math.floor(hash(i + 7) * 4)] })),
+    () =>
+      Array.from({ length: cols * ROWS }, (_, i) => {
+        const h1 = hash(i + 7), h2 = hash(i * 3 + 11), h3 = hash(i * 7 + 5);
+        return {
+          c: Math.floor(i / ROWS),
+          r: ROWS - 1 - (i % ROWS),
+          tone: TONES[Math.floor(h1 * 4)],
+          lag: h2 * 2.6,                       // ragged front: up to ~2.6 columns of spread
+          bright: 0.82 + h3 * 0.42,            // brightness range
+          glitch: h3 > 0.86,                   // a few body pixels keep glitching after they settle
+          dur: 380 + Math.floor(h1 * 900),     // flicker speed range
+          delay: Math.floor(h2 * 1400),
+        };
+      }),
     [cols]
   );
   const flagFrom = flag >= 0 ? Math.floor((flag / total) * cols) : -1;
@@ -104,17 +119,20 @@ export function PixelBar({ value = 0, flag = -1, total = 1, label }) {
       <div className="rg-rbar-rim">
         <div className="rg-rbar-track">
           <div ref={trackRef} className="rg-rbar-px" style={{ gridTemplateColumns: `repeat(${cols}, ${CELL}px)`, gridTemplateRows: `repeat(${ROWS}, ${CELL}px)` }} aria-hidden="true">
-            {cells.map(({ c, r, tone }) => {
-              /* a column fills bottom-up as the front passes through it */
+            {cells.map(({ c, r, tone, lag, bright, glitch, dur, delay }) => {
               const into = front - c;
-              const lit = into >= (r + 1) / (ROWS + 1);
-              const edge = lit && !done && front - c < 3;
+              const lit = into >= lag * 0.5 + (r + 1) / (ROWS + 1) * 0.6;
+              const edge = lit && !done && into < 3.5;
               const flagged = c >= flagFrom && c < flagTo;
+              const cls = !lit ? undefined : edge ? "on is-edge" : glitch && !done ? "on is-glitch" : "on";
               return (
                 <i
                   key={`${c}-${r}`}
-                  className={lit ? (edge ? "on is-edge" : "on") : undefined}
-                  style={{ gridColumn: c + 1, gridRow: r + 1, "--px": flagged ? "#dcbb76" : tone, animationDelay: edge ? `${(r * 90 + c * 40) % 600}ms` : undefined }}
+                  className={cls}
+                  style={{
+                    gridColumn: c + 1, gridRow: r + 1,
+                    "--px": flagged ? "#dcbb76" : tone, "--b": bright, "--d": `${dur}ms`, "--dl": `${delay}ms`, "--row": `${r * 610 + 300}ms`,
+                  }}
                 />
               );
             })}
