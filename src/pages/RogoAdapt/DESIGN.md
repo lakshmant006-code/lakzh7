@@ -146,6 +146,7 @@ Patterns:
 
 | Component | Where | Notes |
 |---|---|---|
+| Home dashboard | `HomeView` in `RogoAdapt.jsx` | Meadow photo hero (§9), KPI tiles, Needs you, Agents running, Team throughput, Live activity |
 | Sidebar nav | `RogoAdapt.jsx` | 36px rows, count badge on the right, active row has a white fill |
 | Inbox row | `.rg-row` | Firm monogram, title, meta, status pill; new rows slide in |
 | Status pill | `.rg-pill`, `.rg-state` | 6px dot plus a label; Live dot pings |
@@ -179,7 +180,17 @@ Behaviour: live agents' streaks rotate once every 14 s; scheduled and paused age
 
 ---
 
-## 9. Layout and breakpoints
+## 9. Home hero
+
+The first screen. A full-width card (18px radius, min 300px tall) with `public/rogo/meadow.webp` (sunlit grass) set as a `cover` background.
+
+- **Shade:** a dark green gradient (`rgba(12,28,10,.66)` → transparent) on the shadowed left keeps the type readable; the sunlit right stays bright. On mobile the shade runs top to bottom.
+- **Light:** a soft radial glow, blended with soft-light, drifts across the grass every 14s (off under reduced motion).
+- **Type:** date (12px, 72% white), serif greeting at 40/50 that follows the clock, one line of status.
+- **Actions:** a white pill (Open inbox) and a frosted glass pill (New task).
+- **Glass card:** "Adapt today" with runs, hours saved and methods reused. Green-tinted glass, `backdrop-filter: blur(20px) saturate(1.5)`, a 1px inner white ring, and a pinging lime dot.
+
+## 10. Layout and breakpoints
 
 - Full-screen app (`position: fixed; inset: 0`); the portfolio nav is hidden while it's open.
 - Sidebar plus a main pane; detail views use a two-column grid.
@@ -188,7 +199,7 @@ Behaviour: live agents' streaks rotate once every 14 s; scheduled and paused age
 
 ---
 
-## 10. Accessibility
+## 11. Accessibility
 
 - Focus ring: 2px `--rg-ink` outline, 2px offset, keyboard only (`:focus-visible`).
 - Menus and selects handle arrow keys, Enter and Escape.
@@ -197,7 +208,7 @@ Behaviour: live agents' streaks rotate once every 14 s; scheduled and paused age
 
 ---
 
-## 11. Files
+## 12. Files
 
 | File | Holds |
 |---|---|

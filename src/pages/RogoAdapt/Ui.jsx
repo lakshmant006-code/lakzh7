@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
    animated disclosures and small charts. Menus spring out of their trigger and close with a short exit. */
 
 export const G = {
+  home: "M2.5 7 8 2.5 13.5 7v6.5h-3.5V10H6v3.5H2.5z",
+  arrow: "M3 8h10M9 4l4 4-4 4",
   refresh: "M13 8a5 5 0 1 1-1.5-3.55M13 2.5v3h-3",
   reassign: "M6 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 13.5c.6-2.3 2.3-3.5 4.5-3.5 1.2 0 2.2.3 3 1M11 9.5h3.5M12.8 7.8l1.7 1.7-1.7 1.7",
   team: "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM11 7a2 2 0 1 0 0-4M1.5 13c.5-2 2-3 4-3s3.5 1 4 3M11 10c1.8 0 3 1 3.5 3",

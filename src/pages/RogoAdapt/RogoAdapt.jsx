@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import PixelGrid from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
-import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb } from "./Ui";
+import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
 import TeamView, { Avatar } from "./TeamView";
 import "./RogoAdapt.css";
 
@@ -658,6 +658,114 @@ function Detail({ a, actions, hasNext, onBackMobile, fly }) {
 }
 
 /* ---------- other destinations ---------- */
+/* Home: a calm dashboard under a meadow photo. Everything on it is live from app state. */
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const agoShort = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? "now" : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`; };
+function HomeView({ items, agents, team, feed, stats, go }) {
+  const on = useMounted(120);
+  const now = useNow(5000);
+  const d = new Date(now);
+  const hr = d.getHours();
+  const greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const date = d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const needs = items.filter((x) => x.status === "new" || x.status === "review").slice(0, 4);
+  const live = agents.filter((g) => g.state === "live");
+  const runs = agents.reduce((n, g) => n + g.runs, 0);
+  const week = DAYS.map((_, i) => team.reduce((n, p) => n + (p.week?.[i] || 0), 0));
+  const today = (d.getDay() + 6) % 7;
+  const done = items.filter((x) => x.status === "done").length;
+  return (
+    <div className="rg-page" data-lenis-prevent>
+      <div className="rg-page-in rg-home">
+        <section className="rg-hero">
+          <div className="rg-hero-in">
+            <p className="rg-hero-date">{date}</p>
+            <p className="rg-hero-h">{greet}, Michael</p>
+            <p className="rg-hero-sub">{stats.review ? `${stats.review} ${stats.review === 1 ? "assignment needs" : "assignments need"} you.` : "Nothing needs you right now."} {live.length} {live.length === 1 ? "agent is" : "agents are"} running.</p>
+            <div className="rg-hero-cta">
+              <button type="button" className="rg-hero-btn" onClick={() => go("inbox")}>Open inbox <Glyph d={G.arrow} size={14} /></button>
+              <button type="button" className="rg-hero-btn rg-hero-btn--glass" onClick={() => go("compose")}>New task</button>
+            </div>
+          </div>
+          <div className="rg-glass">
+            <div className="rg-glass-h"><span className="rg-glass-dot" /> Adapt today</div>
+            <div className="rg-glass-stats">
+              <div><p key={runs} className="rg-bump">{runs}</p><span>runs</span></div>
+              <div><p key={runs + "h"} className="rg-bump">{Math.round(runs * 0.35)}h</p><span>saved</span></div>
+              <div><p>{stats.reused}</p><span>reused</span></div>
+            </div>
+          </div>
+        </section>
+
+        <div className="rg-kpis">
+          {[[stats.active, "Active assignments", "inbox"], [stats.review, "Awaiting review", "inbox"], [stats.live, "Live agents", "agents"], [done, "Delivered", "inbox"]].map(([n, l, to], i) => (
+            <button key={l} type="button" className="rg-kpi rg-kpi--btn rg-rise" style={{ animationDelay: `${120 + i * 50}ms` }} onClick={() => go(to)}>
+              <p className="rg-num24" key={n}><span className="rg-bump">{n}</span></p>
+              <p className="rg-t12">{l}</p>
+            </button>
+          ))}
+        </div>
+
+        <div className="rg-home-grid">
+          <div className="rg-card rg-rise" style={{ animationDelay: "220ms" }}>
+            <div className="rg-viz-h"><p className="rg-t12m">Needs you</p><button type="button" className="rg-linkbtn" onClick={() => go("inbox")}>View all</button></div>
+            <div className="rg-col4">
+              {needs.map((x) => (
+                <button key={x.id} type="button" className="rg-hrow" onClick={() => go("item", x.id)}>
+                  <FirmMark firm={x.firm} size={28} />
+                  <span className="rg-text">
+                    <span className="rg-row-t">{x.title}</span>
+                    <span className="rg-row-m">{FIRMS[x.firm].name}</span>
+                  </span>
+                  <Pill status={x.status} />
+                </button>
+              ))}
+              {!needs.length && <p className="rg-t13">You're all caught up.</p>}
+            </div>
+          </div>
+
+          <div className="rg-card rg-rise" style={{ animationDelay: "270ms" }}>
+            <div className="rg-viz-h"><p className="rg-t12m">Agents running</p><button type="button" className="rg-linkbtn" onClick={() => go("agents")}>Manage</button></div>
+            <div className="rg-col4">
+              {agents.slice(0, 4).map((g) => (
+                <button key={g.id} type="button" className="rg-hrow" onClick={() => go("agents")}>
+                  <Orb seed={g.name} tone={g.orb} size={28} live={g.state === "live"} />
+                  <span className="rg-text">
+                    <span className="rg-row-t">{g.name}</span>
+                    <span className="rg-row-m">{FIRMS[g.firm].name}</span>
+                  </span>
+                  <span className="rg-t12 rg-nowrap"><b key={g.runs} className="rg-bump rg-ink">{g.runs}</b> runs</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rg-card rg-rise" style={{ animationDelay: "320ms" }}>
+            <div className="rg-viz-h"><p className="rg-t12m">Team throughput</p><p className="rg-t12">this week</p></div>
+            <Columns values={week} on={on} hi={today} labels={DAYS} height={120} />
+          </div>
+
+          <div className="rg-card rg-rise" style={{ animationDelay: "370ms" }}>
+            <div className="rg-viz-h"><p className="rg-t12m">Live activity</p><PixelGrid size={12} mode="wave" /></div>
+            <ul className="rg-hfeed">
+              {feed.slice(0, 5).map((e) => {
+                const p = team.find((t) => t.id === e.who);
+                return (
+                  <li key={e.id} className="rg-feed-i">
+                    {p ? <Avatar p={p} size={24} dot={false} /> : <span className="rg-av rg-av--adapt" style={{ width: 24, height: 24 }}><img src="/rogo/agent-dark.png" alt="" width={16} height={16} /></span>}
+                    <p className="rg-t13 rg-ink"><b>{p ? p.name.split(" ")[0] : "Adapt"}</b> {e.text.charAt(0).toLowerCase() + e.text.slice(1)}</p>
+                    <span className="rg-t12 rg-nowrap">{agoShort(now - e.at)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AgentsView({ agents, onAgent }) {
   return (
     <div className="rg-page" data-lenis-prevent>
@@ -825,7 +933,7 @@ const freshMethods = () => Object.fromEntries(Object.entries(PRECEDENTS).map(([k
 export default function RogoAdapt() {
   const [items, setItems] = useState(SEED);
   const [sel, setSel] = useState("a1");
-  const [view, setView] = useState("inbox");
+  const [view, setView] = useState("home");
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [agents, setAgents] = useState(AGENTS);
@@ -1072,6 +1180,7 @@ export default function RogoAdapt() {
   const liveAgents = agents.filter((g) => g.state === "live").length;
 
   const NAV = [
+    ["home", "Home", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.home} /></span>],
     ["inbox", "Inbox", I.inbox, counts.review],
     ["agents", "Agents", I.agent, liveAgents],
     ["intelligence", "Intelligence", I.spark],
@@ -1105,7 +1214,9 @@ export default function RogoAdapt() {
         </div>
       </aside>
 
-      {view === "inbox" ? (
+      {view === "home" ? (
+        <HomeView items={items} agents={agents} team={team} feed={feed} stats={stats} go={(to, id) => (to === "compose" ? setComposer(true) : to === "item" ? teamAct.openItem(id) : setView(to))} />
+      ) : view === "inbox" ? (
         <>
           <section className="rg-inbox" data-lenis-prevent>
             <div className="rg-inbox-head">
