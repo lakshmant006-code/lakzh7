@@ -674,7 +674,7 @@ function AgentsView({ agents, onAgent }) {
                   <p className="rg-t14">{g.name}</p>
                   <p className="rg-t12">{FIRMS[g.firm].name}</p>
                 </div>
-                <span className={`rg-state rg-state--${g.state}`}>{g.state === "live" ? <PixelGrid size={11} mode="wave" /> : <i />}{g.state}</span>
+                <span className={`rg-state rg-state--${g.state}`}><i />{g.state}</span>
                 <Menu label={`Actions for ${g.name}`} items={[
                   { label: "Run now", icon: G.bolt, disabled: g.state === "paused", onSelect: () => onAgent(g.id, "run") },
                   g.state === "paused"
