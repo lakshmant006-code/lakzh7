@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import PixelGrid from "./PixelGrid";
+import PixelGrid, { PixelBar } from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
 import TeamView, { Avatar } from "./TeamView";
@@ -496,12 +496,7 @@ function Pilot({ a }) {
           <p className="rg-t13">{a.done} of {n} {a.pilot.noun}</p>
         </div>
       </div>
-      <div className="rg-progress"><i style={{ width: `${(a.done / n) * 100}%` }} /></div>
-      <div className="rg-cells">
-        {Array.from({ length: n }, (_, i) => (
-          <span key={i} className={i < a.done ? (i === flagAt ? "is-flag" : "is-pass") : i === a.done ? "is-now" : ""} title={`${a.pilot.noun} ${i + 1}`} />
-        ))}
-      </div>
+      <PixelBar value={a.done / n} total={n} flag={a.done > flagAt ? flagAt : -1} label={`Pilot progress, ${a.done} of ${n} ${a.pilot.noun}`} />
       {a.done > flagAt && flagAt >= 0 && <p className="rg-t12">Flagged: {a.pilot.flag}</p>}
     </div>
   );
