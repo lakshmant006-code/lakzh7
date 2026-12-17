@@ -538,7 +538,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 }
 /* soft, blurred streaks like a photo seen through frosted glass */
 .rg-orb-ico i {
-  position: absolute; inset: -30%; border-radius: 50%; z-index: -1; filter: blur(2px); opacity: 1; transform: rotate(var(--ang));
+  position: absolute; inset: -30%; border-radius: 50%; z-index: -1; filter: blur(2px); clip-path: circle(31.25% at 50% 50%); -webkit-clip-path: circle(31.25% at 50% 50%); opacity: 1; transform: rotate(var(--ang));
   background:
     linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .5) 40%, rgba(255, 255, 255, 0) 50%),
     linear-gradient(100deg, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .3) 62%, rgba(255, 255, 255, 0) 70%),
