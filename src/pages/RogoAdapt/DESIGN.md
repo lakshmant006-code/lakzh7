@@ -182,9 +182,9 @@ Behaviour: live agents' streaks rotate once every 14 s; scheduled and paused age
 
 ## 9. Home hero
 
-The first screen. A full-width card (18px radius, min 300px tall) with `public/rogo/hero-diamond.webp` set as a `cover` background: a forest-green diamond lattice on the left that fades into solid deep green (`#10302a`) on the right.
+The first screen. A full-width card (18px radius, min 300px tall) with a bevelled diamond lattice tiled across it: `public/rogo/bevel-diamond.svg`, an 80px tile drawn at 92px on `#173d32`. Each raised diamond (`#1f4a3c` → `#1c4438`) has a soft light edge on its top two sides (`#3a7a62`, 50%) and a soft dark edge below (`#0d261f`, 55%), blurred 0.7px so it reads as a gentle bevel.
 
-- **Shade:** a faint dark wash at the foot so the buttons sit on solid ground. The image is dark enough for white type without more.
+- **Shade:** a soft vignette toward the lower right and a faint dark wash at the foot, so the type and buttons sit on calm ground.
 - **Light:** a soft mint glow (`rgba(190,255,225,.35)`, soft-light) drifts across the diamonds every 16s (off under reduced motion).
 - **Type:** date (12px, 72% white), serif greeting at 40/50 that follows the clock, one line of status.
 - **Actions:** a white pill with deep-green text (Open inbox) and a frosted glass pill (New task).

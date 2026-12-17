@@ -646,13 +646,15 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-hero {
   position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
   min-height: 300px; padding: 32px; box-sizing: border-box; border-radius: 18px; overflow: hidden; isolation: isolate; color: #fff;
-  background: #10302a url("/rogo/hero-diamond.webp") left center / cover no-repeat;
+  background: #173d32 url("/rogo/bevel-diamond.svg") center / 92px 92px repeat;
   box-shadow: var(--ssr-md); animation: rg-hero-in .9s cubic-bezier(.2, .8, .2, 1) both;
 }
 /* a faint shade at the foot so the buttons sit on solid ground */
 .rg-hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(0deg, rgba(6, 22, 18, .28) 0%, rgba(6, 22, 18, 0) 50%);
+  background:
+    radial-gradient(120% 140% at 20% 0%, rgba(6, 22, 18, 0) 40%, rgba(6, 22, 18, .35) 100%),
+    linear-gradient(0deg, rgba(6, 22, 18, .25) 0%, rgba(6, 22, 18, 0) 50%);
 }
 /* a slow drift of light across the diamonds */
 .rg-hero::after {
