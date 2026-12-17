@@ -30,6 +30,12 @@ const SOCIAL_LINKS = [
     external: true,
   },
   {
+    label: "X",
+    href: "https://x.com/lakzh7",
+    image: "/footer/icons/x.webp",
+    external: true,
+  },
+  {
     label: "Email",
     href: "mailto:lakshmant006@gmail.com",
     image: "/footer/icons/mail.webp",
