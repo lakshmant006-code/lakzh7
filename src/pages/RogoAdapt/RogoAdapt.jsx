@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AgentsView from "./AgentsView";
 import PixelGrid, { PixelBar } from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
@@ -733,47 +734,6 @@ function HomeView({ items, agents, team, feed, stats, go }) {
   );
 }
 
-function AgentsView({ agents, onAgent }) {
-  return (
-    <div className="rg-page" data-lenis-prevent>
-      <div className="rg-page-in">
-        <div className="rg-head">
-          <p className="rg-h37">Agents</p>
-        </div>
-        <div className="rg-agents">
-          {agents.map((g, i) => (
-            <div key={g.id} className={`rg-card rg-agent rg-rise${g.fresh ? " is-fresh" : ""}`} style={{ animationDelay: `${i * 60}ms` }}>
-              <div className="rg-agent-top">
-                <Orb seed={g.name} tone={g.orb} size={40} live={g.state === "live"} />
-                <div className="rg-g2">
-                  <p className="rg-t14">{g.name}</p>
-                  <p className="rg-t12">{FIRMS[g.firm].name}</p>
-                </div>
-                <span className={`rg-state rg-state--${g.state}`}><i />{g.state}</span>
-                <Menu label={`Actions for ${g.name}`} items={[
-                  { label: "Run now", icon: G.bolt, disabled: g.state === "paused", onSelect: () => onAgent(g.id, "run") },
-                  g.state === "paused"
-                    ? { label: "Resume", icon: G.play, onSelect: () => onAgent(g.id, "resume") }
-                    : { label: "Pause", icon: G.pause, onSelect: () => onAgent(g.id, "pause") },
-                  { sep: true },
-                  { label: "Remove agent", icon: G.trash, danger: true, onSelect: () => onAgent(g.id, "remove") },
-                ]} />
-              </div>
-              <div className={`rg-spark${g.state === "live" ? " is-live" : ""}`} aria-hidden="true">
-                {Array.from({ length: 24 }, (_, k) => <i key={k} style={{ animationDelay: `${(k * 137) % 1200}ms`, height: `${20 + ((k * 53 + g.id.length * 17) % 70)}%` }} />)}
-              </div>
-              <div className="rg-agent-foot">
-                <span><b key={g.runs} className="rg-bump">{g.runs}</b> runs today</span>
-                <span>{g.state === "paused" ? "Awaiting connection" : g.state === "scheduled" ? "Next run 6:00 pm" : `Last run ${ago(g.last)}`}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function IntelligenceView({ methods, lessons }) {
   const rows = Object.entries(methods).sort((x, y) => y[1].reused - x[1].reused);
   return (
@@ -1077,6 +1037,13 @@ export default function RogoAdapt() {
   };
 
   const onAgent = (gid, what) => {
+    if (what === "runAll") {
+      const live = agents.filter((x) => x.state === "live");
+      setAgents((gs) => gs.map((x) => (x.state === "live" ? { ...x, runs: x.runs + 1, last: 0 } : x)));
+      toast("Felix started every live agent", `${live.length} runs started`);
+      log("adapt", `Felix ran ${live.length} agents`, live[0]?.firm);
+      return;
+    }
     const g = agents.find((x) => x.id === gid);
     if (what === "remove") { setAgents((gs) => gs.filter((x) => x.id !== gid)); toast("Agent removed", g.name); return; }
     setAgents((gs) => gs.map((x) => {
