@@ -231,8 +231,9 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 
 ## Agents: Felix's ecosystem
 
-- **Felix** (`Felix.jsx`) is the lead agent that oversees every other agent. He's a green glass orb in a clear rim with a small black beret tipped over the top-right. Pure CSS plus one inline SVG. `live` adds a slow breathe; `beret={false}` for small inline uses (log, report).
+- **Felix** (`Felix.jsx`) is the lead agent that oversees every other agent. He's a green glass orb with no rim, and a small black beret slanted about 32° over the top-right. Pure CSS plus one inline SVG. `live` adds a slow breathe; `beret={false}` for small inline uses (log, report).
 - **Hero:** Felix's status note and four KPIs (runs today, clean runs, average run, need you) on the left; on the right, a map with Felix in the centre and every agent around him. Live links flow (dashed, moving), paused links go dotted and grey. Each finished run sends a dot from the agent into Felix: green when clean, amber when flagged or retried.
+- **Selection** is quiet: no green. The picked orb lifts (scale 1.12) inside a soft white halo, its label goes ink on white, and its link turns a darker grey. Each orb is centred exactly on its link end; the label hangs below it.
 - **Fleet:** every agent with the step it's on right now and a thin progress line, run count, state and actions.
 - **Report:** the picked agent's summary in Felix's voice, its stats, runs this week and recent runs (clean / retried / flagged).
 - **Felix's log:** one line per run Felix checks.

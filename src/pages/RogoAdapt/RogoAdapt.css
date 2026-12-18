@@ -858,23 +858,22 @@ textarea.rg-lesson { color: var(--rg-ink); }
 
 /* ── Felix: the lead agent. Green glass orb in a clear rim, with a beret ── */
 .rg-felix { position: relative; display: inline-block; flex-shrink: 0; border-radius: 50%;
-  background: linear-gradient(165deg, #ffffff 0%, #e7efeb 38%, #f6faf8 70%, #dfe9e4 100%);
-  box-shadow: 0 1px 1px rgba(255, 255, 255, .9) inset, 0 -1px 2px rgba(31, 79, 62, .18) inset, 0 6px 16px -4px rgba(25, 70, 54, .28), 0 1px 3px rgba(25, 70, 54, .12); }
-.rg-felix-core { position: absolute; inset: 7%; border-radius: 50%;
+  box-shadow: 0 8px 18px -6px rgba(25, 70, 54, .35), 0 2px 4px rgba(25, 70, 54, .12); }
+.rg-felix-core { position: absolute; inset: 0; border-radius: 50%;
   background:
     radial-gradient(95% 70% at 50% 108%, rgba(232, 245, 238, .95) 0%, rgba(190, 222, 207, .75) 26%, rgba(110, 164, 141, .2) 52%, transparent 66%),
     radial-gradient(120% 100% at 50% 0%, #1b5a44 0%, #2c6e56 35%, #5f9a82 62%, #a9cdbd 86%, #d8ebe2 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .55), inset 0 2px 6px rgba(6, 40, 28, .45), inset 0 -6px 12px rgba(255, 255, 255, .35); overflow: hidden; }
-.rg-felix-shine { position: absolute; inset: 7%; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 2px 6px rgba(6, 40, 28, .45), inset 0 -6px 12px rgba(255, 255, 255, .35); overflow: hidden; }
+.rg-felix-shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background:
     radial-gradient(40% 14% at 70% 9%, rgba(255, 255, 255, .85), transparent 70%),
     radial-gradient(9% 22% at 92% 34%, rgba(255, 255, 255, .7), transparent 75%),
     radial-gradient(60% 30% at 34% 18%, rgba(255, 255, 255, .16), transparent 70%); }
 .rg-felix.is-live .rg-felix-core { animation: rg-felix-breathe 5.5s ease-in-out infinite; }
 @keyframes rg-felix-breathe { 0%, 100% { filter: brightness(1) saturate(1); } 50% { filter: brightness(1.07) saturate(1.08); } }
-.rg-felix-beret { position: absolute; top: -12%; right: -8%; transform: rotate(17deg); transform-origin: 30% 80%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
+.rg-felix-beret { position: absolute; top: -10%; right: -12%; transform: rotate(32deg); transform-origin: 30% 80%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
 .rg-felix.is-live .rg-felix-beret { animation: rg-beret 6s ease-in-out infinite; }
-@keyframes rg-beret { 0%, 100% { transform: rotate(17deg); } 50% { transform: rotate(13deg) translateY(-1px); } }
+@keyframes rg-beret { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(28deg) translateY(-1px); } }
 @media (prefers-reduced-motion: reduce) { .rg-felix.is-live .rg-felix-core, .rg-felix.is-live .rg-felix-beret { animation: none; } }
 
 /* ── Agents: Felix's ecosystem ── */
@@ -894,14 +893,15 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-fx-line { stroke: #dfe6e2; stroke-width: 1.2; transition: stroke .25s ease; }
 .rg-fx-line.is-live { stroke: #b9d3c7; stroke-dasharray: 3 5; animation: rg-fx-flow 1.4s linear infinite; }
 .rg-fx-line.is-paused { stroke: #ececea; stroke-dasharray: 1 5; }
-.rg-fx-line.is-on { stroke: var(--rg-green); stroke-width: 1.6; }
+.rg-fx-line.is-on { stroke: #a9b3ae; }
 @keyframes rg-fx-flow { to { stroke-dashoffset: 16; } }
-.rg-fx-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; }
-.rg-fx-node { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-.rg-fx-node > span:last-child { max-width: 160px; font: 500 11px/14px var(--rg-sans); color: var(--rg-mute); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .85); }
+.rg-fx-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: grid; line-height: 0; }
+.rg-fx-node { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.rg-fx-node > span:last-child { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; max-width: 160px; font: 500 11px/14px var(--rg-sans); color: var(--rg-mute); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .85); }
 .rg-fx-node:hover { transform: translate(-50%, -50%) scale(1.06); }
-.rg-fx-node.is-on > span:last-child { color: #fff; background: var(--rg-green); }
-.rg-fx-node.is-on .rg-orb-ico { box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--rg-green); }
+.rg-fx-node.is-on > span:last-child { color: var(--rg-ink); background: #fff; box-shadow: var(--ssr-xs); }
+.rg-fx-node .rg-orb-ico { transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease; }
+.rg-fx-node.is-on .rg-orb-ico { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(255, 255, 255, .9), 0 10px 22px -8px rgba(0, 0, 0, .35); }
 .rg-fx-node.is-paused .rg-orb-ico { filter: grayscale(.8); opacity: .6; }
 .rg-fx-node:focus-visible { outline: 2px solid var(--rg-green); outline-offset: 2px; }
 .rg-fx-pulse { position: absolute; z-index: 1; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--rg-green); box-shadow: 0 0 0 4px rgba(47, 93, 80, .14);
@@ -915,7 +915,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-fx-fleet { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
 .rg-fx-row { display: flex; align-items: center; gap: 4px; border-radius: 10px; padding-right: 4px; transition: background .15s ease; }
 .rg-fx-row:hover { background: #f7f7f6; }
-.rg-fx-row.is-on { background: #f1f6f3; }
+.rg-fx-row.is-on { background: #f5f5f4; }
 .rg-fx-row.is-fresh { box-shadow: 0 0 0 1.5px #b9d3c7 inset; }
 .rg-fx-row-main { flex: 1 0 0; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 8px; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 10px; }
 .rg-fx-row-main .rg-text { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
