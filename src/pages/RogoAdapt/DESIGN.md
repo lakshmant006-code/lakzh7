@@ -240,7 +240,7 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 
 ## Impact: on the Agents page
 
-New information (Kestrel Packaging's Q3 earnings, fictional) enters as a signal on Felix's map. It sits in the gap between the first two agents, with an amber dashed line into Felix. On load and on Replay, a pulse goes from the signal into Felix. Felix then sends pulses out to the agents it affects.
+New information (Kestrel Packaging's Q3 earnings, fictional) enters as a signal on Felix's map. It sits in the gap between the first two agents, On load and on Replay, a pulse goes from the signal into Felix. Felix then sends pulses out to the agents it affects.
 
 - Each decision belongs to the agent that owns the document:
   - Credit memo drafter → deal memo.

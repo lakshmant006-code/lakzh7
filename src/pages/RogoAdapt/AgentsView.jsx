@@ -246,7 +246,6 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
               {nodes.map(({ g, x, y }) => (
                 <line key={g.id} data-orbit-line={g.id} x1="50" y1="50" x2={x} y2={y} className={`rg-fx-line is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} vectorEffect="non-scaling-stroke" />
               ))}
-              <line x1="50" y1="50" x2={sig.x} y2={sig.y} className={`rg-fx-line is-signal${left.length ? "" : " is-quiet"}`} vectorEffect="non-scaling-stroke" />
             </svg>
             <i key={`in-${wave}`} className="rg-fx-pulse is-flag" style={{ "--x0": `${sig.x}%`, "--y0": `${sig.y}%` }} />
             {arrived && routed.map((n, i) => (

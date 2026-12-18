@@ -914,9 +914,6 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-fx-node:focus-visible { outline: 2px solid var(--rg-green); outline-offset: 2px; }
 
 /* the earnings signal reaching Felix, and Felix routing it out */
-.rg-fx-line.is-signal { stroke: #e3c99d; stroke-dasharray: 2 4; animation: rg-fx-flow-in 1.4s linear infinite; }
-.rg-fx-line.is-signal.is-quiet { stroke: #ececea; animation: none; }
-@keyframes rg-fx-flow-in { to { stroke-dashoffset: -12; } }
 .rg-fx-signal { position: absolute; z-index: 4; right: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 8px; border: 1px solid #f1e3cb; border-radius: 99px;
   background: #fffaf2; font: 600 11px/14px var(--rg-sans); color: #7d5720; white-space: nowrap; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .rg-fx-signal:hover { background: #fdf3e3; }
