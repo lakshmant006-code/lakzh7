@@ -240,11 +240,11 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 
 ## Impact: propagation
 
-Designed around the relationships between financial documents, not around agents. When new information arrives (e.g. Kestrel Packaging's Q3 earnings, fictional), the Impact screen shows:
+A short briefing, read top to bottom, about what new information changes. Built around the financial documents; agents appear only as a credit line.
 
-- **Felix's summary:** what happened and how many documents it touches: updated automatically, still holds, need you. The amber count matches the nav badge.
-- **How the change moved:** four tiers (New data → Revised → Analyses → Deliverables) of document cards linked by measured curves. The change ripples down tier by tier (cards fade up, links draw, a soft ring marks each hit; Replay runs it again). Hover traces a document's full lineage up and down and dims everything else.
-- **Cards:** kind, short verdict (New / Holds / Updated / Draft ready / Changed), name, new value and the change. Verdicts always pair a dot with a label.
-- **Inspector:** before vs now, the old conclusion struck through above the new one, "Traced from" and "Flows into" chips, the decision that relied on it, then Accept / Keep previous (or Undo). Agents appear only as a quiet credit line at the bottom.
-- **Decisions made on the old numbers:** e.g. the IC pre-read and financing term sheet, marked Revisit until their document is resolved.
-- Phones: one column, links become short ticks between tiers, the inspector follows the map.
+1. **What happened:** one serif sentence ("Kestrel's revenue came in 6% below plan.") and how many things need you.
+2. **How it flows into the deal:** four numbers in a row joined by arrows (Revenue → Valuation → Leverage → Deal price), each with a one-line note. They fill in left to right. Amber marks the ones that cross a limit.
+3. **Your decisions:** plain questions ("Lower the recommended price to $3.7B?"). Only the next one is open, with Before → After, a one-line Why, what relied on it, and a yes/no in plain words. Answered ones collapse to one line with Undo.
+4. **Already handled:** a short checked list with the credit line on the right.
+
+Phones: the chain stacks vertically with down arrows; Before → After stacks.
