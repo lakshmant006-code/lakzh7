@@ -1,6 +1,6 @@
 // First-party visit pixel. The site sends events here (sendBeacon JSON), and an <img src="/api/px?e=...&c=...">
-// works too, e.g. as an email-open pixel. Each event becomes one "[visit]" JSON line in the Vercel runtime logs.
-// Stored: event, campaign, page, visit id, seconds, coarse device, browser, country/region/city (from Vercel).
+// works too, e.g. as an email-open pixel. Each event becomes one "[visit]" JSON line in the server logs (Render, or Vercel runtime logs).
+// Stored: event, campaign, page, visit id, seconds, coarse device, browser, country/region/city (from Cloudflare or Vercel headers).
 // Never stored: the IP address or anything typed on the page.
 const GIF = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|uptime/i;
@@ -39,9 +39,9 @@ export default async function handler(req, res) {
       t: d.t != null ? Number(d.t) || 0 : undefined,
       ref: clip(d.r || h.referer, 120),
       ...device(ua),
-      country: h["x-vercel-ip-country"],
-      region: h["x-vercel-ip-country-region"],
-      city: h["x-vercel-ip-city"] ? decodeURIComponent(h["x-vercel-ip-city"]) : undefined,
+      country: h["cf-ipcountry"] || h["x-vercel-ip-country"],
+      region: h["cf-region"] || h["x-vercel-ip-country-region"],
+      city: h["cf-ipcity"] || (h["x-vercel-ip-city"] ? decodeURIComponent(h["x-vercel-ip-city"]) : undefined),
     };
     console.log(`[visit] ${JSON.stringify(line)}`);
   }
