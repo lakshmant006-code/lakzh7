@@ -253,3 +253,20 @@ New information (Kestrel Packaging's Q3 earnings, fictional) enters as a signal 
 - The briefing shows: the headline, a 4-step chain (revenue → valuation → leverage → deal price), one open decision at a time (Before → After, why, what relied on the old number), then "Already handled". Each card names the raising agent; clicking the name selects that agent.
 - Every answer collapses to a single row with Undo, writes a line to Felix's log, and shows a toast.
 - Data and components are in `Impact.jsx`. There is no separate Impact tab.
+
+## Agents: dashboard principles applied
+
+- **Hierarchy:** the hero (Felix, KPIs, map) comes first, then the decisions briefing, then Fleet and Report, then Felix's log. What needs you comes before what's just running.
+- **Context on every KPI:**
+  - Runs today vs yesterday (▲/▼ shown with the number, so it doesn't rely on colour).
+  - Clean runs against a 98% target.
+  - Avg run against each agent's usual pace.
+  - Need you, with a breakdown.
+  - Each KPI has a tooltip explaining it.
+- **Progressive disclosure:**
+  - One decision is open at a time. The others wait as one-line rows; tapping one opens it.
+  - "Handled automatically" starts folded.
+  - Felix's log shows 4 lines, with "Show more".
+- **Consistency:** times are always written like "6:42 AM".
+- **Accessibility:** the struck-through "Before" text is darker for contrast, map nodes have a 46px touch area, and state is always written out, never shown by colour alone.
+- **Responsive:** on phones the Fleet runs count is hidden so agent names aren't cut off.

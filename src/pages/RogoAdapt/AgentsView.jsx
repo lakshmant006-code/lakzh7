@@ -71,6 +71,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
   const report = useRef(null);
   const orbit = useRef({ phase: 0, speed: 1, ex: 0, ey: 0 }); /* kept across re-renders, so runs don't reset it */
   const brief = useRef(null);
+  const [allLog, setAllLog] = useState(false);
   const [wave, setWave] = useState(0);
 
   /* the earnings signal: lands on Felix, then Felix routes it to the agents it affects */
@@ -111,6 +112,13 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
   const avg = runs.length ? Math.round(runs.reduce((n, r) => n + r.dur, 0) / runs.length) : 0;
   const flagged = runs.filter((r) => r.result === "flagged" && now - r.at < 3600000).length;
   const attention = paused.length + flagged + left.length;
+  /* context for each number: yesterday, the target, the usual pace */
+  const yday = agents.reduce((n, g) => n + profile(g).week[5], 0);
+  const vsYday = yday ? Math.round(((today - yday) / yday) * 100) : 0;
+  const usual = live.length ? Math.round(live.reduce((n, g) => n + profile(g).dur, 0) / live.length) : avg;
+  const TARGET = 98;
+  const yName = new Date(Date.now() - 864e5).toLocaleDateString([], { weekday: "short" });
+  const needParts = [left.length && `${left.length} ${left.length === 1 ? "decision" : "decisions"}`, paused.length && `${paused.length} paused`, flagged && `${flagged} flagged`].filter(Boolean);
 
   /* where each agent sits around Felix */
   const nodes = useMemo(() => agents.map((g, i) => {
@@ -194,7 +202,11 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
     setSel(id);
     /* a click wins: Felix turns to that agent and keeps following it as it orbits */
     gaze.current = { gid: id, until: performance.now() + 5000, lock: true };
-    if (scroll && window.matchMedia("(max-width: 1000px)").matches) report.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const el = report.current;
+    if (scroll && el) {
+      const b = el.getBoundingClientRect();
+      if (b.top < 0 || b.top > window.innerHeight - 160) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
   const menuFor = (g) => [
     { label: "Run now", icon: G.bolt, disabled: g.state === "paused", onSelect: () => onAgent(g.id, "run") },
@@ -232,10 +244,22 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
             <p className="rg-fx-note" key={note}>{note}</p>
             {left.length > 0 && <button type="button" className="rg-btn rg-fx-review" onClick={review}>Review {left.length === 1 ? "decision" : "decisions"} <Glyph d={G.arrow} size={14} /></button>}
             <div className="rg-fx-kpis">
-              <div><p className="rg-num24"><b key={today} className="rg-bump">{today}</b></p><p className="rg-t12">Runs today</p></div>
-              <div><p className="rg-num24">{clean}%</p><p className="rg-t12">Clean runs</p></div>
-              <div><p className="rg-num24">{secs(avg)}</p><p className="rg-t12">Avg run</p></div>
-              <div className={attention ? "is-warn" : ""}><p className="rg-num24">{attention}</p><p className="rg-t12">Need you</p></div>
+              <div title="Runs finished by every agent since midnight, compared with the same time yesterday">
+                <p className="rg-t12">Runs today</p><p className="rg-num24"><b key={today} className="rg-bump">{today}</b></p>
+                <p className="rg-fx-ctx">{vsYday >= 0 ? "▲" : "▼"} {Math.abs(vsYday)}% vs {yName}</p>
+              </div>
+              <div title={`Runs that passed Felix's checks without a flag. The target is ${TARGET}%.`}>
+                <p className="rg-t12">Clean runs</p><p className="rg-num24">{clean}%</p>
+                <p className={`rg-fx-ctx${clean < TARGET ? " is-warn" : ""}`}>{clean < TARGET ? `Below ${TARGET}% target` : `Target ${TARGET}%`}</p>
+              </div>
+              <div title="Average time per run across recent runs, compared with each agent's usual pace">
+                <p className="rg-t12">Avg run</p><p className="rg-num24">{secs(avg)}</p>
+                <p className="rg-fx-ctx">Usually {secs(usual)}</p>
+              </div>
+              <div className={attention ? "is-warn" : ""} title={`Need you: ${needParts.join(", ") || "nothing right now"}. Counts decisions waiting on you, paused agents and runs flagged in the last hour.`}>
+                <p className="rg-t12">Need you</p><p className="rg-num24">{attention}</p>
+                <p className={`rg-fx-ctx${attention ? " is-warn" : ""}`}>{needParts.length ? `${needParts[0]}${needParts.length > 1 ? ` +${attention - (left.length || paused.length)}` : ""}` : "All clear"}</p>
+              </div>
             </div>
           </div>
 
@@ -273,6 +297,11 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
           </div>
         </section>
 
+        {/* decisions first: the one thing on this page that needs you */}
+        {/* what the earnings changed, raised by the agents that own each document */}
+        <ImpactBrief state={impact} agents={agents} onDecide={decide} onUndo={undo} onAgent={(id) => pick(id, true)}
+          onReplay={() => setWave((w) => w + 1)} innerRef={brief} />
+
         <div className="rg-fx-grid">
           {/* the fleet, live */}
           <section className="rg-card rg-rise" style={{ animationDelay: "80ms" }}>
@@ -290,7 +319,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
                       <span className="rg-text">
                         <span className="rg-row-t">{g.name}</span>
                         <span className="rg-row-m">
-                          {g.state === "live" ? <span key={step} className="rg-fx-step">{p.steps[step]}</span> : g.state === "scheduled" ? "Next run 6:00 pm" : "Waiting on a data connection"}
+                          {g.state === "live" ? <span key={step} className="rg-fx-step">{p.steps[step]}</span> : g.state === "scheduled" ? "Next run 6:00 PM" : "Waiting on a data connection"}
                         </span>
                         {g.state === "live" && <span className="rg-fx-prog"><i style={{ width: `${prog}%` }} /></span>}
                       </span>
@@ -309,15 +338,11 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
             wait={waiting[cur.id]} onDecide={decide} />}
         </div>
 
-        {/* what the earnings changed, raised by the agents that own each document */}
-        <ImpactBrief state={impact} agents={agents} onDecide={decide} onUndo={undo} onAgent={(id) => pick(id, true)}
-          onReplay={() => setWave((w) => w + 1)} innerRef={brief} />
-
         {/* Felix's own log */}
         <section className="rg-card rg-rise" style={{ animationDelay: "160ms" }}>
           <div className="rg-viz-h"><p className="rg-t12m">Felix's log</p><p className="rg-t12">Every run, checked</p></div>
-          <ul className="rg-fx-log">
-            {log.slice(0, 7).map((e) => (
+          <ul className="rg-fx-log" id="rg-fx-log">
+            {log.slice(0, allLog ? 15 : 4).map((e) => (
               <li key={e.k} className={`rg-feed-i${e.tone && e.tone !== "clean" ? ` is-${e.tone}` : ""}`}>
                 <Felix size={22} beret={false} />
                 <p className="rg-t13 rg-ink"><b>Felix</b> {e.text}</p>
@@ -325,6 +350,11 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
               </li>
             ))}
           </ul>
+          {log.length > 4 && (
+            <button type="button" className="rg-linkbtn rg-fx-more" aria-expanded={allLog} aria-controls="rg-fx-log" onClick={() => setAllLog((v) => !v)}>
+              {allLog ? "Show less" : `Show ${Math.min(log.length, 15) - 4} more`}
+            </button>
+          )}
         </section>
       </div>
     </div>
@@ -340,7 +370,7 @@ function Report({ g, runs, on, now, menu, innerRef, wait, onDecide }) {
   const says = g.state === "paused"
     ? "Paused until its data connection is set up."
     : g.state === "scheduled"
-      ? "Next run at 6:00 pm."
+      ? "Next run at 6:00 PM."
       : flag ? `One run at ${clock(flag.at)} was flagged and is in review.` : null; /* nothing to add when it's healthy */
   return (
     <section ref={innerRef} className="rg-card rg-fx-report rg-rise" style={{ animationDelay: "120ms" }} aria-live="polite">
