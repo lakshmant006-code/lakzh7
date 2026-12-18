@@ -874,7 +874,12 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-felix-beret { position: absolute; top: -10%; right: -12%; transform: rotate(32deg); transform-origin: 30% 80%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
 .rg-felix.is-live .rg-felix-beret { animation: rg-beret 6s ease-in-out infinite; }
 @keyframes rg-beret { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(28deg) translateY(-1px); } }
-@media (prefers-reduced-motion: reduce) { .rg-felix.is-live .rg-felix-core, .rg-felix.is-live .rg-felix-beret { animation: none; } }
+.rg-felix-eyes { position: absolute; left: 50%; top: 44%; display: flex; gap: calc(var(--eye) * 1.5); translate: -50% -50%;
+  transform: translate(var(--gx, 0px), var(--gy, 0px)); pointer-events: none; }
+.rg-felix-eyes i { width: var(--eye); height: calc(var(--eye) * 1.25); border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, .55), 0 1px 1px rgba(10, 40, 30, .25); animation: rg-felix-blink 5.2s ease-in-out infinite; }
+@keyframes rg-felix-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@media (prefers-reduced-motion: reduce) { .rg-felix.is-live .rg-felix-core, .rg-felix.is-live .rg-felix-beret, .rg-felix-eyes i { animation: none; } }
 
 /* ── Agents: Felix's ecosystem ── */
 .rg-fx .rg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -909,7 +914,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-fx-line.is-signal { stroke: #e3c99d; stroke-dasharray: 2 4; animation: rg-fx-flow-in 1.4s linear infinite; }
 .rg-fx-line.is-signal.is-quiet { stroke: #ececea; animation: none; }
 @keyframes rg-fx-flow-in { to { stroke-dashoffset: -12; } }
-.rg-fx-signal { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 8px; border: 1px solid #f1e3cb; border-radius: 99px;
+.rg-fx-signal { position: absolute; z-index: 4; right: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 8px; border: 1px solid #f1e3cb; border-radius: 99px;
   background: #fffaf2; font: 600 11px/14px var(--rg-sans); color: #7d5720; white-space: nowrap; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .rg-fx-signal:hover { background: #fdf3e3; }
 .rg-fx-signal .is-short { display: none; }
