@@ -1,12 +1,14 @@
 import React from "react";
 
-/* Felix: the lead agent who oversees every other agent. A green glass orb in a clear rim,
+/* Felix: the lead agent who oversees every other agent. A drop of green liquid glass,
    with a small beret tipped over one corner. Pure CSS + one inline SVG, so it stays sharp at any size. */
-export default function Felix({ size = 96, live = false, beret = true, className = "" }) {
+export default function Felix({ size = 96, live = false, beret = true, eyes = false, eyesRef, className = "" }) {
   return (
     <span className={`rg-felix${live ? " is-live" : ""} ${className}`} style={{ width: size, height: size }} aria-hidden="true">
       <span className="rg-felix-core" />
       <span className="rg-felix-shine" />
+      {/* two small white eyes; the Agents map moves them to look at whichever agent is reporting */}
+      {eyes && <span ref={eyesRef} className="rg-felix-eyes" style={{ "--eye": `${Math.max(4, Math.round(size * 0.085))}px` }}><i /><i /></span>}
       {beret && (
         <svg className="rg-felix-beret" viewBox="0 0 64 40" width={size * 0.5} height={size * 0.31}>
           <defs>

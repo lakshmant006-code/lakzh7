@@ -69,6 +69,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
   const [pulses, setPulses] = useState([]);
   const prev = useRef(Object.fromEntries(agents.map((g) => [g.id, g.runs])));
   const report = useRef(null);
+  const orbit = useRef({ phase: 0, speed: 1, ex: 0, ey: 0 }); /* kept across re-renders, so runs don't reset it */
   const brief = useRef(null);
   const [wave, setWave] = useState(0);
 
@@ -97,7 +98,9 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
     if (!fresh.length) return;
     setRuns((rs) => [...fresh.map(([, r]) => r), ...rs].slice(0, 80));
     setLog((ls) => [...fresh.map(([g, r]) => ({ k: r.k, at: r.at, text: logLine(g, r), tone: r.result })), ...ls].slice(0, 30));
-    setPulses((ps) => [...ps, ...fresh.map(([g, r]) => ({ k: r.k, gid: g.id, flag: r.result !== "clean" }))].slice(-12));
+    const t0 = performance.now();
+    if (!(gaze.current.lock && gaze.current.until > t0)) gaze.current = { gid: fresh[fresh.length - 1][0].id, until: t0 + 1800 };
+    setPulses((ps) => [...ps, ...fresh.map(([g, r]) => ({ k: r.k, gid: g.id, flag: r.result !== "clean", ...(pos.current[g.id] || {}) }))].slice(-12));
   }, [agents]);
 
   const cur = agents.find((g) => g.id === sel) || agents[0];
@@ -111,18 +114,77 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
 
   /* where each agent sits around Felix */
   const nodes = useMemo(() => agents.map((g, i) => {
-    const a = -Math.PI / 2 + (i / Math.max(agents.length, 1)) * Math.PI * 2;
+    const a = -Math.PI / 2 + (i / Math.max(agents.length, 1)) * Math.PI * 2 + orbit.current.phase;
     return { g, x: 50 + Math.cos(a) * 38, y: 50 + Math.sin(a) * 37 };
   }), [agents]);
-  /* the signal sits in the gap between the first two agents, a little further out */
-  const sig = useMemo(() => {
-    const a = -Math.PI / 2 + (0.5 / Math.max(agents.length, 1)) * Math.PI * 2;
-    return { x: 50 + Math.cos(a) * 47, y: 50 + Math.sin(a) * 45 };
-  }, [agents.length]);
+  /* the signal is docked in the map's top-right corner, clear of the orbit */
+  const sig = { x: 90, y: 3.5 };
+
+  /* the agents drift slowly around Felix. Positions are written straight to the DOM each frame,
+     so React doesn't re-render; hovering the map eases the orbit to a stop so a click lands. */
+  const map = useRef(null);
+  const pos = useRef({});
+  const hold = useRef(false);
+  const eyes = useRef(null);
+  const gaze = useRef({ gid: null, until: 0 }); /* who Felix is looking at right now */
+  const selRef = useRef(sel);
+  selRef.current = sel;
+  useEffect(() => {
+    const el = map.current;
+    if (!el) return undefined;
+    const n = agents.length || 1;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const o = orbit.current;
+    if (calm) o.speed = 0;
+    let last = performance.now(), raf = 0;
+    /* Felix's eyes: look at the agent that just reported (or the signal), else at the one you picked */
+    const look = (t) => {
+      const e = eyes.current;
+      if (!e) return;
+      const gz = gaze.current;
+      const target = gz.until > t ? (gz.gid === "signal" ? sig : pos.current[gz.gid]) : pos.current[selRef.current];
+      let tx = 0, ty = 0;
+      if (target) {
+        const w = el.clientWidth, h = el.clientHeight;
+        const dx = (target.x - 50) * w, dy = (target.y - 50) * h, d = Math.hypot(dx, dy) || 1;
+        const r = e.parentElement.clientWidth * 0.15;
+        tx = (dx / d) * r; ty = (dy / d) * r * 0.8;
+      }
+      const k = calm ? 1 : 0.07;
+      o.ex += (tx - o.ex) * k; o.ey += (ty - o.ey) * k;
+      e.style.setProperty("--gx", `${o.ex.toFixed(2)}px`);
+      e.style.setProperty("--gy", `${o.ey.toFixed(2)}px`);
+    };
+    const place = () => {
+      agents.forEach((g, i) => {
+        const a = -Math.PI / 2 + (i / n) * Math.PI * 2 + o.phase;
+        const x = 50 + Math.cos(a) * 38, y = 50 + Math.sin(a) * 37;
+        pos.current[g.id] = { x, y };
+        const node = el.querySelector(`[data-orbit="${g.id}"]`);
+        if (node) { node.style.left = `${x}%`; node.style.top = `${y}%`; }
+        const line = el.querySelector(`[data-orbit-line="${g.id}"]`);
+        if (line) { line.setAttribute("x2", x); line.setAttribute("y2", y); }
+      });
+    };
+    const tick = (t) => {
+      const dt = Math.min(t - last, 64);
+      last = t;
+      o.speed += ((hold.current || calm ? 0 : 1) - o.speed) * Math.min(1, dt / 260);
+      if (o.speed < 0.002) o.speed = hold.current || calm ? 0 : o.speed;
+      if (o.speed > 0) { o.phase += o.speed * dt * ((Math.PI * 2) / 140000); place(); }
+      look(t);
+      raf = requestAnimationFrame(tick);
+    };
+    place();
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [agents]);
+  const at = (gid, fallback) => pos.current[gid] || fallback;
   const routed = nodes.filter((n) => DECISIONS.some((d) => d.agent === n.g.id) || n.g.id === "g4" || n.g.id === "g1");
   const [arrived, setArrived] = useState(false);
   useEffect(() => {
     setArrived(false);
+    gaze.current = { gid: "signal", until: performance.now() + 900 };
     const t = setTimeout(() => setArrived(true), 650);
     return () => clearTimeout(t);
   }, [wave]);
@@ -130,6 +192,8 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
 
   const pick = (id, scroll) => {
     setSel(id);
+    /* a click wins: Felix turns to that agent and keeps following it as it orbits */
+    gaze.current = { gid: id, until: performance.now() + 5000, lock: true };
     if (scroll && window.matchMedia("(max-width: 1000px)").matches) report.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const menuFor = (g) => [
@@ -175,31 +239,33 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
             </div>
           </div>
 
-          <div className="rg-fx-map" role="group" aria-label="Felix and the agents he oversees">
+          <div ref={map} className="rg-fx-map" role="group"
+            onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }}
+            onFocus={() => { hold.current = true; }} onBlur={() => { hold.current = false; }} aria-label="Felix and the agents he oversees">
             <svg className="rg-fx-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {nodes.map(({ g, x, y }) => (
-                <line key={g.id} x1="50" y1="50" x2={x} y2={y} className={`rg-fx-line is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} vectorEffect="non-scaling-stroke" />
+                <line key={g.id} data-orbit-line={g.id} x1="50" y1="50" x2={x} y2={y} className={`rg-fx-line is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} vectorEffect="non-scaling-stroke" />
               ))}
               <line x1="50" y1="50" x2={sig.x} y2={sig.y} className={`rg-fx-line is-signal${left.length ? "" : " is-quiet"}`} vectorEffect="non-scaling-stroke" />
             </svg>
             <i key={`in-${wave}`} className="rg-fx-pulse is-flag" style={{ "--x0": `${sig.x}%`, "--y0": `${sig.y}%` }} />
             {arrived && routed.map((n, i) => (
-              <i key={`out-${wave}-${n.g.id}`} className={`rg-fx-pulse is-out${waiting[n.g.id] ? " is-flag" : ""}`} style={{ "--x1": `${n.x}%`, "--y1": `${n.y}%`, animationDelay: `${i * 90}ms` }} />
+              <i key={`out-${wave}-${n.g.id}`} className={`rg-fx-pulse is-out${waiting[n.g.id] ? " is-flag" : ""}`} style={{ "--x1": `${at(n.g.id, n).x}%`, "--y1": `${at(n.g.id, n).y}%`, animationDelay: `${i * 90}ms` }} />
             ))}
-            <button type="button" className={`rg-fx-signal${left.length ? "" : " is-quiet"}`} style={{ left: `${sig.x}%`, top: `${sig.y}%` }} onClick={review} aria-label={`${SIGNAL.label}: review what it changed`}>
+            <button type="button" className={`rg-fx-signal${left.length ? "" : " is-quiet"}`} onClick={review} aria-label={`${SIGNAL.label}: review what it changed`}>
               <i /><span className="is-long">{SIGNAL.label}</span><span className="is-short">{SIGNAL.short}</span>
             </button>
             {pulses.map((p) => {
               const n = nodes.find((x) => x.g.id === p.gid);
               if (!n) return null;
               return (
-                <i key={p.k} className={`rg-fx-pulse${p.flag ? " is-flag" : ""}`} style={{ "--x0": `${n.x}%`, "--y0": `${n.y}%` }}
+                <i key={p.k} className={`rg-fx-pulse${p.flag ? " is-flag" : ""}`} style={{ "--x0": `${p.x ?? n.x}%`, "--y0": `${p.y ?? n.y}%` }}
                   onAnimationEnd={() => setPulses((ps) => ps.filter((x) => x.k !== p.k))} />
               );
             })}
-            <span className="rg-fx-center"><Felix size={88} live /></span>
+            <span className="rg-fx-center"><Felix size={88} live eyes eyesRef={eyes} /></span>
             {nodes.map(({ g, x, y }) => (
-              <button key={g.id} type="button" className={`rg-fx-node is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => pick(g.id, true)} aria-label={`${g.name}, ${g.state}`}>
+              <button key={g.id} data-orbit={g.id} type="button" className={`rg-fx-node is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => pick(g.id, true)} aria-label={`${g.name}, ${g.state}`}>
                 <Orb seed={g.name} tone={g.orb} size={34} live={g.state === "live"} />
                 {waiting[g.id] && <b className="rg-fx-badge" aria-label="Needs a decision">1</b>}
                 <span>{g.name}</span>
