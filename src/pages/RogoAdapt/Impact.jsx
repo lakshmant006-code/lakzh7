@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { G, Glyph, Orb } from "./Ui";
+import { G, Glyph, Orb, Disclosure } from "./Ui";
 import Felix from "./Felix";
 
 /* Impact, inside the Agents page: what a piece of new information changes, raised by the agents
    that own each document and routed by Felix. Built around the financial documents; the agents are
    who raised it, not the point. Company and figures are fictional. */
 
-export const SIGNAL = { label: "Kestrel Q3 earnings", short: "Q3 earnings", company: "Kestrel Packaging", at: "6:42 am" };
+export const SIGNAL = { label: "Kestrel Q3 earnings", short: "Q3 earnings", company: "Kestrel Packaging", at: "6:42 AM" };
 
 export const CHAIN = [
   { label: "Revenue", value: "$5.71B", note: "5.6% lower", tone: "down" },
@@ -27,7 +27,7 @@ export const DECISIONS = [
     yes: "Send the note", no: "Not now", done: "sent the covenant note to financing", kept: "held the covenant note" },
   { id: "digest", agent: "g3", doc: "Coverage digest", ask: "Flag Kestrel's leverage in tomorrow's digest?",
     was: "Kestrel listed as stable", now: "Kestrel flagged: leverage 3.6x",
-    why: "The desk reads the digest at 8 am, before the IC meeting.",
+    why: "The desk reads the digest at 8 AM, before the IC meeting.",
     yes: "Add the flag", no: "Skip", done: "added the leverage flag to the digest", kept: "left the digest as it was" },
   { id: "pitch", agent: "g6", doc: "Board pack", ask: "Approve the 3 redrafted pages?",
     was: "Old valuation range on pages 6, 9 and 14", now: "New range and model numbers, in house style",
@@ -81,7 +81,8 @@ export function ImpactBrief({ state, agents, onDecide, onUndo, onAgent, onReplay
   const [shown, setShown] = useState(0);
   const [run, setRun] = useState(0);
   const left = openDecisions(state);
-  const next = left[0]?.id;
+  const [focus, setFocus] = useState(null); /* the decision you tapped in the waiting list, else the first open one */
+  const next = left.some((d) => d.id === focus) ? focus : left[0]?.id;
   const byId = (id) => agents.find((g) => g.id === id);
 
   useEffect(() => {
@@ -131,28 +132,35 @@ export function ImpactBrief({ state, agents, onDecide, onUndo, onAgent, onReplay
               </div>
             );
           }
-          return <DecisionCard key={d.id} d={d} agent={g} open={d.id === next} onDecide={onDecide} onAgent={onAgent} />;
-        })}
-      </div>
-
-      <div className="rg-im-h">
-        <p className="rg-t12m">Already handled</p>
-        <p className="rg-t12">No action needed</p>
-      </div>
-      <div className="rg-im-handled">
-        {HANDLED.map((h) => {
-          const g = byId(h.agent);
+          if (d.id === next) return <DecisionCard key={d.id} d={d} agent={g} onDecide={onDecide} onAgent={onAgent} />;
+          /* the rest wait as one line each; tap one to open it */
           return (
-            <div key={h.doc} className="rg-im-hrow">
-              <span className="rg-im-tick"><Glyph d={G.check} size={12} /></span>
-              <p className="rg-t13 rg-ink"><b>{h.doc}</b> · {h.text}</p>
-              {g ? (
-                <button type="button" className="rg-im-hby" onClick={() => onAgent?.(g.id)}><Orb seed={g.name} tone={g.orb} size={16} live={g.state === "live"} />{g.name}</button>
-              ) : <span className="rg-t12">Felix</span>}
-            </div>
+            <button key={d.id} type="button" className="rg-im-next" onClick={() => setFocus(d.id)}>
+              {g ? <Orb seed={g.name} tone={g.orb} size={20} live={g.state === "live"} /> : <Felix size={20} beret={false} />}
+              <span className="rg-im-next-t"><span className="rg-t12">Waiting · {d.doc}</span><span className="rg-t13 rg-ink">{d.ask}</span></span>
+              <Glyph d={G.arrow} size={14} />
+            </button>
           );
         })}
       </div>
+
+      {/* progressive disclosure: what Felix and the agents already took care of, folded by default */}
+      <Disclosure className="rg-im-disc" head="Handled automatically" meta={`${HANDLED.length} updates · no action needed`}>
+        <div className="rg-im-handled">
+          {HANDLED.map((h) => {
+            const g = byId(h.agent);
+            return (
+              <div key={h.doc} className="rg-im-hrow">
+                <span className="rg-im-tick"><Glyph d={G.check} size={12} /></span>
+                <p className="rg-t13 rg-ink"><b>{h.doc}</b> · {h.text}</p>
+                {g ? (
+                  <button type="button" className="rg-im-hby" onClick={() => onAgent?.(g.id)}><Orb seed={g.name} tone={g.orb} size={16} live={g.state === "live"} />{g.name}</button>
+                ) : <span className="rg-t12">Felix</span>}
+              </div>
+            );
+          })}
+        </div>
+      </Disclosure>
     </section>
   );
 }
