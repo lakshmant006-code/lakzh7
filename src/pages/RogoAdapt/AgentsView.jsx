@@ -297,11 +297,6 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
           </div>
         </section>
 
-        {/* decisions first: the one thing on this page that needs you */}
-        {/* what the earnings changed, raised by the agents that own each document */}
-        <ImpactBrief state={impact} agents={agents} onDecide={decide} onUndo={undo} onAgent={(id) => pick(id, true)}
-          onReplay={() => setWave((w) => w + 1)} innerRef={brief} />
-
         <div className="rg-fx-grid">
           {/* the fleet, live */}
           <section className="rg-card rg-rise" style={{ animationDelay: "80ms" }}>
@@ -337,6 +332,11 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
           {cur && <Report g={cur} runs={runs.filter((r) => r.gid === cur.id)} on={on} now={now} menu={menuFor(cur)} innerRef={report}
             wait={waiting[cur.id]} onDecide={decide} />}
         </div>
+
+        {/* below Fleet, so a click on the map lands on the agent's report right away */}
+        {/* what the earnings changed, raised by the agents that own each document */}
+        <ImpactBrief state={impact} agents={agents} onDecide={decide} onUndo={undo} onAgent={(id) => pick(id, true)}
+          onReplay={() => setWave((w) => w + 1)} innerRef={brief} />
 
         {/* Felix's own log */}
         <section className="rg-card rg-rise" style={{ animationDelay: "160ms" }}>

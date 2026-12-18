@@ -256,7 +256,7 @@ New information (Kestrel Packaging's Q3 earnings, fictional) enters as a signal 
 
 ## Agents: dashboard principles applied
 
-- **Hierarchy:** the hero (Felix, KPIs, map) comes first, then the decisions briefing, then Fleet and Report, then Felix's log. What needs you comes before what's just running.
+- **Hierarchy:** the hero (Felix, KPIs, map) comes first, then Fleet and Report (so a click on the map lands on the agent right away), then the decisions briefing, then Felix's log. "Review decisions" in the hero jumps to the briefing.
 - **Context on every KPI:**
   - Runs today vs yesterday (▲/▼ shown with the number, so it doesn't rely on colour).
   - Clean runs against a 98% target.
