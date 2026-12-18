@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AgentsView from "./AgentsView";
+import PropagationView, { impactNeeds } from "./PropagationView";
 import PixelGrid, { PixelBar } from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
@@ -864,6 +865,7 @@ export default function RogoAdapt() {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [agents, setAgents] = useState(AGENTS);
+  const [impact, setImpact] = useState({});
   const [methods, setMethods] = useState(freshMethods);
   const [lessons, setLessons] = useState(LESSONS);
   const [toasts, setToasts] = useState([]);
@@ -1081,6 +1083,7 @@ export default function RogoAdapt() {
     timers.current = [];
     setItems(SEED.map((x) => ({ ...x })));
     setAgents(AGENTS);
+    setImpact({});
     setMethods(freshMethods());
     setLessons(LESSONS);
     setTeam(TEAM);
@@ -1116,6 +1119,7 @@ export default function RogoAdapt() {
     ["home", "Home", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.home} /></span>, 0, "Home"],
     ["inbox", "Inbox", I.inbox, counts.review, "Inbox"],
     ["agents", "Agents", I.agent, liveAgents, "Agents"],
+    ["impact", "Impact", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.ripple} /></span>, impactNeeds(impact), "Impact"],
     ["intelligence", "Intelligence", I.spark, 0, "Insights"],
     ["library", "Library", I.books, 0, "Library"],
     ["team", "Team", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.team} /></span>, 0, "Team"],
@@ -1199,6 +1203,8 @@ export default function RogoAdapt() {
         </>
       ) : view === "agents" ? (
         <AgentsView agents={agents} onAgent={onAgent} />
+      ) : view === "impact" ? (
+        <PropagationView state={impact} setState={setImpact} toast={toast} />
       ) : view === "intelligence" ? (
         <IntelligenceView methods={methods} lessons={lessons} />
       ) : view === "team" ? (

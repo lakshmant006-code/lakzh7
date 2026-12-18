@@ -237,3 +237,14 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 - **Fleet:** every agent with the step it's on right now and a thin progress line, run count, state and actions.
 - **Report:** the picked agent's summary in Felix's voice, its stats, runs this week and recent runs (clean / retried / flagged).
 - **Felix's log:** one line per run Felix checks.
+
+## Impact: propagation
+
+Designed around the relationships between financial documents, not around agents. When new information arrives (e.g. Kestrel Packaging's Q3 earnings, fictional), the Impact screen shows:
+
+- **Felix's summary:** what happened and how many documents it touches: updated automatically, still holds, need you. The amber count matches the nav badge.
+- **How the change moved:** four tiers (New data → Revised → Analyses → Deliverables) of document cards linked by measured curves. The change ripples down tier by tier (cards fade up, links draw, a soft ring marks each hit; Replay runs it again). Hover traces a document's full lineage up and down and dims everything else.
+- **Cards:** kind, short verdict (New / Holds / Updated / Draft ready / Changed), name, new value and the change. Verdicts always pair a dot with a label.
+- **Inspector:** before vs now, the old conclusion struck through above the new one, "Traced from" and "Flows into" chips, the decision that relied on it, then Accept / Keep previous (or Undo). Agents appear only as a quiet credit line at the bottom.
+- **Decisions made on the old numbers:** e.g. the IC pre-read and financing term sheet, marked Revisit until their document is resolved.
+- Phones: one column, links become short ticks between tiers, the inspector follows the map.
