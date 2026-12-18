@@ -896,9 +896,10 @@ textarea.rg-lesson { color: var(--rg-ink); }
     radial-gradient(farthest-side, transparent 80%, rgba(220, 255, 240, .28) 93%, rgba(255, 255, 255, .5) 99%, transparent 100%); }
 .rg-felix.is-live .rg-felix-core { animation: rg-felix-breathe 5.5s ease-in-out infinite; }
 @keyframes rg-felix-breathe { 0%, 100% { filter: brightness(1) saturate(1); } 50% { filter: brightness(1.08) saturate(1.12); } }
-.rg-felix-beret { position: absolute; top: -10%; right: -12%; transform: rotate(32deg); transform-origin: 30% 80%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
+/* worn, not floating: the band sits on the orb's edge at 45° up-right, tilted to follow the curve */
+.rg-felix-beret { position: absolute; z-index: 2; left: 57.5%; top: -5.5%; transform: rotate(42deg); transform-origin: 50% 74%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
 .rg-felix.is-live .rg-felix-beret { animation: rg-beret 6s ease-in-out infinite; }
-@keyframes rg-beret { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(28deg) translateY(-1px); } }
+@keyframes rg-beret { 0%, 100% { transform: rotate(42deg); } 50% { transform: rotate(39deg) translateY(-.5px); } }
 .rg-felix-eyes { position: absolute; left: 50%; top: 44%; display: flex; gap: calc(var(--eye) * 1.5); translate: -50% -50%;
   transform: translate(var(--gx, 0px), var(--gy, 0px)); pointer-events: none; }
 .rg-felix-eyes i { width: var(--eye); height: calc(var(--eye) * 1.25); border-radius: 50%; background: #fff;
