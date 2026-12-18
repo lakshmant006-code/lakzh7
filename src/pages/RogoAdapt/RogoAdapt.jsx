@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AgentsView from "./AgentsView";
-import PropagationView, { impactNeeds } from "./PropagationView";
 import PixelGrid, { PixelBar } from "./PixelGrid";
 import { FIRMS, PRECEDENTS, DISCOVERY, BUILD_STEP, SPECIALISTS, SEED, INCOMING, AGENTS, LESSONS, TEAM, AMBIENT, FEED, SEARCHED, insightFor, guessMatch } from "./data";
 import { Menu, Select, Disclosure, HBars, Columns, G, Glyph, Orb, useMounted, useNow } from "./Ui";
@@ -1119,7 +1118,6 @@ export default function RogoAdapt() {
     ["home", "Home", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.home} /></span>, 0, "Home"],
     ["inbox", "Inbox", I.inbox, counts.review, "Inbox"],
     ["agents", "Agents", I.agent, liveAgents, "Agents"],
-    ["impact", "Impact", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.ripple} /></span>, impactNeeds(impact), "Impact"],
     ["intelligence", "Intelligence", I.spark, 0, "Insights"],
     ["library", "Library", I.books, 0, "Library"],
     ["team", "Team", <span className="rg-ico rg-ico--g" style={{ width: 16, height: 16 }}><Glyph d={G.team} /></span>, 0, "Team"],
@@ -1202,10 +1200,8 @@ export default function RogoAdapt() {
           {current ? <Detail a={current} actions={actions} hasNext={hasNext} onBackMobile={() => setMDetail(false)} /> : <div className="rg-work" />}
         </>
       ) : view === "agents" ? (
-        <AgentsView agents={agents} onAgent={onAgent} />
-      ) : view === "impact" ? (
-        <PropagationView state={impact} setState={setImpact} toast={toast} />
-      ) : view === "intelligence" ? (
+        <AgentsView agents={agents} onAgent={onAgent} impact={impact} setImpact={setImpact} toast={toast} />
+            ) : view === "intelligence" ? (
         <IntelligenceView methods={methods} lessons={lessons} />
       ) : view === "team" ? (
         <TeamView team={team} items={items} agents={agents} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />

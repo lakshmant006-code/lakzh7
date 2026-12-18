@@ -238,13 +238,18 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 - **Report:** the picked agent's summary in Felix's voice, its stats, runs this week and recent runs (clean / retried / flagged).
 - **Felix's log:** one line per run Felix checks.
 
-## Impact: propagation
+## Impact: on the Agents page
 
-A short briefing, read top to bottom, about what new information changes. Built around the financial documents; agents appear only as a credit line.
+New information (Kestrel Packaging's Q3 earnings, fictional) enters as a signal on Felix's map. It sits in the gap between the first two agents, with an amber dashed line into Felix. On load and on Replay, a pulse goes from the signal into Felix. Felix then sends pulses out to the agents it affects.
 
-1. **What happened:** one serif sentence ("Kestrel's revenue came in 6% below plan.") and how many things need you.
-2. **How it flows into the deal:** four numbers in a row joined by arrows (Revenue → Valuation → Leverage → Deal price), each with a one-line note. They fill in left to right. Amber marks the ones that cross a limit.
-3. **Your decisions:** plain questions ("Lower the recommended price to $3.7B?"). Only the next one is open, with Before → After, a one-line Why, what relied on it, and a yes/no in plain words. Answered ones collapse to one line with Undo.
-4. **Already handled:** a short checked list with the credit line on the right.
-
-Phones: the chain stacks vertically with down arrows; Before → After stacks.
+- Each decision belongs to the agent that owns the document:
+  - Credit memo drafter → deal memo.
+  - Covenant watcher → financing. It is paused, so Felix says he checked it himself.
+  - Coverage digest → digest flag.
+  - Board pack formatter → board pack pages.
+- Comps refresher and Weekly macro brief appear under "Already handled".
+- Agents with a pending decision get an amber badge on the map, a "Needs you" pill in Fleet, and a "Waiting on you" card in their report. The card has the same yes/no buttons.
+- The hero note and the "Need you" KPI count the pending decisions. "Review decisions" scrolls to the briefing below Fleet and Report.
+- The briefing shows: the headline, a 4-step chain (revenue → valuation → leverage → deal price), one open decision at a time (Before → After, why, what relied on the old number), then "Already handled". Each card names the raising agent; clicking the name selects that agent.
+- Every answer collapses to a single row with Undo, writes a line to Felix's log, and shows a toast.
+- Data and components are in `Impact.jsx`. There is no separate Impact tab.
