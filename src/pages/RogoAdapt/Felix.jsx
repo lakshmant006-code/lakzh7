@@ -1,6 +1,6 @@
 import React from "react";
 
-/* Felix: the lead agent who oversees every other agent. A drop of green liquid glass,
+/* Felix: the lead agent who oversees every other agent. A polished green glass lens,
    with a small beret tipped over one corner. Pure CSS + one inline SVG, so it stays sharp at any size. */
 export default function Felix({ size = 96, live = false, beret = true, eyes = false, eyesRef, className = "" }) {
   return (

@@ -856,46 +856,29 @@ textarea.rg-lesson { color: var(--rg-ink); }
 @media (prefers-reduced-motion: reduce) { .rg-rbar-px i.on, .rg-rbar-px i.on.is-edge, .rg-rbar-px i.on.is-glitch { animation: none; } }
 @media (max-width: 760px) { .rg-rbar-track { height: 40px; padding-right: 12px; gap: 10px; } }
 
-/* ── Felix: the lead agent. A drop of green liquid glass, with a beret ──
-   Layers, back to front: a tinted, blurred glass body (backdrop-filter), liquid swirling slowly inside it,
-   light bending at the edge (an inner fresnel glow, never an outer stroke), then the speculars on top. */
-.rg-felix { position: relative; display: inline-block; flex-shrink: 0; border-radius: 50%; isolation: isolate;
-  box-shadow: 0 14px 22px -12px rgba(25, 90, 64, .55), 0 3px 6px -2px rgba(25, 70, 54, .18); }
-/* the light that passes through him and lands below, like a caustic */
-.rg-felix::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: -14%; height: 26%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(120, 220, 170, .45), rgba(120, 220, 170, 0)); filter: blur(3px); pointer-events: none; }
-.rg-felix-core { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
-  background:
-    radial-gradient(85% 55% at 50% 106%, rgba(206, 255, 230, .8) 0%, rgba(130, 214, 176, .4) 30%, transparent 60%),
-    radial-gradient(120% 110% at 50% 0%, rgba(8, 56, 40, .96) 0%, rgba(20, 92, 66, .88) 36%, rgba(52, 140, 104, .74) 64%, rgba(150, 220, 188, .66) 100%);
-  -webkit-backdrop-filter: blur(6px) saturate(1.8); backdrop-filter: blur(6px) saturate(1.8);
-  box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, .75),
-    inset 0 -3px 8px rgba(214, 255, 234, .55),
-    inset 0 6px 14px rgba(3, 36, 24, .45),
-    inset 0 0 16px rgba(2, 34, 22, .38),
-    inset 0 0 0 1px rgba(255, 255, 255, .08); }
-/* liquid moving inside the glass: two soft currents that drift past each other */
-.rg-felix-core::before, .rg-felix-core::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
-.rg-felix-core::before { inset: -30%;
-  background:
-    radial-gradient(28% 22% at 30% 62%, rgba(96, 214, 164, .4), transparent 70%),
-    radial-gradient(24% 30% at 72% 40%, rgba(44, 160, 120, .38), transparent 70%),
-    radial-gradient(20% 16% at 52% 78%, rgba(170, 245, 210, .32), transparent 70%);
-  filter: blur(4px); animation: rg-felix-swirl 14s linear infinite; }
-.rg-felix-core::after { inset: -20%;
-  background: conic-gradient(from 0deg at 50% 55%, transparent 0 18%, rgba(140, 240, 196, .16) 26%, transparent 38% 64%, rgba(70, 190, 146, .15) 74%, transparent 86%);
-  filter: blur(6px); animation: rg-felix-swirl 22s linear infinite reverse; }
-@keyframes rg-felix-swirl { to { transform: rotate(360deg); } }
-/* light bending at the edge, and the speculars */
+/* ── Felix: the lead agent. A polished glass lens with a beret ──
+   A clear glass rim (light, with crisp speculars) around a smooth green lens: deep green at the top
+   fading to pale mint at the bottom, sunk slightly into the rim. */
+.rg-felix { position: relative; display: inline-block; flex-shrink: 0; border-radius: 50%;
+  background: linear-gradient(170deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .15) 45%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, .25) 100%),
+    radial-gradient(farthest-side, rgba(168, 196, 184, .55) 84%, rgba(226, 238, 233, .55) 90%, rgba(196, 214, 206, .6) 95%, rgba(120, 142, 133, .7) 100%);
+  box-shadow: 0 10px 18px -8px rgba(20, 40, 32, .32), 0 2px 4px rgba(20, 40, 32, .1); }
+.rg-felix-core { position: absolute; inset: 7%; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(125% 125% at 50% -12%, #0b3d2d 0%, #195844 32%, #3f7d66 54%, #82b19d 74%, #c3ded1 90%, #e0efe8 100%);
+  box-shadow: inset 0 4px 7px rgba(2, 26, 18, .6), inset 0 -3px 6px rgba(255, 255, 255, .5), 0 0 0 .5px rgba(10, 50, 36, .4); }
+/* the speculars: bright arcs on the rim (top-left, right, a softer one low-left) */
 .rg-felix-shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background:
-    radial-gradient(42% 16% at 66% 10%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(7% 18% at 91% 38%, rgba(255, 255, 255, .75), transparent 75%),
-    radial-gradient(10% 6% at 26% 84%, rgba(255, 255, 255, .55), transparent 80%),
-    radial-gradient(farthest-side, transparent 80%, rgba(220, 255, 240, .28) 93%, rgba(255, 255, 255, .5) 99%, transparent 100%); }
+  background: conic-gradient(from 0deg, rgba(255, 255, 255, .55) 0deg, rgba(255, 255, 255, .05) 34deg, rgba(255, 255, 255, .05) 52deg, #fff 72deg, rgba(255, 255, 255, .95) 80deg, rgba(255, 255, 255, .08) 112deg,
+    rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, .7) 220deg, rgba(255, 255, 255, 0) 256deg, rgba(255, 255, 255, .4) 288deg, #fff 312deg, #fff 340deg, rgba(255, 255, 255, .55) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent 88%, #000 90.5%, #000 95%, transparent 98.5%);
+  mask: radial-gradient(farthest-side, transparent 88%, #000 90.5%, #000 95%, transparent 98.5%); }
+/* a thin glint where the lens meets the rim, top-left, like light bending through the glass edge */
+.rg-felix-shine::after { content: ""; position: absolute; inset: 7%; border-radius: 50%;
+  background: conic-gradient(from 270deg, transparent 0deg, rgba(255, 255, 255, .75) 40deg, rgba(255, 255, 255, .9) 60deg, transparent 100deg, transparent 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent 90%, #000 95%, transparent 100%);
+  mask: radial-gradient(farthest-side, transparent 90%, #000 95%, transparent 100%); }
 .rg-felix.is-live .rg-felix-core { animation: rg-felix-breathe 5.5s ease-in-out infinite; }
-@keyframes rg-felix-breathe { 0%, 100% { filter: brightness(1) saturate(1); } 50% { filter: brightness(1.08) saturate(1.12); } }
+@keyframes rg-felix-breathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.06); } }
 /* worn, not floating: the band sits on the orb's edge at 45° up-right, tilted to follow the curve */
 .rg-felix-beret { position: absolute; z-index: 2; left: 57.5%; top: -5.5%; transform: rotate(42deg); transform-origin: 50% 74%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
 .rg-felix.is-live .rg-felix-beret { animation: rg-beret 6s ease-in-out infinite; }
@@ -905,7 +888,7 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-felix-eyes i { width: var(--eye); height: calc(var(--eye) * 1.25); border-radius: 50%; background: #fff;
   box-shadow: 0 0 6px rgba(255, 255, 255, .55), 0 1px 1px rgba(10, 40, 30, .25); animation: rg-felix-blink 5.2s ease-in-out infinite; }
 @keyframes rg-felix-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-@media (prefers-reduced-motion: reduce) { .rg-felix.is-live .rg-felix-core, .rg-felix.is-live .rg-felix-beret, .rg-felix-eyes i, .rg-felix-core::before, .rg-felix-core::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rg-felix.is-live .rg-felix-core, .rg-felix.is-live .rg-felix-beret, .rg-felix-eyes i { animation: none; } }
 
 /* ── Agents: Felix's ecosystem ── */
 .rg-fx .rg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

@@ -339,28 +339,28 @@ function Report({ g, runs, on, now, menu, innerRef, wait, onDecide }) {
   const cleanPct = runs.length ? Math.round((runs.filter((r) => r.result !== "flagged").length / runs.length) * 100) : p.clean;
   const week = [...p.week.slice(0, 6), g.runs];
   const says = g.state === "paused"
-    ? `${g.name} is paused. It's waiting on a data connection from ${FIRMS[g.firm].name}. Resume it once that's connected and I'll pick it back up.`
+    ? "Paused until its data connection is set up."
     : g.state === "scheduled"
-      ? `${g.name} is scheduled for 6:00 pm. It ran ${g.runs} times today, ${cleanPct}% clean.`
-      : `${g.name} is running smoothly: ${g.runs} runs today, ${cleanPct}% clean, about ${secs(p.dur)} each.${flag ? ` One run at ${clock(flag.at)} was flagged and is in review.` : ""}`;
+      ? "Next run at 6:00 pm."
+      : flag ? `One run at ${clock(flag.at)} was flagged and is in review.` : null; /* nothing to add when it's healthy */
   return (
     <section ref={innerRef} className="rg-card rg-fx-report rg-rise" style={{ animationDelay: "120ms" }} aria-live="polite">
       <div className="rg-agent-top">
         <Orb seed={g.name} tone={g.orb} size={40} live={g.state === "live"} />
         <div className="rg-g2">
           <p className="rg-t14">{g.name}</p>
-          <p className="rg-t12">{FIRMS[g.firm].name} · Report</p>
+          <p className="rg-t12">{FIRMS[g.firm].name}</p>
         </div>
         <span className={`rg-state rg-state--${g.state}`}><i />{g.state}</span>
         <Menu label={`Actions for ${g.name}`} items={menu} />
       </div>
-      <div className="rg-fx-says" key={g.id}>
+      {says && <div className="rg-fx-says" key={g.id}>
         <Felix size={26} beret={false} />
         <p className="rg-t13 rg-ink">{says}</p>
-      </div>
+      </div>}
       {wait && (
         <div className="rg-fx-wait" key={`w-${wait.id}`}>
-          <p className="rg-t12m">Waiting on you · {wait.doc}</p>
+          <p className="rg-t12m">Waiting on you</p>
           <DecisionCard d={wait} agent={g} compact onDecide={onDecide} />
         </div>
       )}

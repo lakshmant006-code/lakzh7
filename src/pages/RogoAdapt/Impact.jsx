@@ -61,11 +61,13 @@ export function DecisionCard({ d, agent, open = true, compact = false, onDecide,
         <Glyph d={G.arrow} size={14} />
         <div><p className="rg-t12">After</p><p className="rg-im-now">{d.now}</p></div>
       </div>
+      {!compact && <>
       <p className="rg-t13"><b className="rg-ink">Why:</b> {d.why}</p>
       {paused && (
         <p className="rg-im-felix"><Felix size={18} beret={false} />{agent.name} is paused, so I checked this one myself.</p>
       )}
       {d.relied && <p className="rg-im-relied"><Glyph d="M8 5v3.5M8 11h.01M8 1.8 14.5 13.5h-13z" size={14} />{d.relied}</p>}
+      </>}
       <div className="rg-im-actions">
         <button type="button" className="rg-btn rg-btn--primary" onClick={() => onDecide(d, "done")}>{d.yes}</button>
         <button type="button" className="rg-btn rg-btn--ghost" onClick={() => onDecide(d, "kept")}>{d.no}</button>
