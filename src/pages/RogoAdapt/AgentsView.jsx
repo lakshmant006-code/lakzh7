@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FIRMS } from "./data";
 import { Menu, G, Glyph, Columns, Orb, useMounted, useNow } from "./Ui";
 import Felix from "./Felix";
+import { ImpactBrief, DecisionCard, DECISIONS, SIGNAL, openDecisions } from "./Impact";
 
 /* Agents: Felix's ecosystem. Felix is the lead agent who oversees every other agent.
    The page shows the whole fleet live (what each agent is doing this second), Felix's own log,
@@ -55,18 +56,31 @@ function seedRuns(agents) {
   return out.sort((a, b) => b.at - a.at);
 }
 
-export default function AgentsView({ agents, onAgent }) {
+export default function AgentsView({ agents, onAgent, impact = {}, setImpact = () => {}, toast = () => {} }) {
   const on = useMounted(60);
   const now = useNow(1000);
   const [sel, setSel] = useState(() => (agents.find((g) => g.state === "live") || agents[0])?.id);
   const [runs, setRuns] = useState(() => seedRuns(agents));
   const [log, setLog] = useState(() => [
+    { k: "l-im", at: Date.now() - 20000, text: `traced ${SIGNAL.company}'s Q3 earnings through 7 documents. ${DECISIONS.length} need a decision.`, tone: "retried" },
     { k: "l0", at: Date.now() - 40000, text: "started the morning sweep across every firm." },
     { k: "l1", at: Date.now() - 95000, text: `noticed ${agents.find((g) => g.state === "paused")?.name || "an agent"} has no data connection yet. Holding it.` },
   ]);
   const [pulses, setPulses] = useState([]);
   const prev = useRef(Object.fromEntries(agents.map((g) => [g.id, g.runs])));
   const report = useRef(null);
+  const brief = useRef(null);
+  const [wave, setWave] = useState(0);
+
+  /* the earnings signal: lands on Felix, then Felix routes it to the agents it affects */
+  const left = openDecisions(impact);
+  const waiting = Object.fromEntries(left.map((d) => [d.agent, d]));
+  const decide = (d, st) => {
+    setImpact((m) => ({ ...m, [d.id]: st }));
+    setLog((ls) => [{ k: `im-${d.id}-${Date.now()}`, at: Date.now(), text: `${st === "done" ? d.done : d.kept}.` }, ...ls].slice(0, 30));
+    toast(st === "done" ? `Done: ${d.yes.toLowerCase()}` : `Noted: ${d.no.toLowerCase()}`);
+  };
+  const undo = (d) => setImpact((m) => { const n = { ...m }; delete n[d.id]; return n; });
 
   /* every time an agent finishes a run: record it, let Felix log it, and send a pulse to Felix */
   useEffect(() => {
@@ -93,13 +107,26 @@ export default function AgentsView({ agents, onAgent }) {
   const clean = runs.length ? Math.round((runs.filter((r) => r.result !== "flagged").length / runs.length) * 100) : 100;
   const avg = runs.length ? Math.round(runs.reduce((n, r) => n + r.dur, 0) / runs.length) : 0;
   const flagged = runs.filter((r) => r.result === "flagged" && now - r.at < 3600000).length;
-  const attention = paused.length + flagged;
+  const attention = paused.length + flagged + left.length;
 
   /* where each agent sits around Felix */
   const nodes = useMemo(() => agents.map((g, i) => {
     const a = -Math.PI / 2 + (i / Math.max(agents.length, 1)) * Math.PI * 2;
     return { g, x: 50 + Math.cos(a) * 38, y: 50 + Math.sin(a) * 37 };
   }), [agents]);
+  /* the signal sits in the gap between the first two agents, a little further out */
+  const sig = useMemo(() => {
+    const a = -Math.PI / 2 + (0.5 / Math.max(agents.length, 1)) * Math.PI * 2;
+    return { x: 50 + Math.cos(a) * 47, y: 50 + Math.sin(a) * 45 };
+  }, [agents.length]);
+  const routed = nodes.filter((n) => DECISIONS.some((d) => d.agent === n.g.id) || n.g.id === "g4" || n.g.id === "g1");
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    setArrived(false);
+    const t = setTimeout(() => setArrived(true), 650);
+    return () => clearTimeout(t);
+  }, [wave]);
+  const review = () => brief.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const pick = (id, scroll) => {
     setSel(id);
@@ -114,7 +141,9 @@ export default function AgentsView({ agents, onAgent }) {
     { label: "Remove agent", icon: G.trash, danger: true, onSelect: () => onAgent(g.id, "remove") },
   ];
 
-  const note = paused.length
+  const note = left.length
+    ? `${SIGNAL.company}'s Q3 revenue came in 6% below plan. I traced it through your deal: ${left.length} ${left.length === 1 ? "decision needs" : "decisions need"} you.`
+    : paused.length
     ? `${live.length} of ${agents.length} agents are running. ${paused[0].name} is waiting on a data connection, so I'm holding it.`
     : `All ${agents.length} agents are healthy. ${live.length} are running right now.`;
 
@@ -137,6 +166,7 @@ export default function AgentsView({ agents, onAgent }) {
               </div>
             </div>
             <p className="rg-fx-note" key={note}>{note}</p>
+            {left.length > 0 && <button type="button" className="rg-btn rg-fx-review" onClick={review}>Review {left.length === 1 ? "decision" : "decisions"} <Glyph d={G.arrow} size={14} /></button>}
             <div className="rg-fx-kpis">
               <div><p className="rg-num24"><b key={today} className="rg-bump">{today}</b></p><p className="rg-t12">Runs today</p></div>
               <div><p className="rg-num24">{clean}%</p><p className="rg-t12">Clean runs</p></div>
@@ -150,7 +180,15 @@ export default function AgentsView({ agents, onAgent }) {
               {nodes.map(({ g, x, y }) => (
                 <line key={g.id} x1="50" y1="50" x2={x} y2={y} className={`rg-fx-line is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} vectorEffect="non-scaling-stroke" />
               ))}
+              <line x1="50" y1="50" x2={sig.x} y2={sig.y} className={`rg-fx-line is-signal${left.length ? "" : " is-quiet"}`} vectorEffect="non-scaling-stroke" />
             </svg>
+            <i key={`in-${wave}`} className="rg-fx-pulse is-flag" style={{ "--x0": `${sig.x}%`, "--y0": `${sig.y}%` }} />
+            {arrived && routed.map((n, i) => (
+              <i key={`out-${wave}-${n.g.id}`} className={`rg-fx-pulse is-out${waiting[n.g.id] ? " is-flag" : ""}`} style={{ "--x1": `${n.x}%`, "--y1": `${n.y}%`, animationDelay: `${i * 90}ms` }} />
+            ))}
+            <button type="button" className={`rg-fx-signal${left.length ? "" : " is-quiet"}`} style={{ left: `${sig.x}%`, top: `${sig.y}%` }} onClick={review} aria-label={`${SIGNAL.label}: review what it changed`}>
+              <i /><span className="is-long">{SIGNAL.label}</span><span className="is-short">{SIGNAL.short}</span>
+            </button>
             {pulses.map((p) => {
               const n = nodes.find((x) => x.g.id === p.gid);
               if (!n) return null;
@@ -163,6 +201,7 @@ export default function AgentsView({ agents, onAgent }) {
             {nodes.map(({ g, x, y }) => (
               <button key={g.id} type="button" className={`rg-fx-node is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => pick(g.id, true)} aria-label={`${g.name}, ${g.state}`}>
                 <Orb seed={g.name} tone={g.orb} size={34} live={g.state === "live"} />
+                {waiting[g.id] && <b className="rg-fx-badge" aria-label="Needs a decision">1</b>}
                 <span>{g.name}</span>
               </button>
             ))}
@@ -191,7 +230,7 @@ export default function AgentsView({ agents, onAgent }) {
                         {g.state === "live" && <span className="rg-fx-prog"><i style={{ width: `${prog}%` }} /></span>}
                       </span>
                       <span className="rg-fx-runs"><b key={g.runs} className="rg-bump">{g.runs}</b><span>runs</span></span>
-                      <span className={`rg-state rg-state--${g.state}`}><i />{g.state}</span>
+                      {waiting[g.id] ? <span className="rg-fx-needs">Needs you</span> : <span className={`rg-state rg-state--${g.state}`}><i />{g.state}</span>}
                     </button>
                     <Menu label={`Actions for ${g.name}`} items={menuFor(g)} />
                   </div>
@@ -201,8 +240,13 @@ export default function AgentsView({ agents, onAgent }) {
           </section>
 
           {/* the report for the picked agent */}
-          {cur && <Report g={cur} runs={runs.filter((r) => r.gid === cur.id)} on={on} now={now} menu={menuFor(cur)} innerRef={report} />}
+          {cur && <Report g={cur} runs={runs.filter((r) => r.gid === cur.id)} on={on} now={now} menu={menuFor(cur)} innerRef={report}
+            wait={waiting[cur.id]} onDecide={decide} />}
         </div>
+
+        {/* what the earnings changed, raised by the agents that own each document */}
+        <ImpactBrief state={impact} agents={agents} onDecide={decide} onUndo={undo} onAgent={(id) => pick(id, true)}
+          onReplay={() => setWave((w) => w + 1)} innerRef={brief} />
 
         {/* Felix's own log */}
         <section className="rg-card rg-rise" style={{ animationDelay: "160ms" }}>
@@ -222,7 +266,7 @@ export default function AgentsView({ agents, onAgent }) {
   );
 }
 
-function Report({ g, runs, on, now, menu, innerRef }) {
+function Report({ g, runs, on, now, menu, innerRef, wait, onDecide }) {
   const p = profile(g);
   const recent = runs.slice(0, 5);
   const flag = runs.find((r) => r.result === "flagged");
@@ -248,6 +292,12 @@ function Report({ g, runs, on, now, menu, innerRef }) {
         <Felix size={26} beret={false} />
         <p className="rg-t13 rg-ink">{says}</p>
       </div>
+      {wait && (
+        <div className="rg-fx-wait" key={`w-${wait.id}`}>
+          <p className="rg-t12m">Waiting on you · {wait.doc}</p>
+          <DecisionCard d={wait} agent={g} compact onDecide={onDecide} />
+        </div>
+      )}
       <div className="rg-fx-stats">
         <div><p className="rg-num24"><b key={g.runs} className="rg-bump">{g.runs}</b></p><p className="rg-t12">Runs today</p></div>
         <div><p className="rg-num24">{cleanPct}%</p><p className="rg-t12">Clean</p></div>

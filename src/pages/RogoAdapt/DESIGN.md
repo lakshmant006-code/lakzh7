@@ -231,8 +231,25 @@ The first screen. A full-width card (18px radius, min 300px tall) with `public/r
 
 ## Agents: Felix's ecosystem
 
-- **Felix** (`Felix.jsx`) is the lead agent that oversees every other agent. He's a green glass orb in a clear rim with a small black beret tipped over the top-right. Pure CSS plus one inline SVG. `live` adds a slow breathe; `beret={false}` for small inline uses (log, report).
+- **Felix** (`Felix.jsx`) is the lead agent that oversees every other agent. He's a green glass orb with no rim, and a small black beret slanted about 32° over the top-right. Pure CSS plus one inline SVG. `live` adds a slow breathe; `beret={false}` for small inline uses (log, report).
 - **Hero:** Felix's status note and four KPIs (runs today, clean runs, average run, need you) on the left; on the right, a map with Felix in the centre and every agent around him. Live links flow (dashed, moving), paused links go dotted and grey. Each finished run sends a dot from the agent into Felix: green when clean, amber when flagged or retried.
+- **Selection** is quiet: no green. The picked orb lifts (scale 1.12) inside a soft white halo, its label goes ink on white, and its link turns a darker grey. Each orb is centred exactly on its link end; the label hangs below it.
 - **Fleet:** every agent with the step it's on right now and a thin progress line, run count, state and actions.
 - **Report:** the picked agent's summary in Felix's voice, its stats, runs this week and recent runs (clean / retried / flagged).
 - **Felix's log:** one line per run Felix checks.
+
+## Impact: on the Agents page
+
+New information (Kestrel Packaging's Q3 earnings, fictional) enters as a signal on Felix's map. It sits in the gap between the first two agents, with an amber dashed line into Felix. On load and on Replay, a pulse goes from the signal into Felix. Felix then sends pulses out to the agents it affects.
+
+- Each decision belongs to the agent that owns the document:
+  - Credit memo drafter → deal memo.
+  - Covenant watcher → financing. It is paused, so Felix says he checked it himself.
+  - Coverage digest → digest flag.
+  - Board pack formatter → board pack pages.
+- Comps refresher and Weekly macro brief appear under "Already handled".
+- Agents with a pending decision get an amber badge on the map, a "Needs you" pill in Fleet, and a "Waiting on you" card in their report. The card has the same yes/no buttons.
+- The hero note and the "Need you" KPI count the pending decisions. "Review decisions" scrolls to the briefing below Fleet and Report.
+- The briefing shows: the headline, a 4-step chain (revenue → valuation → leverage → deal price), one open decision at a time (Before → After, why, what relied on the old number), then "Already handled". Each card names the raising agent; clicking the name selects that agent.
+- Every answer collapses to a single row with Undo, writes a line to Felix's log, and shows a toast.
+- Data and components are in `Impact.jsx`. There is no separate Impact tab.

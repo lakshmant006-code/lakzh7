@@ -864,6 +864,7 @@ export default function RogoAdapt() {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [agents, setAgents] = useState(AGENTS);
+  const [impact, setImpact] = useState({});
   const [methods, setMethods] = useState(freshMethods);
   const [lessons, setLessons] = useState(LESSONS);
   const [toasts, setToasts] = useState([]);
@@ -1081,6 +1082,7 @@ export default function RogoAdapt() {
     timers.current = [];
     setItems(SEED.map((x) => ({ ...x })));
     setAgents(AGENTS);
+    setImpact({});
     setMethods(freshMethods());
     setLessons(LESSONS);
     setTeam(TEAM);
@@ -1198,8 +1200,8 @@ export default function RogoAdapt() {
           {current ? <Detail a={current} actions={actions} hasNext={hasNext} onBackMobile={() => setMDetail(false)} /> : <div className="rg-work" />}
         </>
       ) : view === "agents" ? (
-        <AgentsView agents={agents} onAgent={onAgent} />
-      ) : view === "intelligence" ? (
+        <AgentsView agents={agents} onAgent={onAgent} impact={impact} setImpact={setImpact} toast={toast} />
+            ) : view === "intelligence" ? (
         <IntelligenceView methods={methods} lessons={lessons} />
       ) : view === "team" ? (
         <TeamView team={team} items={items} agents={agents} feed={feed} stats={stats} person={person} setPerson={setPerson} act={teamAct} />
