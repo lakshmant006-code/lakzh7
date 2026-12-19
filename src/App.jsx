@@ -16,6 +16,7 @@ const ChimeCaseStudy = lazy(() => import("./pages/ChimeCaseStudy/ChimeCaseStudy"
 const CraftHub = lazy(() => import("./pages/CraftHub/CraftHub"));
 const OpenDoorway = lazy(() => import("./pages/OpenDoorway/Workspace"));
 const RogoAdapt = lazy(() => import("./pages/RogoAdapt/RogoAdapt"));
+const FelixWaitlist = lazy(() => import("./pages/RogoAdapt/FelixWaitlist"));
 const Hands = lazy(() => import("./pages/Hands/Hands"));
 import RouteSeo from "./components/Seo/RouteSeo";
 import HandStudio from "./components/HandStudio/HandStudio";
@@ -108,6 +109,7 @@ function App() {
             <Route path="/open-doorway" element={<OpenDoorway />} />
             <Route path="/open-doorway/*" element={<Navigate to="/open-doorway" replace />} />
             <Route path="/rogo" element={<RogoAdapt />} />
+            <Route path="/rogo-felix" element={<FelixWaitlist />} />
             <Route path="/craft" element={<CraftHub />} />
             <Route path="/craft/works" element={<Navigate to="/craft" replace />} />
             <Route path="/craft/chime" element={<ChimeCaseStudy />} />

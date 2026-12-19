@@ -79,6 +79,12 @@
       "description": "A working Rogo prototype: Adapt reviews implementation assignments across finance firms, reuses proven rollout methods and keeps every firm's private context in place. Fully interactive, with fictional data.",
       "heading": "Adapt for Rogo",
       "image": "/og/lakshman-thota-portrait.jpg"
+    },
+    "/rogo-felix": {
+      "title": "Felix waitlist for Rogo | Lakshman Thota",
+      "description": "An iPhone prototype of Felix's waitlist chat for Rogo: Felix turns once in 3D, then his messages pop out of him. Nothing typed is sent or stored.",
+      "heading": "Felix waitlist for Rogo",
+      "image": "/og/lakshman-thota-portrait.jpg"
     }
   }
 }
