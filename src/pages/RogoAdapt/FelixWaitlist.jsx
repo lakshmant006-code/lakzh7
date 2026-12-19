@@ -79,7 +79,7 @@ const FELIX_DIALS = {
     depth: [2, 0.5, 4, 0.1], ballSize: [34, 16, 60, 1],
     racketSize: [1, 0.6, 1.6, 0.05], swingMs: [200, 80, 450, 5], swingArc: [85, 30, 150, 1], hitZone: [0.78, 0.5, 0.95, 0.01],
     returnSpeed: [1.25, 0.6, 2.5, 0.05], aimAssist: [0.45, 0, 1, 0.05], felixReach: [1.5, 0.6, 3, 0.05],
-    swipeSpeed: [1.1, 0.3, 3, 0.05], felixDepth: [0.68, 0.4, 1, 0.02], autoSwing: false,
+    swipeSpeed: [1.1, 0.3, 3, 0.05], felixDepth: [0.58, 0.4, 1, 0.02], autoSwing: false,
   },
 };
 const DEFAULTS = {
@@ -99,7 +99,7 @@ const DEFAULTS = {
       gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5 },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
       depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.78, returnSpeed: 1.25, aimAssist: 0.45, felixReach: 1.5,
-      swipeSpeed: 1.1, felixDepth: 0.68, autoSwing: false } },
+      swipeSpeed: 1.1, felixDepth: 0.58, autoSwing: false } },
 };
 const SPARKS = 40; /* the sparkle pool */
 const SPARK_TONES = ["#ffffff", "#cfe9dc", "#9fd0b8", "#f3d9a4"];
@@ -372,6 +372,8 @@ function Story({ tune, bridge }) {
       const dGoal = f.rally.on ? o.tennis.felixDepth + (1 - o.tennis.felixDepth) * pop : 1;
       f.tdep = f.tdep == null ? 1 : f.tdep + (dGoal - f.tdep) * Math.min(1, dt * (pop > 0.02 ? 16 : 4));
       s *= f.tdep;
+      const kq = t - (f.knockAt ?? -1e9), knock = f.rally.on && kq >= 0 && kq < 1400 ? (kq / 140) * Math.exp(1 - kq / 140) : 0;
+      s *= 1 - 0.16 * knock; f.knockY = -18 * knock;
       /* the shake: each agent that leaves kicks him the other way (and each one coming home bumps him a little),
          a quick tilt runs through him, and his beret wobbles a beat behind */
       const SH = o.shake;
@@ -415,7 +417,7 @@ function Story({ tune, bridge }) {
       const hq = t - f.hatTipAt;
       if (hq >= 0 && hq < 1600) hat += f.hatTipDir * o.idle.hatTip * (hq / 260) * Math.exp(1 - hq / 260);
       const sx2 = s * (1 + sq), sy2 = s * (1 - sq);
-      w.style.transform = `translate(${(cx - hx + kx + L.x).toFixed(2)}px, ${(cy - hy + ky + L.y).toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) scale(${sx2.toFixed(4)}, ${sy2.toFixed(4)})`;
+      w.style.transform = `translate(${(cx - hx + kx + L.x).toFixed(2)}px, ${(cy - hy + ky + L.y + (f.knockY || 0)).toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) scale(${sx2.toFixed(4)}, ${sy2.toFixed(4)})`;
       /* 6. moods */
       const md = o.moods.on && t < f.moodUntil ? f.mood : "";
       if (w.dataset.mood !== md) w.dataset.mood = md;
@@ -529,13 +531,14 @@ function Story({ tune, bridge }) {
         };
         if (!RL.ball && RL.nextServe && t >= RL.nextServe) { RL.nextServe = 0; serve(false); }
 
-        /* the racket: its head follows the pointer (or rests low), and a swing sweeps it round the grip */
+        /* the racket: you hold it by the handle (the grip sits under your finger, the head above it, so the finger
+           never hides the ball), it rests low when you let go, and a swing sweeps it round the grip */
         const rs = TN.racketSize, Lr = RACKET_L * rs;
-        const aim = f.pointer ? { x: f.pointer.x, y: f.pointer.y } : { x: cx + 40, y: H - 170 };
         RL.tilt += (clamp((RL.pvx + 1.5) / 3) * 30 - 15 - RL.tilt) * Math.min(1, dt * 10);
         const r0 = 14 + RL.tilt;
         const toR = (deg) => (deg * Math.PI) / 180;
-        const gx = aim.x - Lr * Math.sin(toR(r0)), gy = aim.y + Lr * Math.cos(toR(r0));
+        const hold = f.pointer ? { x: f.pointer.x, y: f.pointer.y } : { x: cx + 40, y: H - 60 };
+        const gx = hold.x, gy = Math.min(H - 8, hold.y);
         if (RL.gx == null) { RL.gx = gx; RL.gy = gy; }
         RL.gx += (gx - RL.gx) * Math.min(1, dt * 28); RL.gy += (gy - RL.gy) * Math.min(1, dt * 28);
         const sq2 = (t - RL.swingAt) / TN.swingMs;
@@ -545,6 +548,7 @@ function Story({ tune, bridge }) {
         else if (sq2 >= 1 && sq2 < 2) sw = -TN.swingArc * 0.65 * (1 - inOut2(sq2 - 1));
         const rr = r0 + sw;
         const head = { x: RL.gx + Lr * Math.sin(toR(rr)), y: RL.gy - Lr * Math.cos(toR(rr)) };
+        const prevHead = RL.head || head;
         RL.head = head;
         const flash = clamp(1 - (t - RL.hitAt) / 220);
         rk.style.transform = `translate(${(RL.gx - RACKET_IMG.gripX).toFixed(1)}px, ${(RL.gy - RACKET_IMG.gripY).toFixed(1)}px) rotate(${(rr - RACKET_IMG.lean).toFixed(2)}deg) scale(${(rs * RACKET_K * (1 + 0.08 * flash)).toFixed(4)})`;
@@ -558,7 +562,9 @@ function Story({ tune, bridge }) {
           const P = proj(b), size = TN.ballSize * P.kk, br = size / 2;
           /* your swing: the sweeping head meets the ball in the hitting zone */
           if (b.state === "in" && b.vz > 0 && b.z > TN.hitZone) {
-            const d = Math.hypot(P.x - head.x, P.y - head.y), reach = RACKET_R * rs + br * 0.8;
+            const seg = (a1, b1) => { const vx = b1.x - a1.x, vy = b1.y - a1.y, l2 = vx * vx + vy * vy || 1, u3 = clamp(((P.x - a1.x) * vx + (P.y - a1.y) * vy) / l2); return Math.hypot(P.x - a1.x - vx * u3, P.y - a1.y - vy * u3); };
+            const neck = { x: RL.gx + (head.x - RL.gx) * 0.45, y: RL.gy + (head.y - RL.gy) * 0.45 };      /* the strings start about here */
+            const d = Math.min(Math.hypot(P.x - head.x, P.y - head.y), seg(neck, head), seg(prevHead, head)), reach = RACKET_R * rs + br * 0.8;
             if (TN.autoSwing && d < reach * 1.6 && sq2 > 1.2) RL.swingAt = t;
             if (sq2 >= 0.15 && sq2 < 1 && d < reach) {
               b.state = "back"; RL.hitAt = t;
@@ -583,6 +589,7 @@ function Story({ tune, bridge }) {
               RL.count += 1; RL.best = Math.max(RL.best, RL.count); setTscore({ rally: RL.count, best: RL.best });
               RL.speed = Math.min(TN.maxSpeed, RL.speed * (1 + TN.speedUp));
               f.kicks.push({ at: t, a: Math.PI / 2 + b.x * 0.8, amt: 1.6 });
+              f.knockAt = t;                                                                 /* your return pushes him back a step */
               f.sparkAt = t; f.throwAt = t;
               if (o.moods.on) { f.mood = "surprised"; f.moodUntil = t + 500; }
               serve(true);
