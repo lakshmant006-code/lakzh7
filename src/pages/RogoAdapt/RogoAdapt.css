@@ -927,9 +927,15 @@ textarea.rg-lesson { color: var(--rg-ink); }
 .rg-fx-node.is-on .rg-orb-ico { transform: scale(1.12); box-shadow: 0 0 0 5px rgba(255, 255, 255, .9), 0 10px 22px -8px rgba(0, 0, 0, .35); }
 .rg-fx-node.is-paused .rg-orb-ico { filter: grayscale(.8); opacity: .6; }
 .rg-fx-node::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
-/* the opening: Felix grows and turns one full circle; labels and badges fade in as each agent lands */
-.rg-fx-center .rg-felix { animation: rg-fx-felix-in 1s cubic-bezier(.2, .85, .25, 1.05) both; }
-@keyframes rg-fx-felix-in { 0% { transform: scale(.3) rotate(-360deg); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+/* the opening: Felix grows and turns in 3D; labels and badges fade in as each agent lands */
+/* he grows in with a gentle sway while his eyes carry the 3D turn (see AgentsView) */
+.rg-fx-center .rg-felix { animation: rg-fx-felix-in 1.15s cubic-bezier(.22, .9, .3, 1) both; }
+@keyframes rg-fx-felix-in {
+  0% { transform: scale(.35) rotate(-9deg); opacity: 0; }
+  22% { opacity: 1; }
+  50% { transform: scale(1.04) rotate(6deg); }
+  78% { transform: scale(.99) rotate(-2deg); }
+  100% { transform: none; opacity: 1; } }
 .rg-fx-node > span:last-child, .rg-fx-badge { opacity: var(--lab, 1); }
 .rg-fx-signal { animation: rg-fade .5s ease-out 1.9s both; }
 @media (prefers-reduced-motion: reduce) { .rg-fx-center .rg-felix, .rg-fx-signal { animation: none; } }

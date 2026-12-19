@@ -20,7 +20,7 @@ const STEPS = {
 };
 const STEP_S = 3;
 /* opening timeline (ms): Felix spins in over ~1s; agents leave him from `first`, one every `gap`, each flying for `fly` */
-const INTRO = { first: 650, gap: 120, fly: 750 };
+const INTRO = { first: 650, gap: 120, fly: 750, turn: 1150 };
 const introMs = (n) => INTRO.first + Math.max(0, n - 1) * INTRO.gap + INTRO.fly + 150; /* seconds per step, for the live readout */
 
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11);
@@ -151,9 +151,35 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
     if (calm) o.speed = 0;
     let last = performance.now(), raf = 0;
     /* Felix's eyes: look at the agent that just reported (or the signal), else at the one you picked */
+    /* the 3D turn: Felix's eyes travel round his sphere once, foreshortening at the edges and
+       disappearing round the back, then settle at the front with a small overshoot */
+    let turning = !calm;
+    const turn = (e, t) => {
+      const u = Math.min(1, Math.max(0, (t - intro.current) / INTRO.turn));
+      const pair = e.children;
+      if (u >= 1) {
+        for (const i of pair) { i.style.translate = ""; i.style.scale = ""; i.style.opacity = ""; }
+        turning = false;
+        return false;
+      }
+      const k = 1 + 1.7 * (u - 1) ** 3 + 0.7 * (u - 1) ** 2; /* ease out, a touch past the mark and back */
+      const th = -Math.PI * 2 * (1 - k);
+      const eye = pair[0].offsetWidth, d = eye * 1.25; /* half the distance between the eyes */
+      const phi = 0.42, R = d / Math.sin(phi);         /* each eye sits ~24° either side of the front */
+      [-phi, phi].forEach((f, idx) => {
+        const a = th + f, c = Math.cos(a);
+        const i = pair[idx];
+        i.style.translate = `${(Math.sin(a) * R - Math.sign(f) * d).toFixed(2)}px 0`;
+        i.style.scale = `${Math.max(0.06, Math.min(1, c / Math.cos(phi))).toFixed(3)} 1`;
+        i.style.opacity = Math.min(1, Math.max(0, c * 5)).toFixed(3);
+      });
+      e.style.setProperty("--gx", "0px"); e.style.setProperty("--gy", "0px");
+      return true;
+    };
     const look = (t) => {
       const e = eyes.current;
       if (!e) return;
+      if (turning && turn(e, t)) return;
       const gz = gaze.current;
       const target = gz.until > t ? (gz.gid === "signal" ? sig : pos.current[gz.gid]) : pos.current[selRef.current];
       let tx = 0, ty = 0;
