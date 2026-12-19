@@ -79,7 +79,7 @@ const FELIX_DIALS = {
     depth: [2, 0.5, 4, 0.1], ballSize: [34, 16, 60, 1],
     racketSize: [1, 0.6, 1.6, 0.05], swingMs: [200, 80, 450, 5], swingArc: [85, 30, 150, 1], hitZone: [0.78, 0.5, 0.95, 0.01],
     returnSpeed: [1.25, 0.6, 2.5, 0.05], aimAssist: [0.45, 0, 1, 0.05], felixReach: [1.5, 0.6, 3, 0.05],
-    swipeSpeed: [1.1, 0.3, 3, 0.05], autoSwing: false,
+    swipeSpeed: [1.1, 0.3, 3, 0.05], felixDepth: [0.68, 0.4, 1, 0.02], autoSwing: false,
   },
 };
 const DEFAULTS = {
@@ -99,7 +99,7 @@ const DEFAULTS = {
       gravity: 1800, wallBounce: 0.72, rimBounce: 0.55, floorBounce: 0.55, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.35 },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
       depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.78, returnSpeed: 1.25, aimAssist: 0.45, felixReach: 1.5,
-      swipeSpeed: 1.1, autoSwing: false } },
+      swipeSpeed: 1.1, felixDepth: 0.68, autoSwing: false } },
 };
 const SPARKS = 40; /* the sparkle pool */
 const SPARK_TONES = ["#ffffff", "#cfe9dc", "#9fd0b8", "#f3d9a4"];
@@ -120,110 +120,39 @@ function Racket() {
 const freshHoop = (best = 0) => ({ on: false, phase: "off", at: 0, ball: null, makes: 0, streak: 0, best, drag: null, perfect: false,
   launchAt: 0, scored: false, netAt: -1e9, rimAt: -1e9, rot: 0, turning: false, cleared: false, restAt: 0, look: null });
 const DOTS = 14; /* the aiming dots */
-/* 8. the court, seen from above like a printed court plan: white all round, maple boards, Knicks-style blue paint and lines
-   with orange marks (no team names or logos). Drawn for a 393 × 852 screen and anchored at the top. */
-const COURT = { x: 16, y: 128, w: 361, h: 685, rimY: 160, restY: 470 };
-function Court({ refEl }) {
-  const { x: X, y: Y, w: CW, h: CH } = COURT, k = CW / 486;               /* the plan is 486 × 922 units */
-  const u = (v) => v * k, px = (v) => X + v * k, py = (v) => Y + v * k;
-  const planks = [];
-  for (let i = 0; i < 54; i++) {
-    const w = CW / 54, len = [140, 220, 180, 260, 200][i % 5], off = (i * 97) % len;
-    for (let yy = -off; yy < CH; yy += len) planks.push(<rect key={`${i}-${yy}`} x={X + i * w} y={Y + Math.max(0, yy)} width={w + 0.3} height={Math.min(len, CH - Math.max(0, yy)) - (yy < 0 ? -yy : 0) + (yy < 0 ? 0 : 0)} fill={["#e9c79a", "#e2bd8c", "#edcfa6", "#dfb684", "#e6c294", "#f0d4ad"][(i * 5 + Math.floor((yy + 400) / len)) % 6]} />);
-  }
-  const end = (top) => {
-    const f = (v) => (top ? py(v) : py(922 - v)), dir = top ? 1 : -1;
-    const hashes = [];
-    for (const yy of [95, 125, 150, 175]) for (const xx of [166, 314]) hashes.push(<rect key={`${xx}-${yy}`} x={px(xx)} y={f(yy) - (top ? 0 : u(2.5))} width={u(6)} height={u(2.5)} fill="#f58426" />);
-    return (
-      <g key={top ? "t" : "b"}>
-        <rect x={px(166)} y={top ? py(0) : f(187)} width={u(154)} height={u(187)} fill="#1d4f9e" />
-        <path d={`M${px(166)} ${f(0)}V${f(187)}H${px(320)}V${f(0)}`} fill="none" stroke="#fff" strokeWidth={u(2.4)} />
-        <path d={`M${px(185)} ${f(187)}A${u(58)} ${u(58)} 0 0 ${top ? 0 : 1} ${px(301)} ${f(187)}`} fill="none" stroke="#fff" strokeWidth={u(2.4)} />
-        <path d={`M${px(185)} ${f(187)}A${u(58)} ${u(58)} 0 0 ${top ? 1 : 0} ${px(301)} ${f(187)}`} fill="none" stroke="#fff" strokeWidth={u(2)} strokeDasharray={`${u(7)} ${u(6)}`} />
-        <path d={`M${px(213)} ${f(42)}A${u(30)} ${u(30)} 0 0 ${top ? 0 : 1} ${px(273)} ${f(42)}`} fill="none" stroke="#fff" strokeWidth={u(2)} />
-        <path d={`M${px(30)} ${f(0)}V${f(140)}A${u(222)} ${u(222)} 0 0 ${top ? 0 : 1} ${px(456)} ${f(140)}V${f(0)}`} fill="none" stroke="#1d4f9e" strokeWidth={u(2.6)} />
-        {hashes}
-        <path d={`M${px(218)} ${f(30) - dir * 0}H${px(268)}`} stroke="#fff" strokeWidth={u(2)} />
-      </g>
-    );
-  };
+/* 8. the basketball scene: all white, the logo you supplied soft behind the board, and a hoop rendered from your 3D model
+   hanging from the top on two cables. The renders put the rim's centre at (362, 368.1), rim radius 90.6, in a 724 × 549 image. */
+const SCENE = { rimY: 236, restY: 560 };
+const HOOP_IMG = { w: 724, h: 549, rimX: 362, rimY: 368.1, rimR: 90.6 };
+function Backdrop({ refEl, logoRef }) {
   return (
-    <svg ref={refEl} className="fw-court" viewBox="0 0 393 852" preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ opacity: 0 }}>
-      <defs>
-        <filter id="fw-court-shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#0d2547" floodOpacity=".16" /></filter>
-        <linearGradient id="fw-court-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#7a4a1a" stopOpacity=".08" /></linearGradient>
-        <clipPath id="fw-court-clip"><rect x={X} y={Y} width={CW} height={CH} rx="5" /></clipPath>
-      </defs>
-      <rect width="393" height="852" fill="#ffffff" />
-      <rect x={X} y={Y} width={CW} height={CH} rx="5" fill="#e6c294" filter="url(#fw-court-shadow)" />
-      <g clipPath="url(#fw-court-clip)">
-        {planks}
-        {end(true)}
-        {end(false)}
-        <path d={`M${X} ${py(461)}H${X + CW}`} stroke="#fff" strokeWidth={u(2.4)} />
-        <circle cx={px(243)} cy={py(461)} r={u(60)} fill="none" stroke="#1d4f9e" strokeWidth={u(2.6)} />
-        <circle cx={px(243)} cy={py(461)} r={u(20)} fill="none" stroke="#1d4f9e" strokeWidth={u(2)} />
-        <rect x={X} y={Y} width={CW} height={CH} fill="url(#fw-court-sheen)" />
-      </g>
-      <rect x={X + 1} y={Y + 1} width={CW - 2} height={CH - 2} rx="4.5" fill="none" stroke="#ffffff" strokeWidth={u(3)} />
-      <rect x={X} y={Y} width={CW} height={CH} rx="5" fill="none" stroke="rgba(29,79,158,.35)" strokeWidth="1" />
-    </svg>
+    <div ref={refEl} className="fw-court" aria-hidden="true" style={{ opacity: 0 }}>
+      <img ref={logoRef} className="fw-logo" src="/rogo/felix-knicks.webp" width="1280" height="1040" alt="" draggable="false" />
+    </div>
   );
 }
-
-
-/* the basketball skin: orange leather, black seams spun by --spin, then fixed light and shade over them so it reads as a sphere */
+/* the basketball: a render of your model, flat-lit so it can spin by --spin under a fixed light and shade */
 function BallSkin() {
   return (
     <span className="fw-bball" aria-hidden="true">
-      <svg viewBox="0 0 76 76" width="100%" height="100%">
-        <defs>
-          <radialGradient id="fw-bb" cx="40%" cy="34%" r="72%"><stop offset="0" stopColor="#f39a52" /><stop offset=".6" stopColor="#dd6a26" /><stop offset="1" stopColor="#9a3e14" /></radialGradient>
-          <pattern id="fw-bb-dots" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="rgba(90,30,5,.22)" /></pattern>
-        </defs>
-        <circle cx="38" cy="38" r="38" fill="url(#fw-bb)" />
-        <circle cx="38" cy="38" r="38" fill="url(#fw-bb-dots)" />
-        <g className="fw-bball-seams" fill="none" stroke="#24150c" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M38 0v76M0 38h76" />
-          <path d="M13 7c9 8 13.5 18 13.5 31S22 61 13 69M63 7c-9 8-13.5 18-13.5 31S54 61 63 69" />
-        </g>
-      </svg>
+      <img src="/rogo/felix-bball.webp" width="128" height="128" alt="" draggable="false" />
       <span className="fw-bball-shade" />
     </span>
   );
 }
-/* the hoop over the far basket, in two layers: the board and the back of the rim behind the ball;
-   the front of the rim and the net in front. Both are drawn with the rim's centre at (70, 100), rim radius 26. */
-function HoopBack({ refEl }) {
+/* the hoop in two layers: the cables, board, rim and the whole net behind the ball; the front of the rim and net in front */
+function Hoop({ backRef, frontRef, netRef }) {
+  const { w, h } = HOOP_IMG;
   return (
-    <svg ref={refEl} className="fw-hoop fw-hoop-back" width="140" height="160" viewBox="0 0 140 160" overflow="visible" aria-hidden="true" style={{ opacity: 0 }}>
-      <defs>
-        <linearGradient id="fw-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".95" /><stop offset="1" stopColor="#eef1ef" stopOpacity=".92" /></linearGradient>
-      </defs>
-      <rect x="12" y="25" width="120" height="80" rx="7" fill="rgba(20,40,80,.10)" />
-      <rect x="10" y="20" width="120" height="80" rx="7" fill="url(#fw-board)" stroke="#1d2a44" strokeWidth="1.6" />
-      <rect x="14" y="24" width="112" height="72" rx="5" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="1" />
-      <rect x="47" y="56" width="46" height="34" rx="1.5" fill="none" stroke="#d9622b" strokeWidth="2.6" />
-      <path d="M62 100h16v5H62z" fill="#8f3f17" />
-      <path d="M44 103a26 8 0 0 1 52 0" fill="none" stroke="#a8461a" strokeWidth="4" />
-    </svg>
-  );
-}
-function HoopFront({ refEl, netRef }) {
-  const strands = [];
-  for (let i = 0; i <= 10; i++) { const x0 = 44 + i * 5.2, x1 = 54 + i * 3.2; strands.push(<path key={i} d={`M${x0} 104Q${(x0 + x1) / 2} 122 ${x1} 140`} />); }
-  return (
-    <svg ref={refEl} className="fw-hoop fw-hoop-front" width="140" height="160" viewBox="0 0 140 160" overflow="visible" aria-hidden="true" style={{ opacity: 0 }}>
-      <defs>
-        <linearGradient id="fw-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f08a45" /><stop offset="1" stopColor="#b14a18" /></linearGradient>
-      </defs>
-      <g ref={netRef} className="fw-net" fill="none" stroke="rgba(255,255,255,.92)" strokeWidth="1.25">
-        {strands}
-        <path d="M46 114Q70 119 94 114M50 125Q70 129 90 125M53 135Q70 138 87 135" />
-      </g>
-      <path d="M44 103a26 8 0 0 0 52 0" fill="none" stroke="url(#fw-rim)" strokeWidth="4.4" strokeLinecap="round" />
-    </svg>
+    <>
+      <div ref={backRef} className="fw-hoop fw-hoop-back" style={{ width: w, height: h, opacity: 0 }} aria-hidden="true">
+        <i className="fw-cable" style={{ left: 70 }} /><i className="fw-cable" style={{ left: 650 }} />
+        <img src="/rogo/felix-hoop-back.webp" width={w} height={h} alt="" draggable="false" />
+      </div>
+      <div ref={frontRef} className="fw-hoop fw-hoop-front" style={{ width: w, height: h, opacity: 0 }} aria-hidden="true">
+        <img ref={netRef} className="fw-net" src="/rogo/felix-hoop-front.webp" width={w} height={h} alt="" draggable="false" />
+      </div>
+    </>
   );
 }
 const AGENTS = [
@@ -270,7 +199,7 @@ function Story({ tune, bridge }) {
   const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
   const nodes = useRef([]), lines = useRef([]), sparkEls = useRef([]), pulseEl = useRef(null);
   const ballEl = useRef(null), ballSpin = useRef(null), shadowEl = useRef(null), racketEl = useRef(null);
-  const slingEl = useRef(null), courtEl = useRef(null), hoopBack = useRef(null), hoopFront = useRef(null), netEl = useRef(null), bshadow = useRef(null);
+  const slingEl = useRef(null), courtEl = useRef(null), logoEl = useRef(null), hoopBack = useRef(null), hoopFront = useRef(null), netEl = useRef(null), bshadow = useRef(null);
   const timers = useRef([]);
   const later = useCallback((fn, ms) => { timers.current.push(setTimeout(fn, ms)); }, []);
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
@@ -436,8 +365,13 @@ function Story({ tune, bridge }) {
       }
       /* 9. tennis: a wind-up (flat) before each serve, then a stretch as the ball leaves */
       const tq = t - f.throwAt, wm = o.tennis.windupMs;
-      if (tq > -wm && tq < 0) { const q = (tq + wm) / Math.max(1, wm); sq += 0.16 * q * q; s *= 1 - 0.07 * q * q; }
+      if (tq > -wm && tq < 0) { const q = (tq + wm) / Math.max(1, wm); sq += 0.16 * q * q; }
       else if (tq >= 0 && tq < 800) sq -= 0.2 * Math.exp(-tq / 120) * Math.cos((2 * Math.PI * tq) / 360);
+      /* depth: in a rally he stands back down the court (smaller), and steps forward to full size as he pops a ball out */
+      const pop = tq > -wm && tq < 0 ? inOut2((tq + wm) / Math.max(1, wm)) : tq >= 0 && tq < 1200 ? Math.exp(-tq / 320) : 0;
+      const dGoal = f.rally.on ? o.tennis.felixDepth + (1 - o.tennis.felixDepth) * pop : 1;
+      f.tdep = f.tdep == null ? 1 : f.tdep + (dGoal - f.tdep) * Math.min(1, dt * (pop > 0.02 ? 16 : 4));
+      s *= f.tdep;
       /* the shake: each agent that leaves kicks him the other way (and each one coming home bumps him a little),
          a quick tilt runs through him, and his beret wobbles a beat behind */
       const SH = o.shake;
@@ -675,8 +609,8 @@ function Story({ tune, bridge }) {
         const W = sc.clientWidth, H = sc.clientHeight;
         /* the court is drawn for a 393 × 852 screen, anchored at the bottom; where its lines land on this one */
         const ck = Math.max(W / 393, H / 852), cY = (y) => y * ck;              /* the court is drawn for 393 × 852, anchored at the top */
-        const TOP = 58, ax = W / 2, ay = cY(COURT.restY), FLOOR = ay + HO.ballSize / 2;   /* ceiling, floor, and where he sits: on the centre circle */
-        const rimX = W / 2 + HO.hoopX, rimY = cY(COURT.rimY) + HO.hoopY, R = HO.rimSize, POST = 4;
+        const TOP = 58, ax = W / 2, ay = cY(SCENE.restY), FLOOR = ay + HO.ballSize / 2;   /* ceiling, floor, and where he sits: on the centre circle */
+        const rimX = W / 2 + HO.hoopX, rimY = cY(SCENE.rimY) + HO.hoopY, R = HO.rimSize, POST = 4;
         const depth = (y) => 1 - (1 - HO.perspective) * clamp((ay - y) / Math.max(1, ay - rimY)); /* smaller as he rises toward the hoop */
         const rad = (y) => (HO.ballSize / 2) * depth(y);
         const sc0 = HO.ballSize / 76;
@@ -823,12 +757,14 @@ function Story({ tune, bridge }) {
           sl.style.opacity = hoopVis.toFixed(3);                                 /* the court and the aiming dots come and go with the hoop */
           if (courtEl.current) courtEl.current.style.opacity = hoopVis.toFixed(3);
           /* the hoop: a shiver when the rim's hit, a swish through the net */
-          const hsc = R / 26, rq = t - HP.rimAt, jig = rq >= 0 && rq < 500 ? 2.2 * Math.exp(-rq / 110) * Math.sin(rq / 18) : 0;
-          const hoopT = `translate(${(rimX - 70 + jig).toFixed(1)}px, ${(rimY - 103).toFixed(1)}px) scale(${hsc.toFixed(3)})`;
+          const hsc = R / HOOP_IMG.rimR, rq = t - HP.rimAt, jig = rq >= 0 && rq < 500 ? 2.2 * Math.exp(-rq / 110) * Math.sin(rq / 18) : 0;
+          const hoopT = `translate(${(rimX - HOOP_IMG.rimX * hsc + jig).toFixed(1)}px, ${(rimY - HOOP_IMG.rimY * hsc).toFixed(1)}px) scale(${hsc.toFixed(4)})`;
+          const lg = logoEl.current;                                             /* the logo sits behind the board, a little above the rim */
+          if (lg) lg.style.transform = `translate(${(rimX - 150).toFixed(1)}px, ${(rimY - 214).toFixed(1)}px)`;
           hbk.style.transform = hoopT; hft.style.transform = hoopT;
           hbk.style.opacity = hoopVis.toFixed(3); hft.style.opacity = hoopVis.toFixed(3);
           const nq = t - HP.netAt;
-          if (netEl.current) netEl.current.style.transform = nq >= 0 && nq < 900 ? `scale(${(1 - 0.12 * Math.exp(-nq / 200)).toFixed(3)}, ${(1 + HO.netSwish * Math.exp(-nq / 220) * Math.abs(Math.cos(nq / 60))).toFixed(3)})` : "";
+          if (netEl.current) netEl.current.style.transform = nq >= 0 && nq < 900 ? `scale(${(1 - 0.05 * Math.exp(-nq / 200)).toFixed(3)}, ${(1 + HO.netSwish * 0.4 * Math.exp(-nq / 220) * Math.abs(Math.cos(nq / 60))).toFixed(3)})` : "";
         }
       }
 
@@ -1003,14 +939,14 @@ function Story({ tune, bridge }) {
         </header>
       </div>
 
+      <i className="fw-topblur" aria-hidden="true" />
       {/* 8. basketball: the hoop behind and in front of the ball, the ball's shadow, and the score */}
-      <Court refEl={courtEl} />
+      <Backdrop refEl={courtEl} logoRef={logoEl} />
       <svg className="fw-sling" ref={slingEl} style={{ opacity: 0 }} aria-hidden="true">
         <line className="fw-band" stroke="#1f5a47" strokeWidth="3" strokeLinecap="round" />
         {Array.from({ length: DOTS }, (_, i) => <circle key={i} className="fw-dot" r="3.2" fill="#ffffff" stroke="#1d4f9e" strokeWidth="1.4" style={{ opacity: 0 }} />)}
       </svg>
-      <HoopBack refEl={hoopBack} />
-      <HoopFront refEl={hoopFront} netRef={netEl} />
+      <Hoop backRef={hoopBack} frontRef={hoopFront} netRef={netEl} />
       <i className="fw-bshadow" ref={bshadow} style={{ opacity: 0 }} aria-hidden="true" />
       {hoopOn && <p className="fw-score" aria-live="polite">Makes <b>{score.makes}</b> · Streak {score.streak} · Best {score.best}</p>}
 
@@ -1022,18 +958,11 @@ function Story({ tune, bridge }) {
       {tennisOn && <span className="fw-racket" ref={racketEl} aria-hidden="true"><Racket /></span>}
       {tennisOn && <p className="fw-score" aria-live="polite">Rally <b>{tscore.rally}</b> · Best {tscore.best}</p>}
 
-      {/* a hint, and the games */}
-      <div className={`fw-stage-cta${cta ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
-        <p>{hoopOn ? "Pull back and let go" : tennisOn ? "Tap or swipe as the ball reaches you" : "Tap Felix · drag his agents · shake him"}</p>
+      {/* the games (no stop button: the DialKit panel's "Back to Felix" and "Stop tennis" end them) */}
+      <div className={`fw-stage-cta${cta && !hoopOn && !tennisOn ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
         <div className="fw-games">
-          {hoopOn || tennisOn ? (
-            <button type="button" onClick={hoopOn ? stopHoops : stopTennis}>{hoopOn ? "Back to Felix" : "Stop tennis"}</button>
-          ) : (
-            <>
-              <button type="button" onClick={hoops}>Play basketball</button>
-              <button type="button" className="is-alt" onClick={tennis}>Play tennis</button>
-            </>
-          )}
+          <button type="button" onClick={hoops}>Play basketball</button>
+          <button type="button" className="is-alt" onClick={tennis}>Play tennis</button>
         </div>
       </div>
 
@@ -1087,7 +1016,6 @@ export default function FelixWaitlist() {
       <div className="fw-phone" style={{ "--s": scale }}>
         <Story key={run} tune={tune} bridge={bridge} />
       </div>
-      <p className="fw-note">Felix playground · interactive prototype. Tap Felix, drag his agents, shake him, or shoot hoops or play tennis with him.</p>
       {tools && <DialRoot productionEnabled position="top-left" theme="light" defaultOpen={typeof window !== "undefined" && window.innerWidth > 900} />}
       {tools && <Agentation appName="Felix waitlist" />}
     </div>
