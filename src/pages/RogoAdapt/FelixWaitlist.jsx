@@ -119,7 +119,8 @@ function Racket() {
 }
 const freshHoop = (best = 0) => ({ on: false, phase: "off", at: 0, ball: null, makes: 0, streak: 0, best, drag: null, perfect: false,
   launchAt: 0, scored: false, netAt: -1e9, rimAt: -1e9, rot: 0, turning: false, cleared: false, restAt: 0, look: null });
-const DOTS = 14; /* the aiming dots */
+const DOTS = 14;
+const CHEERS = ["Swish!", "Nice!", "Splash!", "Buckets!", "Clean!"]; /* the aiming dots */
 /* 8. the basketball scene: all white, the logo you supplied soft behind the board, and a hoop rendered from your 3D model
    hanging from the top on two cables. The renders put the rim's centre at (362, 368.1), rim radius 90.6, in a 724 × 549 image. */
 const SCENE = { rimY: 236, restY: 560 };
@@ -199,7 +200,7 @@ function Story({ tune, bridge }) {
   const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
   const nodes = useRef([]), lines = useRef([]), sparkEls = useRef([]), pulseEl = useRef(null);
   const ballEl = useRef(null), ballSpin = useRef(null), shadowEl = useRef(null), racketEl = useRef(null);
-  const slingEl = useRef(null), courtEl = useRef(null), logoEl = useRef(null), hoopBack = useRef(null), hoopFront = useRef(null), netEl = useRef(null), bshadow = useRef(null);
+  const slingEl = useRef(null), courtEl = useRef(null), logoEl = useRef(null), hoopBack = useRef(null), hoopFront = useRef(null), netEl = useRef(null), cheerEl = useRef(null), bshadow = useRef(null);
   const timers = useRef([]);
   const later = useCallback((fn, ms) => { timers.current.push(setTimeout(fn, ms)); }, []);
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
@@ -706,6 +707,14 @@ function Story({ tune, bridge }) {
             for (let k2 = 0; k2 < 3; k2++) {
               if (step(b, dt / 6, true) && !HP.scored) {
                 HP.scored = true; HP.netAt = t; b.vx *= 0.4; b.vy *= 0.5;
+                /* a small celebration: confetti out of the net, a word over the rim, and Felix peeks out of the ball */
+                HP.cheerAt = t;
+                if (cheerEl.current) cheerEl.current.textContent = CHEERS[HP.makes % CHEERS.length];
+                for (let k2 = 0; k2 < 16; k2++) {
+                  const a2 = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, sp = o.sparkles.speed * (0.5 + Math.random() * 0.7);
+                  f.sparks.push({ x: rimX - cx, y: rimY + 6 - cy, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp, born: t,
+                    life: 700 + Math.random() * 400, size: o.sparkles.size * (0.7 + Math.random() * 0.7), tone: SPARK_TONES[k2 % SPARK_TONES.length] });
+                }
                 HP.makes += 1; HP.streak += 1; HP.best = Math.max(HP.best, HP.streak);
                 setScore({ makes: HP.makes, streak: HP.streak, best: HP.best });
                 if (o.moods.on) { f.mood = "happy"; f.moodUntil = t + 1600; }
@@ -767,6 +776,20 @@ function Story({ tune, bridge }) {
         if (f.hoop.on) {
           w.style.transform = `translate(${(px - hx).toFixed(2)}px, ${(py - hy).toFixed(2)}px) scale(${(scl * (1 + squ)).toFixed(4)}, ${(scl * (1 - squ)).toFixed(4)})`;
           w.style.zIndex = zi;
+          /* the celebration: he peeks out of the leather, happy, with a little wiggle, then curls back into the ball */
+          const cq = t - (HP.cheerAt ?? -1e9);
+          if (cq >= 180 && cq < 1500 && HP.phase !== "unmorph") {
+            const cu = (cq - 180) / 1320, bump = Math.min(1, Math.sin(Math.PI * cu) * 1.7), sb = bump * bump * (3 - 2 * bump);
+            m = Math.min(m, 1 - 0.88 * sb);
+            squ += 0.05 * Math.sin(cq / 42) * sb;
+            if (o.moods.on) { f.mood = "happy"; f.moodUntil = Math.max(f.moodUntil, t + 200); }
+          }
+          const ce = cheerEl.current;
+          if (ce) {
+            const cu2 = clamp(cq / 1000);
+            ce.style.opacity = cq >= 0 && cq < 1000 ? (Math.min(1, cu2 * 8) * (1 - clamp((cu2 - 0.6) / 0.4))).toFixed(3) : "0";
+            ce.style.transform = `translate(${rimX.toFixed(1)}px, ${(rimY - 54 - 26 * (1 - (1 - cu2) ** 3)).toFixed(1)}px) translate(-50%, -50%) scale(${(0.7 + 0.3 * backOut(clamp(cu2 * 4))).toFixed(3)})`;
+          }
           w.style.setProperty("--m", m.toFixed(3));
           w.style.setProperty("--spin", `${(HP.rot % 360).toFixed(1)}deg`);
           const cp = beret.current;
@@ -967,6 +990,7 @@ function Story({ tune, bridge }) {
         {Array.from({ length: DOTS }, (_, i) => <circle key={i} className="fw-dot" r="3.2" fill="#ffffff" stroke="#1d4f9e" strokeWidth="1.4" style={{ opacity: 0 }} />)}
       </svg>
       <Hoop backRef={hoopBack} frontRef={hoopFront} netRef={netEl} />
+      <span className="fw-cheer" ref={cheerEl} style={{ opacity: 0 }} aria-hidden="true" />
       <i className="fw-bshadow" ref={bshadow} style={{ opacity: 0 }} aria-hidden="true" />
       {hoopOn && <p className="fw-score" aria-live="polite">Makes <b>{score.makes}</b> · Streak {score.streak} · Best {score.best}</p>}
 
@@ -978,6 +1002,12 @@ function Story({ tune, bridge }) {
       {tennisOn && <span className="fw-racket" ref={racketEl} aria-hidden="true"><Racket /></span>}
       {tennisOn && <p className="fw-score" aria-live="polite">Rally <b>{tscore.rally}</b> · Best {tscore.best}</p>}
 
+      {/* a small back button, top left, while a game is on: back to Felix */}
+      {(hoopOn || tennisOn) && (
+        <button type="button" className="fw-back" aria-label="Back to Felix" onPointerDown={(e) => e.stopPropagation()} onClick={hoopOn ? stopHoops : stopTennis}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+      )}
       {/* the games (no stop button: the DialKit panel's "Back to Felix" and "Stop tennis" end them) */}
       <div className={`fw-stage-cta${cta && !hoopOn && !tennisOn ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
         <div className="fw-games">

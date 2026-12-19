@@ -97,6 +97,8 @@
 .fw-bshadow { position: absolute; z-index: 3; left: -10px; top: -32px; width: 20px; height: 64px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(20, 30, 25, .9), rgba(20, 30, 25, 0)); }
 .fw-score { position: absolute; z-index: 6; top: 62px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: #8b8b86; font-variant-numeric: tabular-nums; }
+.fw-cheer { position: absolute; z-index: 9; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 22px; font-weight: 600; letter-spacing: -.02em;
+  color: #f26a1b; text-shadow: 0 1px 0 #fff, 0 6px 18px rgba(242, 106, 27, .35); will-change: transform, opacity; }
 .fw-score b { color: var(--fw-ink); font-weight: 600; }
 .fw-page .fw-stage-cta button { border: 0; padding: 9px 18px; border-radius: 99px; background: var(--fw-green); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer;
   box-shadow: 0 8px 18px -8px rgba(31, 90, 71, .6); transition: transform .2s cubic-bezier(.34, 1.56, .64, 1); }
@@ -133,3 +135,11 @@
 /* the score sits low on the white */
 .fw-screen.is-hoops .fw-score { top: auto; bottom: 64px; z-index: 6; color: #6b6b66; }
 .fw-screen { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* the small back button while a game is on */
+.fw-page .fw-back { position: absolute; z-index: 10; top: 58px; left: 16px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .86); color: var(--fw-ink); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px -8px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .06); transition: transform .2s cubic-bezier(.34, 1.56, .64, 1); animation: fw-back-in .35s ease both; }
+.fw-page .fw-back:active { transform: scale(.9); }
+.fw-page .fw-back:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 2px; }
+@keyframes fw-back-in { from { opacity: 0; transform: scale(.8); } }
