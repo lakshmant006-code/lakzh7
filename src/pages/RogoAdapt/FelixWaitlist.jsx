@@ -721,11 +721,21 @@ function Story({ tune, bridge }) {
                 if (o.moods.on) { f.mood = "squint"; f.moodUntil = t + 1200; }
               }
               HP.phase = "respawn"; HP.at = t;
-              Object.assign(b, { x: ax, y: ay, vx: 0, vy: 0 });
+              HP.from = { x: b.x, y: b.y };                                     /* he hops back to his spot from wherever he stopped */
+              Object.assign(b, { vx: 0, vy: 0 });
             }
           }
           px = b.x; py = b.y; scl = sc0 * depth(b.y);
-          if (HP.phase === "respawn") { const ru = clamp((t - HP.at) / 420); scl *= backOut(ru); if (ru >= 1) HP.phase = "ready"; }
+          if (HP.phase === "respawn") {
+            /* back into place: a smooth hop along an arc to the rest point, rolling as he goes, a soft settle at the end */
+            const fr2 = HP.from || { x: ax, y: ay }, dist = Math.hypot(ax - fr2.x, ay - fr2.y);
+            const dur = 520 + Math.min(380, dist * 0.9), ru = clamp((t - HP.at) / dur), q = inOut2(ru);
+            const lift = Math.min(150, 50 + dist * 0.35) * Math.sin(Math.PI * q);
+            b.x = fr2.x + (ax - fr2.x) * q; b.y = fr2.y + (ay - fr2.y) * q - lift;
+            px = b.x; py = b.y; scl = sc0 * depth(b.y);
+            HP.rot += ((ax - fr2.x) / Math.max(1, dur)) * dt * 1000 * 0.9 * (1 - ru);
+            if (ru >= 1) { b.x = ax; b.y = ay; HP.phase = "ready"; b.squishAt = t; HP.from = null; }
+          }
           const sqt = t - b.squishAt;
           if (sqt >= 0 && sqt < 260) squ = 0.09 * Math.exp(-sqt / 55) * Math.cos(sqt / 40);
           /* through the hoop, he goes behind the front of the rim and the net */
