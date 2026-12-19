@@ -18,7 +18,10 @@ const STEPS = {
   g6: ["Collecting board materials", "Applying the house template", "Checking pages and figures"],
   default: ["Gathering inputs", "Running the method", "Checking the output", "Delivering"],
 };
-const STEP_S = 3; /* seconds per step, for the live readout */
+const STEP_S = 3;
+/* opening timeline (ms): Felix spins in over ~1s; agents leave him from `first`, one every `gap`, each flying for `fly` */
+const INTRO = { first: 1300, gap: 120, fly: 750, wait: 220, turn: 1050 }; /* he grows, turns once, then the agents open */
+const introMs = (n) => INTRO.first + Math.max(0, n - 1) * INTRO.gap + INTRO.fly + 150; /* seconds per step, for the live readout */
 
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11);
 const profile = (g) => {
@@ -69,6 +72,8 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
   const [pulses, setPulses] = useState([]);
   const prev = useRef(Object.fromEntries(agents.map((g) => [g.id, g.runs])));
   const report = useRef(null);
+  /* the opening: Felix grows and turns, then the agents pop out of him on their strings */
+  const intro = useRef(null);
   const orbit = useRef({ phase: 0, speed: 1, ex: 0, ey: 0 }); /* kept across re-renders, so runs don't reset it */
   const brief = useRef(null);
   const [allLog, setAllLog] = useState(false);
@@ -146,9 +151,37 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
     if (calm) o.speed = 0;
     let last = performance.now(), raf = 0;
     /* Felix's eyes: look at the agent that just reported (or the signal), else at the one you picked */
+    /* the 3D turn: Felix's eyes travel round his sphere once, foreshortening at the edges and
+       disappearing round the back, then settle at the front with a small overshoot */
+    let turning = !calm;
+    const turn = (e, t) => {
+      const u = Math.min(1, Math.max(0, (t - intro.current - INTRO.wait) / INTRO.turn));
+      const pair = e.children;
+      if (u >= 1) {
+        for (const i of pair) { i.style.translate = ""; i.style.scale = ""; i.style.opacity = ""; }
+        turning = false;
+        return false;
+      }
+      /* ease in and out with a little wind-up before and a soft settle after */
+      const c = 0.9, b = c * 1.525;
+      const k = u < 0.5 ? ((2 * u) ** 2 * ((b + 1) * 2 * u - b)) / 2 : ((2 * u - 2) ** 2 * ((b + 1) * (2 * u - 2) + b) + 2) / 2;
+      const th = -Math.PI * 2 * (1 - k);
+      const eye = pair[0].offsetWidth, d = eye * 1.25; /* half the distance between the eyes */
+      const phi = 0.42, R = d / Math.sin(phi);         /* each eye sits ~24° either side of the front */
+      [-phi, phi].forEach((f, idx) => {
+        const a = th + f, c = Math.cos(a);
+        const i = pair[idx];
+        i.style.translate = `${(Math.sin(a) * R - Math.sign(f) * d).toFixed(2)}px 0`;
+        i.style.scale = `${Math.max(0.06, Math.min(1, c / Math.cos(phi))).toFixed(3)} 1`;
+        i.style.opacity = Math.min(1, Math.max(0, c * 5)).toFixed(3);
+      });
+      e.style.setProperty("--gx", "0px"); e.style.setProperty("--gy", "0px");
+      return true;
+    };
     const look = (t) => {
       const e = eyes.current;
       if (!e) return;
+      if (turning && turn(e, t)) return;
       const gz = gaze.current;
       const target = gz.until > t ? (gz.gid === "signal" ? sig : pos.current[gz.gid]) : pos.current[selRef.current];
       let tx = 0, ty = 0;
@@ -163,27 +196,45 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
       e.style.setProperty("--gx", `${o.ex.toFixed(2)}px`);
       e.style.setProperty("--gy", `${o.ey.toFixed(2)}px`);
     };
-    const place = () => {
+    if (intro.current === null) intro.current = calm ? -Infinity : performance.now();
+    const backOut = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; /* easeOutBack: a small spring past the mark */
+    let opening = true;
+    const place = (t = performance.now()) => {
+      let busy = false;
       agents.forEach((g, i) => {
+        /* each agent leaves Felix in turn and flies out to its spot, its line trailing like a string */
+        const u = Math.min(1, Math.max(0, (t - intro.current - INTRO.first - i * INTRO.gap) / INTRO.fly));
+        if (u < 1) busy = true;
+        const k = backOut(u);
         const a = -Math.PI / 2 + (i / n) * Math.PI * 2 + o.phase;
-        const x = 50 + Math.cos(a) * 38, y = 50 + Math.sin(a) * 37;
+        const x = 50 + Math.cos(a) * 38 * k, y = 50 + Math.sin(a) * 37 * k;
         pos.current[g.id] = { x, y };
         const node = el.querySelector(`[data-orbit="${g.id}"]`);
-        if (node) { node.style.left = `${x}%`; node.style.top = `${y}%`; }
         const line = el.querySelector(`[data-orbit-line="${g.id}"]`);
-        if (line) { line.setAttribute("x2", x); line.setAttribute("y2", y); }
+        if (node) {
+          node.style.left = `${x}%`; node.style.top = `${y}%`;
+          if (opening) {
+            node.style.opacity = u < 1 ? Math.min(1, u * 4) : "";
+            node.style.scale = u < 1 ? (0.4 + 0.6 * Math.min(1.08, k)).toFixed(3) : "";
+            node.style.setProperty("--lab", u < 1 ? Math.max(0, (u - 0.65) / 0.35).toFixed(3) : 1);
+          }
+        }
+        if (line) { line.setAttribute("x2", x); line.setAttribute("y2", y); if (opening) line.style.opacity = u < 1 ? Math.min(1, u * 3) : ""; }
       });
+      if (!busy) opening = false;
+      return busy;
     };
     const tick = (t) => {
       const dt = Math.min(t - last, 64);
       last = t;
       o.speed += ((hold.current || calm ? 0 : 1) - o.speed) * Math.min(1, dt / 260);
       if (o.speed < 0.002) o.speed = hold.current || calm ? 0 : o.speed;
-      if (o.speed > 0) { o.phase += o.speed * dt * ((Math.PI * 2) / 140000); place(); }
+      if (o.speed > 0) o.phase += o.speed * dt * ((Math.PI * 2) / 140000);
+      if (o.speed > 0 || opening) place(t);
       look(t);
       raf = requestAnimationFrame(tick);
     };
-    place();
+    place(performance.now());
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [agents]);
@@ -192,9 +243,15 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
   const [arrived, setArrived] = useState(false);
   useEffect(() => {
     setArrived(false);
-    gaze.current = { gid: "signal", until: performance.now() + 900 };
-    const t = setTimeout(() => setArrived(true), 650);
-    return () => clearTimeout(t);
+    /* on first load, wait for the opening to finish before the earnings signal arrives */
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lead = wave === 0 && !calm ? introMs(agents.length) : 0;
+    let t2;
+    const t1 = setTimeout(() => {
+      gaze.current = { gid: "signal", until: performance.now() + 900 };
+      t2 = setTimeout(() => setArrived(true), 650);
+    }, lead);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [wave]);
   const review = () => brief.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -271,7 +328,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
                 <line key={g.id} data-orbit-line={g.id} x1="50" y1="50" x2={x} y2={y} className={`rg-fx-line is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} vectorEffect="non-scaling-stroke" />
               ))}
             </svg>
-            <i key={`in-${wave}`} className="rg-fx-pulse is-flag" style={{ "--x0": `${sig.x}%`, "--y0": `${sig.y}%` }} />
+            <i key={`in-${wave}`} className="rg-fx-pulse is-flag" style={{ "--x0": `${sig.x}%`, "--y0": `${sig.y}%`, animationDelay: wave === 0 ? `${introMs(agents.length)}ms` : undefined, animationFillMode: "both" }} />
             {arrived && routed.map((n, i) => (
               <i key={`out-${wave}-${n.g.id}`} className={`rg-fx-pulse is-out${waiting[n.g.id] ? " is-flag" : ""}`} style={{ "--x1": `${at(n.g.id, n).x}%`, "--y1": `${at(n.g.id, n).y}%`, animationDelay: `${i * 90}ms` }} />
             ))}
