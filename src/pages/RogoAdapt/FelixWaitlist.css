@@ -19,10 +19,6 @@
 .fw-status svg { fill: currentColor; }
 .fw-home { position: absolute; z-index: 5; bottom: 8px; left: 50%; width: 136px; height: 5px; translate: -50% 0; border-radius: 3px; background: #111; }
 
-/* the wordmark, with a hairline under it */
-.fw-brand { position: relative; z-index: 3; flex-shrink: 0; height: 46px; display: grid; place-items: center; border-bottom: 1px solid #e7e6e2;
-  font-family: "Libre Baskerville", Georgia, serif; font-size: 21px; letter-spacing: .04em; color: #1b1b1a; }
-
 /* the agents during the opening: centred where Felix starts */
 .fw-agents { position: absolute; z-index: 1; left: 50%; top: calc(50% - 30px); width: 0; height: 0; pointer-events: none; }
 .fw-strings { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -34,7 +30,7 @@
 .fw-scroll { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 12px; scrollbar-width: none; }
 .fw-scroll::-webkit-scrollbar { display: none; }
 .fw-screen.is-intro .fw-scroll { overflow: visible; }
-.fw-head { display: flex; flex-direction: column; align-items: center; padding-top: 52px; margin-bottom: 22px; }
+.fw-head { display: flex; flex-direction: column; align-items: center; padding-top: 64px; margin-bottom: 22px; }
 .fw-felix-wrap { display: block; line-height: 0; will-change: transform; }
 .fw-felix { animation: rg-fx-felix-in 1.25s cubic-bezier(.3, .7, .3, 1) both; }
 .fw-name { position: relative; z-index: 1; margin-top: -10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 0; border-radius: 13px; background: #fbfaf8;
@@ -93,7 +89,7 @@
   .fw-phone { zoom: 1; width: 100%; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .fw-screen { border-radius: 0; }
   .fw-status, .fw-island, .fw-home, .fw-note { display: none; }
-  .fw-brand { margin-top: env(safe-area-inset-top); }
+  .fw-head { padding-top: calc(40px + env(safe-area-inset-top)); }
   .fw-dock { padding-bottom: max(22px, env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {

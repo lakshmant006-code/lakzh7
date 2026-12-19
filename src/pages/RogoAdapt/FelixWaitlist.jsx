@@ -61,7 +61,7 @@ function Story({ onReplay }) {
   const [value, setValue] = useState("");
   const [ghost, setGhost] = useState(null);                     /* the sent email, flying from the field to the chat */
   const screen = useRef(null), scroller = useRef(null), field = useRef(null), input = useRef(null);
-  const wrap = useRef(null), eyes = useRef(null), brand = useRef(null);
+  const wrap = useRef(null), eyes = useRef(null);
   const nodes = useRef([]), lines = useRef([]);
   const timers = useRef([]);
   const gaze = useRef({ x: 0, y: 0 });
@@ -100,7 +100,6 @@ function Story({ onReplay }) {
       const g = inOut(clamp((t - T.glide) / T.glideFor));
       const s = (BIG + (1 - BIG) * g) * gulp;
       w.style.transform = g >= 1 && gw >= 1 ? "" : `translate(${(dx * (1 - g)).toFixed(2)}px, ${(dy * (1 - g)).toFixed(2)}px) scale(${s.toFixed(4)})`;
-      if (brand.current) brand.current.style.opacity = g.toFixed(3);
       /* the agents: out on their strings, a slow circle, then back inside */
       const spin = t * 0.00032;
       AGENTS.forEach((_, i) => {
@@ -182,7 +181,6 @@ function Story({ onReplay }) {
     <div className={`fw-screen is-${stage}`} ref={screen}>
       <StatusBar />
       <div className="fw-island" aria-hidden="true" />
-      <div className="fw-brand" ref={brand} style={{ opacity: still ? 1 : 0 }}>ROGO</div>
 
       {/* the agents, popping out of Felix and back in */}
       {!still && (
