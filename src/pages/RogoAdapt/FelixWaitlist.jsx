@@ -13,8 +13,8 @@ const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;6
 /* one clock for the whole opening, in ms */
 const T = {
   wait: 220, turn: 1050,               /* he grows, then turns once */
-  squeeze: 1280, squeezeFor: 240,      /* the turn done, he gathers himself in a little */
-  out: 1520, outGap: 110, fly: 650,    /* then springs back as the agents pop out of him */
+  squeeze: 1280, squeezeFor: 300,      /* the turn done, he gathers himself in */
+  out: 1580, outGap: 60, fly: 700,     /* then bursts out bigger as the agents shoot out of him, and bounces to rest */
   back: 3170, backGap: 70, sink: 430,  /* and are drawn back in */
   gulp: 3640, gulpFor: 280,            /* a small swallow as the last one lands */
   glide: 3920, glideFor: 750,          /* he rises into the chat */
@@ -99,9 +99,12 @@ function Story({ onReplay }) {
       }
       const gw = clamp((t - T.gulp) / T.gulpFor), gulp = 1 + 0.09 * Math.sin(Math.PI * gw);
       const g = inOut(clamp((t - T.glide) / T.glideFor));
-      /* shrink a little after the turn, then spring back out with the agents */
-      const sq = clamp((t - T.squeeze) / T.squeezeFor), rl = clamp((t - T.out) / 420);
-      const squeeze = 1 - 0.14 * (sq * sq * (3 - 2 * sq)) * (1 - backOut(rl));
+      /* after the turn he gathers in, then bursts out past his size as the agents leave him, on a damped spring */
+      const sq = clamp((t - T.squeeze) / T.squeezeFor), r = t - T.out, rl = clamp(r / 1100);
+      const DEPTH = 0.28;
+      const squeeze = r < 0
+        ? 1 - DEPTH * (sq * sq * (3 - 2 * sq))
+        : 1 - DEPTH * Math.exp(-r / 190) * Math.cos((2 * Math.PI * r) / 420);
       const s = (BIG + (1 - BIG) * g) * gulp * squeeze;
       w.style.transform = g >= 1 && gw >= 1 && rl >= 1 ? "" : `translate(${(dx * (1 - g)).toFixed(2)}px, ${(dy * (1 - g)).toFixed(2)}px) scale(${s.toFixed(4)})`;
       /* the agents: out on their strings, a slow circle, then back inside */
