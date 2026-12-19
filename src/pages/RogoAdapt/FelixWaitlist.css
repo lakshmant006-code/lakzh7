@@ -50,71 +50,17 @@
 .fw-felix-wrap[data-mood="squint"] .rg-felix-eyes i { height: calc(var(--eye) * .34); border-radius: 40%; }
 .fw-felix-wrap[data-mood="surprised"] .rg-felix-eyes i { width: calc(var(--eye) * 1.3); height: calc(var(--eye) * 1.55); }
 
-/* on Felix's own stage the chat steps aside; up in the chat, it comes back */
+/* Felix's own stage */
 .fw-screen.is-stage .fw-scroll { overflow: hidden; }
-.fw-chat, .fw-dock { transition: opacity .4s ease; }
-.fw-screen.is-stage .fw-chat, .fw-screen.is-stage .fw-dock { opacity: 0; pointer-events: none; }
 .fw-head { display: flex; flex-direction: column; align-items: center; padding-top: 30px; margin-bottom: 22px; }
 .fw-felix-wrap { position: relative; z-index: 5; display: block; line-height: 0; will-change: transform; cursor: grab; touch-action: none; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
 .fw-felix-wrap:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 4px; }
 .fw-felix { animation: rg-fx-felix-in 1.25s cubic-bezier(.3, .7, .3, 1) both; }
-.fw-name { position: relative; z-index: 1; margin-top: -10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 0; border-radius: 13px; background: #fbfaf8;
-  font-size: 15px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 22px -8px rgba(0, 0, 0, .16), 0 0 0 1px rgba(0, 0, 0, .03);
-  transform-origin: 50% 0; opacity: 0; }
-.fw-screen.is-chat .fw-name { animation: fw-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
-.fw-name span { color: #8a8a86; font-size: 17px; line-height: 1; }
-
-.fw-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.fw-msg { max-width: 82%; padding: 9px 15px; border-radius: 17px; font-size: 15px; line-height: 1.45; letter-spacing: -.005em; }
-.fw-msg.is-felix { align-self: flex-start; background: var(--fw-bubble); animation: fw-in .38s ease-out both; }
-.fw-msg.is-me { align-self: flex-end; margin: 14px 0 14px; background: var(--fw-green); color: #fff; word-break: break-all; }
-.fw-msg.is-flying { visibility: hidden; }
-.fw-typing { align-self: flex-start; display: inline-flex; gap: 4px; padding: 8px 4px; }
-.fw-typing i { width: 5px; height: 5px; border-radius: 50%; background: #7b7b77; animation: fw-dot 1s ease-in-out infinite; }
-.fw-typing i:nth-child(2) { animation-delay: .15s; }
-.fw-typing i:nth-child(3) { animation-delay: .3s; }
-
-/* the sent address flying from the field into the chat: soft green in the field, Rogo green when it lands */
-.fw-ghost { position: absolute; z-index: 6; display: flex; align-items: center; padding: 9px 15px; border-radius: 17px; box-sizing: border-box; white-space: nowrap; overflow: hidden;
-  font-size: 15px; line-height: 1.45; background: #a9c5b8; color: #1d3a30;
-  transition: transform .6s cubic-bezier(.3, .75, .25, 1), background .45s ease .1s, color .45s ease .1s; }
-.fw-ghost.is-go { background: var(--fw-green); color: #fff; }
-
-@keyframes fw-in { 0% { opacity: 0; transform: translateY(5px); } 100% { opacity: 1; transform: none; } }
-@keyframes fw-pop { 0% { opacity: 0; transform: translateY(-10px) scale(.6); } 100% { opacity: 1; transform: none; } }
-@keyframes fw-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-2px); opacity: 1; } }
-
-/* on the stage: a hint and the way up into the chat */
+/* on the stage: a hint */
 .fw-stage-cta { position: absolute; z-index: 3; left: 0; right: 0; bottom: 44px; display: flex; flex-direction: column; align-items: center; gap: 14px;
   opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .45s ease, transform .55s cubic-bezier(.2, .9, .3, 1); }
 .fw-stage-cta.is-in { opacity: 1; transform: none; pointer-events: auto; }
 .fw-stage-cta p { margin: 0; font-size: 13px; color: #8b8b86; }
-.fw-page .fw-stage-cta button { border: 0; padding: 10px 20px; border-radius: 99px; background: var(--fw-green); color: #fff; font-size: 14.5px; font-weight: 500; cursor: pointer;
-  box-shadow: 0 8px 18px -8px rgba(31, 90, 71, .6); transition: transform .2s cubic-bezier(.34, 1.56, .64, 1); }
-.fw-page .fw-stage-cta button:active { transform: scale(.95); }
-.fw-page .fw-stage-cta button:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 3px; }
-
-/* the email field and the film link */
-.fw-dock { position: relative; z-index: 3; flex-shrink: 0; padding: 8px 26px 40px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
-.fw-field { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px; border-radius: 26px; background: #faf9f7;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 14px 32px -12px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .025);
-  opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .9, .3, 1), box-shadow .2s ease; }
-.fw-dock.is-in .fw-field { opacity: 1; transform: none; }
-.fw-field:focus-within { box-shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 14px 32px -12px rgba(0, 0, 0, .18), 0 0 0 1.5px rgba(31, 90, 71, .35); }
-.fw-field input { flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; background: none; font-size: 15px; }
-.fw-field input::placeholder { color: #a8a8a4; }
-.fw-field input:disabled { -webkit-text-fill-color: currentColor; }
-.fw-page .fw-send { flex-shrink: 0; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: #8fb3a3; cursor: pointer;
-  transition: background .2s ease, transform .2s cubic-bezier(.34, 1.56, .64, 1); }
-.fw-send:not(:disabled):hover { background: #6f9b88; }
-.fw-send:not(:disabled):active { transform: scale(.9); }
-.fw-send:disabled { cursor: default; }
-.fw-field.is-done .fw-send { background: #9fb8ad; animation: fw-pop .45s cubic-bezier(.34, 1.56, .64, 1) both; }
-.fw-film { border: 0; background: none; padding: 4px 8px; font-size: 15px; color: #55554f; cursor: pointer; opacity: 0; transition: opacity .5s ease; }
-.fw-dock.is-film .fw-film { opacity: 1; }
-.fw-film span { display: inline-block; margin-left: 4px; transition: transform .2s ease; }
-.fw-film:hover span { transform: translateX(3px); }
-.fw-film:focus-visible, .fw-name:focus-visible, .fw-send:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 2px; }
 
 .fw-note { margin: 0; font-size: 12.5px; color: #6f736f; }
 
@@ -125,10 +71,8 @@
   .fw-screen { border-radius: 0; }
   .fw-status, .fw-island, .fw-home, .fw-note { display: none; }
   .fw-head { padding-top: calc(22px + env(safe-area-inset-top)); }
-  .fw-dock { padding-bottom: max(22px, env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fw-felix, .fw-msg, .fw-field.is-done .fw-send { animation: none; }
-  .fw-name { animation: none !important; opacity: 1; }
-  .fw-field, .fw-film { transition: none; }
+  .fw-felix { animation: none; }
+  .fw-stage-cta { transition: none; }
 }
