@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FIRMS } from "./data";
 import { Menu, G, Glyph, Columns, Orb, useMounted, useNow } from "./Ui";
-import Felix from "./Felix";
+import Felix, { felixTurn } from "./Felix";
 import { ImpactBrief, DecisionCard, DECISIONS, SIGNAL, openDecisions } from "./Impact";
 
 /* Agents: Felix's ecosystem. Felix is the lead agent who oversees every other agent.
@@ -155,28 +155,9 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
        disappearing round the back, then settle at the front with a small overshoot */
     let turning = !calm;
     const turn = (e, t) => {
-      const u = Math.min(1, Math.max(0, (t - intro.current - INTRO.wait) / INTRO.turn));
-      const pair = e.children;
-      if (u >= 1) {
-        for (const i of pair) { i.style.translate = ""; i.style.scale = ""; i.style.opacity = ""; }
-        turning = false;
-        return false;
-      }
-      /* ease in and out with a little wind-up before and a soft settle after */
-      const c = 0.9, b = c * 1.525;
-      const k = u < 0.5 ? ((2 * u) ** 2 * ((b + 1) * 2 * u - b)) / 2 : ((2 * u - 2) ** 2 * ((b + 1) * (2 * u - 2) + b) + 2) / 2;
-      const th = -Math.PI * 2 * (1 - k);
-      const eye = pair[0].offsetWidth, d = eye * 1.25; /* half the distance between the eyes */
-      const phi = 0.42, R = d / Math.sin(phi);         /* each eye sits ~24° either side of the front */
-      [-phi, phi].forEach((f, idx) => {
-        const a = th + f, c = Math.cos(a);
-        const i = pair[idx];
-        i.style.translate = `${(Math.sin(a) * R - Math.sign(f) * d).toFixed(2)}px 0`;
-        i.style.scale = `${Math.max(0.06, Math.min(1, c / Math.cos(phi))).toFixed(3)} 1`;
-        i.style.opacity = Math.min(1, Math.max(0, c * 5)).toFixed(3);
-      });
-      e.style.setProperty("--gx", "0px"); e.style.setProperty("--gy", "0px");
-      return true;
+      if (felixTurn(e, Math.max(0, (t - intro.current - INTRO.wait) / INTRO.turn))) return true;
+      turning = false;
+      return false;
     };
     const look = (t) => {
       const e = eyes.current;

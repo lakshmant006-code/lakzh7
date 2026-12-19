@@ -1,5 +1,30 @@
 import React from "react";
 
+/* Felix's 3D turn, carried by his eyes: at u = 0..1 they travel once round his sphere, narrowing at the
+   edges and hiding round the back, with a small wind-up before and a soft settle after. Returns false
+   (and clears its styles) once the turn is over. Used by the Agents map and the waitlist prototype. */
+export function felixTurn(eyes, u) {
+  const pair = eyes.children;
+  if (u >= 1) {
+    for (const i of pair) { i.style.translate = ""; i.style.scale = ""; i.style.opacity = ""; }
+    return false;
+  }
+  const c = 0.9, b = c * 1.525;
+  const k = u < 0.5 ? ((2 * u) ** 2 * ((b + 1) * 2 * u - b)) / 2 : ((2 * u - 2) ** 2 * ((b + 1) * (2 * u - 2) + b) + 2) / 2;
+  const th = -Math.PI * 2 * (1 - k);
+  const w = pair[0].offsetWidth, d = w * 1.25;     /* eye width, and half the distance between the eyes */
+  /* they ride the sphere itself, so they sweep all the way to his edges; at rest they sit d either side of the front */
+  const R = Math.max(d * 1.2, eyes.parentElement.clientWidth / 2 - w * 0.6), phi = Math.asin(d / R);
+  [-phi, phi].forEach((f, idx) => {
+    const a = th + f, cs = Math.cos(a), i = pair[idx];
+    i.style.translate = `${(Math.sin(a) * R - Math.sign(f) * d).toFixed(2)}px 0`;
+    i.style.scale = `${Math.max(0.06, Math.min(1, cs / Math.cos(phi))).toFixed(3)} 1`;
+    i.style.opacity = Math.min(1, Math.max(0, cs * 5)).toFixed(3);
+  });
+  eyes.style.setProperty("--gx", "0px"); eyes.style.setProperty("--gy", "0px");
+  return true;
+}
+
 /* Felix: the lead agent who oversees every other agent. A polished green glass lens,
    with a small beret tipped over one corner. Pure CSS + one inline SVG, so it stays sharp at any size. */
 export default function Felix({ size = 96, live = false, beret = true, eyes = false, eyesRef, className = "" }) {
