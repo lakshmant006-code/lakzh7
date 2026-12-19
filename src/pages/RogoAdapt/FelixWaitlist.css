@@ -34,7 +34,8 @@
 .fw-agent .rg-orb-ico { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .3); }
 
 /* chat */
-.fw-scroll { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 12px; scrollbar-width: none; }
+/* no z-index here, so Felix (z 5) can sit in front of his agents (z 4) while they sit in front of the chat */
+.fw-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 12px; scrollbar-width: none; }
 .fw-scroll::-webkit-scrollbar { display: none; }
 /* on Felix's own stage the chat steps aside; up in the chat, it comes back */
 .fw-screen.is-stage .fw-scroll { overflow: hidden; }

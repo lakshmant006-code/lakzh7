@@ -39,6 +39,7 @@ const FELIX_DIALS = {
   burst: { gather: [0.28, 0, 0.6, 0.01], gatherMs: [300, 80, 900, 10], bouncePeriod: [420, 150, 1000, 10], bounceSettle: [190, 50, 700, 10] },
   agents: { count: { type: "stepper", default: 6, min: 3, max: 10 }, radius: [128, 70, 170, 1], stagger: [60, 0, 250, 5], flyMs: [700, 200, 1500, 10], hold: [1000, 0, 4000, 50], returnMs: [430, 150, 1200, 10] },
   rise: { glideMs: [750, 200, 1600, 10], swallow: [0.09, 0, 0.3, 0.01] },
+  shake: { recoil: [5, 0, 20, 0.5], tilt: [6, 0, 20, 0.5], hatWobble: [16, 0, 40, 1], landNudge: [0.5, 0, 1, 0.05] },
 };
 const CHAT_DIALS = {
   restart: { type: "action", label: "Restart chat" },
@@ -51,7 +52,8 @@ const DEFAULTS = {
   felix: { autoplay: true,
     interact: { tapFelix: "spin and pop", dragAgents: true, eyesFollow: true, labels: "on hover", orbit: 0.25, springStiffness: 170, springDamping: 13 },
     felix: { size: 1.35, turn: 1050 }, burst: { gather: 0.28, gatherMs: 300, bouncePeriod: 420, bounceSettle: 190 },
-    agents: { count: 6, radius: 128, stagger: 60, flyMs: 700, hold: 1000, returnMs: 430 }, rise: { glideMs: 750, swallow: 0.09 } },
+    agents: { count: 6, radius: 128, stagger: 60, flyMs: 700, hold: 1000, returnMs: 430 }, rise: { glideMs: 750, swallow: 0.09 },
+    shake: { recoil: 5, tilt: 6, hatWobble: 16, landNudge: 0.5 } },
   chat: { typingMs: 750, messageGap: 320, fieldDelay: 0, flightMs: 600 },
 };
 const STAGE_LIFT = 70; /* Felix's own stage sits this far above the centre of the screen */
@@ -104,7 +106,7 @@ function Story({ onReplay, tune, bridge }) {
   const [labels, setLabels] = useState("on hover");
   const [cta, setCta] = useState(false);
   const screen = useRef(null), scroller = useRef(null), field = useRef(null), input = useRef(null);
-  const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null);
+  const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
   const nodes = useRef([]), lines = useRef([]);
   const timers = useRef([]);
   const gaze = useRef({ x: 0, y: 0 });
@@ -217,7 +219,27 @@ function Story({ onReplay, tune, bridge }) {
         const gw = clamp((t - (f.recallAt + recallMs() - 80)) / 280);
         if (gw > 0 && gw < 1) s *= 1 + o.rise.swallow * Math.sin(Math.PI * gw);
       }
-      w.style.transform = `translate(${(cx - hx).toFixed(2)}px, ${(cy - hy).toFixed(2)}px) scale(${s.toFixed(4)})`;
+      /* the shake: each agent that leaves kicks him the other way (and each one coming home bumps him a little),
+         a quick tilt runs through him, and his beret wobbles a beat behind */
+      const SH = o.shake;
+      let kx = 0, ky = 0, tilt = 0, hat = 0;
+      const kick = (at, a, amt) => {
+        const q = t - at;
+        if (q <= 0 || q > 700) return;
+        const h = (q / 70) * Math.exp(1 - q / 70);                                   /* a quick push, peaking at 70ms */
+        const w2 = Math.exp(-q / 230) * Math.sin((2 * Math.PI * q) / 260);           /* the hat's slower, springier swing */
+        kx -= Math.cos(a) * SH.recoil * h * amt; ky -= Math.sin(a) * SH.recoil * h * amt;
+        tilt -= Math.cos(a) * SH.tilt * h * amt;
+        hat += (Math.cos(a) >= 0 ? -1 : 1) * SH.hatWobble * w2 * amt;
+      };
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (i / n) * Math.PI * 2 + f.phase;
+        if (f.burstAt != null) kick(f.burstAt + i * o.agents.stagger, a, 1 / Math.sqrt(n / 3));
+        if (f.recallAt != null) kick(f.recallAt + i * 70 + o.agents.returnMs * 0.8, a + Math.PI, -SH.landNudge / Math.sqrt(n / 3));
+      }
+      w.style.transform = `translate(${(cx - hx + kx).toFixed(2)}px, ${(cy - hy + ky).toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+      const cap = beret.current || (beret.current = w.querySelector(".rg-felix-beret"));
+      if (cap) cap.style.rotate = Math.abs(hat) > 0.05 ? `${hat.toFixed(2)}deg` : "";
       const fr = (w.offsetWidth / 2) * s;
 
       /* the agents */
@@ -241,15 +263,17 @@ function Story({ onReplay, tune, bridge }) {
         const hold = clamp(u * 2) * (1 - v);
         const x = Math.cos(a) * R * k + of.x * hold, y = Math.sin(a) * R * k + of.y * hold;
         const d = Math.hypot(x, y) || 1;
-        const vis = u > 0 ? clamp((d - fr * 0.55) / (fr * 0.45)) : 0; /* they come out of, and go back into, his edge */
+        /* they sit behind Felix, so they come out from behind him and go back behind him */
+        const vis = u > 0 ? clamp(u * 8) * (1 - clamp((v - 0.85) * 7)) : 0;
+        const grow = 0.4 + 0.6 * clamp(d / (fr + 18));
         const big = on === i ? 1.18 : 1;
-        nd.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${((0.45 + 0.55 * vis) * big).toFixed(3)})`;
+        nd.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(grow * big).toFixed(3)})`;
         nd.style.opacity = vis.toFixed(3);
-        nd.style.pointerEvents = vis > 0.6 ? "auto" : "none";
+        nd.style.pointerEvents = vis > 0.6 && d > fr ? "auto" : "none";
         const ux = x / d, uy = y / d;
-        l.setAttribute("x1", (ux * fr).toFixed(2)); l.setAttribute("y1", (uy * fr).toFixed(2));
+        l.setAttribute("x1", "0"); l.setAttribute("y1", "0"); /* the string starts at his centre, hidden behind him */
         l.setAttribute("x2", (x - ux * 15).toFixed(2)); l.setAttribute("y2", (y - uy * 15).toFixed(2));
-        l.style.opacity = (d > fr + 16 ? vis * 0.9 : 0).toFixed(3);
+        l.style.opacity = (vis * 0.9).toFixed(3);
         pos[i] = { x, y };
       });
 
