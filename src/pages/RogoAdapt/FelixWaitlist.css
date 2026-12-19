@@ -37,12 +37,25 @@
 /* no z-index here, so Felix (z 5) can sit in front of his agents (z 4) while they sit in front of the chat */
 .fw-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 12px; scrollbar-width: none; }
 .fw-scroll::-webkit-scrollbar { display: none; }
+/* 2. sparkles and 3. the report dot travelling down a string (both behind Felix) */
+.fw-spark { position: absolute; left: 0; top: 0; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 6px rgba(255, 255, 255, .9), 0 0 12px rgba(159, 208, 184, .6); will-change: transform, opacity; }
+.fw-report { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; background: #fff;
+  box-shadow: 0 0 0 2px rgba(159, 208, 184, .55), 0 0 10px 3px rgba(120, 200, 165, .7); will-change: transform, opacity; }
+
+/* 6. moods: happy arcs, a squint, wide eyes */
+.fw-felix-wrap .rg-felix-eyes i { transition: height .18s ease, width .18s ease, border-radius .18s ease, background-color .18s ease; }
+.fw-felix-wrap[data-mood="happy"] .rg-felix-eyes i { height: calc(var(--eye) * .62); background: transparent; border: calc(var(--eye) * .34) solid #fff;
+  border-bottom-color: transparent; border-left-color: transparent; border-right-color: transparent; border-radius: 50% 50% 0 0; box-sizing: border-box; translate: 0 2px; }
+.fw-felix-wrap[data-mood="squint"] .rg-felix-eyes i { height: calc(var(--eye) * .34); border-radius: 40%; }
+.fw-felix-wrap[data-mood="surprised"] .rg-felix-eyes i { width: calc(var(--eye) * 1.3); height: calc(var(--eye) * 1.55); }
+
 /* on Felix's own stage the chat steps aside; up in the chat, it comes back */
 .fw-screen.is-stage .fw-scroll { overflow: hidden; }
 .fw-chat, .fw-dock { transition: opacity .4s ease; }
 .fw-screen.is-stage .fw-chat, .fw-screen.is-stage .fw-dock { opacity: 0; pointer-events: none; }
 .fw-head { display: flex; flex-direction: column; align-items: center; padding-top: 30px; margin-bottom: 22px; }
-.fw-felix-wrap { position: relative; z-index: 5; display: block; line-height: 0; will-change: transform; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.fw-felix-wrap { position: relative; z-index: 5; display: block; line-height: 0; will-change: transform; cursor: grab; touch-action: none; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
 .fw-felix-wrap:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 4px; }
 .fw-felix { animation: rg-fx-felix-in 1.25s cubic-bezier(.3, .7, .3, 1) both; }
 .fw-name { position: relative; z-index: 1; margin-top: -10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border: 0; border-radius: 13px; background: #fbfaf8;
