@@ -61,12 +61,12 @@ const FELIX_DIALS = {
     hoopsPlay: { type: "action", label: "Play basketball" },
     hoopsShoot: { type: "action", label: "Perfect shot" },
     hoopsStop: { type: "action", label: "Back to Felix" },
-    spins: { type: "stepper", default: 3, min: 1, max: 6 }, spinMs: [900, 300, 2500, 10], morphFrom: [0.45, 0, 0.95, 0.05], glideMs: [450, 150, 1200, 10],
+    spins: { type: "stepper", default: 3, min: 1, max: 6 }, spinMs: [1250, 300, 2500, 10], morphFrom: [0.25, 0, 0.95, 0.05], glideMs: [450, 150, 1200, 10],
     ballSize: [64, 40, 100, 1], perspective: [0.45, 0.2, 1, 0.01],
     power: [11, 4, 25, 0.1], maxPull: [130, 60, 220, 1], aimDots: true, magnet: [0.25, 0, 1, 0.05],
-    gravity: [1800, 600, 4000, 10], wallBounce: [0.72, 0.1, 0.95, 0.01], rimBounce: [0.55, 0.1, 0.95, 0.01], floorBounce: [0.55, 0.1, 0.9, 0.01],
+    gravity: [2100, 600, 4000, 10], wallBounce: [0.62, 0.1, 0.95, 0.01], rimBounce: [0.45, 0.1, 0.95, 0.01], floorBounce: [0.45, 0.1, 0.9, 0.01],
     rimSize: [27, 18, 50, 1], hoopY: [0, -80, 80, 1], hoopX: [0, -120, 120, 1],
-    backspin: [360, 0, 1500, 10], netSwish: [0.35, 0, 1, 0.05],
+    backspin: [360, 0, 1500, 10], netSwish: [0.5, 0, 1, 0.05],
   },
   /* 9. tennis: Felix serves balls at you, you swing a racket (tap, click or swipe) and hit them back; if your return
      reaches him he heads it straight back, a little faster each time */
@@ -95,8 +95,8 @@ const DEFAULTS = {
     scatter: { on: true, impulse: 950, shakeSpeed: 0.9, follow: 0.35 },
     moods: { on: true, holdMs: 2200 },
     idle: { breathe: 0.022, breathMs: 3400, hatTips: true, hatTipEvery: 6500, hatTip: 9 },
-    hoops: { spins: 3, spinMs: 900, morphFrom: 0.45, glideMs: 450, ballSize: 64, perspective: 0.45, power: 11, maxPull: 130, aimDots: true, magnet: 0.25,
-      gravity: 1800, wallBounce: 0.72, rimBounce: 0.55, floorBounce: 0.55, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.35 },
+    hoops: { spins: 3, spinMs: 1250, morphFrom: 0.25, glideMs: 450, ballSize: 64, perspective: 0.45, power: 11, maxPull: 130, aimDots: true, magnet: 0.25,
+      gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5 },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
       depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.78, returnSpeed: 1.25, aimAssist: 0.45, felixReach: 1.5,
       swipeSpeed: 1.1, felixDepth: 0.68, autoSwing: false } },
@@ -625,9 +625,9 @@ function Story({ tune, bridge }) {
             /* the fast turns: his eyes sweep round each time while the leather comes in over him */
             HP.turning = true;
             if (e) felixTurn(e, (u * HO.spins) % 1);
-            m = clamp((u - HO.morphFrom) / (1 - HO.morphFrom));
+            { const mu = clamp((u - HO.morphFrom) / (1 - HO.morphFrom)); m = mu * mu * (3 - 2 * mu); }
             HP.rot = 360 * HO.spins * inOut2(u);
-            squ = 0.06 * Math.sin(u * HO.spins * Math.PI * 2);
+            squ = 0.04 * Math.sin(u * HO.spins * Math.PI * 2) * Math.sin(u * Math.PI);
             hoopVis = clamp((u - 0.5) * 2);
           } else {
             if (e && !HP.cleared) { felixTurn(e, 1); HP.cleared = true; }
@@ -697,7 +697,7 @@ function Story({ tune, bridge }) {
           }
           if (HP.phase === "flight") {
             for (let k2 = 0; k2 < 3; k2++) {
-              if (step(b, dt / 3, true) && !HP.scored) {
+              if (step(b, dt / 6, true) && !HP.scored) {
                 HP.scored = true; HP.netAt = t; b.vx *= 0.4; b.vy *= 0.5;
                 HP.makes += 1; HP.streak += 1; HP.best = Math.max(HP.best, HP.streak);
                 setScore({ makes: HP.makes, streak: HP.streak, best: HP.best });
@@ -720,7 +720,7 @@ function Story({ tune, bridge }) {
           px = b.x; py = b.y; scl = sc0 * depth(b.y);
           if (HP.phase === "respawn") { const ru = clamp((t - HP.at) / 420); scl *= backOut(ru); if (ru >= 1) HP.phase = "ready"; }
           const sqt = t - b.squishAt;
-          if (sqt >= 0 && sqt < 320) squ = 0.16 * Math.exp(-sqt / 70) * Math.cos(sqt / 45);
+          if (sqt >= 0 && sqt < 260) squ = 0.09 * Math.exp(-sqt / 55) * Math.cos(sqt / 40);
           /* through the hoop, he goes behind the front of the rim and the net */
           zi = Math.abs(b.x - rimX) < R && b.y > rimY - rad(b.y) && b.y < rimY + 70 && b.vy > 0 ? "5" : "9";
           /* the shadow on the floor: small and faint when he's high, darker as he comes down */
@@ -732,7 +732,7 @@ function Story({ tune, bridge }) {
             /* back to Felix: one turn, the leather goes, and he glides home to his stage */
             const u = clamp((t - HP.at) / (HO.spinMs * 0.6 + HO.glideMs)), q = inOut2(u);
             px += (cx - px) * q; py += (cy - py) * q; scl += (s - scl) * q;
-            m = 1 - clamp(u * 1.6); hoopVis = 1 - clamp(u * 2); zi = "5";
+            { const mu = clamp(u * 1.4); m = 1 - mu * mu * (3 - 2 * mu); } hoopVis = 1 - clamp(u * 2); zi = "5";
             HP.turning = u < 0.6;
             if (e && HP.turning) felixTurn(e, u / 0.6);
             if (u >= 1) {
@@ -760,11 +760,14 @@ function Story({ tune, bridge }) {
           const hsc = R / HOOP_IMG.rimR, rq = t - HP.rimAt, jig = rq >= 0 && rq < 500 ? 2.2 * Math.exp(-rq / 110) * Math.sin(rq / 18) : 0;
           const hoopT = `translate(${(rimX - HOOP_IMG.rimX * hsc + jig).toFixed(1)}px, ${(rimY - HOOP_IMG.rimY * hsc).toFixed(1)}px) scale(${hsc.toFixed(4)})`;
           const lg = logoEl.current;                                             /* the logo sits behind the board, a little above the rim */
-          if (lg) lg.style.transform = `translate(${(rimX - 150).toFixed(1)}px, ${(rimY - 214).toFixed(1)}px)`;
+          if (lg) lg.style.transform = `translate(${(rimX - 150).toFixed(1)}px, ${(rimY - 165).toFixed(1)}px)`;
           hbk.style.transform = hoopT; hft.style.transform = hoopT;
           hbk.style.opacity = hoopVis.toFixed(3); hft.style.opacity = hoopVis.toFixed(3);
           const nq = t - HP.netAt;
-          if (netEl.current) netEl.current.style.transform = nq >= 0 && nq < 900 ? `scale(${(1 - 0.05 * Math.exp(-nq / 200)).toFixed(3)}, ${(1 + HO.netSwish * 0.4 * Math.exp(-nq / 220) * Math.abs(Math.cos(nq / 60))).toFixed(3)})` : "";
+          if (netEl.current) {
+            const sw = nq >= 0 && nq < 1100 ? Math.exp(-nq / 260) : 0, rs2 = rq >= 0 && rq < 900 ? Math.exp(-rq / 240) * Math.sin(rq / 70) : 0;
+            netEl.current.style.transform = sw || rs2 ? `skewX(${(rs2 * 4 + sw * 2.5 * Math.sin(nq / 90)).toFixed(2)}deg) scale(${(1 - 0.06 * sw).toFixed(3)}, ${(1 + HO.netSwish * 0.45 * sw * Math.abs(Math.cos(nq / 75))).toFixed(3)})` : "";
+          }
         }
       }
 
@@ -979,7 +982,7 @@ export default function FelixWaitlist() {
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
-  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto", persist: true, onAction: act });
+  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v2", persist: true, onAction: act });
   const tune = useRef(DEFAULTS);
   tune.current = tools ? { felix } : DEFAULTS;
 
