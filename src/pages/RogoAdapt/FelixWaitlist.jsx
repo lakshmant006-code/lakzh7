@@ -1,14 +1,26 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Felix, { felixTurn } from "./Felix";
+import { Orb } from "./Ui";
 import "./RogoAdapt.css";
 import "./FelixWaitlist.css";
 
-/* /rogo-felix: the Felix waitlist screen as an iPhone prototype. Felix grows in and turns once in 3D,
-   then his messages pop out of him one after another, as the agents do on the Agents map.
+/* /rogo-felix: the Felix waitlist screen as an iPhone prototype.
+   The story: Felix turns once in 3D, his agents pop out of him on dotted strings, circle for a moment,
+   and are drawn back inside him. Then he glides up into the chat and invites you to join the waitlist.
    Nothing typed here leaves the page: the address is shown back in the chat and then forgotten. */
 
-const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap";
-const T = { wait: 220, turn: 1050, first: 1300, gap: 260 }; /* he grows, turns once, then speaks */
+const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville&display=swap";
+/* one clock for the whole opening, in ms */
+const T = {
+  wait: 220, turn: 1050,               /* he grows, then turns once */
+  out: 1300, outGap: 110, fly: 650,    /* agents pop out */
+  back: 2950, backGap: 70, sink: 430,  /* and are drawn back in */
+  gulp: 3420, gulpFor: 280,            /* a small swallow as the last one lands */
+  glide: 3700, glideFor: 750,          /* he rises into the chat */
+  chat: 4500,
+};
+const BIG = 1.6;                        /* his size at centre stage, relative to the header */
+const AGENTS = [0, 1, 3, 2, 4, 5];      /* orb tones, as on the Agents map */
 const OPENING = [
   "Felix is getting an upgrade.",
   "The full power of Rogo, working for you around the clock. All in one proactive, ongoing conversation.",
@@ -16,6 +28,16 @@ const OPENING = [
 ];
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (u) => Math.min(1, Math.max(0, u));
+const backOut = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
+const backIn = (u) => 2.2 * u ** 3 - 1.2 * u ** 2;
+const inOut = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
+/* an element's layout box relative to the phone screen (zoom-proof: offsets are layout pixels) */
+const boxIn = (el, root) => {
+  let x = 0, y = 0, n = el;
+  while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+};
 
 function StatusBar() {
   return (
@@ -30,19 +52,221 @@ function StatusBar() {
   );
 }
 
-export default function FelixWaitlist() {
-  const [msgs, setMsgs] = useState([]);       /* {id, who: "felix" | "me", text} */
+function Story({ onReplay }) {
+  const still = useRef(calm()).current;
+  const [msgs, setMsgs] = useState(still ? OPENING.map((text, i) => ({ id: `o${i}`, who: "felix", text })) : []);
   const [typing, setTyping] = useState(false);
-  const [stage, setStage] = useState("intro"); /* intro → ask → done */
+  const [stage, setStage] = useState(still ? "ask" : "intro"); /* intro → chat → ask → wait → done */
+  const [dock, setDock] = useState(still ? 2 : 0);              /* 0 hidden, 1 field, 2 field + film */
   const [value, setValue] = useState("");
-  const [run, setRun] = useState(0);           /* bumps to replay the opening */
-  const eyes = useRef(null);
-  const scroller = useRef(null);
-  const input = useRef(null);
+  const [ghost, setGhost] = useState(null);                     /* the sent email, flying from the field to the chat */
+  const screen = useRef(null), scroller = useRef(null), field = useRef(null), input = useRef(null);
+  const wrap = useRef(null), eyes = useRef(null), brand = useRef(null);
+  const nodes = useRef([]), lines = useRef([]);
   const timers = useRef([]);
   const gaze = useRef({ x: 0, y: 0 });
   const later = useCallback((fn, ms) => { timers.current.push(setTimeout(fn, ms)); }, []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  /* Felix types, then each line fades in where the dots were */
+  const say = useCallback((lines_, delay = 0, dots = 750) => {
+    let at = delay;
+    lines_.forEach((text, i) => {
+      later(() => setTyping(true), at);
+      later(() => { setTyping(false); setMsgs((m) => [...m, { id: `f${Date.now()}${i}`, who: "felix", text }]); }, at + dots);
+      at += dots + 320;
+    });
+    return at;
+  }, [later]);
+
+  /* the opening, on one clock */
+  useLayoutEffect(() => {
+    const w = wrap.current, sc = screen.current;
+    if (still) return undefined;
+    /* where Felix sits in the header, so he can start at the centre of the screen and rise into it */
+    const f = boxIn(w, sc);
+    const dx = sc.clientWidth / 2 - (f.x + f.w / 2), dy = sc.clientHeight / 2 - 30 - (f.y + f.h / 2);
+    const start = performance.now();
+    let raf = 0, turning = true, glided = false;
+    const R = Math.min(128, sc.clientWidth * 0.33);
+    const tick = (now) => {
+      const t = now - start;
+      /* Felix: the turn, a swallow, then the glide up */
+      if (eyes.current) {
+        if (turning) turning = felixTurn(eyes.current, clamp((t - T.wait) / T.turn));
+        if (!turning) { eyes.current.style.setProperty("--gx", `${gaze.current.x}px`); eyes.current.style.setProperty("--gy", `${gaze.current.y}px`); }
+      }
+      const gw = clamp((t - T.gulp) / T.gulpFor), gulp = 1 + 0.09 * Math.sin(Math.PI * gw);
+      const g = inOut(clamp((t - T.glide) / T.glideFor));
+      const s = (BIG + (1 - BIG) * g) * gulp;
+      w.style.transform = g >= 1 && gw >= 1 ? "" : `translate(${(dx * (1 - g)).toFixed(2)}px, ${(dy * (1 - g)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+      if (brand.current) brand.current.style.opacity = g.toFixed(3);
+      /* the agents: out on their strings, a slow circle, then back inside */
+      const spin = t * 0.00032;
+      AGENTS.forEach((_, i) => {
+        const n = nodes.current[i], l = lines.current[i];
+        if (!n || !l) return;
+        const u = clamp((t - T.out - i * T.outGap) / T.fly), v = clamp((t - T.back - i * T.backGap) / T.sink);
+        const k = backOut(u) * (1 - backIn(v));
+        const a = -Math.PI / 2 + (i / AGENTS.length) * Math.PI * 2 + spin;
+        const x = Math.cos(a) * R * k, y = Math.sin(a) * R * k;
+        const op = Math.min(clamp(u * 5), 1 - clamp((v - 0.75) * 4));
+        n.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(Math.min(1, 0.35 + 0.65 * u) * (1 - 0.6 * v)).toFixed(3)})`;
+        n.style.opacity = op.toFixed(3);
+        l.setAttribute("x2", x.toFixed(2)); l.setAttribute("y2", y.toFixed(2));
+        l.style.opacity = (op * 0.9).toFixed(3);
+      });
+      if (g >= 1 && !glided) { glided = true; setStage("chat"); }
+      if (t < T.glide + T.glideFor + 50) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [still]);
+
+  /* the conversation starts once Felix has settled in the header */
+  useEffect(() => {
+    if (stage !== "chat") return;
+    const end = say(OPENING, T.chat - (T.glide + T.glideFor));
+    later(() => { setStage("ask"); setDock(1); }, end);
+    later(() => setDock(2), end + 450);
+  }, [stage, say, later]);
+
+  /* keep the newest message in view, and let Felix glance at it */
+  useEffect(() => {
+    const s = scroller.current;
+    if (s) s.scrollTo({ top: s.scrollHeight, behavior: still ? "auto" : "smooth" });
+    const last = msgs[msgs.length - 1];
+    if (!last) return undefined;
+    gaze.current = last.who === "me" ? { x: 2.5, y: 2 } : { x: -1.5, y: 2.5 };
+    const id = setTimeout(() => { gaze.current = { x: 0, y: 0 }; }, 1400);
+    return () => clearTimeout(id);
+  }, [msgs, typing, still]);
+
+  /* sending: the address lifts out of the field as a soft green bubble and flies up into place */
+  useLayoutEffect(() => {
+    const last = msgs[msgs.length - 1];
+    if (!last || !last.flying || ghost) return;
+    const s = scroller.current, sc = screen.current;
+    s.scrollTop = s.scrollHeight;
+    const el = s.querySelector(`[data-id="${last.id}"]`);
+    const to = boxIn(el, sc); to.y -= s.scrollTop;
+    const fi = boxIn(input.current, sc);
+    const from = { x: fi.x - 14, y: fi.y + fi.h / 2 - to.h / 2 };
+    setGhost({ id: last.id, text: last.text, to, dx: from.x - to.x, dy: from.y - to.y, go: false });
+  }, [msgs, ghost]);
+  useEffect(() => {
+    if (!ghost || ghost.go) return undefined;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setGhost((g) => g && { ...g, go: true })));
+    return () => cancelAnimationFrame(id);
+  }, [ghost]);
+  const landed = () => {
+    setMsgs((m) => m.map((x) => (x.id === ghost.id ? { ...x, flying: false } : x)));
+    setGhost(null);
+  };
+
+  const submit = (ev) => {
+    ev.preventDefault();
+    if (stage !== "ask" || !value.trim()) return;
+    const v = value.trim();
+    setMsgs((m) => [...m, { id: `me${Date.now()}`, who: "me", text: v, flying: !still }]);
+    setValue("");
+    if (!isEmail(v)) { say(["That doesn't look like an email address. Try again?"], 700, 600); return; }
+    setStage("wait");
+    const end = say(["You're on the list!", "We'll be in touch soon."], 800, 600);
+    later(() => setStage("done"), end - 150);
+  };
+
+  const done = stage === "done";
+
+  return (
+    <div className={`fw-screen is-${stage}`} ref={screen}>
+      <StatusBar />
+      <div className="fw-island" aria-hidden="true" />
+      <div className="fw-brand" ref={brand} style={{ opacity: still ? 1 : 0 }}>ROGO</div>
+
+      {/* the agents, popping out of Felix and back in */}
+      {!still && (
+        <div className="fw-agents" aria-hidden="true">
+          <svg className="fw-strings" width="2" height="2" overflow="visible">
+            {AGENTS.map((_, i) => <line key={i} ref={(n) => { lines.current[i] = n; }} x1="0" y1="0" x2="0" y2="0" style={{ opacity: 0 }} />)}
+          </svg>
+          {AGENTS.map((tone, i) => (
+            <span key={i} className="fw-agent" ref={(n) => { nodes.current[i] = n; }} style={{ opacity: 0 }}>
+              <Orb seed={`agent-${i}`} tone={tone} size={30} live />
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="fw-scroll" ref={scroller}>
+        <header className="fw-head">
+          <span className="fw-felix-wrap" ref={wrap}>
+            <Felix size={60} eyes eyesRef={eyes} live className="fw-felix" />
+          </span>
+          <button type="button" className="fw-name">Felix <span aria-hidden="true">›</span></button>
+        </header>
+
+        <ol className="fw-chat" aria-live="polite">
+          {msgs.map((m) => (
+            <li key={m.id} data-id={m.id} className={`fw-msg is-${m.who}${m.flying ? " is-flying" : ""}`}>{m.text}</li>
+          ))}
+          {typing && <li className="fw-typing" aria-label="Felix is typing"><i /><i /><i /></li>}
+        </ol>
+      </div>
+
+      {ghost && (
+        <div
+          className={`fw-ghost${ghost.go ? " is-go" : ""}`}
+          style={{ left: ghost.to.x, top: ghost.to.y, width: ghost.to.w, height: ghost.to.h, transform: ghost.go ? "none" : `translate(${ghost.dx}px, ${ghost.dy}px)` }}
+          onTransitionEnd={(e) => { if (e.propertyName === "transform") landed(); }}
+          aria-hidden="true"
+        >
+          {ghost.text}
+        </div>
+      )}
+
+      <div className={`fw-dock${dock ? " is-in" : ""}${dock > 1 ? " is-film" : ""}`}>
+        <form ref={field} className={`fw-field${done ? " is-done" : ""}`} onSubmit={submit} noValidate>
+          <input
+            ref={input}
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Email address"
+            placeholder={done ? "You're on the list!" : "Enter email address"}
+            value={value}
+            disabled={stage !== "ask"}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <button type="submit" className="fw-send" disabled={stage !== "ask" || !value.trim()} aria-label={done ? "Done" : "Join the waitlist"}>
+            {done ? (
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.4l2.9 2.9 6-6.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 12V2.5M2.8 6.4L7 2.2l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            )}
+          </button>
+        </form>
+        <button type="button" className="fw-film" onClick={onReplay}>Watch the film <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div className="fw-home" aria-hidden="true" />
+    </div>
+  );
+}
+
+export default function FelixWaitlist() {
+  const [run, setRun] = useState(0);
   const [scale, setScale] = useState(1);
+
+  /* page chrome: fonts, and the portfolio's own nav out of the way */
+  useEffect(() => {
+    const l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = FONT_HREF;
+    document.head.appendChild(l);
+    document.body.classList.add("rogo-fullscreen");
+    return () => { l.remove(); document.body.classList.remove("rogo-fullscreen"); };
+  }, []);
 
   /* fit the whole phone on screen on any desktop window */
   useEffect(() => {
@@ -52,122 +276,10 @@ export default function FelixWaitlist() {
     return () => window.removeEventListener("resize", fit);
   }, []);
 
-  /* page chrome: Inter, and the portfolio's own nav out of the way */
-  useEffect(() => {
-    const l = document.createElement("link");
-    l.rel = "stylesheet"; l.href = FONT_HREF;
-    document.head.appendChild(l);
-    document.body.classList.add("rogo-fullscreen");
-    return () => { l.remove(); document.body.classList.remove("rogo-fullscreen"); };
-  }, []);
-
-  /* the opening: grow, one whole turn, then each message pops out of Felix in turn */
-  useEffect(() => {
-    const still = calm();
-    setMsgs([]); setTyping(false); setStage("intro"); setValue("");
-    const start = performance.now();
-    let raf = 0, turning = !still;
-    const e = eyes.current;
-    const tick = (t) => {
-      if (e) {
-        if (turning) turning = felixTurn(e, Math.max(0, (t - start - T.wait) / T.turn));
-        if (!turning) {
-          e.style.setProperty("--gx", `${gaze.current.x}px`);
-          e.style.setProperty("--gy", `${gaze.current.y}px`);
-        }
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    const t0 = still ? 0 : T.first, gap = still ? 0 : T.gap;
-    OPENING.forEach((text, i) => later(() => setMsgs((m) => [...m, { id: `o${i}`, who: "felix", text }]), t0 + 140 + i * gap));
-    later(() => setStage("ask"), t0 + 140 + OPENING.length * gap + 120);
-    const ts = timers.current;
-    return () => { cancelAnimationFrame(raf); ts.forEach(clearTimeout); timers.current = []; };
-  }, [run, later]);
-
-  /* keep the newest message in view, and let Felix glance down at it */
-  useEffect(() => {
-    const s = scroller.current;
-    if (s) s.scrollTo({ top: s.scrollHeight, behavior: calm() ? "auto" : "smooth" });
-    const last = msgs[msgs.length - 1];
-    if (!last) return;
-    gaze.current = last.who === "me" ? { x: 3, y: 2.5 } : { x: -2, y: 3 };
-    const id = setTimeout(() => { gaze.current = { x: 0, y: 0 }; }, 1400);
-    return () => clearTimeout(id);
-  }, [msgs, typing]);
-
-  const say = (lines, delay = 0) => {
-    lines.forEach((text, i) => {
-      later(() => setTyping(true), delay + i * 900);
-      later(() => { setTyping(false); setMsgs((m) => [...m, { id: `f${Date.now()}${i}`, who: "felix", text }]); }, delay + i * 900 + 700);
-    });
-    return delay + lines.length * 900;
-  };
-
-  const submit = (ev) => {
-    ev.preventDefault();
-    if (stage !== "ask" || !value.trim()) return;
-    const v = value.trim();
-    setMsgs((m) => [...m, { id: `me${Date.now()}`, who: "me", text: v }]);
-    setValue("");
-    if (!isEmail(v)) { say(["That doesn't look like an email address. Try again?"], 350); return; }
-    setStage("wait");
-    const end = say(["You're on the list!", "We'll be in touch soon."], 350);
-    later(() => setStage("done"), end);
-  };
-
-  const valid = isEmail(value);
-  const done = stage === "done";
-
   return (
     <div className="fw-page">
       <div className="fw-phone" style={{ "--s": scale }}>
-        <div className="fw-screen">
-          <StatusBar />
-          <div className="fw-island" aria-hidden="true" />
-
-          <div className="fw-scroll" ref={scroller}>
-            <header className="fw-head" key={`h${run}`}>
-              <Felix size={68} eyes eyesRef={eyes} live className="fw-felix" />
-              <button type="button" className="fw-name">Felix <span aria-hidden="true">›</span></button>
-            </header>
-
-            <ol className="fw-chat" aria-live="polite">
-              {msgs.map((m, i) => (
-                <li key={m.id} className={`fw-msg is-${m.who}`} style={{ "--i": i }}>{m.text}</li>
-              ))}
-              {typing && <li className="fw-msg is-felix is-typing" aria-label="Felix is typing"><i /><i /><i /></li>}
-            </ol>
-          </div>
-
-          <div className={`fw-dock${stage === "intro" ? "" : " is-in"}`}>
-            <form className={`fw-field${done ? " is-done" : ""}`} onSubmit={submit} noValidate>
-              <input
-                ref={input}
-                type="email"
-                inputMode="email"
-                autoComplete="off"
-                spellCheck={false}
-                aria-label="Email address"
-                placeholder={done ? "You're on the list!" : "Enter your email"}
-                value={value}
-                disabled={stage !== "ask"}
-                onChange={(e) => setValue(e.target.value)}
-              />
-              <button type="submit" className={`fw-send${valid ? " is-ready" : ""}`} disabled={stage !== "ask" || !value.trim()} aria-label={done ? "Done" : "Join the waitlist"}>
-                {done ? (
-                  <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.4l2.9 2.9 6-6.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                ) : (
-                  <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 12V2.5M2.8 6.4L7 2.2l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                )}
-              </button>
-            </form>
-            <button type="button" className="fw-film" onClick={() => setRun((r) => r + 1)}>Watch the film <span aria-hidden="true">→</span></button>
-          </div>
-
-          <div className="fw-home" aria-hidden="true" />
-        </div>
+        <Story key={run} onReplay={() => setRun((r) => r + 1)} />
       </div>
       <p className="fw-note">Felix waitlist · prototype. Nothing you type is sent or stored.</p>
     </div>
