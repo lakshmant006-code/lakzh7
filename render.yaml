@@ -23,6 +23,13 @@ services:
       - type: rewrite
         source: /azuri/
         destination: /azuri/index.html
+      # the touchable meadow: a self-contained page in public/meadow; must come before the catch-all
+      - type: rewrite
+        source: /meadow
+        destination: /meadow/index.html
+      - type: rewrite
+        source: /meadow/
+        destination: /meadow/index.html
       - type: rewrite
         source: /*
         destination: /index.html
