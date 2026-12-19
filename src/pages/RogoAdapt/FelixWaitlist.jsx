@@ -13,11 +13,12 @@ const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;6
 /* one clock for the whole opening, in ms */
 const T = {
   wait: 220, turn: 1050,               /* he grows, then turns once */
-  out: 1300, outGap: 110, fly: 650,    /* agents pop out */
-  back: 2950, backGap: 70, sink: 430,  /* and are drawn back in */
-  gulp: 3420, gulpFor: 280,            /* a small swallow as the last one lands */
-  glide: 3700, glideFor: 750,          /* he rises into the chat */
-  chat: 4500,
+  squeeze: 1280, squeezeFor: 240,      /* the turn done, he gathers himself in a little */
+  out: 1520, outGap: 110, fly: 650,    /* then springs back as the agents pop out of him */
+  back: 3170, backGap: 70, sink: 430,  /* and are drawn back in */
+  gulp: 3640, gulpFor: 280,            /* a small swallow as the last one lands */
+  glide: 3920, glideFor: 750,          /* he rises into the chat */
+  chat: 4720,
 };
 const BIG = 1.6;                        /* his size at centre stage, relative to the header */
 const AGENTS = [0, 1, 3, 2, 4, 5];      /* orb tones, as on the Agents map */
@@ -98,8 +99,11 @@ function Story({ onReplay }) {
       }
       const gw = clamp((t - T.gulp) / T.gulpFor), gulp = 1 + 0.09 * Math.sin(Math.PI * gw);
       const g = inOut(clamp((t - T.glide) / T.glideFor));
-      const s = (BIG + (1 - BIG) * g) * gulp;
-      w.style.transform = g >= 1 && gw >= 1 ? "" : `translate(${(dx * (1 - g)).toFixed(2)}px, ${(dy * (1 - g)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+      /* shrink a little after the turn, then spring back out with the agents */
+      const sq = clamp((t - T.squeeze) / T.squeezeFor), rl = clamp((t - T.out) / 420);
+      const squeeze = 1 - 0.14 * (sq * sq * (3 - 2 * sq)) * (1 - backOut(rl));
+      const s = (BIG + (1 - BIG) * g) * gulp * squeeze;
+      w.style.transform = g >= 1 && gw >= 1 && rl >= 1 ? "" : `translate(${(dx * (1 - g)).toFixed(2)}px, ${(dy * (1 - g)).toFixed(2)}px) scale(${s.toFixed(4)})`;
       /* the agents: out on their strings, a slow circle, then back inside */
       const spin = t * 0.00032;
       AGENTS.forEach((_, i) => {
