@@ -76,3 +76,60 @@
   .fw-felix { animation: none; }
   .fw-stage-cta { transition: none; }
 }
+
+/* 8. basketball */
+.fw-bball { position: absolute; inset: 0; z-index: 1; border-radius: 50%; overflow: hidden; opacity: var(--m, 0); pointer-events: none; }
+/* light from the top left, a soft shadow under the ball's lower side, and a darker edge, all fixed while the seams spin */
+.fw-bball-shade { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 33% 26%, rgba(255, 238, 220, .7) 0, rgba(255, 238, 220, .18) 16%, rgba(255, 238, 220, 0) 34%),
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(60, 18, 4, .42) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0) 52%, rgba(45, 12, 2, .38) 100%); }
+.fw-bball img { display: block; width: 100%; height: 100%; transform: rotate(var(--spin, 0deg)); user-select: none; }
+.fw-felix-wrap .rg-felix-eyes { z-index: 2; opacity: calc(1 - var(--m, 0) * 1.6); } /* the ball has no eyes */
+.fw-hoop { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+.fw-hoop img { position: absolute; left: 0; top: 0; display: block; user-select: none; }
+/* the two cables it hangs from, running up past the top of the screen */
+.fw-cable { position: absolute; top: -2400px; width: 5px; height: 2404px; border-radius: 3px;
+  background: linear-gradient(to right, #6f747b, #b9bec4 45%, #7d8289); }
+.fw-hoop-back { z-index: 4; }
+.fw-hoop-front { z-index: 7; }
+.fw-net { transform-origin: 362px 368px; }
+.fw-bshadow { position: absolute; z-index: 3; left: -10px; top: -32px; width: 20px; height: 64px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(20, 30, 25, .9), rgba(20, 30, 25, 0)); }
+.fw-score { position: absolute; z-index: 6; top: 62px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: #8b8b86; font-variant-numeric: tabular-nums; }
+.fw-score b { color: var(--fw-ink); font-weight: 600; }
+.fw-page .fw-stage-cta button { border: 0; padding: 9px 18px; border-radius: 99px; background: var(--fw-green); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer;
+  box-shadow: 0 8px 18px -8px rgba(31, 90, 71, .6); transition: transform .2s cubic-bezier(.34, 1.56, .64, 1); }
+.fw-page .fw-stage-cta button:active { transform: scale(.95); }
+.fw-page .fw-stage-cta button:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 3px; }
+
+/* 9. tennis */
+.fw-ball { position: absolute; left: 0; top: 0; width: 34px; height: 34px; pointer-events: none; will-change: transform, opacity; }
+.fw-ball-spin { display: block; width: 34px; height: 34px; line-height: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)); }
+.fw-ball-shadow { position: absolute; z-index: 3; left: -10px; top: -30px; width: 20px; height: 60px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(20, 30, 25, .9), rgba(20, 30, 25, 0)); }
+.fw-racket { position: absolute; z-index: 8; left: 0; top: 0; width: 237px; height: 442px; line-height: 0; transform-origin: 208.9px 424px; pointer-events: none; will-change: transform;
+  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .18)) brightness(calc(1 + var(--flash, 0) * .22)); }
+.fw-racket img { display: block; user-select: none; }
+.fw-ball-img { display: block; width: 34px; height: 34px; user-select: none; }
+.fw-screen.is-tennis { cursor: none; touch-action: none; }
+.fw-screen.is-tennis .fw-felix-wrap { cursor: none; }
+.fw-screen.is-tennis .fw-stage-cta button { cursor: pointer; }
+.fw-screen.is-hoops { touch-action: none; }
+.fw-games { display: flex; gap: 8px; }
+.fw-page .fw-stage-cta button.is-alt { background: #fbfaf8; color: var(--fw-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 18px -10px rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .05); }
+.fw-sling { position: absolute; z-index: 4; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fw-bshadow { filter: blur(1px); }
+.fw-court { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: none; background: #fff; overflow: hidden; }
+/* the logo behind the board: soft, a touch out of focus, as if it's on the far wall */
+.fw-logo { position: absolute; left: 0; top: 0; width: 300px; height: auto; opacity: .9; filter: blur(1.5px) saturate(.95); user-select: none; }
+/* a gentle blur over the top of the screen, fading out downwards (basketball only) */
+.fw-topblur { position: absolute; z-index: 8; left: 0; right: 0; top: 0; height: 150px; pointer-events: none; opacity: 0; transition: opacity .5s ease;
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .6) 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .6) 45%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
+.fw-screen.is-hoops .fw-topblur { opacity: 1; }
+.fw-screen.is-hoops .fw-status { position: relative; z-index: 9; }
+/* the score sits low on the white */
+.fw-screen.is-hoops .fw-score { top: auto; bottom: 64px; z-index: 6; color: #6b6b66; }
+.fw-screen { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
