@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import { dialkit } from "dialkit/vite";   // lets the DialKit panel's Save write tuned values back to the code in dev
 
 // In development, serve the /api/hand-* functions straight from this server (Vercel does it in production)
 function devApi() {
@@ -25,7 +26,7 @@ function devApi() {
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), devApi()],
+    plugins: [react(), devApi(), dialkit()],
     base: "/",
     resolve: { alias: { "@": path.resolve(__dirname, "src") } },   // shadcn/ui imports like "@/lib/utils"
     assetsInclude: ["**/*.JPG", "**/*.jpg", "**/*.jpeg", "**/*.png", "**/*.gif"],

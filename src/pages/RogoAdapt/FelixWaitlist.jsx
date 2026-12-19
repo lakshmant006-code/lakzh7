@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { DialRoot, useDialKit } from "dialkit";
+import "dialkit/styles.css";
+import { Agentation } from "agentation";
 import Felix, { felixTurn } from "./Felix";
 import { Orb } from "./Ui";
 import "./RogoAdapt.css";
@@ -10,18 +13,33 @@ import "./FelixWaitlist.css";
    Nothing typed here leaves the page: the address is shown back in the chat and then forgotten. */
 
 const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville&display=swap";
-/* one clock for the whole opening, in ms */
-const T = {
-  wait: 220, turn: 1050,               /* he grows, then turns once */
-  squeeze: 1280, squeezeFor: 300,      /* the turn done, he gathers himself in */
-  out: 1580, outGap: 60, fly: 700,     /* then bursts out bigger as the agents shoot out of him, and bounces to rest */
-  back: 3170, backGap: 70, sink: 430,  /* and are drawn back in */
-  gulp: 3640, gulpFor: 280,            /* a small swallow as the last one lands */
-  glide: 3920, glideFor: 750,          /* he rises into the chat */
-  chat: 4720,
+/* the live dials (DialKit). Every timing below is read from them on each frame, so a change shows on the next Replay. */
+const OPENING_DIALS = {
+  replay: { type: "action", label: "Replay" },
+  felix: { size: [1.35, 1, 2.2, 0.05], turn: [1050, 400, 2500, 10] },
+  burst: { gather: [0.28, 0, 0.6, 0.01], gatherMs: [300, 80, 900, 10], bouncePeriod: [420, 150, 1000, 10], bounceSettle: [190, 50, 700, 10] },
+  agents: { count: { type: "stepper", default: 6, min: 3, max: 10 }, radius: [128, 70, 170, 1], stagger: [60, 0, 250, 5], flyMs: [700, 200, 1500, 10], hold: [1000, 0, 3000, 50], returnMs: [430, 150, 1200, 10] },
+  rise: { glideMs: [750, 200, 1600, 10], swallow: [0.09, 0, 0.3, 0.01] },
 };
-const BIG = 1.6;                        /* his size at centre stage, relative to the header */
-const AGENTS = [0, 1, 3, 2, 4, 5];      /* orb tones, as on the Agents map */
+const CHAT_DIALS = {
+  typingMs: [750, 150, 2000, 10],
+  messageGap: [320, 0, 1200, 10],
+  fieldDelay: [0, 0, 1500, 10],
+  flightMs: [600, 150, 1500, 10],
+};
+const DEFAULTS = { opening: { felix: { size: 1.35, turn: 1050 }, burst: { gather: 0.28, gatherMs: 300, bouncePeriod: 420, bounceSettle: 190 },
+  agents: { count: 6, radius: 128, stagger: 60, flyMs: 700, hold: 1000, returnMs: 430 }, rise: { glideMs: 750, swallow: 0.09 } },
+  chat: { typingMs: 750, messageGap: 320, fieldDelay: 0, flightMs: 600 } };
+/* the whole opening on one clock, in ms, from the dials */
+const timeline = (o) => {
+  const wait = 220, turn = o.felix.turn;
+  const squeeze = wait + turn + 10, out = squeeze + o.burst.gatherMs;
+  const n = o.agents.count, back = out + (n - 1) * o.agents.stagger + o.agents.flyMs + o.agents.hold;
+  const gulp = back + (n - 1) * 70 + o.agents.returnMs - 80;
+  return { wait, turn, squeeze, out, back, backGap: 70, gulp, gulpFor: 280, glide: gulp + 280, glideFor: o.rise.glideMs };
+};
+const STAGE_LIFT = 70; /* the opening plays this far above the centre of the screen (matches .fw-agents) */
+const AGENTS = [0, 1, 3, 2, 4, 5, 0, 1, 3, 2]; /* orb tones, as on the Agents map; the dial shows 3 to 10 of them */
 const OPENING = [
   "Felix is getting an upgrade.",
   "The full power of Rogo, working for you around the clock. All in one proactive, ongoing conversation.",
@@ -53,7 +71,7 @@ function StatusBar() {
   );
 }
 
-function Story({ onReplay }) {
+function Story({ onReplay, tune }) {
   const still = useRef(calm()).current;
   const [msgs, setMsgs] = useState(still ? OPENING.map((text, i) => ({ id: `o${i}`, who: "felix", text })) : []);
   const [typing, setTyping] = useState(false);
@@ -70,15 +88,17 @@ function Story({ onReplay }) {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   /* Felix types, then each line fades in where the dots were */
-  const say = useCallback((lines_, delay = 0, dots = 750) => {
+  const say = useCallback((lines_, delay = 0, dots) => {
+    const c = tune.current.chat;
+    const dt = dots ?? c.typingMs;
     let at = delay;
     lines_.forEach((text, i) => {
       later(() => setTyping(true), at);
-      later(() => { setTyping(false); setMsgs((m) => [...m, { id: `f${Date.now()}${i}`, who: "felix", text }]); }, at + dots);
-      at += dots + 320;
+      later(() => { setTyping(false); setMsgs((m) => [...m, { id: `f${Date.now()}${i}`, who: "felix", text }]); }, at + dt);
+      at += dt + c.messageGap;
     });
     return at;
-  }, [later]);
+  }, [later, tune]);
 
   /* the opening, on one clock */
   useLayoutEffect(() => {
@@ -86,39 +106,42 @@ function Story({ onReplay }) {
     if (still) return undefined;
     /* where Felix sits in the header, so he can start at the centre of the screen and rise into it */
     const f = boxIn(w, sc);
-    const dx = sc.clientWidth / 2 - (f.x + f.w / 2), dy = sc.clientHeight / 2 - 30 - (f.y + f.h / 2);
+    const dx = sc.clientWidth / 2 - (f.x + f.w / 2), dy = sc.clientHeight / 2 - STAGE_LIFT - (f.y + f.h / 2);
     const start = performance.now();
     let raf = 0, turning = true, glided = false;
-    const R = Math.min(128, sc.clientWidth * 0.33);
+    const hide = (nd, l) => { nd.style.opacity = "0"; l.style.opacity = "0"; };
     const tick = (now) => {
       const t = now - start;
+      const o = tune.current.opening, T = timeline(o), BIG = o.felix.size;
+      const R = Math.min(o.agents.radius, sc.clientWidth * 0.44), n = o.agents.count;
       /* Felix: the turn, a swallow, then the glide up */
       if (eyes.current) {
         if (turning) turning = felixTurn(eyes.current, clamp((t - T.wait) / T.turn));
         if (!turning) { eyes.current.style.setProperty("--gx", `${gaze.current.x}px`); eyes.current.style.setProperty("--gy", `${gaze.current.y}px`); }
       }
-      const gw = clamp((t - T.gulp) / T.gulpFor), gulp = 1 + 0.09 * Math.sin(Math.PI * gw);
+      const gw = clamp((t - T.gulp) / T.gulpFor), gulp = 1 + o.rise.swallow * Math.sin(Math.PI * gw);
       const g = inOut(clamp((t - T.glide) / T.glideFor));
       /* after the turn he gathers in, then bursts out past his size as the agents leave him, on a damped spring */
-      const sq = clamp((t - T.squeeze) / T.squeezeFor), r = t - T.out, rl = clamp(r / 1100);
-      const DEPTH = 0.28;
+      const sq = clamp((t - T.squeeze) / o.burst.gatherMs), r = t - T.out, rl = clamp(r / (o.burst.bounceSettle * 6));
+      const DEPTH = o.burst.gather;
       const squeeze = r < 0
         ? 1 - DEPTH * (sq * sq * (3 - 2 * sq))
-        : 1 - DEPTH * Math.exp(-r / 190) * Math.cos((2 * Math.PI * r) / 420);
+        : 1 - DEPTH * Math.exp(-r / o.burst.bounceSettle) * Math.cos((2 * Math.PI * r) / o.burst.bouncePeriod);
       const s = (BIG + (1 - BIG) * g) * gulp * squeeze;
       w.style.transform = g >= 1 && gw >= 1 && rl >= 1 ? "" : `translate(${(dx * (1 - g)).toFixed(2)}px, ${(dy * (1 - g)).toFixed(2)}px) scale(${s.toFixed(4)})`;
       /* the agents: out on their strings, a slow circle, then back inside */
       const spin = t * 0.00032;
       AGENTS.forEach((_, i) => {
-        const n = nodes.current[i], l = lines.current[i];
-        if (!n || !l) return;
-        const u = clamp((t - T.out - i * T.outGap) / T.fly), v = clamp((t - T.back - i * T.backGap) / T.sink);
+        const nd = nodes.current[i], l = lines.current[i];
+        if (!nd || !l) return;
+        if (i >= n) { hide(nd, l); return; }
+        const u = clamp((t - T.out - i * o.agents.stagger) / o.agents.flyMs), v = clamp((t - T.back - i * T.backGap) / o.agents.returnMs);
         const k = backOut(u) * (1 - backIn(v));
-        const a = -Math.PI / 2 + (i / AGENTS.length) * Math.PI * 2 + spin;
+        const a = -Math.PI / 2 + (i / n) * Math.PI * 2 + spin;
         const x = Math.cos(a) * R * k, y = Math.sin(a) * R * k;
         const op = Math.min(clamp(u * 5), 1 - clamp((v - 0.75) * 4));
-        n.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(Math.min(1, 0.35 + 0.65 * u) * (1 - 0.6 * v)).toFixed(3)})`;
-        n.style.opacity = op.toFixed(3);
+        nd.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(Math.min(1, 0.35 + 0.65 * u) * (1 - 0.6 * v)).toFixed(3)})`;
+        nd.style.opacity = op.toFixed(3);
         l.setAttribute("x2", x.toFixed(2)); l.setAttribute("y2", y.toFixed(2));
         l.style.opacity = (op * 0.9).toFixed(3);
       });
@@ -127,15 +150,15 @@ function Story({ onReplay }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [still]);
+  }, [still, tune]);
 
   /* the conversation starts once Felix has settled in the header */
   useEffect(() => {
     if (stage !== "chat") return;
-    const end = say(OPENING, T.chat - (T.glide + T.glideFor));
+    const end = say(OPENING, 50) + tune.current.chat.fieldDelay;
     later(() => { setStage("ask"); setDock(1); }, end);
     later(() => setDock(2), end + 450);
-  }, [stage, say, later]);
+  }, [stage, say, later, tune]);
 
   /* keep the newest message in view, and let Felix glance at it */
   useEffect(() => {
@@ -206,7 +229,7 @@ function Story({ onReplay }) {
       <div className="fw-scroll" ref={scroller}>
         <header className="fw-head">
           <span className="fw-felix-wrap" ref={wrap}>
-            <Felix size={60} eyes eyesRef={eyes} live className="fw-felix" />
+            <Felix size={76} eyes eyesRef={eyes} live className="fw-felix" />
           </span>
           <button type="button" className="fw-name">Felix <span aria-hidden="true">›</span></button>
         </header>
@@ -222,7 +245,7 @@ function Story({ onReplay }) {
       {ghost && (
         <div
           className={`fw-ghost${ghost.go ? " is-go" : ""}`}
-          style={{ left: ghost.to.x, top: ghost.to.y, width: ghost.to.w, height: ghost.to.h, transform: ghost.go ? "none" : `translate(${ghost.dx}px, ${ghost.dy}px)` }}
+          style={{ left: ghost.to.x, top: ghost.to.y, width: ghost.to.w, height: ghost.to.h, transitionDuration: `${tune.current.chat.flightMs}ms, 450ms, 450ms`, transform: ghost.go ? "none" : `translate(${ghost.dx}px, ${ghost.dy}px)` }}
           onTransitionEnd={(e) => { if (e.propertyName === "transform") landed(); }}
           aria-hidden="true"
         >
@@ -263,6 +286,13 @@ function Story({ onReplay }) {
 export default function FelixWaitlist() {
   const [run, setRun] = useState(0);
   const [scale, setScale] = useState(1);
+  /* the tuning tools: DialKit panels and the Agentation toolbar; add ?clean to the address to hide them */
+  const tools = typeof window === "undefined" || !new URLSearchParams(window.location.search).has("clean");
+  const replay = useCallback(() => setRun((r) => r + 1), []);
+  const opening = useDialKit("Felix opening", OPENING_DIALS, { id: "felix-opening", persist: true, onAction: (a) => { if (a === "replay") replay(); } });
+  const chat = useDialKit("Felix chat", CHAT_DIALS, { id: "felix-chat", persist: true });
+  const tune = useRef(DEFAULTS);
+  tune.current = tools ? { opening, chat } : DEFAULTS;
 
   /* page chrome: fonts, and the portfolio's own nav out of the way */
   useEffect(() => {
@@ -284,9 +314,11 @@ export default function FelixWaitlist() {
   return (
     <div className="fw-page">
       <div className="fw-phone" style={{ "--s": scale }}>
-        <Story key={run} onReplay={() => setRun((r) => r + 1)} />
+        <Story key={run} onReplay={replay} tune={tune} />
       </div>
       <p className="fw-note">Felix waitlist · prototype. Nothing you type is sent or stored.</p>
+      {tools && <DialRoot productionEnabled position="top-left" theme="light" defaultOpen={typeof window !== "undefined" && window.innerWidth > 900} />}
+      {tools && <Agentation appName="Felix waitlist" />}
     </div>
   );
 }
