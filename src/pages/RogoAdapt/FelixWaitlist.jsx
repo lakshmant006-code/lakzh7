@@ -77,8 +77,8 @@ const FELIX_DIALS = {
     serveSpeed: [0.85, 0.3, 2.5, 0.05], speedUp: [0.08, 0, 0.3, 0.01], maxSpeed: [2.2, 0.5, 4, 0.05], windupMs: [280, 0, 800, 10],
     spread: [0.65, 0, 1.2, 0.05], gravity: [2.6, 0.5, 8, 0.1], bounceAt: [0.62, 0.3, 0.9, 0.01], bounce: [0.72, 0.2, 0.95, 0.01],
     depth: [2, 0.5, 4, 0.1], ballSize: [34, 16, 60, 1],
-    racketSize: [1, 0.6, 1.6, 0.05], swingMs: [200, 80, 450, 5], swingArc: [85, 30, 150, 1], hitZone: [0.78, 0.5, 0.95, 0.01],
-    returnSpeed: [1.25, 0.6, 2.5, 0.05], aimAssist: [0.45, 0, 1, 0.05], felixReach: [1.5, 0.6, 3, 0.05],
+    racketSize: [1, 0.6, 1.6, 0.05], swingMs: [200, 80, 450, 5], swingArc: [85, 30, 150, 1], hitZone: [0.7, 0.5, 0.95, 0.01],
+    returnSpeed: [1.25, 0.6, 2.5, 0.05], aimAssist: [0.65, 0, 1, 0.05], felixReach: [2.2, 0.6, 3, 0.05],
     swipeSpeed: [1.1, 0.3, 3, 0.05], felixDepth: [0.58, 0.4, 1, 0.02], autoSwing: false,
   },
 };
@@ -98,7 +98,7 @@ const DEFAULTS = {
     hoops: { spins: 3, spinMs: 1250, morphFrom: 0.25, glideMs: 450, ballSize: 64, perspective: 0.45, power: 11, maxPull: 130, aimDots: true, magnet: 0.25,
       gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5 },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
-      depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.78, returnSpeed: 1.25, aimAssist: 0.45, felixReach: 1.5,
+      depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.7, returnSpeed: 1.25, aimAssist: 0.65, felixReach: 2.2,
       swipeSpeed: 1.1, felixDepth: 0.58, autoSwing: false } },
 };
 const SPARKS = 40; /* the sparkle pool */
@@ -535,13 +535,17 @@ function Story({ tune, bridge }) {
         /* the racket: you hold it by the handle (the grip sits under your finger, the head above it, so the finger
            never hides the ball), it rests low when you let go, and a swing sweeps it round the grip */
         const rs = TN.racketSize, Lr = RACKET_L * rs;
-        RL.tilt += (clamp((RL.pvx + 1.5) / 3) * 30 - 15 - RL.tilt) * Math.min(1, dt * 10);
+        RL.tilt += (clamp((RL.pvx + 1.5) / 3) * 30 - 15 - RL.tilt) * Math.min(1, dt * 7);
+        RL.pvx *= Math.max(0, 1 - dt * 4);                                         /* the tilt eases back when you stop moving */
         const r0 = 14 + RL.tilt;
         const toR = (deg) => (deg * Math.PI) / 180;
         const hold = f.pointer ? { x: f.pointer.x, y: f.pointer.y } : { x: cx + 40, y: H - 60 };
         const gx = hold.x, gy = Math.min(H - 8, hold.y);
         if (RL.gx == null) { RL.gx = gx; RL.gy = gy; }
-        RL.gx += (gx - RL.gx) * Math.min(1, dt * 28); RL.gy += (gy - RL.gy) * Math.min(1, dt * 28);
+        /* a critically damped spring, so the racket glides after your finger instead of snapping to it */
+        const kS = 900, dS = 2 * Math.sqrt(kS);
+        RL.gvx = (RL.gvx || 0) + (kS * (gx - RL.gx) - dS * (RL.gvx || 0)) * dt; RL.gvy = (RL.gvy || 0) + (kS * (gy - RL.gy) - dS * (RL.gvy || 0)) * dt;
+        RL.gx += RL.gvx * dt; RL.gy += RL.gvy * dt;
         const sq2 = (t - RL.swingAt) / TN.swingMs;
         let sw = 0;
         if (sq2 >= 0 && sq2 < 0.2) sw = TN.swingArc * 0.35 * (sq2 / 0.2);
@@ -565,9 +569,9 @@ function Story({ tune, bridge }) {
           if (b.state === "in" && b.vz > 0 && b.z > TN.hitZone) {
             const seg = (a1, b1) => { const vx = b1.x - a1.x, vy = b1.y - a1.y, l2 = vx * vx + vy * vy || 1, u3 = clamp(((P.x - a1.x) * vx + (P.y - a1.y) * vy) / l2); return Math.hypot(P.x - a1.x - vx * u3, P.y - a1.y - vy * u3); };
             const neck = { x: RL.gx + (head.x - RL.gx) * 0.45, y: RL.gy + (head.y - RL.gy) * 0.45 };      /* the strings start about here */
-            const d = Math.min(Math.hypot(P.x - head.x, P.y - head.y), seg(neck, head), seg(prevHead, head)), reach = RACKET_R * rs + br * 0.8;
+            const d = Math.min(Math.hypot(P.x - head.x, P.y - head.y), seg(neck, head), seg(prevHead, head)), reach = (RACKET_R * rs + br * 0.8) * 1.3;
             if (TN.autoSwing && d < reach * 1.6 && sq2 > 1.2) RL.swingAt = t;
-            if (sq2 >= 0.15 && sq2 < 1 && d < reach) {
+            if (sq2 >= 0.05 && sq2 < 1.2 && d < reach) {
               b.state = "back"; RL.hitAt = t;
               b.vz = -Math.min(TN.maxSpeed, RL.speed) * TN.returnSpeed;
               const off = (P.x - head.x) / (RACKET_R * rs);
@@ -861,7 +865,7 @@ function Story({ tune, bridge }) {
     if (RL.on && f.pointer) {
       /* the racket: its sideways speed tilts it, and a quick swipe is a swing */
       const now = performance.now(), span = Math.max(1, now - (f.pointer.t || now - 16));
-      RL.pvx += ((pt.x - f.pointer.x) / span - RL.pvx) * 0.5;
+      RL.pvx += ((pt.x - f.pointer.x) / span - RL.pvx) * 0.3;
       if (Math.hypot(pt.x - f.pointer.x, pt.y - f.pointer.y) / span > F().tennis.swipeSpeed) swing();
     }
     pt.t = performance.now();
@@ -1029,7 +1033,7 @@ export default function FelixWaitlist() {
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
-  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v2", persist: true, onAction: act });
+  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v3", persist: true, onAction: act });
   const tune = useRef(DEFAULTS);
   tune.current = tools ? { felix } : DEFAULTS;
 
