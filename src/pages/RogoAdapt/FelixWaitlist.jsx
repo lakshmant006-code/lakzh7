@@ -7,12 +7,10 @@ import { Orb } from "./Ui";
 import "./RogoAdapt.css";
 import "./FelixWaitlist.css";
 
-/* /rogo-felix: the Felix waitlist screen as an iPhone prototype you can play, not a film.
+/* /rogo-felix: a playground for Felix and his agents inside an iPhone frame.
    Tap Felix to make him turn and pop his agents out on dotted strings; tap again to call them back.
-   Drag an agent and it springs back to its place; hover or tap one and Felix looks at it.
-   "Continue" sends him up into the chat; "Felix ›" in the chat brings him back down.
-   Every move has its own trigger and dials in the DialKit panels, and Autoplay strings them into the opening.
-   Nothing typed here leaves the page: the address is shown back in the chat and then forgotten. */
+   Drag an agent and it springs back to its place; hover or tap one and Felix looks at it; shake him to scatter them.
+   Every move has its own trigger and dials in the DialKit panel, and Autoplay strings them into the opening. */
 
 const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville&display=swap";
 /* the live dials (DialKit), read on every frame */
@@ -22,8 +20,6 @@ const FELIX_DIALS = {
     spin: { type: "action", label: "Spin" },
     pop: { type: "action", label: "Pop agents out" },
     recall: { type: "action", label: "Call agents back" },
-    toChat: { type: "action", label: "Go up to chat" },
-    toStage: { type: "action", label: "Back to Felix" },
     sparkle: { type: "action", label: "Throw sparkles" },
     report: { type: "action", label: "Send a report" },
     scatter: { type: "action", label: "Scatter agents" },
@@ -42,11 +38,10 @@ const FELIX_DIALS = {
     springDamping: [13, 2, 40, 0.5],
   },
   felix: { size: [1.35, 1, 2.2, 0.05], turn: [1050, 400, 2500, 10] },
-  burst: { gather: [0.28, 0, 0.6, 0.01], gatherMs: [300, 80, 900, 10], bouncePeriod: [420, 150, 1000, 10], bounceSettle: [190, 50, 700, 10] },
+  burst: { gather: [0.28, 0, 0.6, 0.01], gatherMs: [300, 80, 900, 10], bouncePeriod: [420, 150, 1000, 10], bounceSettle: [190, 50, 700, 10], swallow: [0.09, 0, 0.3, 0.01] },
   agents: { count: { type: "stepper", default: 6, min: 3, max: 10 }, radius: [128, 70, 170, 1], stagger: [60, 0, 250, 5], flyMs: [700, 200, 1500, 10], hold: [1000, 0, 4000, 50], returnMs: [430, 150, 1200, 10] },
-  rise: { glideMs: [750, 200, 1600, 10], swallow: [0.09, 0, 0.3, 0.01] },
   shake: { recoil: [5, 0, 20, 0.5], tilt: [6, 0, 20, 0.5], hatWobble: [16, 0, 40, 1], landNudge: [0.5, 0, 1, 0.05] },
-  /* 1. squash and stretch: flat as he gathers, tall as he bursts, a squish when he lands */
+  /* 1. squash and stretch: flat as he gathers, tall as he bursts, a squish as his agents land back home */
   squash: { on: true, amount: [0.14, 0, 0.4, 0.01], landSquish: [0.12, 0, 0.4, 0.01], _collapsed: true },
   /* 2. sparkles from behind him with each burst */
   sparkles: { on: true, count: [16, 0, 40, 1], speed: [260, 60, 700, 10], drag: [3.2, 0, 8, 0.1], gravity: [220, -400, 800, 10], lifeMs: [850, 200, 2000, 10], size: [4, 2, 10, 0.5], _collapsed: true },
@@ -60,21 +55,12 @@ const FELIX_DIALS = {
   moods: { on: true, holdMs: [2200, 500, 6000, 100], _collapsed: true },
   /* 7. breathing at rest, and a beret that tips now and then */
   idle: { breathe: [0.022, 0, 0.08, 0.002], breathMs: [3400, 1200, 8000, 100], hatTips: true, hatTipEvery: [6500, 2000, 20000, 250], hatTip: [9, 0, 25, 0.5], _collapsed: true },
-  /* 8. while Felix types, his agents peek over his shoulders and bob along */
-  peek: { on: true, reach: [8, -6, 30, 1], bob: [3, 0, 10, 0.5], _collapsed: true },
-};
-const CHAT_DIALS = {
-  restart: { type: "action", label: "Restart chat" },
-  typingMs: [750, 150, 2000, 10],
-  messageGap: [320, 0, 1200, 10],
-  fieldDelay: [0, 0, 1500, 10],
-  flightMs: [600, 150, 1500, 10],
 };
 const DEFAULTS = {
   felix: { autoplay: true,
     interact: { tapFelix: "spin and pop", dragAgents: true, eyesFollow: true, labels: "on hover", orbit: 0.25, springStiffness: 170, springDamping: 13 },
-    felix: { size: 1.35, turn: 1050 }, burst: { gather: 0.28, gatherMs: 300, bouncePeriod: 420, bounceSettle: 190 },
-    agents: { count: 6, radius: 128, stagger: 60, flyMs: 700, hold: 1000, returnMs: 430 }, rise: { glideMs: 750, swallow: 0.09 },
+    felix: { size: 1.35, turn: 1050 }, burst: { gather: 0.28, gatherMs: 300, bouncePeriod: 420, bounceSettle: 190, swallow: 0.09 },
+    agents: { count: 6, radius: 128, stagger: 60, flyMs: 700, hold: 1000, returnMs: 430 },
     shake: { recoil: 5, tilt: 6, hatWobble: 16, landNudge: 0.5 },
     squash: { on: true, amount: 0.14, landSquish: 0.12 },
     sparkles: { on: true, count: 16, speed: 260, drag: 3.2, gravity: 220, lifeMs: 850, size: 4 },
@@ -82,9 +68,7 @@ const DEFAULTS = {
     tug: { on: true, lean: 0.12, maxLean: 22, stiffness: 230, damping: 14 },
     scatter: { on: true, impulse: 950, shakeSpeed: 0.9, follow: 0.35 },
     moods: { on: true, holdMs: 2200 },
-    idle: { breathe: 0.022, breathMs: 3400, hatTips: true, hatTipEvery: 6500, hatTip: 9 },
-    peek: { on: true, reach: 8, bob: 3 } },
-  chat: { typingMs: 750, messageGap: 320, fieldDelay: 0, flightMs: 600 },
+    idle: { breathe: 0.022, breathMs: 3400, hatTips: true, hatTipEvery: 6500, hatTip: 9 } },
 };
 const SPARKS = 40; /* the sparkle pool */
 const SPARK_TONES = ["#ffffff", "#cfe9dc", "#9fd0b8", "#f3d9a4"];
@@ -94,17 +78,10 @@ const AGENTS = [
   { name: "Comps refresher", tone: 2 }, { name: "Covenant watcher", tone: 4 }, { name: "Board pack formatter", tone: 5 },
   { name: "Earnings watcher", tone: 0 }, { name: "Deal screener", tone: 1 }, { name: "Model checker", tone: 3 }, { name: "News digest", tone: 2 },
 ];
-const OPENING = [
-  "Felix is getting an upgrade.",
-  "The full power of Rogo, working for you around the clock. All in one proactive, ongoing conversation.",
-  "Enter your email to join the waitlist.",
-];
-const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (u) => Math.min(1, Math.max(0, u));
 const backOut = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
 const backIn = (u) => 2.2 * u ** 3 - 1.2 * u ** 2;
-const inOut = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 /* an element's layout box relative to the phone screen (zoom-proof: offsets are layout pixels) */
 const boxIn = (el, root) => {
   let x = 0, y = 0, n = el;
@@ -127,51 +104,27 @@ function StatusBar() {
 
 function Story({ tune, bridge }) {
   const still = useRef(calm()).current;
-  const [msgs, setMsgs] = useState([]);
-  const [typing, setTyping] = useState(false);
-  const [stage, setStage] = useState("intro");              /* the chat: intro → chat → ask → wait → done */
-  const [mode, setMode] = useState(still ? "chat" : "stage"); /* where Felix is: on his own stage, or up in the chat */
-  const [dock, setDock] = useState(0);                       /* 0 hidden, 1 field, 2 field + film */
-  const [value, setValue] = useState("");
-  const [ghost, setGhost] = useState(null);                  /* the sent email, flying from the field to the chat */
   const [on, setOn] = useState(null);                        /* the agent being hovered, tapped or dragged */
   const [labels, setLabels] = useState("on hover");
   const [cta, setCta] = useState(false);
-  const screen = useRef(null), scroller = useRef(null), field = useRef(null), input = useRef(null);
+  const screen = useRef(null), scroller = useRef(null);
   const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
   const nodes = useRef([]), lines = useRef([]), sparkEls = useRef([]), pulseEl = useRef(null);
-  const typingRef = useRef(false);
   const timers = useRef([]);
-  const gaze = useRef({ x: 0, y: 0 });
   const later = useCallback((fn, ms) => { timers.current.push(setTimeout(fn, ms)); }, []);
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => () => clearLater(), []);
 
   /* everything the frame loop reads: what was triggered, and when */
   const fx = useRef({
-    place: { from: still ? 1 : 0, to: still ? 1 : 0, at: 0, dur: 1, done: true },
     turnAt: null, burstAt: null, recallAt: null, out: false,
     phase: 0, off: AGENTS.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })),
     drag: null, hover: null, focus: null, focusUntil: 0, pointer: null, ex: 0, ey: 0,
-    chatStarted: false,
     sparks: [], sparkAt: null, pulse: null, nextReport: 0, bumpAt: -1e9, landAt: -1e9,
     lean: { x: 0, y: 0, vx: 0, vy: 0 }, grab: null, scatterAt: -1e9, suppressTap: false,
-    mood: "", moodUntil: 0, nextHatTip: 0, hatTipAt: -1e9, hatTipDir: 1, peek: 0, lastPos: [],
+    mood: "", moodUntil: 0, nextHatTip: 0, hatTipAt: -1e9, hatTipDir: 1, lastPos: [],
   });
   const F = () => tune.current.felix;
-
-  /* Felix types, then each line fades in where the dots were */
-  const say = useCallback((lines_, delay = 0, dots) => {
-    const c = tune.current.chat;
-    const dt = dots ?? c.typingMs;
-    let at = delay;
-    lines_.forEach((text, i) => {
-      later(() => setTyping(true), at);
-      later(() => { setTyping(false); setMsgs((m) => [...m, { id: `f${Date.now()}${i}`, who: "felix", text }]); }, at + dt);
-      at += dt + c.messageGap;
-    });
-    return at;
-  }, [later, tune]);
 
   /* ---- the moves: each can be triggered by a tap, by Autoplay, or from the panel ---- */
   const spin = useCallback(() => { fx.current.turnAt = performance.now(); }, []);
@@ -190,26 +143,9 @@ function Story({ tune, bridge }) {
     const f = fx.current;
     if (!f.out) return;
     f.recallAt = Math.max(performance.now(), f.burstAt ?? 0); f.out = false;
-  }, []);
+    f.landAt = f.recallAt + recallMs();                                       /* a squish as the last one lands home */
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const recallMs = () => { const o = F(); return (o.agents.count - 1) * 70 + o.agents.returnMs; };
-  const placeNow = (t) => { const P = fx.current.place; return P.from + (P.to - P.from) * inOut(clamp((t - P.at) / P.dur)); };
-  const moveTo = useCallback((to) => {
-    const f = fx.current, t = performance.now();
-    f.place = { from: placeNow(t), to, at: t, dur: F().rise.glideMs, done: false };
-    if (to === 0) { setMode("stage"); setCta(false); later(() => setCta(true), F().rise.glideMs + 300); }
-  }, [later]); // eslint-disable-line react-hooks/exhaustive-deps
-  const toChat = useCallback(() => {
-    if (fx.current.out) { recall(); later(() => moveTo(1), recallMs() + 250); } else moveTo(1);
-  }, [recall, moveTo, later]); // eslint-disable-line react-hooks/exhaustive-deps
-  const toStage = useCallback(() => {
-    moveTo(0);
-    later(() => pop(F().interact.tapFelix !== "pop only"), F().rise.glideMs + 120);
-  }, [moveTo, pop, later]); // eslint-disable-line react-hooks/exhaustive-deps
-  const restart = useCallback(() => {
-    clearLater();
-    setMsgs([]); setTyping(false); setDock(0); setValue(""); setGhost(null);
-    setStage("intro"); later(() => setStage("chat"), 60);
-  }, [later]);
   /* the extra animations, each also a button in the panel */
   const mood = useCallback((m) => { const f = fx.current; f.mood = m; f.moodUntil = performance.now() + F().moods.holdMs; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const sparkle = useCallback(() => { fx.current.sparkAt = performance.now(); }, []);
@@ -235,24 +171,22 @@ function Story({ tune, bridge }) {
     if (f.out) recall(); else pop(how === "spin and pop");
   };
   useEffect(() => {
-    bridge.current = { spin, pop: () => pop(false), recall, toChat, toStage, restart, sparkle, report, scatter,
+    bridge.current = { spin, pop: () => pop(false), recall, sparkle, report, scatter,
       happy: () => mood("happy"), squint: () => mood("squint"), surprised: () => mood("surprised") };
-  }, [bridge, spin, pop, recall, toChat, toStage, restart, sparkle, report, scatter, mood]);
-  useEffect(() => { typingRef.current = typing; }, [typing]);
+  }, [bridge, spin, pop, recall, sparkle, report, scatter, mood]);
 
   /* Autoplay: the opening strung together from the same moves */
   useEffect(() => {
-    if (still) { fx.current.chatStarted = true; setStage("chat"); return; }
     const o = F();
-    if (!o.autoplay) { later(() => setCta(true), 1300); return; }
+    later(() => setCta(true), 1300);
+    if (still || !o.autoplay) return;
     const n = o.agents.count;
     const t1 = 220, t2 = t1 + o.felix.turn + 10 + o.burst.gatherMs + (n - 1) * o.agents.stagger + o.agents.flyMs + o.agents.hold;
     later(() => pop(true), t1);
     later(recall, t2);
-    later(() => moveTo(1), t2 + recallMs() + 200);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* the frame loop: Felix's place, size and eyes, and each agent on its string */
+  /* the frame loop: Felix's size and eyes, and each agent on its string */
   useLayoutEffect(() => {
     const w = wrap.current, sc = screen.current, s0 = scroller.current;
     let raf = 0, last = performance.now();
@@ -261,15 +195,12 @@ function Story({ tune, bridge }) {
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       setLabels((l) => (l === I.labels ? l : I.labels));
 
-      /* where he is: his stage, the chat header, or on the way */
-      const P = f.place, p = placeNow(t);
-      if (!P.done && t - P.at >= P.dur) { P.done = true; f.landAt = t; if (P.to === 1) arrived(); }
+      /* where he is: his stage, a little above the centre of the screen */
       const hb = boxIn(w, sc), hx = hb.x + hb.w / 2, hy = hb.y + hb.h / 2 - s0.scrollTop;
-      const sx = sc.clientWidth / 2, sy = sc.clientHeight / 2 - STAGE_LIFT;
-      const cx = sx + (hx - sx) * p, cy = sy + (hy - sy) * p;
+      const cx = sc.clientWidth / 2, cy = sc.clientHeight / 2 - STAGE_LIFT;
 
-      /* his size: bigger on stage; gathers in before a burst, springs out past his size, swallows his agents back */
-      const base = BIG + (1 - BIG) * p;
+      /* his size: gathers in before a burst, springs out past his size, swallows his agents back */
+      const base = BIG;
       let s = base;
       if (f.burstAt != null) {
         const r = t - f.burstAt;
@@ -278,7 +209,7 @@ function Story({ tune, bridge }) {
       }
       if (f.recallAt != null) {
         const gw = clamp((t - (f.recallAt + recallMs() - 80)) / 280);
-        if (gw > 0 && gw < 1) s *= 1 + o.rise.swallow * Math.sin(Math.PI * gw);
+        if (gw > 0 && gw < 1) s *= 1 + o.burst.swallow * Math.sin(Math.PI * gw);
       }
       /* 7. breathing at rest */
       s *= 1 + o.idle.breathe * Math.sin((2 * Math.PI * t) / o.idle.breathMs);
@@ -356,14 +287,6 @@ function Story({ tune, bridge }) {
         if (i >= n) { nd.style.opacity = "0"; nd.style.pointerEvents = "none"; l.style.opacity = "0"; return; }
         const u = f.burstAt != null ? clamp((t - f.burstAt - i * o.agents.stagger) / o.agents.flyMs) : 0;
         const v = f.recallAt != null ? clamp((t - f.recallAt - i * 70) / o.agents.returnMs) : 0;
-        /* 8. home inside Felix while he types: peek over his shoulders and bob along */
-        if ((u === 0 || v >= 1) && f.peek > 0.01) {
-          const spread = Math.PI * 0.95, pa = -Math.PI / 2 - spread / 2 + (n > 1 ? (i / (n - 1)) * spread : spread / 2);
-          const pr = fr - 10 + o.peek.reach * f.peek + o.peek.bob * Math.sin(t / 110 + i * 1.3);
-          nd.style.transform = `translate(${(Math.cos(pa) * pr).toFixed(2)}px, ${(Math.sin(pa) * pr).toFixed(2)}px) scale(0.62)`;
-          nd.style.opacity = f.peek.toFixed(3); nd.style.pointerEvents = "none"; l.style.opacity = "0";
-          return;
-        }
         const k = backOut(u) * (1 - backIn(v));
         const a = -Math.PI / 2 + (i / n) * Math.PI * 2 + f.phase;
         if (!(f.drag && f.drag.i === i)) {
@@ -388,7 +311,6 @@ function Story({ tune, bridge }) {
         pos[i] = { x, y };
       });
       f.lastPos = pos;
-      f.peek += ((o.peek.on && !f.out && typingRef.current && p > 0.9 ? 1 : 0) - f.peek) * Math.min(1, dt * 9);
 
       /* 2. sparkles: spawn with the burst, then drag and gravity */
       if (f.sparkAt != null && t >= f.sparkAt) {
@@ -432,13 +354,13 @@ function Story({ tune, bridge }) {
         } else if (pe.style.opacity !== "0") pe.style.opacity = "0";
       }
 
-      /* his eyes: the 3D turn, else look at an agent, the pointer, or the newest message */
+      /* his eyes: the 3D turn, else look at an agent or the pointer */
       const e = eyes.current;
       if (e) {
         if (f.turnAt != null) { if (!felixTurn(e, clamp((t - f.turnAt) / o.felix.turn))) f.turnAt = null; }
         else {
           const who = f.drag ? f.drag.i : f.hover != null ? f.hover : t < f.focusUntil ? f.focus : null;
-          let tx = gaze.current.x, ty = gaze.current.y;
+          let tx = 0, ty = 0;
           const at = who != null && pos[who] ? pos[who] : I.eyesFollow && f.pointer ? { x: f.pointer.x - cx, y: f.pointer.y - cy } : null;
           if (at) {
             const dd = Math.hypot(at.x, at.y) || 1, rr = e.parentElement.clientWidth * 0.15 * Math.min(1, dd / 110);
@@ -454,17 +376,6 @@ function Story({ tune, bridge }) {
     return () => cancelAnimationFrame(raf);
   }, [on]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* arriving in the chat: the pill pops, and the conversation starts the first time */
-  const arrived = () => {
-    setMode("chat");
-    if (!fx.current.chatStarted) { fx.current.chatStarted = true; setStage("chat"); }
-  };
-  useEffect(() => {
-    if (stage !== "chat") return;
-    const end = say(OPENING, 50) + tune.current.chat.fieldDelay;
-    later(() => { setStage("ask"); setDock(1); }, end);
-    later(() => setDock(2), end + 450);
-  }, [stage, say, later, tune]);
 
   /* pointer: where it is on the screen (for his eyes), and dragging agents */
   const local = (ev) => {
@@ -522,57 +433,10 @@ function Story({ tune, bridge }) {
   const enter = (i) => () => { fx.current.hover = i; setOn(i); };
   const leave = (i) => () => { if (fx.current.hover === i) fx.current.hover = null; if (!fx.current.drag) setOn((x) => (x === i ? null : x)); };
 
-  /* keep the newest message in view, and let Felix glance at it */
-  useEffect(() => {
-    const s = scroller.current;
-    if (s) s.scrollTo({ top: s.scrollHeight, behavior: still ? "auto" : "smooth" });
-    const last = msgs[msgs.length - 1];
-    if (!last) return undefined;
-    gaze.current = last.who === "me" ? { x: 2.5, y: 2 } : { x: -1.5, y: 2.5 };
-    const id = setTimeout(() => { gaze.current = { x: 0, y: 0 }; }, 1400);
-    return () => clearTimeout(id);
-  }, [msgs, typing, still]);
-
-  /* sending: the address lifts out of the field as a soft green bubble and flies up into place */
-  useLayoutEffect(() => {
-    const last = msgs[msgs.length - 1];
-    if (!last || !last.flying || ghost) return;
-    const s = scroller.current, sc = screen.current;
-    s.scrollTop = s.scrollHeight;
-    const el = s.querySelector(`[data-id="${last.id}"]`);
-    const to = boxIn(el, sc); to.y -= s.scrollTop;
-    const fi = boxIn(input.current, sc);
-    const from = { x: fi.x - 14, y: fi.y + fi.h / 2 - to.h / 2 };
-    setGhost({ id: last.id, text: last.text, to, dx: from.x - to.x, dy: from.y - to.y, go: false });
-  }, [msgs, ghost]);
-  useEffect(() => {
-    if (!ghost || ghost.go) return undefined;
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setGhost((g) => g && { ...g, go: true })));
-    return () => cancelAnimationFrame(id);
-  }, [ghost]);
-  const landed = () => {
-    setMsgs((m) => m.map((x) => (x.id === ghost.id ? { ...x, flying: false } : x)));
-    setGhost(null);
-  };
-
-  const submit = (ev) => {
-    ev.preventDefault();
-    if (stage !== "ask" || !value.trim()) return;
-    const v = value.trim();
-    setMsgs((m) => [...m, { id: `me${Date.now()}`, who: "me", text: v, flying: !still }]);
-    setValue("");
-    if (!isEmail(v)) { later(() => mood("squint"), 700); say(["That doesn't look like an email address. Try again?"], 700, 600); return; }
-    setStage("wait");
-    const end = say(["You're on the list!", "We'll be in touch soon."], 800, 600);
-    later(() => setStage("done"), end - 150);
-    later(() => mood("happy"), 1500);
-  };
-
-  const done = stage === "done";
 
   return (
     <div
-      className={`fw-screen is-${mode} labels-${labels.replace(" ", "-")}`}
+      className={`fw-screen is-stage labels-${labels.replace(" ", "-")}`}
       ref={screen}
       onPointerMove={onMove}
       onPointerLeave={() => { fx.current.pointer = null; }}
@@ -624,56 +488,12 @@ function Story({ tune, bridge }) {
           >
             <Felix size={76} eyes eyesRef={eyes} live className="fw-felix" />
           </span>
-          <button type="button" className="fw-name" onClick={toStage}>Felix <span aria-hidden="true">›</span></button>
         </header>
-
-        <ol className="fw-chat" aria-live="polite">
-          {msgs.map((m) => (
-            <li key={m.id} data-id={m.id} className={`fw-msg is-${m.who}${m.flying ? " is-flying" : ""}`}>{m.text}</li>
-          ))}
-          {typing && <li className="fw-typing" aria-label="Felix is typing"><i /><i /><i /></li>}
-        </ol>
       </div>
 
-      {/* on Felix's own stage: a hint, and the way up into the chat */}
-      <div className={`fw-stage-cta${mode === "stage" && cta ? " is-in" : ""}`}>
-        <p>Tap Felix · drag his agents</p>
-        <button type="button" onClick={toChat}>Continue <span aria-hidden="true">↑</span></button>
-      </div>
-
-      {ghost && (
-        <div
-          className={`fw-ghost${ghost.go ? " is-go" : ""}`}
-          style={{ left: ghost.to.x, top: ghost.to.y, width: ghost.to.w, height: ghost.to.h, transitionDuration: `${tune.current.chat.flightMs}ms, 450ms, 450ms`, transform: ghost.go ? "none" : `translate(${ghost.dx}px, ${ghost.dy}px)` }}
-          onTransitionEnd={(e) => { if (e.propertyName === "transform") landed(); }}
-          aria-hidden="true"
-        >
-          {ghost.text}
-        </div>
-      )}
-
-      <div className={`fw-dock${dock ? " is-in" : ""}${dock > 1 ? " is-film" : ""}`}>
-        <form ref={field} className={`fw-field${done ? " is-done" : ""}`} onSubmit={submit} noValidate>
-          <input
-            ref={input}
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            spellCheck={false}
-            aria-label="Email address"
-            placeholder={done ? "You're on the list!" : "Enter email address"}
-            value={value}
-            disabled={stage !== "ask"}
-            onChange={(e) => setValue(e.target.value)}
-          />
-          <button type="submit" className="fw-send" disabled={stage !== "ask" || !value.trim()} aria-label={done ? "Done" : "Join the waitlist"}>
-            {done ? (
-              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.4l2.9 2.9 6-6.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 12V2.5M2.8 6.4L7 2.2l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            )}
-          </button>
-        </form>
+      {/* a hint */}
+      <div className={`fw-stage-cta${cta ? " is-in" : ""}`}>
+        <p>Tap Felix · drag his agents · shake him</p>
       </div>
 
       <div className="fw-home" aria-hidden="true" />
@@ -690,9 +510,8 @@ export default function FelixWaitlist() {
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
   const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto", persist: true, onAction: act });
-  const chat = useDialKit("Felix chat", CHAT_DIALS, { id: "felix-proto-chat", persist: true, onAction: act });
   const tune = useRef(DEFAULTS);
-  tune.current = tools ? { felix, chat } : DEFAULTS;
+  tune.current = tools ? { felix } : DEFAULTS;
 
   /* page chrome: fonts, and the portfolio's own nav out of the way */
   useEffect(() => {
@@ -702,6 +521,17 @@ export default function FelixWaitlist() {
     document.body.classList.add("rogo-fullscreen");
     return () => { l.remove(); document.body.classList.remove("rogo-fullscreen"); };
   }, []);
+
+  /* the site's smooth scrolling (Lenis) swallows wheel events, so the DialKit panel couldn't scroll:
+     opt its root (mounted straight on <body>) out, now and whenever it remounts */
+  useEffect(() => {
+    if (!tools) return undefined;
+    const tag = () => document.querySelectorAll(".dialkit-root:not([data-lenis-prevent])").forEach((e) => e.setAttribute("data-lenis-prevent", ""));
+    tag();
+    const mo = new MutationObserver(tag);
+    mo.observe(document.body, { childList: true });
+    return () => mo.disconnect();
+  }, [tools]);
 
   /* fit the whole phone on screen on any desktop window */
   useEffect(() => {
@@ -716,7 +546,7 @@ export default function FelixWaitlist() {
       <div className="fw-phone" style={{ "--s": scale }}>
         <Story key={run} tune={tune} bridge={bridge} />
       </div>
-      <p className="fw-note">Felix waitlist · interactive prototype. Tap Felix, drag his agents. Nothing you type is sent or stored.</p>
+      <p className="fw-note">Felix playground · interactive prototype. Tap Felix, drag his agents, shake him.</p>
       {tools && <DialRoot productionEnabled position="top-left" theme="light" defaultOpen={typeof window !== "undefined" && window.innerWidth > 900} />}
       {tools && <Agentation appName="Felix waitlist" />}
     </div>
