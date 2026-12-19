@@ -664,21 +664,23 @@ function Story({ tune, bridge }) {
             const py0 = q.y;
             q.x += q.vx * dt2; q.y += q.vy * dt2;
             const r = rad(q.y);
-            if (q.x < r) { q.x = r; q.vx = Math.abs(q.vx) * HO.wallBounce; if (live) q.squishAt = t; }
-            if (q.x > W - r) { q.x = W - r; q.vx = -Math.abs(q.vx) * HO.wallBounce; if (live) q.squishAt = t; }
-            if (q.y < TOP + r) { q.y = TOP + r; q.vy = Math.abs(q.vy) * HO.wallBounce; if (live) q.squishAt = t; }
+            const hit = (v, dir) => { if (live && Math.abs(v) > 60) { q.squishAt = t; q.sqDir = dir; q.sqAmp = Math.min(0.13, Math.abs(v) / 9000); } };
+            if (q.x < r) { q.x = r; hit(q.vx, -1); q.vx = Math.abs(q.vx) * HO.wallBounce; }
+            if (q.x > W - r) { q.x = W - r; hit(q.vx, -1); q.vx = -Math.abs(q.vx) * HO.wallBounce; }
+            if (q.y < TOP + r) { q.y = TOP + r; hit(q.vy, 1); q.vy = Math.abs(q.vy) * HO.wallBounce; }
             if (q.y > FLOOR - r) {
-              q.y = FLOOR - r; q.vy = -Math.abs(q.vy) * HO.floorBounce; q.vx *= 0.86;
-              if (Math.abs(q.vy) < 70) q.vy = 0;
-              if (live) q.squishAt = t;
+              q.y = FLOOR - r; hit(q.vy, 1);
+              q.vy = -Math.abs(q.vy) * HO.floorBounce; q.vx *= 0.9;
+              if (Math.abs(q.vy) < 45) q.vy = 0;                                   /* the last little bounces die away */
             }
+            if (q.vy === 0 && q.y >= FLOOR - r - 0.5) q.vx *= Math.exp(-2.2 * dt2);     /* rolling friction: he rolls to a stop */
             for (const ex of [rimX - R, rimX + R]) {
               const dx = q.x - ex, dy = q.y - rimY, d = Math.hypot(dx, dy) || 1;
               if (d < r + POST) {
                 const nx = dx / d, ny = dy / d, vn = q.vx * nx + q.vy * ny;
                 q.x = ex + nx * (r + POST); q.y = rimY + ny * (r + POST);
                 if (vn < 0) { q.vx -= (1 + HO.rimBounce) * vn * nx; q.vy -= (1 + HO.rimBounce) * vn * ny; }
-                if (live) { HP.rimAt = t; q.squishAt = t; }
+                if (live) { HP.rimAt = t; if (vn < -60) { q.squishAt = t; q.sqDir = 1; q.sqAmp = Math.min(0.1, -vn / 9000); } }
               }
             }
             return py0 < rimY && q.y >= rimY && q.vy > 0 && Math.abs(q.x - rimX) < R - POST;  /* down through the hoop */
@@ -691,11 +693,16 @@ function Story({ tune, bridge }) {
               v = { vx: (rimX - b.x) / T, vy: (rimY - 2 - b.y - (HO.gravity * T * T) / 2) / T };
             } else if (Math.hypot(HP.release.x, HP.release.y) > 14) v = { vx: -HP.release.x * HO.power, vy: -HP.release.y * HO.power };
             HP.perfect = false; HP.release = null;
-            if (v) { b.x = ax; b.y = ay; b.vx = v.vx; b.vy = v.vy; HP.phase = "flight"; HP.launchAt = t; HP.scored = false; HP.restAt = 0; b.squishAt = t; }
+            if (v) {
+              HP.vis = { x: b.x - ax, y: b.y - ay };
+              b.x = ax; b.y = ay; b.vx = v.vx; b.vy = v.vy; HP.phase = "flight"; HP.launchAt = t; HP.scored = false; HP.restAt = 0;
+              b.squishAt = t; b.sqDir = -1; b.sqAmp = Math.min(0.12, Math.hypot(v.vx, v.vy) / 12000);   /* a stretch as he leaves */
+            }
           }
           if (HP.phase === "ready") {
             const d = pull();
-            b.x = ax + d.x; b.y = ay + d.y;
+            const gx2 = ax + d.x * 0.6, gy2 = ay + d.y * 0.6;
+            b.x += (gx2 - b.x) * Math.min(1, dt * 22); b.y += (gy2 - b.y) * Math.min(1, dt * 22);
             if (HP.drag && HO.aimDots && Math.hypot(d.x, d.y) > 14) {
               /* where he'll go: the same physics, run ahead */
               const q = { x: ax, y: ay, vx: -d.x * HO.power, vy: -d.y * HO.power };
@@ -739,6 +746,11 @@ function Story({ tune, bridge }) {
             }
           }
           px = b.x; py = b.y; scl = sc0 * depth(b.y);
+          if (HP.phase === "flight" && HP.vis) {                                     /* ease out of where you held him */
+            const ev = Math.exp(-(t - HP.launchAt) / 55);
+            px += HP.vis.x * ev; py += HP.vis.y * ev;
+            if (ev < 0.01) HP.vis = null;
+          }
           if (HP.phase === "respawn") {
             /* back into place: a smooth hop along an arc to the rest point, rolling as he goes, a soft settle at the end */
             const fr2 = HP.from || { x: ax, y: ay }, dist = Math.hypot(ax - fr2.x, ay - fr2.y);
@@ -750,7 +762,9 @@ function Story({ tune, bridge }) {
             if (ru >= 1) { b.x = ax; b.y = ay; HP.phase = "ready"; b.squishAt = t; HP.from = null; }
           }
           const sqt = t - b.squishAt;
-          if (sqt >= 0 && sqt < 260) squ = 0.09 * Math.exp(-sqt / 55) * Math.cos(sqt / 40);
+          /* squash and stretch: a damped spring after each impact, sized by how hard he hit */
+          if (sqt >= 0 && sqt < 420) squ = (b.sqDir ?? 1) * (b.sqAmp ?? 0.08) * Math.exp(-sqt / 75) * Math.cos(sqt / 34);
+          if (HP.phase === "ready" && HP.drag) { const pd = pull(), pk = Math.min(1, Math.hypot(pd.x, pd.y) / HO.maxPull); squ -= 0.07 * pk * pk; }   /* drawn back, he stretches */
           /* through the hoop, he goes behind the front of the rim and the net */
           zi = Math.abs(b.x - rimX) < R && b.y > rimY - rad(b.y) && b.y < rimY + 70 && b.vy > 0 ? "5" : "9";
           /* the shadow on the floor: small and faint when he's high, darker as he comes down */
@@ -1029,7 +1043,9 @@ export default function FelixWaitlist() {
   const [run, setRun] = useState(0);
   const [scale, setScale] = useState(1);
   /* the tuning tools: DialKit panels and the Agentation toolbar; add ?clean to the address to hide them */
-  const tools = typeof window === "undefined" || !new URLSearchParams(window.location.search).has("clean");
+  /* on a phone (narrow or touch screen) the prototype runs on its own, without the panels */
+  const phone = typeof window !== "undefined" && (window.innerWidth < 900 || window.matchMedia("(pointer: coarse)").matches);
+  const tools = typeof window === "undefined" || (!phone && !new URLSearchParams(window.location.search).has("clean"));
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
