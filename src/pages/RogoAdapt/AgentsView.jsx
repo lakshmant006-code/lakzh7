@@ -20,7 +20,7 @@ const STEPS = {
 };
 const STEP_S = 3;
 /* opening timeline (ms): Felix spins in over ~1s; agents leave him from `first`, one every `gap`, each flying for `fly` */
-const INTRO = { first: 650, gap: 120, fly: 750, turn: 1150 };
+const INTRO = { first: 1300, gap: 120, fly: 750, wait: 220, turn: 1050 }; /* he grows, turns once, then the agents open */
 const introMs = (n) => INTRO.first + Math.max(0, n - 1) * INTRO.gap + INTRO.fly + 150; /* seconds per step, for the live readout */
 
 const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11);
@@ -155,14 +155,16 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
        disappearing round the back, then settle at the front with a small overshoot */
     let turning = !calm;
     const turn = (e, t) => {
-      const u = Math.min(1, Math.max(0, (t - intro.current) / INTRO.turn));
+      const u = Math.min(1, Math.max(0, (t - intro.current - INTRO.wait) / INTRO.turn));
       const pair = e.children;
       if (u >= 1) {
         for (const i of pair) { i.style.translate = ""; i.style.scale = ""; i.style.opacity = ""; }
         turning = false;
         return false;
       }
-      const k = 1 + 1.7 * (u - 1) ** 3 + 0.7 * (u - 1) ** 2; /* ease out, a touch past the mark and back */
+      /* ease in and out with a little wind-up before and a soft settle after */
+      const c = 0.9, b = c * 1.525;
+      const k = u < 0.5 ? ((2 * u) ** 2 * ((b + 1) * 2 * u - b)) / 2 : ((2 * u - 2) ** 2 * ((b + 1) * (2 * u - 2) + b) + 2) / 2;
       const th = -Math.PI * 2 * (1 - k);
       const eye = pair[0].offsetWidth, d = eye * 1.25; /* half the distance between the eyes */
       const phi = 0.42, R = d / Math.sin(phi);         /* each eye sits ~24° either side of the front */
