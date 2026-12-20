@@ -50,11 +50,11 @@ function makeCourtTexture() {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(sm, 0, 0, W, H);
   const P = (X, L) => [(X + HALF_P) * PPM, (L + RUN_FAR) * PPM];
 
-  /* the net's shadow: a soft dark band a little towards you, with posts' shadows at both ends */
-  g.save(); g.filter = "blur(5px)"; g.fillStyle = "rgba(10,28,12,.5)";
-  { const a = P(-7.1, LEN / 2 + 0.2), b = P(7.1, LEN / 2 + 0.2), c = P(7.1, LEN / 2 + 1.5), d = P(-7.1, LEN / 2 + 1.5); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.lineTo(...d); g.closePath(); g.fill(); }
-  g.restore();
-  g.save(); g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 1; g.restore();
+  /* the net's shadow: a soft dark band a little towards you (stacked widening bands, since Safari's canvas has no blur filter) */
+  for (let k = 0; k < 9; k++) {
+    const grow = k * 0.09, a = P(-7.1 - grow, LEN / 2 + 0.2 - grow), b = P(7.1 + grow, LEN / 2 + 0.2 - grow), c = P(7.1 + grow, LEN / 2 + 1.5 + grow), d = P(-7.1 - grow, LEN / 2 + 1.5 + grow);
+    g.fillStyle = "rgba(10,28,12,.085)"; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.lineTo(...d); g.closePath(); g.fill();
+  }
 
   /* the lines: slightly worn, never a perfect white */
   const lines = [];
@@ -155,6 +155,8 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.domElement.className = "fw-court3d";
       host.current.appendChild(renderer.domElement);
+      renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); });
+      renderer.domElement.addEventListener("webglcontextrestored", () => { S.last = ""; gm.uniforms.uReveal.value = 1; if (S.draw) S.draw(); renderer.domElement.classList.add("is-lit"); });
       const scene = new THREE.Scene();
       const cam = new THREE.PerspectiveCamera(50, 1, 0.5, 600);
       cam.position.set(0, 0, 0); cam.lookAt(0, 0, -1);
