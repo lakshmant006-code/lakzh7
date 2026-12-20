@@ -166,7 +166,7 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
             c*=0.80+0.20*smoothstep(0.,1.1,ed);              /* the turf edge dips away from the light */
             c=mix(c,c*vec3(1.08,1.06,.98),smoothstep(.0,.25,ed)*(1.-smoothstep(.25,.5,ed)));
             c*=0.96+0.08*smoothstep(0.,1.,vUv.y);
-            float al=smoothstep(0.,uFar,fd);
+            float al=smoothstep(0.,uFar,fd)*smoothstep(0.,uFar*0.85,ed);
             gl_FragColor=vec4(c*al,al);
           }`,
       });
