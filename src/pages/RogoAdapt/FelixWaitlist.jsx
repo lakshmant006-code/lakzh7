@@ -67,7 +67,7 @@ const FELIX_DIALS = {
     gravity: [2100, 600, 4000, 10], wallBounce: [0.62, 0.1, 0.95, 0.01], rimBounce: [0.45, 0.1, 0.95, 0.01], floorBounce: [0.45, 0.1, 0.9, 0.01],
     rimSize: [27, 18, 50, 1], hoopY: [0, -80, 80, 1], hoopX: [0, -120, 120, 1],
     backspin: [360, 0, 1500, 10], netSwish: [0.5, 0, 1, 0.05],
-    makeTurns: { type: "select", options: ["Felix and agents", "Felix", "off"], default: "Felix and agents" },
+    makeTurns: { type: "select", options: ["Felix", "Felix and agents", "off"], default: "Felix" },
   },
   /* 9. tennis: Felix serves balls at you, you swing a racket (tap, click or swipe) and hit them back; if your return
      reaches him he heads it straight back, a little faster each time */
@@ -97,7 +97,7 @@ const DEFAULTS = {
     moods: { on: true, holdMs: 2200 },
     idle: { breathe: 0.022, breathMs: 3400, hatTips: true, hatTipEvery: 6500, hatTip: 9 },
     hoops: { spins: 3, spinMs: 1250, morphFrom: 0.25, glideMs: 450, ballSize: 64, perspective: 0.45, power: 11, maxPull: 130, aimDots: true, magnet: 0.25,
-      gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5, makeTurns: "Felix and agents" },
+      gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5, makeTurns: "Felix" },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
       depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.7, returnSpeed: 1.25, aimAssist: 0.65, felixReach: 2.2,
       swipeSpeed: 1.1, felixDepth: 0.58, autoSwing: false } },
@@ -1069,7 +1069,7 @@ export default function FelixWaitlist() {
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
-  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v3", persist: true, onAction: act });
+  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v4", persist: true, onAction: act });
   const tune = useRef(DEFAULTS);
   tune.current = tools ? { felix } : DEFAULTS;
 
