@@ -37,14 +37,19 @@ function page(path, r) {
   const links = Object.entries(cfg.routes).filter(([p]) => p !== path).map(([p, x]) => `<li><a href="${p}">${esc(x.heading)}</a></li>`).join("");
   const fallback = `<main class="seo-fallback"><h1>${esc(r.heading)}</h1><p>${esc(r.description)}</p><nav aria-label="Site"><ul>${links}</ul></nav></main>`;
   html = html.replace('<div id="root"></div>', `<div id="root">${fallback}</div>`);
+  // sub pages without their own picture share as a plain link: no card, no portrait
+  if (path !== "/" && (!r.image || r.image === cfg.defaultImage)) html = plainLink(html);
   return html;
 }
+const plainLink = (html) => html.replace(/[ \t]*<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\r?\n?/g, "");
 
 for (const [path, r] of Object.entries(cfg.routes)) {
   const out = path === "/" ? join(dist, "index.html") : join(dist, path, "index.html");
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, page(path, r));
 }
+// any other address (unlisted prototypes and the like) also shares as a plain link
+writeFileSync(join(dist, "app.html"), plainLink(base));
 const today = new Date().toISOString().slice(0, 10);
 const urls = Object.keys(cfg.routes).map((p) => `  <url><loc>${cfg.site}${p === "/" ? "/" : p}</loc><lastmod>${today}</lastmod><priority>${p === "/" ? "1.0" : r(p)}</priority></url>`).join("..");
 function r(p) { return cfg.routes[p].case ? "0.8" : "0.6"; }
