@@ -25,28 +25,29 @@ function sample(g, n, x, y) {                            /* smooth, tiling value
 
 /* the whole patch from above: worn, mown grass with the court's white lines and the net's soft shadow */
 function makeCourtTexture() {
-  const PPM = 62, W = Math.round(2 * HALF_P * PPM), H = Math.round((LEN + RUN_FAR + RUN_NEAR) * PPM);
+  const PPM = 56, W = Math.round(2 * HALF_P * PPM), H = Math.round((LEN + RUN_FAR + RUN_NEAR) * PPM);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  const img = g.createImageData(W, H), px = img.data;
+  /* the grass colour is smooth, so it is worked out on a coarse grid (fast) and smoothed up; fine detail comes from the blade grain */
+  const PS = 20, SW = Math.round(2 * HALF_P * PS), SH = Math.round((LEN + RUN_FAR + RUN_NEAR) * PS);
+  const sm = document.createElement("canvas"); sm.width = SW; sm.height = SH;
+  const sg = sm.getContext("2d"), img = sg.createImageData(SW, SH), px = img.data;
   const r = rng(7), N1 = 64, N2 = 64, N3 = 64, g1 = noiseGrid(N1, r), g2 = noiseGrid(N2, r), g3 = noiseGrid(N3, r);
-  const mx = (x) => x / PPM - HALF_P, ml = (y) => y / PPM - RUN_FAR;           /* texture px to metres across / along */
-  for (let y = 0; y < H; y++) {
-    const L = ml(y);
-    for (let x = 0; x < W; x++) {
-      const X = mx(x);
-      const big = sample(g1, N1, x / 190, y / 190), mid = sample(g2, N2, x / 46, y / 46), fine = sample(g3, N3, x / 7, y / 7);
+  for (let y = 0; y < SH; y++) {
+    const L = y / PS - RUN_FAR, baseWear = Math.exp(-Math.pow((L - 0.4) / 2.1, 2)) + Math.exp(-Math.pow((L - LEN + 0.4) / 2.1, 2)), netWear = Math.exp(-Math.pow((L - LEN / 2) / 1.4, 2)) * 0.6;
+    for (let x = 0; x < SW; x++) {
+      const X = x / PS - HALF_P, xm = x / PS, ym = y / PS;
+      const big = sample(g1, N1, xm / 3.06, ym / 3.06), mid = sample(g2, N2, xm / 0.74, ym / 0.74), fine = sample(g3, N3, xm / 0.2, ym / 0.2);
       const sw = (X + 20) / 1.37, stripe = 0.5 + 0.5 * Math.tanh(4 * Math.sin(sw * Math.PI)) + 0.25 * Math.sin(sw * 6.28 * 3.1);   /* mown bands along the court */
-      /* worn, sandy ground near the baselines and under the net, fresher towards the sides */
-      const baseWear = Math.exp(-Math.pow((L - 0.4) / 2.1, 2)) + Math.exp(-Math.pow((L - LEN + 0.4) / 2.1, 2)), netWear = Math.exp(-Math.pow((L - LEN / 2) / 1.4, 2)) * 0.6;
       const cen = Math.exp(-Math.pow(X / 3.4, 2)) * 0.5;
       const wear = Math.min(1, (baseWear * 0.85 + netWear) * (0.35 + 0.65 * cen + 0.2 * mid) + 0.18 * big);
       let rr = 114 + 12 * big + 11 * stripe + 6 * mid + 6 * fine, gg = 127 + 12 * big + 11 * stripe + 6 * mid + 7 * fine, bb = 85 + 8 * big + 5 * stripe + 4 * mid + 4 * fine;
       rr += wear * 30; gg += wear * 14; bb += wear * 8;                          /* dried, tan grass where it's worn */
-      const i = (y * W + x) * 4; px[i] = rr; px[i + 1] = gg; px[i + 2] = bb; px[i + 3] = 255;
+      const k = (y * SW + x) * 4; px[k] = rr; px[k + 1] = gg; px[k + 2] = bb; px[k + 3] = 255;
     }
   }
-  g.putImageData(img, 0, 0);
+  sg.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(sm, 0, 0, W, H);
   const P = (X, L) => [(X + HALF_P) * PPM, (L + RUN_FAR) * PPM];
 
   /* the net's shadow: a soft dark band a little towards you, with posts' shadows at both ends */
@@ -94,9 +95,9 @@ function makeBladeTexture(seed, n, scale) {
     const light = r() > 0.46, v = light ? 235 + r() * 20 : 20 + r() * 50;
     g.fillStyle = `rgba(${v},${v},${v},${0.10 + r() * 0.2})`;
     const ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
-    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+    const wx = x < 30 ? [0, S] : x > S - 30 ? [-S, 0] : [0], wy = y < 30 ? [0, S] : y > S - 30 ? [-S, 0] : [0];
+    for (const ox of wx) for (const oy of wy) {
       const bx = x + ox, by = y + oy, tx = bx + ca * l + nx * bend, ty = by + sa * l + ny * bend, mx = bx + ca * l * 0.5 + nx * bend * 0.9, my = by + sa * l * 0.5 + ny * bend * 0.9;
-      if (tx < -40 || tx > S + 40 || ty < -40 || ty > S + 40) if (bx < -40 || bx > S + 40 || by < -40 || by > S + 40) continue;
       g.beginPath(); g.moveTo(bx - nx * w * 0.5, by - ny * w * 0.5); g.quadraticCurveTo(mx - nx * w * 0.3, my - ny * w * 0.3, tx, ty); g.quadraticCurveTo(mx + nx * w * 0.3, my + ny * w * 0.3, bx + nx * w * 0.5, by + ny * w * 0.5); g.fill();
     }
   }
@@ -121,6 +122,20 @@ function makeNetTexture() {
   return cv;
 }
 
+/* everything heavy is made once, ahead of time (when the page is idle), so pressing "Play tennis" only has to draw */
+let prepared = null;
+export function preloadCourt() {
+  if (prepared) return prepared;
+  prepared = import("three").then((THREE) => new Promise((resolve) => {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+    const out = { THREE };
+    const steps = [() => { out.court = makeCourtTexture(); }, () => { out.blade1 = makeBladeTexture(11, 8500, 1); }, () => { out.blade2 = makeBladeTexture(53, 12000, 0.55); }, () => { out.net = makeNetTexture(); }];
+    const next = () => { const f = steps.shift(); if (!f) return resolve(out); f(); idle(next); };
+    idle(next);
+  }));
+  return prepared;
+}
+
 const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
   const host = useRef(null);
   const st = useRef({ ready: false, view: null, last: "", dead: false });
@@ -133,7 +148,7 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
   useEffect(() => {
     const S = st.current; S.dead = false;
     let renderer = null, tex1 = null, tex2 = null, tex3 = null, tex4 = null;
-    import("three").then((THREE) => {
+    preloadCourt().then(({ THREE, court, blade1, blade2, net: netCv }) => {
       if (S.dead || !host.current) return;
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
       renderer.setClearColor(0x000000, 0);
@@ -144,11 +159,10 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
       const cam = new THREE.PerspectiveCamera(50, 1, 0.5, 600);
       cam.position.set(0, 0, 0); cam.lookAt(0, 0, -1);
 
-      const cvCourt = makeCourtTexture();
-      tex1 = new THREE.CanvasTexture(cvCourt); tex1.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); tex1.generateMipmaps = true; tex1.minFilter = THREE.LinearMipmapLinearFilter;
-      tex2 = new THREE.CanvasTexture(makeBladeTexture(11, 16000, 1)); tex2.wrapS = tex2.wrapT = THREE.RepeatWrapping; tex2.anisotropy = tex1.anisotropy;
-      tex4 = new THREE.CanvasTexture(makeBladeTexture(53, 22000, 0.55)); tex4.wrapS = tex4.wrapT = THREE.RepeatWrapping; tex4.anisotropy = tex1.anisotropy;
-      tex3 = new THREE.CanvasTexture(makeNetTexture()); tex3.colorSpace = THREE.SRGBColorSpace; tex3.anisotropy = 4;
+      tex1 = new THREE.CanvasTexture(court); tex1.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); tex1.generateMipmaps = true; tex1.minFilter = THREE.LinearMipmapLinearFilter;
+      tex2 = new THREE.CanvasTexture(blade1); tex2.wrapS = tex2.wrapT = THREE.RepeatWrapping; tex2.anisotropy = tex1.anisotropy;
+      tex4 = new THREE.CanvasTexture(blade2); tex4.wrapS = tex4.wrapT = THREE.RepeatWrapping; tex4.anisotropy = tex1.anisotropy;
+      tex3 = new THREE.CanvasTexture(netCv); tex3.colorSpace = THREE.SRGBColorSpace; tex3.anisotropy = 4;
 
       /* the grass patch: a plane lying in the world with y = floor; the camera is moved up instead */
       const pw = 2 * HALF_P, pl = LEN + RUN_FAR + RUN_NEAR;
@@ -221,14 +235,17 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
       };
       S.render = () => {
         cancelAnimationFrame(S.raf);
-        const q = Math.min(1, (performance.now() - S.t0) / 1500), e = 1 - Math.pow(1 - q, 3);
+        const q = Math.max(0, Math.min(1, (performance.now() - S.t0) / 1700)), e = q * q * (3 - 2 * q);   /* a soft in and out */
         gm.uniforms.uReveal.value = e; gm.uniforms.uPx.value = renderer.getPixelRatio();
         const nv = Math.max(0, Math.min(1, (e - 0.55) / 0.45)); nm.opacity = nv; net.visible = nv > 0.01;
         renderer.render(scene, cam);
-        if (q < 1) S.raf = requestAnimationFrame(S.render);
+        if (q < 1) S.raf = requestAnimationFrame(S.render); else renderer.domElement.classList.add("is-lit");     /* the soft shadow only once it has settled */
       };
-      S.t0 = performance.now();
-      S.draw();
+      S.t0 = Infinity;
+      S.draw();                                                                    /* first frame: nothing shows yet, but it compiles and uploads */
+      [tex1, tex2, tex4, tex3].forEach((t) => renderer.initTexture(t));
+      gm.uniforms.uReveal.value = -1; renderer.render(scene, cam);
+      requestAnimationFrame(() => requestAnimationFrame(() => { S.t0 = performance.now(); S.render(); }));
     });
     return () => {
       S.dead = true; S.ready = false; S.draw = null; S.last = ""; cancelAnimationFrame(S.raf);

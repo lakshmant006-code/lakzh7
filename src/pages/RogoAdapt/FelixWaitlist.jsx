@@ -4,7 +4,7 @@ import "dialkit/styles.css";
 import { Agentation } from "agentation";
 import Felix, { felixTurn } from "./Felix";
 import { Orb } from "./Ui";
-import TennisCourt3D from "./TennisCourt3D";
+import TennisCourt3D, { preloadCourt } from "./TennisCourt3D";
 import "./RogoAdapt.css";
 import "./FelixWaitlist.css";
 
@@ -306,6 +306,8 @@ function Story({ tune, bridge }) {
     if (how === "spin only") { spin(); return; }
     if (f.out) recall(); else pop(how === "spin and pop");
   };
+  /* the tennis court is made quietly in the background, so it appears smoothly when you press Play tennis */
+  useEffect(() => { const id = setTimeout(() => preloadCourt(), 1500); return () => clearTimeout(id); }, []);
   useEffect(() => {
     bridge.current = { spin, pop: () => pop(false), recall, sparkle, report, scatter,
       hoopsPlay: hoops, hoopsStop: stopHoops, hoopsShoot: shoot, tennisPlay: tennis, tennisStop: stopTennis,
