@@ -145,3 +145,8 @@
 .fw-page .fw-back:active { transform: scale(.9); }
 .fw-page .fw-back:focus-visible { outline: 2px solid var(--fw-green); outline-offset: 2px; }
 @keyframes fw-back-in { from { opacity: 0; transform: scale(.8); } }
+
+/* tennis: the 3D grass court sits under Felix, the ball and the racket; a soft shadow lifts the patch off the page */
+.fw-court3d-host { position: absolute; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.fw-court3d { position: absolute; left: 0; top: 0; display: block; filter: drop-shadow(0 16px 22px rgba(24, 56, 28, .22)); animation: fw-court-in .5s ease both; }
+@keyframes fw-court-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

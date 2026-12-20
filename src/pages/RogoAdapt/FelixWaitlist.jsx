@@ -4,6 +4,7 @@ import "dialkit/styles.css";
 import { Agentation } from "agentation";
 import Felix, { felixTurn } from "./Felix";
 import { Orb } from "./Ui";
+import TennisCourt3D from "./TennisCourt3D";
 import "./RogoAdapt.css";
 import "./FelixWaitlist.css";
 
@@ -58,9 +59,6 @@ const FELIX_DIALS = {
   /* 8. basketball: Felix spins a few fast loops and turns into a basketball; pull him back like a slingshot and let go.
      He bounces off the sides, top and floor of the phone and off the rim */
   hoops: {
-    hoopsPlay: { type: "action", label: "Play basketball" },
-    hoopsShoot: { type: "action", label: "Perfect shot" },
-    hoopsStop: { type: "action", label: "Back to Felix" },
     spins: { type: "stepper", default: 3, min: 1, max: 6 }, spinMs: [1250, 300, 2500, 10], morphFrom: [0.25, 0, 0.95, 0.05], glideMs: [450, 150, 1200, 10],
     ballSize: [64, 40, 100, 1], perspective: [0.45, 0.2, 1, 0.01],
     power: [11, 4, 25, 0.1], maxPull: [130, 60, 220, 1], aimDots: true, magnet: [0.25, 0, 1, 0.05],
@@ -202,7 +200,7 @@ function Story({ tune, bridge }) {
   const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
   const nodes = useRef([]), lines = useRef([]), sparkEls = useRef([]), pulseEl = useRef(null);
   const ballEl = useRef(null), ballSpin = useRef(null), shadowEl = useRef(null), racketEl = useRef(null);
-  const slingEl = useRef(null), courtEl = useRef(null), logoEl = useRef(null), hoopBack = useRef(null), hoopFront = useRef(null), netEl = useRef(null), cheerEl = useRef(null), bshadow = useRef(null);
+  const court3d = useRef(null), slingEl = useRef(null), courtEl = useRef(null), logoEl = useRef(null), hoopBack = useRef(null), hoopFront = useRef(null), netEl = useRef(null), cheerEl = useRef(null), bshadow = useRef(null);
   const timers = useRef([]);
   const later = useCallback((fn, ms) => { timers.current.push(setTimeout(fn, ms)); }, []);
   const clearLater = () => { timers.current.forEach(clearTimeout); timers.current = []; };
@@ -518,6 +516,7 @@ function Story({ tune, bridge }) {
         const floorY = (z) => horizon + (nearY - horizon) * kz(z);
         const LX = W * 0.42, HY = 300;
         const proj = (b) => { const kk = kz(b.z); return { x: cx + b.x * LX * kk, y: floorY(b.z) - b.h * HY * kk, fy: floorY(b.z), kk }; };
+        court3d.current?.view({ W, H, cx, horizon, nearY, LX, depth: TN.depth });
         const hF = (farY - cy) / (HY * k0), felixW = fr / (LX * k0);
         const serve = (fromHeader) => {
           const b = { x: 0, z: 0.03, h: hF * 0.9, vx: 0, vz: RL.speed, vh: 0, rot: 0, squishAt: -1e9, state: "in", born: t };
@@ -1023,6 +1022,7 @@ function Story({ tune, bridge }) {
       <i className="fw-topblur" aria-hidden="true" />
       {/* 8. basketball: the hoop behind and in front of the ball, the ball's shadow, and the score */}
       <Backdrop refEl={courtEl} logoRef={logoEl} />
+      {tennisOn && <TennisCourt3D ref={court3d} />}
       <svg className="fw-sling" ref={slingEl} style={{ opacity: 0 }} aria-hidden="true">
         <line className="fw-band" stroke="#1f5a47" strokeWidth="3" strokeLinecap="round" />
         {Array.from({ length: DOTS }, (_, i) => <circle key={i} className="fw-dot" r="3.2" fill="#ffffff" stroke="#1d4f9e" strokeWidth="1.4" style={{ opacity: 0 }} />)}
@@ -1049,8 +1049,7 @@ function Story({ tune, bridge }) {
       {/* the games (no stop button: the DialKit panel's "Back to Felix" and "Stop tennis" end them) */}
       <div className={`fw-stage-cta${cta && !hoopOn && !tennisOn ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
         <div className="fw-games">
-          <button type="button" onClick={hoops}>Play basketball</button>
-          <button type="button" className="is-alt" onClick={tennis}>Play tennis</button>
+          <button type="button" onClick={tennis}>Play tennis</button>
         </div>
       </div>
 
