@@ -67,6 +67,7 @@ const FELIX_DIALS = {
     gravity: [2100, 600, 4000, 10], wallBounce: [0.62, 0.1, 0.95, 0.01], rimBounce: [0.45, 0.1, 0.95, 0.01], floorBounce: [0.45, 0.1, 0.9, 0.01],
     rimSize: [27, 18, 50, 1], hoopY: [0, -80, 80, 1], hoopX: [0, -120, 120, 1],
     backspin: [360, 0, 1500, 10], netSwish: [0.5, 0, 1, 0.05],
+    makeTurns: { type: "select", options: ["Felix and agents", "Felix", "off"], default: "Felix and agents" },
   },
   /* 9. tennis: Felix serves balls at you, you swing a racket (tap, click or swipe) and hit them back; if your return
      reaches him he heads it straight back, a little faster each time */
@@ -96,7 +97,7 @@ const DEFAULTS = {
     moods: { on: true, holdMs: 2200 },
     idle: { breathe: 0.022, breathMs: 3400, hatTips: true, hatTipEvery: 6500, hatTip: 9 },
     hoops: { spins: 3, spinMs: 1250, morphFrom: 0.25, glideMs: 450, ballSize: 64, perspective: 0.45, power: 11, maxPull: 130, aimDots: true, magnet: 0.25,
-      gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5 },
+      gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5, makeTurns: "Felix and agents" },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
       depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.7, returnSpeed: 1.25, aimAssist: 0.65, felixReach: 2.2,
       swipeSpeed: 1.1, felixDepth: 0.58, autoSwing: false } },
@@ -195,6 +196,7 @@ function Story({ tune, bridge }) {
   const [tennisOn, setTennisOn] = useState(false);
   const [tscore, setTscore] = useState({ rally: 0, best: 0 });
   const [ballKind, setBallKind] = useState("tennis ball");
+  const [skinAgent, setSkinAgent] = useState(AGENTS[0]); /* the agent the ball becomes after a basket */
   const [score, setScore] = useState({ makes: 0, streak: 0, best: 0 });
   const screen = useRef(null), scroller = useRef(null);
   const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
@@ -540,7 +542,7 @@ function Story({ tune, bridge }) {
         const r0 = 14 + RL.tilt;
         const toR = (deg) => (deg * Math.PI) / 180;
         const hold = f.pointer ? { x: f.pointer.x, y: f.pointer.y } : { x: cx + 40, y: H - 60 };
-        const gx = hold.x, gy = Math.min(H - 8, hold.y);
+        const gx = Math.min(W - 24, Math.max(24, hold.x)), gy = Math.min(H - 8, Math.max(Lr + 70, hold.y));   /* always fully on screen */
         if (RL.gx == null) { RL.gx = gx; RL.gy = gy; }
         /* a critically damped spring, so the racket glides after your finger instead of snapping to it */
         const kS = 900, dS = 2 * Math.sqrt(kS);
@@ -727,6 +729,14 @@ function Story({ tune, bridge }) {
                     life: 700 + Math.random() * 400, size: o.sparkles.size * (0.7 + Math.random() * 0.7), tone: SPARK_TONES[k2 % SPARK_TONES.length] });
                 }
                 HP.makes += 1; HP.streak += 1; HP.best = Math.max(HP.best, HP.streak);
+                /* every basket changes what you're playing with: ball → Felix (no beret) or an agent → ball → … */
+                if (HO.makeTurns !== "off") {
+                  const cur = HP.skin || "ball";
+                  if (cur !== "ball") HP.nextSkin = "ball";
+                  else { HP.turnN = (HP.turnN || 0) + 1; HP.nextSkin = HO.makeTurns === "Felix" || HP.turnN % 2 === 1 ? "felix" : "agent"; }
+                  if (HP.nextSkin === "agent") { HP.agentN = ((HP.agentN ?? -1) + 1) % AGENTS.length; setSkinAgent(AGENTS[HP.agentN]); }
+                  HP.skinAt = t + 520;
+                }
                 setScore({ makes: HP.makes, streak: HP.streak, best: HP.best });
                 if (o.moods.on) { f.mood = "happy"; f.moodUntil = t + 1600; }
               }
@@ -782,7 +792,7 @@ function Story({ tune, bridge }) {
             if (u >= 1) {
               if (e) felixTurn(e, 1);
               f.hoop = freshHoop(HP.best); setHoopOn(false);
-              w.style.removeProperty("--m"); w.style.zIndex = "";
+              w.style.removeProperty("--m"); w.style.removeProperty("--ag"); w.style.zIndex = "";
               const cp = beret.current; if (cp) { cp.style.translate = ""; cp.style.opacity = ""; }
               hbk.style.opacity = "0"; hft.style.opacity = "0"; bsh.style.opacity = "0"; sl.style.opacity = "0";
               if (courtEl.current) courtEl.current.style.opacity = "0";
@@ -794,14 +804,23 @@ function Story({ tune, bridge }) {
         if (f.hoop.on) {
           w.style.transform = `translate(${(px - hx).toFixed(2)}px, ${(py - hy).toFixed(2)}px) scale(${(scl * (1 + squ)).toFixed(4)}, ${(scl * (1 - squ)).toFixed(4)})`;
           w.style.zIndex = zi;
-          /* the celebration: he peeks out of the leather, happy, with a little wiggle, then curls back into the ball */
+          /* what he is right now: the ball, Felix (no beret) or an agent, blending smoothly from one to the next */
+          if (HP.nextSkin && t >= HP.skinAt) { HP.skin = HP.nextSkin; HP.nextSkin = null; }
+          const playing = HP.phase === "ready" || HP.phase === "flight" || HP.phase === "respawn" || HP.phase === "unmorph";
+          const sk = HP.skin || "ball", ke = Math.min(1, dt * 6);
+          HP.lea = HP.lea ?? 1; HP.agm = HP.agm ?? 0;
+          HP.lea += ((HP.phase === "unmorph" ? 0 : sk === "ball" ? 1 : 0) - HP.lea) * ke;
+          HP.agm += ((HP.phase !== "unmorph" && sk === "agent" ? 1 : 0) - HP.agm) * ke;
+          if (playing) m = HP.phase === "unmorph" ? Math.min(m, HP.lea) : HP.lea;
+          /* the celebration: a happy wiggle (as the ball, Felix peeks out of the leather on the way) */
           const cq = t - (HP.cheerAt ?? -1e9);
           if (cq >= 180 && cq < 1500 && HP.phase !== "unmorph") {
             const cu = (cq - 180) / 1320, bump = Math.min(1, Math.sin(Math.PI * cu) * 1.7), sb = bump * bump * (3 - 2 * bump);
-            m = Math.min(m, 1 - 0.88 * sb);
+            if (sk === "ball" && !HP.nextSkin && HO.makeTurns === "off") m = Math.min(m, 1 - 0.88 * sb);
             squ += 0.05 * Math.sin(cq / 42) * sb;
             if (o.moods.on) { f.mood = "happy"; f.moodUntil = Math.max(f.moodUntil, t + 200); }
           }
+          w.style.setProperty("--ag", HP.agm.toFixed(3));
           const ce = cheerEl.current;
           if (ce) {
             const cu2 = clamp(cq / 1000);
@@ -811,7 +830,8 @@ function Story({ tune, bridge }) {
           w.style.setProperty("--m", m.toFixed(3));
           w.style.setProperty("--spin", `${(HP.rot % 360).toFixed(1)}deg`);
           const cp = beret.current;
-          if (cp) { cp.style.translate = `0 ${(-46 * m).toFixed(1)}px`; cp.style.opacity = (1 - clamp(m * 1.5)).toFixed(3); }
+          const bm = HP.phase === "morph" ? m : HP.phase === "unmorph" ? clamp(1 - (t - HP.at) / (HO.spinMs * 0.6 + HO.glideMs) * 1.6) : 1;
+          if (cp) { cp.style.translate = `0 ${(-46 * bm).toFixed(1)}px`; cp.style.opacity = (1 - clamp(bm * 1.5)).toFixed(3); }
           sl.style.opacity = hoopVis.toFixed(3);                                 /* the court and the aiming dots come and go with the hoop */
           if (courtEl.current) courtEl.current.style.opacity = hoopVis.toFixed(3);
           /* the hoop: a shiver when the rim's hit, a swish through the net */
@@ -948,7 +968,7 @@ function Story({ tune, bridge }) {
         ev.currentTarget.releasePointerCapture?.(ev.pointerId);
       }}
       onPointerCancel={() => { fx.current.hoop.drag = null; }}
-      onPointerLeave={() => { fx.current.pointer = null; }}
+      onPointerLeave={() => { if (!fx.current.rally.on) fx.current.pointer = null; }}   /* in tennis the racket stays where you left it */
     >
       <StatusBar />
       <div className="fw-island" aria-hidden="true" />
@@ -995,7 +1015,7 @@ function Story({ tune, bridge }) {
             onPointerCancel={dropFelix}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapFelix(); } }}
           >
-            <Felix size={76} eyes eyesRef={eyes} live className="fw-felix"><BallSkin /></Felix>
+            <Felix size={76} eyes eyesRef={eyes} live className="fw-felix"><BallSkin /><span className="fw-agentskin" aria-hidden="true"><Orb seed={skinAgent.name} tone={skinAgent.tone} size={76} live /></span></Felix>
           </span>
         </header>
       </div>
