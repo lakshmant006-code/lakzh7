@@ -116,7 +116,7 @@
   filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .18)) brightness(calc(1 + var(--flash, 0) * .22)); }
 .fw-racket img { display: block; user-select: none; }
 .fw-ball-img { display: block; width: 34px; height: 34px; user-select: none; }
-.fw-screen.is-tennis { cursor: none; touch-action: none; }
+.fw-screen.is-tennis { cursor: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .fw-screen.is-tennis .fw-felix-wrap { cursor: none; }
 .fw-screen.is-tennis .fw-stage-cta button { cursor: pointer; }
 .fw-screen.is-hoops { touch-action: none; }

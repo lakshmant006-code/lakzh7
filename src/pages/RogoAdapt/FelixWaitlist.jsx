@@ -543,10 +543,11 @@ function Story({ tune, bridge }) {
         const r0 = 14 + RL.tilt;
         const toR = (deg) => (deg * Math.PI) / 180;
         const hold = f.pointer ? { x: f.pointer.x, y: f.pointer.y } : { x: cx + 40, y: H - 60 };
-        const gx = Math.min(W - 24, Math.max(24, hold.x)), gy = Math.min(H - 8, Math.max(Lr + 70, hold.y));   /* always fully on screen */
+        const tch = !!f.touch;                                                       /* a finger: the head sits closer to it, and it swings on contact */
+        const gx = Math.min(W - 24, Math.max(24, hold.x)), gy = Math.min(H - 8, Math.max(Lr + 70, hold.y + (tch ? 46 : 0)));   /* always fully on screen */
         if (RL.gx == null) { RL.gx = gx; RL.gy = gy; }
         /* a critically damped spring, so the racket glides after your finger instead of snapping to it */
-        const kS = 900, dS = 2 * Math.sqrt(kS);
+        const kS = tch ? 2600 : 900, dS = 2 * Math.sqrt(kS);
         RL.gvx = (RL.gvx || 0) + (kS * (gx - RL.gx) - dS * (RL.gvx || 0)) * dt; RL.gvy = (RL.gvy || 0) + (kS * (gy - RL.gy) - dS * (RL.gvy || 0)) * dt;
         RL.gx += RL.gvx * dt; RL.gy += RL.gvy * dt;
         const sq2 = (t - RL.swingAt) / TN.swingMs;
@@ -572,8 +573,8 @@ function Story({ tune, bridge }) {
           if (b.state === "in" && b.vz > 0 && b.z > TN.hitZone) {
             const seg = (a1, b1) => { const vx = b1.x - a1.x, vy = b1.y - a1.y, l2 = vx * vx + vy * vy || 1, u3 = clamp(((P.x - a1.x) * vx + (P.y - a1.y) * vy) / l2); return Math.hypot(P.x - a1.x - vx * u3, P.y - a1.y - vy * u3); };
             const neck = { x: RL.gx + (head.x - RL.gx) * 0.45, y: RL.gy + (head.y - RL.gy) * 0.45 };      /* the strings start about here */
-            const d = Math.min(Math.hypot(P.x - head.x, P.y - head.y), seg(neck, head), seg(prevHead, head)), reach = (RACKET_R * rs + br * 0.8) * 1.3;
-            if (TN.autoSwing && d < reach * 1.6 && sq2 > 1.2) RL.swingAt = t;
+            const d = Math.min(Math.hypot(P.x - head.x, P.y - head.y), seg(neck, head), seg(prevHead, head)), reach = (RACKET_R * rs + br * 0.8) * 1.3 * (tch ? 1.55 : 1);
+            if ((TN.autoSwing || tch) && d < reach * 1.25 && sq2 > 1.2) RL.swingAt = t;
             if (sq2 >= 0.05 && sq2 < 1.2 && d < reach) {
               b.state = "back"; RL.hitAt = t;
               b.vz = -Math.min(TN.maxSpeed, RL.speed) * TN.returnSpeed;
@@ -896,12 +897,13 @@ function Story({ tune, bridge }) {
   };
   const onMove = (ev) => {
     const f = fx.current, pt = local(ev);
+    if (ev.pointerType) f.touch = ev.pointerType !== "mouse";
     const RL = f.rally;
     if (RL.on && f.pointer) {
       /* the racket: its sideways speed tilts it, and a quick swipe is a swing */
       const now = performance.now(), span = Math.max(1, now - (f.pointer.t || now - 16));
       RL.pvx += ((pt.x - f.pointer.x) / span - RL.pvx) * 0.3;
-      if (Math.hypot(pt.x - f.pointer.x, pt.y - f.pointer.y) / span > F().tennis.swipeSpeed) swing();
+      if (Math.hypot(pt.x - f.pointer.x, pt.y - f.pointer.y) / span > F().tennis.swipeSpeed * (f.touch ? 2 : 1)) swing();   /* a finger drags fast, so it takes a harder flick to count as a swing */
     }
     pt.t = performance.now();
     f.pointer = pt;
@@ -951,7 +953,7 @@ function Story({ tune, bridge }) {
       onPointerMove={onMove}
       onPointerDown={(ev) => {
         const f = fx.current;
-        if (f.rally.on) { const pt = local(ev); pt.t = performance.now(); f.pointer = pt; swing(); return; }
+        if (f.rally.on) { f.touch = ev.pointerType !== "mouse"; const pt = local(ev); pt.t = performance.now(); f.pointer = pt; swing(); return; }
         if (f.hoop.on && f.hoop.phase === "ready") {
           /* basketball: pull back anywhere, like a slingshot */
           ev.preventDefault();                                   /* no text selection, so the browser never turns the pull into a drag */
