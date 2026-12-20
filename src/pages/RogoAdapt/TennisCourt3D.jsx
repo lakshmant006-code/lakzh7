@@ -153,11 +153,17 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
       /* the grass patch: a plane lying in the world with y = floor; the camera is moved up instead */
       const pw = 2 * HALF_P, pl = LEN + RUN_FAR + RUN_NEAR;
       const gm = new THREE.ShaderMaterial({
-        uniforms: { uCourt: { value: tex1 }, uBlade: { value: tex2 }, uBlade2: { value: tex4 }, uFar: { value: RUN_FAR * 0.95 }, uRep: { value: new THREE.Vector2(pw / 2.2, pl / 2.2) }, uSize: { value: new THREE.Vector2(pw, pl) } },
+        uniforms: { uCourt: { value: tex1 }, uBlade: { value: tex2 }, uBlade2: { value: tex4 }, uFar: { value: RUN_FAR * 0.95 }, uReveal: { value: 0 }, uPx: { value: 1 }, uRep: { value: new THREE.Vector2(pw / 2.2, pl / 2.2) }, uSize: { value: new THREE.Vector2(pw, pl) } },
         transparent: true, premultipliedAlpha: true, depthWrite: false,
         vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-        fragmentShader: `uniform sampler2D uCourt,uBlade,uBlade2; uniform vec2 uRep,uSize; uniform float uFar; varying vec2 vUv;
+        fragmentShader: `uniform sampler2D uCourt,uBlade,uBlade2; uniform vec2 uRep,uSize; uniform float uFar,uReveal,uPx; varying vec2 vUv;
+          float bayer(vec2 p){ vec2 q=mod(floor(p),8.); float r=0.;
+            for(int i=0;i<3;i++){ float l=exp2(float(i)); float bx=mod(floor(q.x/l),2.), by=mod(floor(q.y/l),2.); r+=(2.*abs(bx-by)+by)*exp2(2.*float(2-i)); }
+            return r/64.; }
           void main(){
+            float sweep=clamp((vUv.y-.05)/.65,0.,1.);               /* it dithers in from the near end up to the far end */
+            float local=uReveal*1.7-sweep*.7;
+            if(local<=bayer(gl_FragCoord.xy/(uPx*3.))) discard;
             vec3 c=texture2D(uCourt,vUv).rgb; float b=texture2D(uBlade,vUv*uRep).r*.55+texture2D(uBlade2,vUv*uRep*3.7+.31).r*.45;
             c*=0.70+0.60*b;                                  /* blades: lighter and darker flecks across the whole patch */
             float rel=dFdx(b)*.9-dFdy(b)*.9;                 /* a little relief: sunlit from the upper left */
@@ -176,7 +182,7 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
 
       /* the net and its posts, standing on the court's middle line */
       const net = new THREE.Group(); scene.add(net);
-      const nm = new THREE.MeshBasicMaterial({ map: tex3, transparent: true, side: THREE.DoubleSide, depthWrite: false, alphaTest: 0.02 });
+      const nm = new THREE.MeshBasicMaterial({ map: tex3, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, alphaTest: 0.02 });
       const NW = 14, NH_POST = 1.75, NH_MID = 1.5, ng = new THREE.PlaneGeometry(NW, 1, 48, 1), pos = ng.attributes.position;
       for (let i = 0; i < pos.count; i++) {                                            /* the net hangs lower in the middle */
         const x = pos.getX(i), y = pos.getY(i) + 0.5, u = Math.abs(x) / (NW / 2), top = NH_MID + (NH_POST - NH_MID) * u * u;
@@ -211,12 +217,21 @@ const TennisCourt3D = forwardRef(function TennisCourt3D(_props, ref) {
         /* the court: the near baseline (z = 1) lies Fm metres ahead of the eye, the far one LEN further on */
         ground.position.set(0, -Hc, -(Fm + LEN / 2 + (RUN_FAR - RUN_NEAR) / 2));
         net.position.set(0, -Hc, -(Fm + LEN / 2));
-        renderer.render(scene, cam);
+        S.render();
       };
+      S.render = () => {
+        cancelAnimationFrame(S.raf);
+        const q = Math.min(1, (performance.now() - S.t0) / 1500), e = 1 - Math.pow(1 - q, 3);
+        gm.uniforms.uReveal.value = e; gm.uniforms.uPx.value = renderer.getPixelRatio();
+        const nv = Math.max(0, Math.min(1, (e - 0.55) / 0.45)); nm.opacity = nv; net.visible = nv > 0.01;
+        renderer.render(scene, cam);
+        if (q < 1) S.raf = requestAnimationFrame(S.render);
+      };
+      S.t0 = performance.now();
       S.draw();
     });
     return () => {
-      S.dead = true; S.ready = false; S.draw = null; S.last = "";
+      S.dead = true; S.ready = false; S.draw = null; S.last = ""; cancelAnimationFrame(S.raf);
       if (renderer) { renderer.dispose(); renderer.domElement.remove(); }
       [tex1, tex2, tex3, tex4].forEach((t) => t && t.dispose());
     };
