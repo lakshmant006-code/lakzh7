@@ -1062,10 +1062,10 @@ function Story({ tune, bridge }) {
 export default function FelixWaitlist() {
   const [run, setRun] = useState(0);
   const [scale, setScale] = useState(1);
-  /* the tuning tools: DialKit panels and the Agentation toolbar; add ?clean to the address to hide them */
-  /* on a phone (narrow or touch screen) the prototype runs on its own, without the panels */
+  /* the tuning tools: DialKit panels and the Agentation toolbar */
+  /* the tuning tools are off on the site; add ?tools to the address (on a desktop) to bring them back */
   const phone = typeof window !== "undefined" && (window.innerWidth < 900 || window.matchMedia("(pointer: coarse)").matches);
-  const tools = typeof window === "undefined" || (!phone && !new URLSearchParams(window.location.search).has("clean"));
+  const tools = typeof window !== "undefined" && !phone && new URLSearchParams(window.location.search).has("tools");
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
