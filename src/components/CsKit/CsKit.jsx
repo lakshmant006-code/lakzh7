@@ -23,7 +23,7 @@ function Reveal({ as: Tag = "div", className, children, ...rest }) {
 }
 
 /* each project keeps the flower photo it has on the Work page */
-const BACKDROPS = { keep: 1, "pro-move": 2, promove: 2, quizai: 3, reef: 3, "time-management": 4, summer: 4, hiku: 5 };
+const BACKDROPS = { rogo: 6, keep: 1, "pro-move": 2, promove: 2, quizai: 3, reef: 3, "time-management": 4, summer: 4, hiku: 5 };
 const backdrop = (key) => `url(/library/flower-${BACKDROPS[key] || 1}.webp)`;
 
 /** A screen set in the middle of the project's blurred photo, the way the Work tiles show it. */
@@ -394,6 +394,13 @@ export function CsEmbed({ src, title, height }) {
 }
 
 const SEE_NEXT_PROJECTS = [
+  {
+    key: "rogo",
+    to: "/rogo-adapt",
+    video: "/work/rogo/rogo-thumb.mp4",
+    title: "Rogo: An AI Workspace Where Agents Do the Work",
+    description: "A concept for Rogo: supervise AI agents at a glance.",
+  },
   {
     key: "keep",
     to: "/keep",

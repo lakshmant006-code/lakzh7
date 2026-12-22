@@ -7,6 +7,7 @@ const YEARS = [
   {
     year: "2026",
     items: [
+      { name: "Rogo", note: "An AI workspace concept where agents do the work", to: "/rogo-adapt", video: "/work/rogo/rogo-thumb.mp4", bg: 6 },
       { name: "Keep", note: "A memory calendar that answers back", to: "/keep", video: "/work/keep/keep-thumb.mp4", bg: 1 },
       { name: "pro-move", note: "A motion capture concept for Procreate", to: "/pro-move", video: "/projects/promove/promove.mp4", bg: 2 },
     ],
@@ -27,7 +28,7 @@ const YEARS = [
 ];
 
 // how much of each project video shows inside its tile: the rest runs off the edge (3/4, half, 1/4 of the frame)
-const CUTS = ["three", "half", "most", "half", "three"];   // "most": the UBC BIM site screenshot, mostly in view
+const CUTS = ["half", "three", "half", "most", "half", "three"];   // "most": the UBC BIM site screenshot, mostly in view
 
 const WorkFolders = () => {
   const panelRef = useRef(null);
