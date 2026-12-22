@@ -1,6 +1,7 @@
 /* The agent lab on /rogo-felix: a detailed mark for every agent, a close-up of one agent's workflow,
    and the DialKit folder to experiment with both. All agents, steps and runs are made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Orb } from "./Ui";
 
 /* each agent's own workflow; "Needs you" is where it stops for a person */
@@ -116,7 +117,7 @@ function place(layout, n, W, H, name) {
 }
 
 /* 1. one agent, close up: its steps laid out around it, a dot travelling to the step it's on, and a stop where it needs you */
-export function AgentFocus({ agent, cfg, onClose }) {
+export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
   const ref = useRef(null);
   const [size, setSize] = useState({ W: 393, H: 852 });
   const [layout, setLayout] = useState(cfg.layout);
@@ -165,7 +166,7 @@ export function AgentFocus({ agent, cfg, onClose }) {
 
   return (
     <div ref={ref} className={`al-focus${shown ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <button type="button" className="al-back" aria-label="Back to Felix" onClick={onClose}>
+      <button type="button" className="al-back" aria-label="Close" onClick={onClose}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div className="al-seg" role="tablist" aria-label="Workflow view">
@@ -186,8 +187,9 @@ export function AgentFocus({ agent, cfg, onClose }) {
       <div className="al-center" style={{ transform: `translate(${L.center.x}px, ${L.center.y}px)` }}>
         <AgentMark name={agent.name} tone={agent.tone} size={74} progress={progress} runs={runs} waiting={waiting} satellites={cfg.satellites} />
       </div>
-      <div className="al-title" style={{ transform: `translate(${W / 2}px, ${layout === "pipeline" ? 222 : 100}px)` }}>
+      <div className={`al-title${sub ? " has-firm" : ""}`} style={{ transform: `translate(${W / 2}px, ${layout === "pipeline" ? 222 : 100}px)` }}>
         <p className="al-name">{agent.name}</p>
+        {sub && <p className="al-firm">{sub}</p>}
         <p className="al-sub">{waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length} · ${steps[step]}`}</p>
       </div>
 
@@ -217,5 +219,20 @@ export function AgentFocus({ agent, cfg, onClose }) {
       </div>
       <p className={`al-done${done ? " is-in" : ""}`}>{done}</p>
     </div>
+  );
+}
+
+/* on the Rogo Agents page: the close-up in a window over the page (full screen on a phone) */
+export function AgentWorkflow({ agent, firm, onClose }) {
+  useEffect(() => {
+    const key = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onClose]);
+  return createPortal(
+    <div className="al-modal" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label={`${agent.name} workflow`}>
+      <div className="al-sheet"><AgentFocus agent={agent} onClose={onClose} sub={firm} /></div>
+    </div>,
+    document.body,
   );
 }

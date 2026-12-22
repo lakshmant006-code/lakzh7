@@ -71,3 +71,17 @@
 @media (prefers-reduced-motion: reduce) {
   .al-fill-loop, .al-sats, .al-step.is-wait .al-node { animation: none; }
 }
+
+/* on the Rogo Agents page: a window over the page */
+.al-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(35, 35, 35, .28);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: al-fade .25s ease; }
+@keyframes al-fade { from { opacity: 0; } }
+.al-sheet { position: relative; width: min(440px, 100%); height: min(720px, calc(100vh - 48px)); border-radius: 24px; overflow: hidden; background: #fafaf9;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); animation: al-rise .45s cubic-bezier(.2, .9, .25, 1); }
+@keyframes al-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+.al-sheet .al-back, .al-sheet .al-seg { top: 16px; }
+.al-sheet .al-back svg { width: 16px; height: 16px; }
+.al-title .al-firm { top: 30px; font-size: 12px; color: #8b8b86; }
+.al-title.has-firm .al-sub { top: 50px; }
+.al-open { padding: 4px 10px; font-size: 12.5px; }
+@media (max-width: 560px) { .al-modal { padding: 0; } .al-sheet { width: 100%; height: 100%; border-radius: 0; } .al-sheet .al-back, .al-sheet .al-seg { top: 56px; } }
