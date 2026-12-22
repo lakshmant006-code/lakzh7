@@ -3,22 +3,18 @@ const learned=new Map();
 const meet=(()=>{
   const $=s=>document.querySelector(s);
   const el=$('.meet'),title=el.querySelector('.say'),sub=el.querySelector('.sub'),slot=el.querySelector('.meet-slot');
-  const goo=el.querySelector('.meet-goo'),live=el.querySelector('[role=status]');
+  const live=el.querySelector('[role=status]');
   const pour=el.querySelector('.pour'),cta=el.querySelector('.pour-cta'),field=pour.querySelector('input'),go=el.querySelector('.pour-send');
   const quiet=el.querySelector('.meet-quiet'),back=el.querySelector('.meet-back'),skip=el.querySelector('.meet-skip');
   const {soft,pop}=glass.ease;
   const art=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
   const paths={
-    dinner:'M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7h-2.5V8c0-3 1-5 2.5-5Z',
-    remind:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
-    calls:'M6 3H4Q2 3 3 8Q5 18 16 21Q21 22 21 20V17L16 14L13 16Q9 14 8 10L10 8L7 3Z',
-    gifts:'M4 11h16v9H4ZM3 7h18v4H3ZM12 7v13M12 7C10 2 5 3 7 7M12 7c2-5 7-4 5 0',
-    texts:'M20 11.5c0 4-3.6 7-8 7-1.2 0-2.3-.2-3.3-.6L4 19.5l1.2-3.7A6.5 6.5 0 0 1 4 11.5c0-4 3.6-7 8-7s8 3 8 7Z',
-    other:'M12 5v14M5 12h14',tone:'M5 9v6M9.5 5v14M14 8v8M18.5 10.5v3',cross:'M6 6L18 18M18 6L6 18'
+    cross:'M6 6L18 18M18 6L6 18'
   };
   const topics={
     dinner:['Dinner plans','#e8663f'],remind:['Reminders','#cf8a12'],calls:['Phone calls','#1f9d6d'],gifts:['Gifts','#d94f8a'],texts:['Texts','#2f82e0']
   };
+  const faces={dinner:'food',remind:'bell',calls:'call',gifts:'gift',texts:'text'};
   let token=0,step='',name='',tone='Short',picks=[],beads=[],frame=0,then=0,home=0,first=true;
   const z={y:0,s:1,vy:0,vs:0,ty:0,ts:1};
   const calm=()=>reducedMotion.matches;
@@ -90,7 +86,7 @@ const meet=(()=>{
     if(!old.length)return;
     await Promise.all(old.map((s,i)=>act(s,[{opacity:1,filter:'blur(0)'},{opacity:0,transform:'translateY(-12px)',filter:'blur(7px)'}],190,'ease-in',Math.min(i*9,70)).then(()=>{s.style.opacity=0})));
   }
-  function clearSlot(){slot.querySelectorAll('.lg').forEach(glass.drop);slot.replaceChildren()}
+  function clearSlot(){screen.querySelector('.fan')?.remove();slot.querySelectorAll('.lg').forEach(glass.drop);slot.replaceChildren()}
   // The same glass flows from button to field and back.
   function shape(mode,{label='',placeholder='',lift=0}={}){
     pour.inert=mode==='none';
@@ -116,7 +112,7 @@ const meet=(()=>{
     pour.inert=true;
     await hush();
     if(run!==token)return false;
-    clearSlot();goo.replaceChildren();
+    clearSlot();
     screen.dataset.step=next;
     el.style.setProperty('--top',top);
     place(y,s);
@@ -157,7 +153,7 @@ const meet=(()=>{
       await swallow(field);
       if(run!==token)return;
       addBead('name','#7a55d4',[...name][0].toUpperCase().replace(/[&<>]/g,''),{x:screen.clientWidth/2,y:z.y});
-      choose();
+      parade();
     };
   }
   // The typed letters leave the field one by one and Zuzu eats them.
@@ -187,23 +183,64 @@ const meet=(()=>{
     node.innerHTML=face;node.append(label);
     return glass.add(node,{bend:30,bezel:15,blur:.8});
   }
-  // One drop falls out of Zuzu, lands, and the pool pulls apart into glass chips.
-  function bud(nodes){
-    if(calm())return;
-    const cx=screen.clientWidth/2,zy=screen.clientHeight*.235,spots=nodes.map(spot);
-    const cy=(Math.min(...spots.map(p=>p.y))+Math.max(...spots.map(p=>p.y)))/2;
-    const blob=(w,h)=>{const i=document.createElement('i');i.style.cssText=`width:${w}px;height:${h}px;opacity:0`;goo.append(i);return i};
-    const drop=blob(58,58),fall=250,land=fall+400;
-    const d=(y,sx,sy)=>({transform:`translate(${cx-29}px,${y-29}px) scale(${sx},${sy})`,opacity:1});
-    act(drop,[{...d(zy+14,1,1),easing:'cubic-bezier(.5,0,.9,.6)'},{...d(cy-16,.74,1.42),offset:.44,easing:'ease-out'},{...d(cy,1.9,.62),offset:.6,easing:'ease-in-out'},d(cy,.2,.2)],900,'linear',fall).then(()=>drop.remove());
-    setTimeout(()=>gulp(1.5),fall);
-    nodes.forEach((n,i)=>{
-      const to=spots[i],b=blob(to.w,to.h),delay=land+Math.hypot(to.x-cx,to.y-cy)*.5;
-      const at=(x,y,sx,sy)=>`translate(${x-to.w/2}px,${y-to.h/2}px) scale(${sx},${sy})`;
-      b.animate([{transform:at(cx,cy,.3,.6),opacity:1},{transform:at(to.x,to.y,1,1),opacity:1}],{duration:760,delay,easing:pop,fill:'forwards'}).finished
-        .then(()=>b.animate({opacity:[1,0]},{duration:200,fill:'forwards'}).finished).then(()=>b.remove(),()=>{});
-      act(n,[{opacity:0},{opacity:1}],300,'ease-out',delay+500);
+  /* The things Zuzu handles sweep past on an arc, left to right, settle, then dive into him; he rises to ask. */
+  const deck=[
+    ['weather','<b class="big">68°</b><span>At sunset</span>'],['call',app.picture('call')+'<b>On hold</b><span>0:26</span>'],['date','<small>Fri</small><b class="big">12</b><span>Dinner</span>'],
+    ['flowers','<b>Pink tulips</b><span>Ready at 6</span>'],['ticket','<small>Table</small><b>Flour + Water</b><span>7:30 PM</span>'],['remind',app.picture('bell')+'<b>Leave at</b><span>7:15 PM</span>'],
+    ['route','<b>8 min walk</b><span>To dinner</span>'],['gift',app.picture('cake')+'<b>Lemon cake</b><span>Pick up</span>'],['text',app.picture('text')+'<b>Mom replied</b><span>“Can’t wait”</span>']
+  ];
+  async function parade(){
+    const run=await enter('cards',{y:.575,s:1.5,top:'72%',head:`Nice to meet you, ${name}.`});
+    if(!run)return;
+    shape('none');
+    if(calm()){choose();return}
+    const fan=document.createElement('div');fan.className='fan';fan.setAttribute('aria-hidden','true');
+    const cx=screen.clientWidth/2,R=350,py=screen.clientHeight*.285+R,mid=(deck.length-1)/2;
+    const at=(a,rad,k)=>`translate(${cx}px,${py}px) rotate(${a}deg) translateY(${-rad}px) scale(${k})`;
+    const cards=deck.map(([kind,html],i)=>{
+      const n=document.createElement('div');n.className='fan-card '+kind;n.innerHTML=html;
+      if(kind==='route'||kind==='flowers'){
+        const pic=document.querySelector('.task.'+kind+' svg')?.cloneNode(true);
+        if(pic){pic.setAttribute('class','pic');pic.setAttribute('preserveAspectRatio','xMidYMid slice');n.prepend(pic)}
+      }
+      const slot=i-mid,far=Math.abs(slot);
+      n.style.zIndex=20-far;
+      fan.append(n);
+      return {n,slot,far,a:slot*10.5};
     });
+    screen.append(fan);
+    const live=()=>run===token&&fan.isConnected;
+    const go=(c,keys,time,ease,delay=0)=>{c.n.style.transform=keys.at(-1).transform;return act(c.n,keys,time,ease,delay)};
+    look(-150,-120);setTimeout(()=>{if(live())look(0,-150)},900);
+    // 1. In from the left, round the arc, slowing into a fan. The nearer cards lead.
+    await Promise.all(cards.map(c=>go(c,[{transform:at(c.a-112,R,.92)},{transform:at(c.a,R,1)}],1750,'cubic-bezier(.16,.74,.2,1)',(mid-c.slot)*26)));
+    if(!live())return;
+    // 2. The middle one steps forward.
+    const hero=cards[mid];
+    go(hero,[{transform:at(0,R,1)},{transform:at(0,R+15,1.17)}],520,pop);
+    cards.filter(c=>c!==hero).forEach(c=>go(c,[{transform:at(c.a,R,1)},{transform:at(c.a+Math.sign(c.slot)*2.5,R-4,.96)}],520,soft));
+    await wait(760);
+    if(!live())return;
+    // 3. The fan folds shut behind it.
+    await Promise.all(cards.filter(c=>c!==hero).map(c=>go(c,[{transform:at(c.a+Math.sign(c.slot)*2.5,R-4,.96)},{transform:at(c.slot*1.6,R+8,1.06)}],430,'cubic-bezier(.5,0,.2,1)',(mid-c.far)*34)));
+    if(!live())return;
+    // 4. One by one they dive into Zuzu.
+    look(0,-120);
+    await Promise.all(cards.sort((a,b)=>a.far-b.far).map((c,i)=>{
+      const from=c===hero?at(0,R+15,1.17):at(c.slot*1.6,R+8,1.06),rad=py-z.y;
+      c.n.style.opacity=0;
+      return act(c.n,[{transform:from,opacity:1},{transform:at(c.slot*1.6,R+30,1.08),opacity:1,offset:.3,easing:'cubic-bezier(.6,0,.9,.5)'},{transform:at(0,rad,.1),opacity:.5}],520,'ease-out',i*62).then(()=>{if(live())gulp(.8)});
+    }));
+    if(!live())return;
+    fan.remove();gulp(1.8);express('Happy');
+    await wait(150);
+    if(run===token)choose();
+  }
+  // Chips drift out from under Zuzu and settle, nearest first.
+  function rise(nodes){
+    const cx=screen.clientWidth/2,cy=screen.clientHeight*.235;
+    nodes.map(n=>[n,spot(n)]).sort((a,b)=>Math.hypot(a[1].x-cx,a[1].y-cy)-Math.hypot(b[1].x-cx,b[1].y-cy)).forEach(([n,p],i)=>
+      act(n,[{opacity:0,transform:`translate(${(cx-p.x)*.55}px,${(cy-p.y)*.42}px) scale(.55)`,filter:'blur(8px)'},{opacity:1,filter:'blur(0)',offset:.45},{opacity:1,transform:'none',filter:'blur(0)'}],820,soft,200+i*70));
   }
   // Glass that has just changed shape keeps rippling for a moment.
   function ripple(node,big=1){
@@ -211,7 +248,7 @@ const meet=(()=>{
     node.animate({scale:['1 1',`${1+.07*big} ${1-.11*big}`,`${1-.04*big} ${1+.08*big}`,`${1+.02*big} ${1-.03*big}`,'1 1']},{duration:640,easing:'ease-in-out'});
   }
   async function choose(){
-    const run=await enter('topics',{y:.235,s:1.25,top:'39%',head:`Nice to meet you, ${name}.`,note:'What can I take off your plate?'});
+    const run=await enter('topics',{y:.235,s:1.25,top:'39%',head:'What can I take off your plate?'});
     if(!run)return;
     const row=document.createElement('div');row.className='meet-chips';slot.append(row);
     function add(key,label,hue,face){
@@ -231,10 +268,10 @@ const meet=(()=>{
       row.append(node);
       return node;
     }
-    const nodes=Object.entries(topics).map(([key,[label,hue]])=>add(key,label,hue,art(paths[key])));
+    const nodes=Object.entries(topics).map(([key,[label,hue]])=>add(key,label,hue,app.picture(faces[key])));
     shape('cta',{label:'That’s it'});
     pour.onsubmit=e=>{e.preventDefault();voice()};
-    bud(nodes);
+    rise(nodes);
   }
   const samples={Short:'“Booked. 7:30, patio.”',Chatty:'“Good news, the patio’s yours at 7:30. Leave by 7:15 and you’ll be early.”'};
   async function voice(){
@@ -270,7 +307,7 @@ const meet=(()=>{
     pour.onsubmit=e=>{
       e.preventDefault();
       // It waits where the choice was made, then joins the others on their way down.
-      const b=addBead('tone','#168a99',art(paths.tone),spot(thumb));
+      const b=addBead('tone','#168a99',app.picture('voice'),spot(thumb));
       b.dock=true;b.size=1;b.el.style.zIndex=6;
       b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
       act(b.el,[{opacity:0,scale:1},{opacity:1,scale:1}],180,'ease-out');
@@ -282,7 +319,7 @@ const meet=(()=>{
     const run=await enter('memory',{y:.215,s:1.2,top:'37%',head:'Can I remember this?',note:'You can change or forget anything, anytime.'});
     if(!run)return;
     const row=document.createElement('div');row.className='meet-chips';slot.append(row);
-    const facts=[{key:'name',label:name,hue:'#7a55d4',face:'<b style="color:var(--hue)">Aa</b>'},...picks,{key:'tone',label:tone==='Short'?'Keep it short':'Keep it chatty',hue:'#168a99',face:art(paths.tone)}];
+    const facts=[{key:'name',label:name,hue:'#7a55d4',face:'<b style="color:var(--hue)">Aa</b>'},...picks,{key:'tone',label:tone==='Short'?'Keep it short':'Keep it chatty',hue:'#168a99',face:app.picture('voice')}];
     const cards=facts.map(f=>{
       const node=chip(f.label,f.hue,f.face,'known');
       const x=document.createElement('button');x.type='button';x.className='drop';x.innerHTML=art(paths.cross);x.setAttribute('aria-label','Don’t remember '+f.label);
@@ -343,7 +380,7 @@ const meet=(()=>{
   async function handoff(mine){
     await hush();
     if(mine!==token)return;
-    clearSlot();goo.replaceChildren();
+    clearSlot();
     screen.dataset.step='chat';
     field.value='';go.disabled=true;
     shape('ask',{placeholder:'Ask anything'});pour.inert=true;
@@ -362,18 +399,7 @@ const meet=(()=>{
     clearTimeout(timer);flushReplies();
     phase='idle';booked=false;flower='';keepsake='';
     messages.replaceChildren();chat.scrollTop=0;
-    const hey=name?`Hey ${name}.`:'Hey.';
-    const starts={
-      dinner:['Plan Mom’s birthday dinner',planBirthday],
-      remind:['Set a reminder',()=>draft('Remind me to ')],
-      calls:['Call a restaurant',()=>{removeActions();appendMessage('Call Flour + Water for a table on Friday.',true);callRestaurant()}],
-      gifts:['Send flowers',()=>{removeActions();birthdayStart('Help me pick flowers for Mom')}],
-      texts:['Write an invite',()=>{removeActions();respond('Draft a dinner invite for Mom.','note')}]
-    };
-    const keys=picks.map(p=>p.key).filter(k=>starts[k]);
-    for(const k of ['dinner','remind'])if(keys.length<2&&!keys.includes(k))keys.push(k);
-    showScene('<p>'+(tone==='Chatty'?'<span class="who"></span> Good to have you here. Tell me what’s going on, or start with one of these.':'<span class="who"></span> What’s first?')+'</p>',keys.slice(0,3).map(k=>starts[k]))
-      .querySelector('.who').textContent=hey;
+    app.begin({name,tone,picks:picks.map(p=>p.key)});
   }
 
   function start(){
@@ -383,7 +409,7 @@ const meet=(()=>{
     endIntro();
     if(currentTab!==0)navigate(0);
     clearTimeout(timer);flushReplies();
-    meeting=true;token++;
+    meeting=true;token++;app.reset();
     name='';tone='Short';picks=[];first=true;
     screen.classList.add('opening','meeting');
     el.hidden=false;
@@ -402,7 +428,7 @@ const meet=(()=>{
     token++;meeting=false;cancelAnimationFrame(frame);
     beads.forEach(b=>b.el.remove());beads=[];
     document.querySelectorAll('.flyer').forEach(f=>f.remove());
-    goo.replaceChildren();clearSlot();title.replaceChildren();sub.replaceChildren();
+    clearSlot();title.replaceChildren();sub.replaceChildren();
     el.hidden=true;screen.dataset.step='chat';
     screen.classList.remove('opening','meeting');
     jelly.style.transform='';jelly.style.visibility='';
@@ -412,7 +438,7 @@ const meet=(()=>{
   go.innerHTML=art('M12 19V5M6 11l6-6 6 6');back.innerHTML=art('M15 5l-7 7 7 7');
   glass.add(pour,{bend:44,bezel:20,blur:1.6});glass.add(back,{bend:26,bezel:14,blur:1});
   field.oninput=()=>{go.disabled=!field.value.trim();pointerUntil=0;look(Math.min(130,field.value.length*9)-90,190)};
-  back.onclick=()=>{field.blur();({name:hello,topics:ask,tone:choose,memory:()=>{addBeads();voice()}})[step]?.()};
+  back.onclick=()=>{field.blur();({name:hello,cards:ask,topics:ask,tone:choose,memory:()=>{addBeads();voice()}})[step]?.()};
   // Stepping back out of the summary puts the answers back in orbit.
   function addBeads(){
     const from={x:screen.clientWidth/2,y:z.y};
@@ -423,7 +449,7 @@ const meet=(()=>{
   addEventListener('resize',()=>{
     if(!meeting)return;
     home=jelly.offsetTop+jelly.offsetHeight/2;
-    const y={hello:.355,name:.3,topics:.235,tone:.27,memory:.215}[step];
+    const y={hello:.355,name:.3,cards:.575,topics:.235,tone:.27,memory:.215}[step];
     if(y)z.ty=screen.clientHeight*y;
     if(pour.dataset.mode==='ask')pour.style.setProperty('--w',screen.clientWidth-34+'px');
   });

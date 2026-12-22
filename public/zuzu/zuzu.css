@@ -57,8 +57,6 @@
 .say:empty {display:none}
 .say span {display:inline-block;will-change:transform,filter}
 .meet-slot {width:100%;margin-top:18px}
-.meet-goo {position:absolute;inset:0 0 34%;filter:url(#goo);pointer-events:none}
-.meet-goo i {position:absolute;left:0;top:0;background:#fff;border-radius:40px}
 .meet-chips {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .phone .screen .meet-chip {display:inline-flex;align-items:center;gap:8px;height:47px;padding:0 17px 0 13px;border-radius:99px;font-size:16px;font-weight:540;letter-spacing:-.025em}
 .meet-chip svg {width:20px;height:20px;color:var(--hue)}
@@ -124,3 +122,121 @@
 @media(prefers-reduced-transparency:reduce){
   .phone .screen .lg:not(.dark){--body:.94}
 }
+
+/* The fan of things Zuzu handles. */
+.fan {position:absolute;inset:0;z-index:6;pointer-events:none}
+.fan-card {position:absolute;left:-49px;top:-68px;width:98px;height:136px;border-radius:19px;padding:12px 11px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#fff;color:var(--ink);--hue:#7a55d4;will-change:transform;
+  box-shadow:inset 0 0 0 .5px rgb(48 36 78/.12),inset 0 1px 1px #fff,0 1px 2px rgb(44 32 74/.08),0 14px 26px -12px rgb(44 32 74/.34)}
+.fan-card b {font-size:14.5px;line-height:1.14;font-weight:620;letter-spacing:-.03em}
+.fan-card .big {font-size:35px;line-height:1;font-weight:560;letter-spacing:-.055em}
+.fan-card span {font-size:12.5px;letter-spacing:-.01em;margin-top:3px;color:color-mix(in srgb,currentColor 72%,transparent)}
+.fan-card small {font-size:12px;font-weight:600;color:var(--hue);margin-bottom:auto}
+.fan-card>svg:not(.pic) {width:32px;height:32px;padding:7px;border-radius:11px;color:#fff;background:var(--hue);margin-bottom:auto}
+.fan-card .pic {position:absolute;inset:0 0 auto;width:100%;height:80px}
+.fan-card.weather {background:linear-gradient(#5aa9f2,#a9d6fb);color:#0d2c49}
+.fan-card.ticket {background:linear-gradient(160deg,#1f6a4d,#0f3f2e);color:#fff;--hue:#bfe8d3}
+.fan-card.date {--hue:#d6402f}.fan-card.call {--hue:#1f9d6d}.fan-card.remind {--hue:#cf8a12}.fan-card.gift {--hue:#d94f8a}.fan-card.text {--hue:#2f82e0}
+
+/* Working cards in the conversation. */
+.scene .app-card {background:#fff;border-radius:26px;padding:6px 14px;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.12),0 1px 2px rgb(44 32 74/.05),0 12px 28px -14px rgb(44 32 74/.24)}
+.app-row {display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 0;text-align:left}
+.app-icon {display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(170deg,color-mix(in srgb,var(--hue) 82%,#fff),var(--hue));box-shadow:inset 0 1px 1px rgb(255 255 255/.5),0 5px 10px -5px var(--hue)}
+.app-icon svg {width:21px;height:21px}
+.app-text {flex:1;min-width:0}
+.app-text strong {display:block;font-size:16px;font-weight:600;letter-spacing:-.025em;line-height:1.25;overflow-wrap:anywhere;transition:opacity .25s}
+.app-text span {display:block;font-size:14px;color:#5f5a68;letter-spacing:-.01em;margin-top:2px}
+.app-item+.app-item,.app-row+.app-row,.app-open,.app-item+.app-open {border-top:1px solid rgb(48 36 78/.08)}
+.app-open {display:block;width:100%;padding:0;border-width:1px 0 0;border-style:solid;background:none;color:inherit}
+.app-card>.app-open:first-child {border-top:0}
+.app-tick {position:relative;display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:1.8px solid #a9a3b5;border-radius:50%;background:none;color:transparent;transition:background .2s,border-color .2s}
+.app-tick::after,.app-save::after {content:"";position:absolute;inset:-9px}
+.app-tick svg {width:17px;height:17px;stroke-width:2.8;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .06s ease-out}
+.app-tick[aria-pressed=true] {background:#1f9d6d;border-color:#1f9d6d;color:#fff}
+.app-tick[aria-pressed=true] svg {stroke-dashoffset:0}
+.is-done strong,.app-line.is-done span {opacity:.52;text-decoration:line-through}
+.app-save {position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;background:none;color:#8a8495}
+.app-save svg {width:23px;height:23px;transition:fill .2s}
+.app-save[aria-pressed=true] {color:#d94f8a}.app-save[aria-pressed=true] svg {fill:currentColor}
+.app-tools {display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
+.app-tools[hidden] {display:none}
+.phone .screen .app-tool {display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;padding:0 13px;border:0;border-radius:99px;background:#f1eff6;color:#2c2835;font-size:14px;font-weight:560;letter-spacing:-.015em;white-space:nowrap;text-decoration:none}
+.phone .screen .app-tool:hover {background:#e8e3f4}
+.app-line {display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;letter-spacing:-.02em}
+.app-line+.app-line {border-top:1px solid rgb(48 36 78/.07)}
+.app-line span {flex:1;min-width:0;overflow-wrap:anywhere}
+.app-line .app-tick {width:24px;height:24px}
+.app-add {display:flex;align-items:center;gap:8px;border-top:1px solid rgb(48 36 78/.07);margin:0}
+.app-add input {flex:1;min-width:0;height:48px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:16px;letter-spacing:-.02em;padding:0 0 0 36px}
+.app-add input::placeholder {color:#6a6474}
+.app-add button {display:grid;place-items:center;width:44px;height:44px;margin-right:-9px;border:0;background:none;color:#6a45d8;padding:0}
+.app-add svg {width:21px;height:21px}
+.app-draft {display:block;width:100%;resize:none;overflow:hidden;border:0;outline:0;border-radius:19px;background:#2f7fe6;color:#fff;font:inherit;font-size:16px;line-height:1.38;letter-spacing:-.02em;padding:11px 15px;margin:2px 0 10px}
+.app-draft:focus-visible {box-shadow:0 0 0 3px #2f7fe655}
+.app-seg {display:flex;padding:3px;margin-bottom:8px;border-radius:99px;background:#f1eff6}
+.app-seg button {flex:1;min-height:40px;border:0;border-radius:99px;background:none;color:#5a5562;font-size:14px;font-weight:560;letter-spacing:-.015em;padding:0}
+.app-seg button[aria-pressed=true] {background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(44 32 74/.1),0 4px 10px -4px rgb(44 32 74/.24)}
+.app-ring {flex:none;width:42px;height:42px;border-radius:50%;background:conic-gradient(#e8663f calc(var(--left,1)*360deg),#f6ded5 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 15.7px);mask:radial-gradient(circle,transparent 15px,#000 15.7px)}
+.app-text .app-time {font-size:27px;font-weight:560;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.scene .app-starts {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.app-start {display:grid;justify-items:start;gap:2px;padding:14px;border:0;border-radius:24px;background:#fff;color:var(--ink);text-align:left;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.12),0 12px 26px -15px rgb(44 32 74/.3)}
+.app-start:hover {background:#fbfaff}
+.app-start strong {font-size:16px;font-weight:600;letter-spacing:-.025em;margin-top:12px}
+.app-start span {font-size:13.5px;color:#5f5a68;letter-spacing:-.01em}
+.scene .action>svg {width:17px;height:17px}
+.phone .screen .app-toast {position:absolute;left:14px;right:14px;top:56px;z-index:9;border-radius:30px;padding:4px 14px;--body:.8;transform-origin:50% -10px}
+.phone .screen :is(.app-start,.app-tool,.app-tick,.app-save,.app-open,.app-add button,.app-seg button,.idea):focus-visible {outline:2px solid #6b4fc0;outline-offset:2px}
+
+/* Suggestions above the composer. */
+.ideas {display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 12px;overscroll-behavior-x:contain}
+.ideas::-webkit-scrollbar {display:none}
+.ideas[hidden] {display:none}
+.idea {display:flex;align-items:center;gap:7px;flex:none;height:44px;padding:0 15px 0 12px;border:0;border-radius:99px;background:rgb(255 255 255/.9);color:#2c2835;font-size:14.5px;font-weight:520;letter-spacing:-.02em;white-space:nowrap;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.16),0 6px 16px -9px rgb(44 32 74/.34)}
+.idea svg {width:17px;height:17px;color:var(--hue)}
+.idea:hover {background:#f5f2fd}
+
+/* Zuzu thinking, working and calling. */
+.phone .jelly-button {isolation:isolate}
+.jelly-button>canvas {z-index:1}
+.zuzu-work {position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.zuzu-work>i,.zuzu-spark {position:absolute;border-radius:50%;pointer-events:none}
+.zuzu-lead {display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 31% 23%,rgb(255 255 255/.85) 0 8%,transparent 34%),var(--hue);box-shadow:inset 0 0 0 1px rgb(255 255 255/.5),0 6px 12px -4px var(--hue)}
+.zuzu-lead svg {width:16px;height:16px}
+.zuzu-drop {background:color-mix(in srgb,var(--hue) 62%,#fff)}
+.zuzu-ring {width:96px;height:96px;margin:-48px;border:2px solid var(--hue)}
+.zuzu-spark {left:50%;top:50%;width:7px;height:7px;margin:-3.5px;background:var(--hue);z-index:2}
+.phone .messages>.typing.working {display:inline-flex;width:auto;height:auto;min-height:36px;padding:0 4px;background:none;border:0;box-shadow:none}
+.doing {display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:520;letter-spacing:-.02em}
+.doing svg {width:18px;height:18px;color:var(--hue);animation:doing 1.1s ease-in-out infinite}
+.doing-text {color:transparent;background:linear-gradient(100deg,#6a6474 38%,#c9c2d8 50%,#6a6474 62%) 0 0/240% 100%;-webkit-background-clip:text;background-clip:text;animation:shimmer 1.5s linear infinite}
+@keyframes doing {50%{transform:translateY(-3px) rotate(-9deg) scale(1.12)}}
+@keyframes shimmer {from{background-position:120% 0}to{background-position:-20% 0}}
+@media(prefers-reduced-motion:reduce){.doing svg{animation:none}.doing-text{animation:none;color:#6a6474;background:none}.app-tick svg{transition:none}}
+@media(max-height:600px){.app-start{padding:10px 12px}.app-start strong{margin-top:7px}.ideas{padding-bottom:8px}}
+
+/* Cotton on the floor, and what Zuzu thinks of it. */
+.jelly-button>canvas {transition:scale .45s var(--spring-pop)}
+.grumble {position:absolute;z-index:8;margin:0;padding:8px 13px;border-radius:18px 18px 18px 5px;background:#fff;color:var(--ink);font-size:14.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;transform-origin:0 100%;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.14),0 8px 20px -9px rgb(44 32 74/.4)}
+.grumble.loud {background:#c8321f;color:#fff;font-size:16px;font-weight:700}
+.steam {position:absolute;z-index:7;width:17px;height:17px;margin:-8px;border-radius:50%;background:#d9d3e4;filter:blur(3px);pointer-events:none}
+
+/* Hand-drawn icons. They carry their own colour, so they sit on plain surfaces. */
+.pic-icon {display:block;width:24px;height:24px;object-fit:contain;flex:none;pointer-events:none;-webkit-user-select:none;user-select:none}
+.app-icon {width:44px;height:44px;border-radius:0;background:none;box-shadow:none}
+.app-icon .pic-icon {width:44px;height:44px}
+.app-start .app-icon,.app-start .app-icon .pic-icon {width:52px;height:52px}
+.app-start:hover .pic-icon,.idea:hover .pic-icon,.meet-chip:hover .pic-icon {animation:wiggle .5s ease-in-out}
+.meet-chip .pic-icon {width:28px;height:28px}
+.idea {padding-left:10px}
+.scene .action>.pic-icon {width:22px;height:22px}
+.doing .pic-icon {width:26px;height:26px;animation:doing 1.1s ease-in-out infinite}
+.fan-card>.pic-icon {width:44px;height:44px;margin:-3px 0 auto -4px}
+.bead:has(.pic-icon) {width:38px;height:38px;margin:-19px;background:radial-gradient(circle at 31% 20%,#fff 0 8%,transparent 30%),rgb(255 255 255/.9);box-shadow:inset 0 0 0 1px #fff,inset 0 -4px 8px color-mix(in srgb,var(--hue) 26%,transparent),0 0 0 .5px rgb(48 36 78/.14),0 7px 15px -5px color-mix(in srgb,var(--hue) 60%,transparent)}
+.bead .pic-icon {width:25px;height:25px}
+.zuzu-lead {background:#fff;box-shadow:0 0 0 .5px rgb(48 36 78/.14),0 6px 13px -4px color-mix(in srgb,var(--hue) 70%,transparent)}
+.zuzu-lead .pic-icon {width:22px;height:22px}
+@keyframes wiggle {25%{transform:rotate(-9deg) scale(1.08)}65%{transform:rotate(7deg) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.pic-icon{animation:none!important}}
+.zuzu-lead {color:var(--hue)}
+.rune {filter:none}
+.scene .action>.rune {width:22px;height:22px}
+.memory-panel .panel-heading .rune {width:28px;height:28px;margin-right:7px}

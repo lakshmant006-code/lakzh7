@@ -7,8 +7,6 @@ const glass=(()=>{
   const defs=document.createElementNS(NS,'svg');
   defs.setAttribute('width',0);defs.setAttribute('height',0);defs.setAttribute('aria-hidden','true');
   defs.style.cssText='position:absolute;pointer-events:none';
-  // Metaballs: droplets stay joined until they are far enough apart.
-  defs.innerHTML='<filter id="goo" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 24 -10" result="g"/><feGaussianBlur stdDeviation="5" result="s"/><feComposite in="g" in2="s" operator="arithmetic" k2="1" k3="-1"/><feColorMatrix values="0 0 0 0 .27 0 0 0 0 .2 0 0 0 0 .44 0 0 0 .5 0" result="rim"/><feOffset in="s" dy="7"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .34 0 0 0 .2 0" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="g"/><feMergeNode in="rim"/></feMerge></filter>';
   document.body.append(defs);
   let count=0;
   const lenses=new Map();
