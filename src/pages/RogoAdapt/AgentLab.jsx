@@ -26,7 +26,7 @@ export const WORKFLOW_DIALS = {
   openAgent: { type: "action", label: "Open agent" },
   closeAgent: { type: "action", label: "Close agent" },
   agent: { type: "select", options: AGENT_NAMES, default: "Credit memo drafter" },
-  layout: { type: "select", options: ["orbit", "pipeline", "constellation"], default: "orbit" },
+  layout: { type: "select", options: ["orbit", "pipeline", "waterfall", "ledger"], default: "orbit" },
   stepMs: [1300, 400, 4000, 50],
   steps: { type: "stepper", default: 0, min: 0, max: 7 },          /* 0: the agent's own steps */
   needsYou: true,
@@ -104,16 +104,66 @@ function place(layout, n, W, H, name) {
     return { center: { x: cx, y: 150 }, pts: Array.from({ length: n }, (_, i) => ({ x: cx - 70, y: top + i * gap })), label: "right" };
   }
   const cy = 330;
-  if (layout === "constellation") {
-    const r = rng(hash(name) + 17), pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (i / n) * Math.PI * 2 + (r() - 0.5) * 0.7, d = 105 + r() * 55;
-      pts.push({ x: cx + Math.cos(a) * d * 0.95, y: cy + Math.sin(a) * d * 1.15 });
-    }
-    return { center: { x: cx, y: cy }, pts, label: "below" };
-  }
+  if (layout === "waterfall" || layout === "ledger") return { center: { x: cx, y: 150 }, pts: [], label: "below" };
   const R = Math.min(128, W * 0.33);
   return { center: { x: cx, y: cy }, pts: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; }), label: "below" };
+}
+
+const pct = (v) => `${v.toFixed(1)}%`;
+const hms = (d) => (d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) : "");
+const stateOf = (i, step, waiting) => (i < step ? "done" : i === step ? (waiting ? "wait" : "now") : "todo");
+
+/* Waterfall: a bridge chart, each step a floating bar adding its share to the finished work, then the total */
+function Waterfall({ steps, share, step, waiting, stepMs }) {
+  let run = 0;
+  const cols = steps.map((s, i) => { const from = run; run += share[i]; return { s, i, from, v: share[i], st: stateOf(i, step, waiting) }; });
+  const built = cols.filter((c) => c.st === "done").reduce((a, c) => a + c.v, 0);
+  return (
+    <div className="al-wf" style={{ "--n": steps.length + 1 }}>
+      <div className="al-wf-grid" aria-hidden="true">{[100, 50, 0].map((g) => <span key={g} style={{ bottom: `${g}%` }}><i>{g}%</i></span>)}</div>
+      {cols.map((c) => (
+        <div key={c.s + c.i} className={`al-wf-col is-${c.st}${c.s === NEEDS ? " is-gate" : ""}`}>
+          <div className="al-wf-plot">
+            <span className="al-wf-bar" style={{ bottom: `${c.from}%`, height: `${c.v}%` }}>
+              <i key={c.st === "now" ? `n${step}` : c.st} style={{ animationDuration: `${stepMs}ms` }} />
+              <b>{c.s === NEEDS ? "✓" : `+${Math.round(c.v)}`}</b>
+            </span>
+            {c.i < cols.length && <span className="al-wf-link" style={{ bottom: `${c.from + c.v}%` }} />}
+          </div>
+          <p className="al-wf-l">{c.s}</p>
+        </div>
+      ))}
+      <div className="al-wf-col is-total">
+        <div className="al-wf-plot">
+          <span className="al-wf-bar" style={{ bottom: 0, height: "100%" }}><i style={{ height: `${built}%` }} /><b>{Math.round(built)}%</b></span>
+        </div>
+        <p className="al-wf-l">Total</p>
+      </div>
+    </div>
+  );
+}
+
+/* Ledger: each step posted like an entry, with the time it posted and a running balance of work done */
+function Ledger({ steps, share, step, waiting, posted }) {
+  let bal = 0;
+  return (
+    <div className="al-lg" role="table" aria-label="Workflow ledger">
+      <div className="al-lg-r al-lg-h" role="row"><span>No.</span><span>Entry</span><span>Posted</span><span>Balance</span></div>
+      {steps.map((s, i) => {
+        const st = stateOf(i, step, waiting);
+        if (st === "done") bal += share[i];
+        return (
+          <div key={s + i} role="row" className={`al-lg-r is-${st}`}>
+            <span className="al-lg-no">{String(i + 1).padStart(3, "0")}</span>
+            <span className="al-lg-e">{s}</span>
+            <span className="al-lg-t">{st === "done" ? hms(posted[i]) : st === "now" ? "Posting…" : st === "wait" ? "Awaiting sign-off" : "Pending"}</span>
+            <span className="al-lg-b">{st === "done" ? pct(bal) : "—"}</span>
+          </div>
+        );
+      })}
+      <div className="al-lg-r al-lg-tot" role="row"><span /><span>Balance carried</span><span /><span>{pct(bal)}</span></div>
+    </div>
+  );
 }
 
 /* 1. one agent, close up: its steps laid out around it, a dot travelling to the step it's on, and a stop where it needs you */
@@ -161,8 +211,16 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
   const L = place(layout, steps.length, W, H, agent.name);
   const cur = L.pts[step] || L.center;
   const progress = steps.length > 1 ? step / (steps.length - 1) : 1;
-  const chain = layout !== "orbit";
-  const tones = [0, 1, 3, 2, 5, 4];
+  const flat = layout === "waterfall" || layout === "ledger";   /* the two finance views draw their own steps */
+  const chain = layout === "pipeline";
+  /* what each step adds to the finished piece of work, in percent (the approval adds little but has to happen) */
+  const share = useMemo(() => {
+    const r = rng(hash(agent.name) + 3), raw = steps.map((x) => (x === NEEDS ? 0.25 : 0.6 + r()));
+    const sum = raw.reduce((a, b) => a + b, 0);
+    return raw.map((x) => (x / sum) * 100);
+  }, [agent.name, steps]);
+  const [posted, setPosted] = useState({});             /* when each step was posted, for the ledger */
+  useEffect(() => { setPosted((m) => (step === 0 ? { 0: m[0] } : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
 
   return (
     <div ref={ref} className={`al-focus${shown ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -170,43 +228,43 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div className="al-seg" role="tablist" aria-label="Workflow view">
-        {["orbit", "pipeline", "constellation"].map((k) => (
+        {["orbit", "pipeline", "waterfall", "ledger"].map((k) => (
           <button key={k} type="button" role="tab" aria-selected={layout === k} className={layout === k ? "is-on" : ""} onClick={() => setLayout(k)}>{k[0].toUpperCase() + k.slice(1)}</button>
         ))}
       </div>
 
-      <svg className="al-links" width={W} height={H} aria-hidden="true">
+      {!flat && <svg className="al-links" width={W} height={H} aria-hidden="true">
         {chain
           ? L.pts.slice(1).map((p, i) => { const a = L.pts[i], mx = (a.x + p.x) / 2 + (layout === "constellation" ? (p.y - a.y) * 0.25 : 0), my = (a.y + p.y) / 2 - (layout === "constellation" ? (p.x - a.x) * 0.25 : 0);
             return <path key={i} d={`M${a.x} ${a.y}Q${mx} ${my} ${p.x} ${p.y}`} className={i < step ? "is-done" : ""} />; })
           : L.pts.map((p, i) => <line key={i} x1={L.center.x} y1={L.center.y} x2={p.x} y2={p.y} className={i < step ? "is-done" : ""} />)}
         {chain && <line x1={L.center.x} y1={L.center.y + 46} x2={L.pts[0].x} y2={L.pts[0].y} className="is-done" />}
-      </svg>
+      </svg>}
 
       {/* the agent */}
       <div className="al-center" style={{ transform: `translate(${L.center.x}px, ${L.center.y}px)` }}>
         <AgentMark name={agent.name} tone={agent.tone} size={74} progress={progress} runs={runs} waiting={waiting} satellites={cfg.satellites} />
       </div>
-      <div className={`al-title${sub ? " has-firm" : ""}`} style={{ transform: `translate(${W / 2}px, ${layout === "pipeline" ? 222 : 100}px)` }}>
+      <div className={`al-title${sub ? " has-firm" : ""}`} style={{ transform: `translate(${W / 2}px, ${layout === "orbit" ? 100 : 222}px)` }}>
         <p className="al-name">{agent.name}</p>
         {sub && <p className="al-firm">{sub}</p>}
         <p className="al-sub">{waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length} · ${steps[step]}`}</p>
       </div>
 
       {/* its steps */}
-      {steps.map((s, i) => {
+      {flat && layout === "waterfall" && <Waterfall steps={steps} share={share} step={step} waiting={waiting} stepMs={cfg.stepMs} />}
+      {flat && layout === "ledger" && <Ledger steps={steps} share={share} step={step} waiting={waiting} posted={posted} />}
+      {!flat && steps.map((s, i) => {
         const p = L.pts[i], state = i < step ? "done" : i === step ? (waiting ? "wait" : "now") : "todo";
         return (
           <div key={s + i} className={`al-step is-${state} al-label-${L.label}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-            {layout === "constellation"
-              ? <span className="al-node al-node-orb"><Orb seed={`${agent.name}-${s}`} tone={tones[i % tones.length]} size={26} live={state === "now"} /></span>
-              : <span className="al-node">{state === "done" ? <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 8.5l2.9 2.9 6.6-6.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>}
+            <span className="al-node">{state === "done" ? <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 8.5l2.9 2.9 6.6-6.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>
             <span className="al-label">{s}</span>
           </div>
         );
       })}
       {/* the dot that carries the work to the step it's on */}
-      <i className={`al-dot${waiting ? " is-wait" : ""}`} style={{ transform: `translate(${cur.x}px, ${cur.y}px)`, transitionDuration: `${Math.min(700, cfg.stepMs * 0.5)}ms` }} />
+      {!flat && <i className={`al-dot${waiting ? " is-wait" : ""}`} style={{ transform: `translate(${cur.x}px, ${cur.y}px)`, transitionDuration: `${Math.min(700, cfg.stepMs * 0.5)}ms` }} />}
 
       {/* stopped for a person */}
       <div className={`al-ask${waiting ? " is-in" : ""}`}>
