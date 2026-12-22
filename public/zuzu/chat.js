@@ -1,7 +1,7 @@
 // The conversation itself: understands a request, answers with a working card, and suggests what to say next.
 const app=(()=>{
   const {soft,pop}=glass.ease;
-  // The case studies' emoji, in Microsoft's 3D set so they look the same on every device. Only controls stay plain lines.
+  // Emoji images from the design file's icon pack, so they look the same on every device. Only controls stay plain lines.
   const drawn=['bell','call','gift','text','list','cart','pill','bag','car','gym','food','mail','home','money','book','timer','cal','cake','heart','voice','thought','flower'];
   const marks={check:'M5 12.5l4.5 4.5L19 7.5',plus:'M12 5v14M5 12h14',like:'M12 20.500C8 18 3 14 3 9a4.8 4.8 0 0 1 9-2.4A4.8 4.8 0 0 1 21 9c0 5-5 9-9 11.500Z'};
   const hues={bell:'#cf8a12',call:'#1f9d6d',gift:'#d94f8a',text:'#2f82e0',list:'#6a45d8',cart:'#1f9d6d',pill:'#d6503f',bag:'#168a99',car:'#4a6ad8',gym:'#d6503f',food:'#e8663f',mail:'#2f82e0',home:'#168a99',money:'#1f9d6d',book:'#8a5a2b',timer:'#e8663f',cal:'#d6503f',cake:'#d94f8a',heart:'#7a55d4',thought:'#7a55d4',flower:'#d94f8a',check:'#1f9d6d',plus:'#5a5562'};
@@ -10,7 +10,7 @@ const app=(()=>{
     [/\b(pay|rent|bills?|bank|invoice)\b/,'money'],[/\b(text|message|reply)\b/,'text'],[/\b(emails?|mail|post)\b/,'mail'],[/\b(gym|run|workout|walk|stretch|yoga)\b/,'gym'],[/\b(flight|trip|pack|travel|passport)\b/,'bag'],[/\b(leave|drive|car|pick up|pickup)\b/,'car'],
     [/\b(dinner|lunch|breakfast|cook|eat|oven)\b/,'food'],[/\b(clean|laundry|trash|bins?|lock|plants?|water)\b/,'home'],[/\b(read|study|homework|class|exam)\b/,'book'],[/\b(meeting|appointment)\b/,'cal']];
   const pictureFor=(text,other='bell')=>about.find(([re])=>re.test(text.toLowerCase()))?.[1]||other;
-  const picture=k=>'<img class="pic-icon" alt="" draggable="false" src="/zuzu/icons/'+k+'.webp">';
+  const picture=k=>'<img class="pic-icon" alt="" draggable="false" src="/zuzu/emoji/'+k+'.webp">';
   const svg=k=>drawn.includes(k)?picture(k):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[k]+'"/></svg>';
   const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
   const calm=()=>reducedMotion.matches;
