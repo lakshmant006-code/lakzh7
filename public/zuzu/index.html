@@ -985,7 +985,6 @@
         </div>
 
         <section class="meet" aria-label="Meet Zuzu" hidden>
-          <div class="meet-goo" aria-hidden="true"></div>
           <button class="meet-back" type="button" aria-label="Back" data-off></button>
           <button class="meet-skip" type="button">Skip</button>
           <div class="meet-body"><h2 class="say" aria-hidden="true"></h2><p class="say sub" aria-hidden="true"></p><div class="meet-slot"></div></div>
@@ -1523,7 +1522,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         targetX=targetY=lightX=lightY=0;
         wake();
       }
-      drag.x=x;drag.y=y;
+      const gap=Math.max(8,event.timeStamp-(drag.at||0));
+      if(drag.at){drag.vx=.5*(drag.vx||0)+500*(x-drag.x)/gap;drag.vy=.5*(drag.vy||0)+500*(y-drag.y)/gap}
+      drag.at=event.timeStamp;drag.x=x;drag.y=y;
       drag.puff.style.left=x+'px';drag.puff.style.top=y+'px';
     }
     function returnCotton(pull){
@@ -1820,7 +1821,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       function release(event) {
         if (drag?.id !== event.pointerId) return;
         if(drag.puff){
-          if(event.type==='pointerup')returnCotton(drag);
+          if(event.type==='pointerup'){if(!window.cotton?.drop(drag))returnCotton(drag)}
           else drag.puff.remove();
         }
         if (!drag.moved && event.type === 'pointerup') {
@@ -1920,7 +1921,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     if(!nativeIOS){
       chat.classList.add('custom-pan');
       chat.addEventListener('pointerdown',e=>{
-        if(!e.isPrimary||e.button!==0||e.target.closest('button,a'))return;
+        if(!e.isPrimary||e.button!==0||e.target.closest('button,a,input,textarea'))return;
         stopScroll();
         if(e.pointerType==='mouse')e.preventDefault();
         pan={id:e.pointerId,origin:e.clientY,start:chat.scrollTop,y:e.clientY,time:e.timeStamp,speed:0,scale:chat.offsetHeight/chat.getBoundingClientRect().height};
@@ -1981,6 +1982,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       if(batch===group)batch=null;
       const follow=chat.scrollHeight-chat.clientHeight-chat.scrollTop<110;
       group.indicator.remove();
+      window.mood?.rest();
       const rows=group.rows.filter(el=>el.isConnected);
       rows.forEach((el,i)=>{
         el.classList.remove('pending');
@@ -2005,12 +2007,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         messages.insertBefore(indicator,el);
         const group=batch={indicator,rows:[]};
         pendingReplies.add(group);
+        window.mood?.think(indicator);
         glide(indicator,{opacity:[0,1],scale:[.92,1],duration:155});
         queueMicrotask(()=>{
           if(batch===group)batch=null;
           if(!pendingReplies.has(group))return;
           const chars=group.rows.reduce((n,row)=>n+row.textContent.length,0);
-          group.timer=setTimeout(()=>finishReply(group),opening?850:Math.min(1080,575+chars*2.4));
+          group.timer=setTimeout(()=>finishReply(group),opening?850:Math.min(1900,1250+chars*2.4));
           if(!opening)goTo(chat.scrollHeight);
         });
       }
@@ -2091,6 +2094,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         table:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
         heart:'M12 21L4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z'
       };
+      const drawn={phone:'call.svg',clock:'timer.svg',table:'food.svg',heart:'heart.webp',bell:'bell.svg',gift:'gift.svg'}[key];
+      if(drawn)return '<img class="rune" alt="" width="36" height="36" src="/zuzu/icons/'+drawn+'">';
       if(paths[key])return '<svg class="rune glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
       return '<img class="rune rune-'+key+'" alt="" width="36" height="36" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(runeArt[key])+'">';
     }
@@ -2287,7 +2292,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       };
       display(index,false);
     }
-    let phase='start', flower='',slot='7:30 PM', timer=0, booked=false, keepsake='';
+    let occasion='Mom’s birthday',phase='start', flower='',slot='7:30 PM', timer=0, booked=false, keepsake='';
     const threadStart=messages.innerHTML;
     function removeActions(){
       messages.querySelectorAll('.actions,.quiet').forEach(el=>el.remove());
@@ -2322,7 +2327,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     const card=html=>'<div class="birthday-card">'+html+'</div>';
     const caption=(title,tag='Demo')=>'<div class="byline">'+icon('star')+title+'<small>'+tag+'</small></div>';
     function birthdayStart(asked){
-      clearTimeout(timer);phase='start';booked=false;flower='';bloom=0;slot='7:30 PM';keepsake='';
+      clearTimeout(timer);phase='start';occasion='Mom’s birthday';booked=false;flower='';bloom=0;slot='7:30 PM';keepsake='';
       flushReplies();
       reminders.delete('Leave for dinner');messages.innerHTML=threadStart;
       if(typeof asked==='string')messages.querySelector('.ask-text').textContent=asked;
@@ -2414,19 +2419,20 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       appendMessage('Book '+slot+'.',true);
       const leave=slot==='7:30 PM'?'7:15 PM':'7:45 PM';
       reminders.set('Leave for dinner','Friday at '+leave+' · Preview only');
-      keepsake='Mom’s birthday · Quiet patio at Flour + Water'+(flower?' · '+flower:'');
+      app.add('Leave for dinner',app.when('friday at '+leave).date);
+      keepsake=occasion+' · Quiet patio at Flour + Water'+(flower?' · '+flower:'');
       showScene('<p>You’re all set for Friday. I added a reminder to leave at '+leave+'.</p>'+
-        card('<div class="confirmed"><span class="t-success-check" data-state="in" aria-hidden="true">'+icon('check')+'</span>Booking confirmed · Demo</div><div class="title"><h3>Mom’s birthday</h3></div>'+
+        card('<div class="confirmed"><span class="t-success-check" data-state="in" aria-hidden="true">'+icon('check')+'</span>Booking confirmed · Demo</div><div class="title"><h3>'+occasion+'</h3></div>'+
         (flower?line('flower',flower,'6 PM pickup · Not purchased'):'')+line('clock','Leave at '+leave,'Reminder saved in this preview')+
         line('table','Flour + Water · '+slot,'2 guests · Quiet patio')+
         '<div class="memory-note">'+icon('star')+'Saved to Zuzu’s memory for this preview.</div>'),
-        [['Draft invite',()=>{removeActions();appendMessage('“Happy birthday, Mom! I’ve got a patio table for us at Flour + Water on Friday at '+slot+'. Can’t wait to celebrate with you!”');showScene('',[['Replay birthday',birthdayStart]])},'primary'],['Replay birthday',birthdayStart]]);
+        occasion==='Dinner'?[['Write an invite',()=>respond('Write an invite'),'primary'],['What’s coming up?',()=>respond('What’s coming up?')]]:[['Draft invite',()=>{removeActions();appendMessage('“Happy birthday, Mom! I’ve got a patio table for us at Flour + Water on Friday at '+slot+'. Can’t wait to celebrate with you!”');showScene('',[['Replay birthday',birthdayStart]])},'primary'],['Replay birthday',birthdayStart]]);
     }
     function handleBirthday(text){
       const q=text.trim().toLowerCase().replace(/[.!?]+$/,'');
       if(phase==='idle'){
         if(/^(restart|start over)$/.test(q)){meet.start();return true}
-        if(/birthday|plan.*dinner/.test(q)&&!/remind|remember/.test(q)){planBirthday();return true}
+        if(/^plan.*\b(mom|mum|mother)\b/.test(q)){planBirthday();return true}
         return false;
       }
       if(/^(restart|start over|replay birthday)$/.test(q)){birthdayStart();return true}
@@ -2860,6 +2866,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     reducedMotion.addEventListener('change', () => {if(!meeting)endIntro()});
   </script>
   <script src="/zuzu/glass.js"></script>
+  <script src="/zuzu/cotton.js"></script>
+  <script src="/zuzu/chat.js"></script>
   <script src="/zuzu/meet.js"></script>
   <script src="/zuzu/agentation.js" defer></script>
 </body>
