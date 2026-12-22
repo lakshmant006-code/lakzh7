@@ -41,7 +41,7 @@ const meet=(()=>{
     orbiting.forEach((b,i)=>{
       const want=i/orbiting.length*Math.PI*2;
       b.phase+=(want-b.phase)*Math.min(1,dt*4);
-      const a=b.phase+(calm()?0:now*.00075),front=Math.sin(a),rx=Math.min(screen.clientWidth/2-26,z.s*(step==='cards'?58:94)),ry=z.s*27;
+      const a=b.phase+(calm()?0:now*.00075),front=Math.sin(a),rx=Math.min(screen.clientWidth/2-26,z.s*94),ry=z.s*27;
       const ox=Math.cos(a)*rx,oy=front*ry,x=screen.clientWidth/2+ox*.975+oy*.22,y=z.y+4-ox*.22+oy*.975;
       const u=calm()?1:Math.max(0,Math.min(1,(now-b.t0)/b.time)),e=u*u*(3-2*u),lift=Math.sin(Math.PI*u)*-34;
       b.x=b.from.x+(x-b.from.x)*e;b.y=b.from.y+(y-b.from.y)*e+lift;
@@ -86,7 +86,7 @@ const meet=(()=>{
     if(!old.length)return;
     await Promise.all(old.map((s,i)=>act(s,[{opacity:1,filter:'blur(0)'},{opacity:0,transform:'translateY(-12px)',filter:'blur(7px)'}],190,'ease-in',Math.min(i*9,70)).then(()=>{s.style.opacity=0})));
   }
-  function clearSlot(){screen.querySelector('.fan')?.remove();slot.querySelectorAll('.lg').forEach(glass.drop);slot.replaceChildren()}
+  function clearSlot(){screen.querySelector('.fan:not(.leaving)')?.remove();slot.querySelectorAll('.lg').forEach(glass.drop);slot.replaceChildren()}
   // The same glass flows from button to field and back.
   function shape(mode,{label='',placeholder='',lift=0}={}){
     pour.inert=mode==='none';
@@ -123,11 +123,12 @@ const meet=(()=>{
   }
 
   async function hello(){
-    const run=await enter('hello',{y:.355,s:1.95,top:'56%',head:'Hi, I’m Zuzu.',note:'Tell me what you need. I’ll take it from there.'});
+    const run=await enter('hello',{y:.43,s:1.5,top:'71%',head:'Hi, I’m Zuzu.',note:'Tell me what you need. I’ll take it from there.'});
     if(!run)return;
-    pour.onsubmit=e=>{e.preventDefault();ask()};
+    const leave=circle();
+    pour.onsubmit=e=>{e.preventDefault();leave();ask()}; // ask right away, so phones still open the keyboard
     shape('none');
-    await wait(first?620:120);
+    await wait(first?1100:300);
     if(run!==token)return;
     first=false;
     shape('cta',{label:'Say hi'});
@@ -153,7 +154,7 @@ const meet=(()=>{
       await swallow(field);
       if(run!==token)return;
       addBead('name','#7a55d4',[...name][0].toUpperCase().replace(/[&<>]/g,''),{x:screen.clientWidth/2,y:z.y});
-      parade();
+      choose();
     };
   }
   // The typed letters leave the field one by one and Zuzu eats them.
@@ -183,69 +184,67 @@ const meet=(()=>{
     node.innerHTML=face;node.append(label);
     return glass.add(node,{bend:30,bezel:15,blur:.8});
   }
-  /* The things Zuzu handles run a ring around Zuzu, who watches from the middle. Then the ring winds in and they slip behind Zuzu. */
+  /* The opening: things Zuzu handles, in every shape, run a ring around Zuzu, who watches from the middle.
+     They keep circling until you say hi, then wind in and slip behind Zuzu. */
+  const photo=(n,alt)=>'<img class="shot" alt="'+alt+'" draggable="false" src="/zuzu/photos/'+n+'.webp">';
+  const bar=(k,title,note)=>app.picture(k)+'<div><b>'+title+'</b><span>'+note+'</span></div>';
   const deck=[
-    ['weather','<b class="big">68°</b><span>At sunset</span>'],['call',app.picture('call')+'<b>On hold</b><span>0:26</span>'],['date','<small>Fri</small><b class="big">12</b><span>Dinner</span>'],
-    ['flowers','<b>Pink tulips</b><span>Ready at 6</span>'],['ticket','<small>Table</small><b>Flour + Water</b><span>7:30 PM</span>'],['remind',app.picture('bell')+'<b>Leave at</b><span>7:15 PM</span>'],
-    ['route','<b>8 min walk</b><span>To dinner</span>'],['gift',app.picture('cake')+'<b>Lemon cake</b><span>Pick up</span>'],['text',app.picture('text')+'<b>Mom replied</b><span>“Can’t wait”</span>']
+    ['weather','<b class="big">68°</b><span>At sunset</span>'],
+    ['strip',bar('bell','Leave at 7:15 PM','In 20 minutes')],
+    ['image tall',photo('p0','')],
+    ['bubble','Can you book dinner?'],
+    ['map','<b>8 min walk</b>'],
+    ['ticket','<small>Table</small><b>Flour + Water</b><span>7:30 PM</span>'],
+    ['bubble grey','Mom said yes! 🎉'],
+    ['image wide',photo('p8','')],
+    ['strip',bar('call','On hold for you','0:26')],
+    ['date','<small>Fri</small><b class="big">12</b>']
   ];
-  async function parade(){
-    const run=await enter('cards',{y:.44,s:1.5,top:'76%',head:`Nice to meet you, ${name}.`});
-    if(!run)return;
-    shape('none');
-    if(calm()){choose();return}
+  function circle(){
+    if(calm())return ()=>{};
     const fan=document.createElement('div');fan.className='fan';fan.setAttribute('aria-hidden','true');
-    const cards=deck.map(([kind,html],i)=>{
-      const n=document.createElement('div');n.className='fan-card '+kind;n.innerHTML=html;
-      if(kind==='route'||kind==='flowers'){
-        const pic=document.querySelector('.task.'+kind+' svg')?.cloneNode(true);
+    const cards=deck.map(([kind,html])=>{
+      const n=document.createElement('div');n.className='fan-card '+kind;n.innerHTML=html;n.style.opacity=0;
+      if(kind==='map'){
+        const pic=document.querySelector('.task.route svg')?.cloneNode(true);
         if(pic){pic.setAttribute('class','pic');pic.setAttribute('preserveAspectRatio','xMidYMid slice');n.prepend(pic)}
       }
-      n.style.opacity=0;fan.append(n);
+      fan.append(n);
       return {n,x:0,y:0,top:0,gone:false};
     });
     screen.append(fan);
     const clamp=x=>Math.max(0,Math.min(1,x)),gap=360/cards.length;
-    const live=()=>run===token&&fan.isConnected;
-    await new Promise(done=>{
-      let turn=0,speed=250,before=0,full=0;
-      requestAnimationFrame(function tick(now){
-        if(!live())return done();
-        const dt=before?Math.min(.032,(now-before)/1000):0;before=now;
-        // They come in quickly, drift once the ring is whole, then spin up as it winds in.
-        if(!full&&turn>=360-gap+80)full=now;
-        const held=full?now-full:0,wind=held>1500?(held-1500)/1000:0;
-        speed+=((wind?430:full?46:250)-speed)*Math.min(1,dt*(wind?2.6:5));
-        turn+=speed*dt;
-        const cx=screen.clientWidth/2,R=Math.max(122,Math.min(152,screen.clientHeight*.174));
-        let left=0,seen=null;
-        cards.forEach((c,i)=>{
-          if(c.gone)return;
-          left++;
-          const ran=turn-gap*i;
-          if(ran<0)return;
-          // Every card enters from the left on the same line, which curls into the ring.
-          const arrive=1-clamp(ran/80),u=clamp((wind-i*.075)/.95),pull=u*u*(3-2*u);
-          const a=(ran-90)*Math.PI/180,up=(1+Math.cos(a))/2;
-          const rad=(R+200*arrive*arrive)*(1-pull);
-          c.x=Math.sin(a)*rad;c.y=-Math.cos(a)*rad;c.top=up;
-          const size=(.62+.34*Math.pow(up,1.6))*(1-pull*.74);
-          c.n.style.opacity=clamp(ran/14);
-          c.n.style.zIndex=Math.round(up*40)+(u?0:40);
-          c.n.style.transform=`translate(${cx+c.x}px,${z.y+c.y}px) rotate(${Math.sin(a)*30*(1-pull)}deg) scale(${size})`;
-          if(u===1){c.gone=true;c.n.remove();gulp(.7)}
-          // Zuzu follows the newest arrival, then whichever card is on top.
-          if(!full||!seen||c.top>seen.top)seen=c;
-        });
-        if(seen)look(seen.x*1.3,seen.y*1.3);
-        if(!left)return done();
-        requestAnimationFrame(tick);
+    let turn=0,speed=250,before=0,leaving=0;
+    requestAnimationFrame(function tick(now){
+      if(!fan.isConnected)return;
+      const dt=before?Math.min(.032,(now-before)/1000):0;before=now;
+      // They come in quickly, drift once the ring is whole, then spin up as it winds in.
+      const whole=turn>=360-gap+80,wind=leaving?(now-leaving)/1000:0;
+      speed+=((leaving?430:whole?26:250)-speed)*Math.min(1,dt*(leaving?6:4));
+      turn+=speed*dt;
+      const cx=screen.clientWidth/2,R=Math.max(122,Math.min(154,screen.clientHeight*.176));
+      let left=0,seen=null;
+      cards.forEach((c,i)=>{
+        if(c.gone)return;
+        const ran=turn-gap*i;
+        if(ran<0){if(leaving){c.gone=true;c.n.remove()}else left++;return}
+        left++;
+        // Every card enters from the left on the same line, which curls into the ring.
+        const arrive=1-clamp(ran/80),u=leaving?clamp((wind-i*.04)/.62):0,pull=u*u*(3-2*u);
+        const a=(ran-90)*Math.PI/180,up=(1+Math.cos(a))/2,rad=(R+220*arrive*arrive)*(1-pull);
+        c.x=Math.sin(a)*rad;c.y=-Math.cos(a)*rad;c.top=up;
+        c.n.style.opacity=clamp(ran/14);
+        c.n.style.zIndex=Math.round(up*40)+(u?0:40);
+        c.n.style.transform=`translate(${cx+c.x}px,${z.y+c.y}px) translate(-50%,-50%) rotate(${Math.sin(a)*24*(1-pull)}deg) scale(${(.66+.34*Math.pow(up,1.6))*(1-pull*.74)})`;
+        if(u===1){c.gone=true;c.n.remove();gulp(.7)}
+        if(!whole||!seen||c.top>seen.top)seen=c;
       });
+      // Zuzu follows the newest arrival, then whichever card is on top, unless your pointer is more interesting.
+      if(seen&&now>pointerUntil)look(seen.x*1.3,seen.y*1.3);
+      if(left)requestAnimationFrame(tick);
+      else{fan.remove();gulp(1.4);look()}
     });
-    if(!live())return;
-    fan.remove();gulp(1.8);express('Happy');
-    await wait(150);
-    if(run===token)choose();
+    return ()=>{if(!leaving){fan.classList.add('leaving');leaving=performance.now()}};
   }
   // Chips drift out from under Zuzu and settle, nearest first.
   function rise(nodes){
@@ -259,7 +258,7 @@ const meet=(()=>{
     node.animate({scale:['1 1',`${1+.07*big} ${1-.11*big}`,`${1-.04*big} ${1+.08*big}`,`${1+.02*big} ${1-.03*big}`,'1 1']},{duration:640,easing:'ease-in-out'});
   }
   async function choose(){
-    const run=await enter('topics',{y:.235,s:1.25,top:'39%',head:'What can I take off your plate?'});
+    const run=await enter('topics',{y:.235,s:1.25,top:'39%',head:`Nice to meet you, ${name}.`,note:'What can I take off your plate?'});
     if(!run)return;
     const row=document.createElement('div');row.className='meet-chips';slot.append(row);
     function add(key,label,hue,face){
@@ -438,7 +437,7 @@ const meet=(()=>{
   function stop(){
     token++;meeting=false;cancelAnimationFrame(frame);
     beads.forEach(b=>b.el.remove());beads=[];
-    document.querySelectorAll('.flyer').forEach(f=>f.remove());
+    document.querySelectorAll('.flyer,.fan').forEach(f=>f.remove());
     clearSlot();title.replaceChildren();sub.replaceChildren();
     el.hidden=true;screen.dataset.step='chat';
     screen.classList.remove('opening','meeting');
@@ -449,7 +448,7 @@ const meet=(()=>{
   go.innerHTML=art('M12 19V5M6 11l6-6 6 6');back.innerHTML=art('M15 5l-7 7 7 7');
   glass.add(pour,{bend:44,bezel:20,blur:1.6});glass.add(back,{bend:26,bezel:14,blur:1});
   field.oninput=()=>{go.disabled=!field.value.trim();pointerUntil=0;look(Math.min(130,field.value.length*9)-90,190)};
-  back.onclick=()=>{field.blur();({name:hello,cards:ask,topics:ask,tone:choose,memory:()=>{addBeads();voice()}})[step]?.()};
+  back.onclick=()=>{field.blur();({name:hello,topics:ask,tone:choose,memory:()=>{addBeads();voice()}})[step]?.()};
   // Stepping back out of the summary puts the answers back in orbit.
   function addBeads(){
     const from={x:screen.clientWidth/2,y:z.y};
@@ -460,7 +459,7 @@ const meet=(()=>{
   addEventListener('resize',()=>{
     if(!meeting)return;
     home=jelly.offsetTop+jelly.offsetHeight/2;
-    const y={hello:.355,name:.3,cards:.44,topics:.235,tone:.27,memory:.215}[step];
+    const y={hello:.43,name:.3,topics:.235,tone:.27,memory:.215}[step];
     if(y)z.ty=screen.clientHeight*y;
     if(pour.dataset.mode==='ask')pour.style.setProperty('--w',screen.clientWidth-34+'px');
   });
