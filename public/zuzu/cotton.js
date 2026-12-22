@@ -1,6 +1,6 @@
-// Plucked cotton falls to the floor and piles up. Zuzu puts up with it until the last two: a trembling warning, then a full loss of temper.
+// Plucked cotton falls to the floor and piles up. Zuzu puts up with it until the last two: a small tremble, then a short sulk on the spot.
 window.cotton=(()=>{
-  const LIMIT=8,R=19,c='translate(-50%,-50%) ';
+  const LIMIT=5,R=19,c='translate(-50%,-50%) ';
   let balls=[],plucks=0,frame=0,then=0,shiver=null,raging=false,calmer=0;
   const floor=()=>screen.clientHeight-R-5;
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -43,21 +43,21 @@ window.cotton=(()=>{
   }
   function run(){if(!frame){then=performance.now();frame=requestAnimationFrame(step)}}
 
-  function say(text,loud){
+  function say(text){
     screen.querySelector('.grumble')?.remove();
     const h=head(),p=document.createElement('p');
-    p.className='grumble'+(loud?' loud':'');p.setAttribute('role','status');p.textContent=text;
+    p.className='grumble';p.setAttribute('role','status');p.textContent=text;
     p.style.left=h.x+42*h.s+'px';p.style.top=h.y-34*h.s+'px';
     screen.append(p);
     p.animate([{opacity:0,transform:'translate(-14px,12px) scale(.5)'},{opacity:1,transform:'none'}],{duration:420,easing:glass.ease.pop});
-    setTimeout(()=>p.animate({opacity:[1,0],transform:['none','translateY(-10px)']},{duration:260,fill:'forwards'}).finished.then(()=>p.remove()),loud?2300:1500);
+    setTimeout(()=>p.animate({opacity:[1,0],transform:['none','translateY(-10px)']},{duration:260,fill:'forwards'}).finished.then(()=>p.remove()),1700);
   }
   // Each pluck leaves Zuzu a little thinner. The shaking only starts with two to go.
   function mood(){
     canvas.style.scale=1-plucks*.017;
     shiver?.cancel();shiver=null;
     if(plucks<LIMIT-1||raging)return;
-    const a=3;
+    const a=1.3;
     shiver=canvas.animate({translate:['0 0',`${a}px ${-a*.4}px`,`${-a}px ${a*.3}px`,`${a*.7}px ${a*.4}px`,`${-a*.8}px 0`,'0 0']},{duration:160,iterations:Infinity});
   }
   function settle(){
@@ -72,40 +72,19 @@ window.cotton=(()=>{
       canvas.animate([{transform:c+'scale(1)'},{transform:c+'scale(1.09,.92)',offset:.3},{transform:c+'scale(1)'}],{duration:260});
     });
   }
-  function steam(){
-    const h=head();
-    for(let i=0;i<12;i++){
-      const p=document.createElement('i'),side=i%2?1:-1;p.className='steam';p.setAttribute('aria-hidden','true');
-      p.style.left=h.x+side*30*h.s+'px';p.style.top=h.y-22*h.s+'px';
-      screen.append(p);
-      p.animate([{transform:'scale(.3)',opacity:0},{opacity:.9,offset:.2},{transform:`translate(${side*(34+Math.random()*34)}px,${-22-Math.random()*36}px) scale(1.7)`,opacity:0}],{duration:760,delay:180+(i>>1)*170,easing:'ease-out',fill:'backwards'}).finished.then(()=>p.remove());
-    }
-  }
+  // Cross, not furious: Zuzu stays put, glares and trembles, and the screen trembles with it.
   async function rage(){
     raging=true;clearTimeout(calmer);shiver?.cancel();shiver=null;
-    // A held breath first.
-    express('Squint');
-    canvas.animate({translate:['0 0','3px 0','-3px 0','3px 0','-3px 0','0 0']},{duration:110,iterations:5});
-    canvas.style.scale=.8;
-    await pause(560);
-    express('Angry');say('That’s MY fur!',true);steam();
-    canvas.style.scale=1.2;
-    const red=canvas.animate({filter:['none','hue-rotate(78deg) saturate(1.9)','hue-rotate(78deg) saturate(1.9)','none']},{duration:2500,easing:'ease-in-out'});
-    // Three stomps. Everything on the floor jumps.
-    for(let i=0;i<3;i++){
-      canvas.animate([{transform:c+'scale(1)'},{transform:c+'translateY(-17px) scale(.92,1.12)',offset:.45,easing:'ease-in'},{transform:c+'translateY(3px) scale(1.18,.8)',offset:.72},{transform:c+'scale(1)'}],{duration:400,easing:'ease-out'});
-      await pause(285);
-      screen.animate({translate:['0 0','0 4px','0 -3px','0 1px','0 0']},{duration:210});
-      for(const b of balls){b.rest=false;b.still=0;b.vy=-460-Math.random()*220;b.vx=(Math.random()-.5)*260}
-      run();
-      await pause(170);
-      if(i===1)express('Angry');
+    express('Angry');say('That’s my fur!');
+    if(!reducedMotion.matches){
+      const tremble=n=>({translate:['0 0',`${n}px 0`,`${-n}px 0`,`${n*.6}px 0`,`${-n*.6}px 0`,'0 0']});
+      canvas.animate(tremble(1.5),{duration:180,iterations:5});
+      screen.animate(tremble(1.2),{duration:180,iterations:4});
+      canvas.animate({filter:['none','hue-rotate(28deg) saturate(1.3)','hue-rotate(28deg) saturate(1.3)','none']},{duration:1700,easing:'ease-in-out'});
     }
-    await pause(420);
-    // He takes every bit of it back.
-    canvas.style.scale=1.08;
+    await pause(1350);
+    // Then every bit of it goes back on.
     await Promise.all(balls.filter(b=>!b.taken).map((b,i)=>giveBack(b,i*75)));
-    await red.finished.catch(()=>{});
     plucks=0;raging=false;mood();
     express('Happy');
   }
@@ -121,7 +100,7 @@ window.cotton=(()=>{
     plucks++;
     if(plucks>=LIMIT){rage();return true}
     mood();settle();
-    if(plucks===LIMIT-1){express('Angry');say('Last warning.')}
+    if(plucks===LIMIT-1){express('Angry');say('Hey, easy.')}
     else express(plucks%2?'Surprise':'Happy');
     return true;
   }
