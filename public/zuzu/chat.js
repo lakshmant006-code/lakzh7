@@ -492,30 +492,33 @@ const app=(()=>{
     stage=h('div','zuzu-work');stage.setAttribute('aria-hidden','true');jelly.append(stage);
     const k=mode==='call'?'call':kind[0];
     stage.style.setProperty('--hue',hues[k]);
-    const rx=mode==='call'?0:54,steps=32;
     if(mode==='call')for(let i=0;i<3;i++){
       const ring=h('i','zuzu-ring');stage.append(ring);
       ring.animate({transform:['scale(.55)','scale(1.55)'],opacity:[.55,0]},{duration:1900,delay:i*630,iterations:Infinity,easing:'cubic-bezier(.2,.6,.4,1)',fill:'backwards'});
-    }else [30,11,8,5].forEach((size,i)=>{
-      // One icon leads, three drops chase it, passing in front of Zuzu and then behind.
-      const b=h('i',i?'zuzu-drop':'zuzu-lead');b.style.width=b.style.height=size+'px';b.style.margin=-size/2+'px';
-      if(!i)b.innerHTML=svg(k);
+    }else [[5,41,-25],[8.5,49,-33],[30,67,-43]].forEach(([size,x,y],i)=>{
+      // A thought rises beside Zuzu: two small drops, then what is being thought about. It floats, unhurried.
+      const b=h('i',i<2?'zuzu-drop':'zuzu-lead');b.style.width=b.style.height=size+'px';b.style.margin=-size/2+'px';
+      b.style.transform=`translate(${x}px,${y}px)`;
+      if(i===2)b.innerHTML=svg(k);
       stage.append(b);
-      const lag=[0,.62,.98,1.26][i];
-      const path=Array.from({length:steps+1},(_,n)=>{
-        const a=n/steps*Math.PI*2-lag,x=Math.cos(a)*rx,y=Math.sin(a)*15,front=Math.sin(a);
-        return {transform:`translate(${x+y*.25}px,${y-x*.2}px) scale(${.82+.2*front})`,zIndex:front>0?3:0};
-      });
-      b.animate(path,{duration:1500,iterations:Infinity});
-      b.animate({scale:[0,1],opacity:[0,1]},{duration:420,delay:i*50,easing:pop,fill:'backwards'});
+      b.animate({scale:[0,1],opacity:[0,1]},{duration:460,delay:140+i*130,easing:pop,fill:'backwards'});
+      b.animate({translate:['0 0',`0 ${-1.2-i*.7}px`,'0 0']},{duration:2600,delay:600+i*160,iterations:Infinity,easing:'ease-in-out'});
     });
     body=canvas.animate(mode==='call'
       ?[{transform:middle+'rotate(0)'},{transform:middle+'rotate(-3deg) scale(1.02,.98)'},{transform:middle+'rotate(3deg) scale(.98,1.03)'},{transform:middle+'rotate(0)'}]
-      :[{transform:middle+'scale(1)'},{transform:middle+'rotate(-5deg) scale(1.06,.94)'},{transform:middle+'translateY(-3px) scale(.95,1.06)'},{transform:middle+'rotate(5deg) scale(1.06,.94)'},{transform:middle+'scale(1)'}],
-      {duration:mode==='call'?1300:1500,iterations:Infinity,easing:'ease-in-out'});
-    let side=-1;
-    const peer=()=>{side=-side;look(side*80,mode==='call'?60:-95)};
-    peer();wander=setInterval(peer,620);
+      :[{transform:middle+'rotate(7deg)'},{transform:middle+'rotate(8.5deg) translateY(-1.5px) scale(.99,1.015)'},{transform:middle+'rotate(7deg)'}],
+      {duration:mode==='call'?1300:2800,iterations:Infinity,easing:'ease-in-out'});
+    if(mode==='call'){
+      let side=-1;
+      const peer=()=>{side=-side;look(side*80,60)};
+      peer();wander=setInterval(peer,620);
+    }else{
+      // Head tilted, eyes up on the thought. Now and then they wander off and come back.
+      canvas.animate({rotate:['-7deg','0deg']},{duration:620,easing:soft});
+      let away=false;
+      look(70,-62);
+      wander=setInterval(()=>{away=!away;look(away?-34:70,away?-92:-62)},1500);
+    }
   }
   function halt(proud=true){
     clearInterval(wander);body?.cancel();body=null;

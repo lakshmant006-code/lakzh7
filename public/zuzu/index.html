@@ -1493,6 +1493,31 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     }
     let drag = null;
     const pluckDistance=132;
+    // A loose tuft of cotton: soft uneven lobes, then hundreds of fine curling fibres that fade out at the edge. No two match.
+    function paintTuft(size){
+      const tuft=document.createElement('canvas');tuft.width=tuft.height=size;
+      const g=tuft.getContext('2d'),r=Math.random,TAU=Math.PI*2;
+      g.scale(size/100,size/100);g.lineCap='round';
+      const lobes=[[50,51,22]];
+      for(let i=0,n=6,turn=r()*TAU;i<n;i++){
+        const a=turn+i/n*TAU+(r()-.5)*.5,away=11+r()*7;
+        lobes.push([50+Math.cos(a)*away,51+Math.sin(a)*away*.9,13+r()*6]);
+      }
+      for(const [x,y,s] of lobes){
+        const glow=g.createRadialGradient(x-s*.2,y-s*.3,0,x,y,s*1.25);
+        glow.addColorStop(0,'hsl(258 74% 84% / .95)');glow.addColorStop(.55,'hsl(257 60% 76% / .75)');glow.addColorStop(1,'hsl(256 52% 68% / 0)');
+        g.fillStyle=glow;g.fillRect(0,0,100,100);
+      }
+      for(let i=0;i<1500;i++){
+        const [x,y,s]=lobes[i%lobes.length],a=r()*TAU,from=s*Math.sqrt(r())*.95,long=5+r()*9,bend=a+(r()-.5)*2.4;
+        const x0=x+Math.cos(a)*from,y0=y+Math.sin(a)*from,x1=x0+Math.cos(a)*long*.55,y1=y0+Math.sin(a)*long*.55;
+        const light=Math.max(0,Math.min(1,.62-(y0-50)/62-(x0-50)/150));
+        g.strokeStyle=`hsl(${255+r()*8} ${52+r()*24}% ${60+light*30+r()*7}% / ${.2+r()*.42})`;
+        g.lineWidth=.35+r()*.55;
+        g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x1,y1,x1+Math.cos(bend)*long*.6,y1+Math.sin(bend)*long*.6);g.stroke();
+      }
+      return tuft;
+    }
     function pullCotton(event,dx,dy,distance){
       const frame=screen.getBoundingClientRect(),head=jelly.getBoundingClientRect();
       const k=screen.clientWidth/frame.width;
@@ -1500,13 +1525,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
       const x=Math.max(18,Math.min(screen.clientWidth-18,(event.clientX-frame.left)*k));
       const y=Math.max(18,Math.min(screen.clientHeight-18,(event.clientY-frame.top)*k));
       if(!drag.puff){
-        const puff=document.createElement('canvas');
-        puff.width=puff.height=144;
+        const puff=paintTuft(192);
         puff.setAttribute('aria-hidden','true');
-        puff.style.cssText='position:absolute;top:0;left:0;width:34px;height:34px;translate:-50% -50%;pointer-events:none;z-index:210;filter:drop-shadow(0 4px 4px #3a205933)';
-        const brush=puff.getContext('2d');
-        brush.drawImage(undercoat,0,0,144,144);
-        brush.drawImage(fur,0,0,144,144);
+        puff.style.cssText='position:absolute;top:0;left:0;width:58px;height:58px;translate:-50% -50%;pointer-events:none;z-index:210;filter:drop-shadow(0 4px 5px #3a205926)';
         screen.append(puff);
         drag.puff=puff;
         drag.cx=cx;drag.cy=cy;

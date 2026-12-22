@@ -1,6 +1,6 @@
-// Plucked cotton falls to the floor and piles up. Zuzu puts up with it, then trembles, then loses his temper.
+// Plucked cotton falls to the floor and piles up. Zuzu puts up with it until the last two: a trembling warning, then a full loss of temper.
 window.cotton=(()=>{
-  const LIMIT=8,R=14,c='translate(-50%,-50%) ';
+  const LIMIT=8,R=19,c='translate(-50%,-50%) ';
   let balls=[],plucks=0,frame=0,then=0,shiver=null,raging=false,calmer=0;
   const floor=()=>screen.clientHeight-R-5;
   const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -16,14 +16,14 @@ window.cotton=(()=>{
       if(b.rest||b.taken)continue;
       // Light as fluff: it drifts from side to side and never falls very fast.
       b.age+=dt;
-      b.vy+=(1500-b.vy*2.5)*dt;
+      b.vy+=(1100-b.vy*3.2)*dt;
       b.vx+=(Math.sin(b.age*5+b.seed)*130-b.vx*1.5)*dt;
       b.x+=b.vx*dt;b.y+=b.vy*dt;b.turn+=b.vx*dt*2.6;b.flat*=Math.exp(-9*dt);
       const w=screen.clientWidth;
       if(b.x<44||b.x>w-44){b.x=Math.max(44,Math.min(w-44,b.x));b.vx*=-.5}
       for(const o of balls){
         if(o===b||o.taken)continue;
-        const dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy)||.01,gap=R*1.75-d;
+        const dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy)||.01,gap=R*1.6-d;
         if(gap<=0)continue;
         b.x+=dx/d*gap;b.y+=dy/d*gap;
         const hit=(b.vx*dx+b.vy*dy)/d;
@@ -32,8 +32,8 @@ window.cotton=(()=>{
       }
       if(b.y>floor()){
         b.y=floor();
-        if(b.vy>90)b.flat=Math.min(.26,b.vy/2100);
-        b.vy=b.vy>90?b.vy*-.34:0;b.vx*=.72;
+        if(b.vy>90)b.flat=Math.min(.24,b.vy/1300);
+        b.vy=b.vy>90?b.vy*-.22:0;b.vx*=.72;
       }
       b.still=Math.hypot(b.vx,b.vy)<34?b.still+dt:0;
       if(b.still>.45){b.rest=true;b.flat=0}else moving=true;
@@ -52,17 +52,17 @@ window.cotton=(()=>{
     p.animate([{opacity:0,transform:'translate(-14px,12px) scale(.5)'},{opacity:1,transform:'none'}],{duration:420,easing:glass.ease.pop});
     setTimeout(()=>p.animate({opacity:[1,0],transform:['none','translateY(-10px)']},{duration:260,fill:'forwards'}).finished.then(()=>p.remove()),loud?2300:1500);
   }
-  // The more he has lost, the thinner he gets and the harder he shakes.
+  // Each pluck leaves Zuzu a little thinner. The shaking only starts with two to go.
   function mood(){
     canvas.style.scale=1-plucks*.017;
     shiver?.cancel();shiver=null;
-    if(plucks<3||raging)return;
-    const a=(plucks-2)*.62;
-    shiver=canvas.animate({translate:['0 0',`${a}px ${-a*.4}px`,`${-a}px ${a*.3}px`,`${a*.7}px ${a*.4}px`,`${-a*.8}px 0`,'0 0']},{duration:300-plucks*20,iterations:Infinity});
+    if(plucks<LIMIT-1||raging)return;
+    const a=3;
+    shiver=canvas.animate({translate:['0 0',`${a}px ${-a*.4}px`,`${-a}px ${a*.3}px`,`${a*.7}px ${a*.4}px`,`${-a*.8}px 0`,'0 0']},{duration:160,iterations:Infinity});
   }
   function settle(){
     clearTimeout(calmer);
-    calmer=setTimeout(()=>{if(raging||!plucks)return;plucks--;mood();settle()},plucks>4?7000:4500);
+    calmer=setTimeout(()=>{if(raging||!plucks)return;plucks--;mood();settle()},12000);
   }
   function giveBack(b,delay=0){
     b.taken=true;
@@ -96,7 +96,7 @@ window.cotton=(()=>{
       canvas.animate([{transform:c+'scale(1)'},{transform:c+'translateY(-17px) scale(.92,1.12)',offset:.45,easing:'ease-in'},{transform:c+'translateY(3px) scale(1.18,.8)',offset:.72},{transform:c+'scale(1)'}],{duration:400,easing:'ease-out'});
       await pause(285);
       screen.animate({translate:['0 0','0 4px','0 -3px','0 1px','0 0']},{duration:210});
-      for(const b of balls){b.rest=false;b.still=0;b.vy=-330-Math.random()*200;b.vx=(Math.random()-.5)*260}
+      for(const b of balls){b.rest=false;b.still=0;b.vy=-460-Math.random()*220;b.vx=(Math.random()-.5)*260}
       run();
       await pause(170);
       if(i===1)express('Angry');
@@ -121,12 +121,8 @@ window.cotton=(()=>{
     plucks++;
     if(plucks>=LIMIT){rage();return true}
     mood();settle();
-    if(plucks===3)express('Surprise');
-    else if(plucks===4)express('Shake');
-    else if(plucks===5){express('Shake');say('Easy…')}
-    else if(plucks===6)express('Squint');
-    else if(plucks===7){express('Angry');say('Last warning.')}
-    else express('Squint');
+    if(plucks===LIMIT-1){express('Angry');say('Last warning.')}
+    else express(plucks%2?'Surprise':'Happy');
     return true;
   }
   return {drop};
