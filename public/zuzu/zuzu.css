@@ -226,8 +226,6 @@
 /* Cotton on the floor, and what Zuzu thinks of it. */
 .jelly-button>canvas {transition:scale .45s var(--spring-pop)}
 .grumble {position:absolute;z-index:8;margin:0;padding:8px 13px;border-radius:18px 18px 18px 5px;background:#fff;color:var(--ink);font-size:14.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;transform-origin:0 100%;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.14),0 8px 20px -9px rgb(44 32 74/.4)}
-.grumble.loud {background:#c8321f;color:#fff;font-size:16px;font-weight:700}
-.steam {position:absolute;z-index:7;width:17px;height:17px;margin:-8px;border-radius:50%;background:#d9d3e4;filter:blur(3px);pointer-events:none}
 
 /* 3D emoji icons. They carry their own colour, so they sit on plain surfaces. */
 .pic-icon {display:block;width:24px;height:24px;object-fit:contain;flex:none;pointer-events:none;-webkit-user-select:none;user-select:none}
