@@ -4,6 +4,8 @@ import "dialkit/styles.css";
 import { Agentation } from "agentation";
 import Felix, { felixTurn } from "./Felix";
 import { Orb } from "./Ui";
+import { AgentMark, AgentFocus, WORKFLOW_DIALS, WORKFLOW_DEFAULTS } from "./AgentLab";
+import "./AgentLab.css";
 import TennisCourt3D, { preloadCourt } from "./TennisCourt3D";
 import "./RogoAdapt.css";
 import "./FelixWaitlist.css";
@@ -80,6 +82,8 @@ const FELIX_DIALS = {
     returnSpeed: [1.25, 0.6, 2.5, 0.05], aimAssist: [0.65, 0, 1, 0.05], felixReach: [2.2, 0.6, 3, 0.05],
     swipeSpeed: [1.1, 0.3, 3, 0.05], felixDepth: [0.58, 0.4, 1, 0.02], autoSwing: false,
   },
+  /* 10. the agent lab: a detailed mark on every agent, and one agent close up (tap an agent, or Open agent) */
+  workflow: WORKFLOW_DIALS,
 };
 const DEFAULTS = {
   felix: { autoplay: true,
@@ -98,7 +102,8 @@ const DEFAULTS = {
       gravity: 2100, wallBounce: 0.62, rimBounce: 0.45, floorBounce: 0.45, rimSize: 27, hoopY: 0, hoopX: 0, backspin: 360, netSwish: 0.5, makeTurns: "Felix" },
     tennis: { ball: "tennis ball", serveSpeed: 0.85, speedUp: 0.08, maxSpeed: 2.2, windupMs: 280, spread: 0.65, gravity: 2.6, bounceAt: 0.62, bounce: 0.72,
       depth: 2, ballSize: 34, racketSize: 1, swingMs: 200, swingArc: 85, hitZone: 0.7, returnSpeed: 1.25, aimAssist: 0.65, felixReach: 2.2,
-      swipeSpeed: 1.1, felixDepth: 0.58, autoSwing: false } },
+      swipeSpeed: 1.1, felixDepth: 0.58, autoSwing: false },
+    workflow: WORKFLOW_DEFAULTS },
 };
 const SPARKS = 40; /* the sparkle pool */
 const SPARK_TONES = ["#ffffff", "#cfe9dc", "#9fd0b8", "#f3d9a4"];
@@ -195,6 +200,7 @@ function Story({ tune, bridge }) {
   const [tscore, setTscore] = useState({ rally: 0, best: 0 });
   const [ballKind, setBallKind] = useState("tennis ball");
   const [skinAgent, setSkinAgent] = useState(AGENTS[0]); /* the agent the ball becomes after a basket */
+  const [focusAgent, setFocusAgent] = useState(null);     /* the agent open close up, if any */
   const [score, setScore] = useState({ makes: 0, streak: 0, best: 0 });
   const screen = useRef(null), scroller = useRef(null);
   const wrap = useRef(null), eyes = useRef(null), crowd = useRef(null), beret = useRef(null);
@@ -310,6 +316,8 @@ function Story({ tune, bridge }) {
   useEffect(() => { const id = setTimeout(() => preloadCourt(), 1500); return () => clearTimeout(id); }, []);
   useEffect(() => {
     bridge.current = { spin, pop: () => pop(false), recall, sparkle, report, scatter,
+      openAgent: () => { const i = AGENTS.findIndex((a) => a.name === F().workflow.agent); setFocusAgent(i < 0 ? 1 : i); },
+      closeAgent: () => setFocusAgent(null),
       hoopsPlay: hoops, hoopsStop: stopHoops, hoopsShoot: shoot, tennisPlay: tennis, tennisStop: stopTennis,
       happy: () => mood("happy"), squint: () => mood("squint"), surprised: () => mood("surprised") };
   }, [bridge, spin, pop, recall, sparkle, report, scatter, mood, hoops, stopHoops, shoot, tennis, stopTennis]);
@@ -936,7 +944,7 @@ function Story({ tune, bridge }) {
     const f = fx.current;
     if (!f.drag) return;
     const { i, moved } = f.drag;
-    if (!moved) { f.off[i].vy -= 140; } /* a tap: a little hop */
+    if (!moved) { f.off[i].vy -= 140; if (F().workflow.tapToOpen) later(() => setFocusAgent(i), 160); } /* a tap: a little hop, then open it close up */
     f.focus = i; f.focusUntil = performance.now() + 2200;
     f.drag = null;
     ev.currentTarget.releasePointerCapture?.(ev.pointerId);
@@ -998,7 +1006,9 @@ function Story({ tune, bridge }) {
             onPointerEnter={enter(i)}
             onPointerLeave={leave(i)}
           >
-            <Orb seed={g.name} tone={g.tone} size={30} live />
+            {F().workflow.detailMarks
+              ? <AgentMark name={g.name} tone={g.tone} size={30} satellites={F().workflow.satellites} />
+              : <Orb seed={g.name} tone={g.tone} size={30} live />}
             <span className="fw-agent-name">{g.name}</span>
           </span>
         ))}
@@ -1057,6 +1067,8 @@ function Story({ tune, bridge }) {
         </div>
       </div>
 
+      {focusAgent != null && <AgentFocus agent={AGENTS[focusAgent]} cfg={F().workflow} onClose={() => setFocusAgent(null)} />}
+
       <div className="fw-home" aria-hidden="true" />
     </div>
   );
@@ -1072,7 +1084,7 @@ export default function FelixWaitlist() {
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const bridge = useRef({}); /* the story's moves, so the panel's buttons can trigger them */
   const act = useCallback((a) => { const k = String(a).split(".").pop(); if (k === "replay") replay(); else bridge.current[k]?.(); }, [replay]);
-  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v4", persist: true, onAction: act });
+  const felix = useDialKit("Felix", FELIX_DIALS, { id: "felix-proto-v5", persist: true, onAction: act });
   const tune = useRef(DEFAULTS);
   tune.current = tools ? { felix } : DEFAULTS;
 
