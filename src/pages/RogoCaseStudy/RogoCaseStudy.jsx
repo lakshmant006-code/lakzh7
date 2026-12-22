@@ -66,7 +66,7 @@ const RogoCaseStudy = () => {
         </CsCallout>
       </CsSection>
 
-      <CsSection id="rogo-decisions" label="Decisions" title="Five calls that shaped it">
+      <CsSection id="rogo-decisions" label="Decisions" title="Seven calls that shaped it">
         <CsChapter
           title="One lead agent, not a wall of bots"
           text="Felix is the lead agent. The agents he oversees orbit him, and a dot travels along a line whenever one of them is working."
@@ -91,17 +91,27 @@ const RogoCaseStudy = () => {
           title="Start from a method that already worked"
           text="A new assignment starts with Adapt reading the context and suggesting a proven workflow from another team. A specialist takes the handoff from there."
           panel="Inbox"
-          video={`${V}/walkthrough.mp4`}
-          label="The full walkthrough: an assignment in the inbox, Adapt reviewing context, picking a workflow and approving the handoff"
+          video={`${V}/sol-method.mp4`}
+          label="Opening an assignment in the inbox while Adapt reviews the context and suggests a proven method to reuse"
           no="A blank prompt for every new task"
           yes="A proven method, adapted"
           because="firms repeat the same kinds of work. Reusing a method another team already trusted means fewer surprises, and the lessons from each run go back into a shared library."
         />
         <CsChapter
+          title="Hand off to a person, not a queue"
+          text="Once the method is set, you shape the workflow, pick a specialist and approve the handoff. Everyone can see who owns it."
+          panel="Handoff"
+          video={`${V}/sol-handoff.mp4`}
+          label="Reassigning the assignment to a specialist, reordering the workflow steps and approving the handoff"
+          no="Agents handing work to agents, out of sight"
+          yes="A named specialist, with the steps in view"
+          because="when an agent's work goes wrong, someone has to answer for it. Naming the specialist and showing the steps they agreed to makes ownership obvious, and the workflow is easy to edit before anything runs."
+        />
+        <CsChapter
           title="Pilot before rollout"
           text="Every new workflow runs on a small sample first, cell by cell, and you record how it went before it goes live."
           panel="Pilot"
-          video={`${V}/pilot.mp4`}
+          video={`${V}/sol-pilot.mp4`}
           label="A pilot running on 12 sample pitch books, flagging one, then asking whether it worked well, needed changes or didn't help"
           no="Switching it on for everyone"
           yes="Twelve samples, one flag, one lesson"
@@ -111,11 +121,21 @@ const RogoCaseStudy = () => {
           title="A calm start to the day"
           text="Home is one sentence: what needs you and what's running, over a slow meadow."
           panel="Home"
-          video={`${V}/home.mp4`}
+          video={`${V}/sol-home.mp4`}
           label="The home screen: good morning, five assignments need you, four agents are running"
           no="A busy dashboard on login"
           yes="One line, two buttons"
           because="if the agents are doing their job, there should be very little to look at. The numbers that matter (runs, hours saved, methods reused) tick up quietly in the corner."
+        />
+        <CsChapter
+          title="See the team the agents work for"
+          text="Team is a map of people, not an org chart. Tap anyone to bring them to the centre and see what they own and how their agents are doing."
+          panel="Team"
+          video={`${V}/sol-team.mp4`}
+          label="The Team map: tapping a bubble brings that person to the centre and opens their profile"
+          no="A directory of names"
+          yes="A map you can move through"
+          because="agents only matter in terms of the people they help. Seeing who is close to whom, and whose work is piling up, tells a lead where to send the next assignment."
         />
       </CsSection>
 
@@ -125,6 +145,7 @@ const RogoCaseStudy = () => {
           to look at you, sends his agents out and calls them back. I built a playground to tune his motion with live physics, then pushed it
           further with two games. Tap, drag and shake him, shoot him through a hoop, or rally with him at tennis.
         </CsText>
+        <CsVideo src={`${V}/felix-tennis-court.mp4`} label="Felix's tennis game on a phone, set against an old grass court" />
         <CsGrid3
           items={[
             { media: <CsVideo src={`${V}/felix-intro.mp4`} label="Felix spinning in and opening his eyes" />, caption: "Felix arrives" },
