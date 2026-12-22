@@ -2679,7 +2679,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         return v*v*(3-2*v);
       };
       const [pop,orbit,pull,bounce] = sliders.map(el=>Number(el.value));
-      const time = ms => 540 + Math.min(ms,1870)/pop + Math.max(0,Math.min(ms,3940)-1870)/(orbit*1.22)
+      const enter = 430, hold = 450; // Zuzu lands first; the full collage rests before it gathers
+      const time = ms => enter + hold + Math.min(ms,1870)/pop + Math.max(0,Math.min(ms,3940)-1870)/(orbit*1.22)
         + Math.max(0,Math.min(ms,4880)-3940)/pull + Math.max(0,ms-4880)*.8;
       const arrivals=[];
       const fan = cards.map((card, index) => {
@@ -2687,32 +2688,37 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         card.style.zIndex = order + 1;
         const [left, top] = positions[index];
         const angle = 0;
+        const drift = 1.03; // a small breath outward before the gather
         const x = left * screen.clientWidth;
         const y = top * Math.min(screen.clientHeight, 900);
-        const delay = 540 + (order ? 140 + order * 106 + jitter(44) : 0)/pop;
+        // The gaps tighten as the ideas start to flow.
+        const delay = enter + (order ? 140 + 1378*Math.pow(order/13,.85) + jitter(36) : 0)/pop;
         arrivals.push({at:delay,x,y});
         const duration = time(4880)-delay;
         const pose = 'translate(' + x + 'px,' + y + 'px) rotate(' + angle + 'deg)';
         const stamp = {transform:pose+' scale(1)',opacity:1,zIndex:order+1};
         const at = t=>t/pop/duration;
         const keys = [
-          {...stamp,transform:pose+' scale(.28)',opacity:0,offset:0,easing:'cubic-bezier(.18,.72,.28,1)'},
-          {...stamp,transform:pose+' scale('+(1+.125*bounce)+')',offset:at(185),easing:'ease-in-out'},
-          {...stamp,offset:at(325)},
-          {...stamp,offset:(time(1870)-delay)/duration}
+          {...stamp,transform:`translate(${x*.42}px,${y*.42}px) scale(.2)`,opacity:0,offset:0,easing:'cubic-bezier(.16,.8,.3,1)'},
+          {...stamp,transform:`translate(${x*.86}px,${y*.86}px) scale(.86)`,offset:at(90),easing:'cubic-bezier(.2,.6,.35,1)'},
+          {...stamp,transform:pose+' scale('+(1+.08*bounce)+')',offset:at(255),easing:'ease-in-out'},
+          {...stamp,offset:at(455),easing:'ease-in-out'},
+          {...stamp,transform:`translate(${x*drift}px,${y*drift}px) rotate(0deg) scale(1)`,offset:(time(1870)-delay)/duration}
         ];
         const slot = ring.indexOf(positions[index]);
         const startAngle = -Math.PI + tau * (slot+.5)/cards.length;
-        const intake = 3940 + (slot%5)*58;
+        const intake = 3940 + (slot%5)*66;
+        const lag = order*11;
         for(let k=1;k<=100;k++){
           const ms = 1870 + k*30.1;
-          const spread = smooth((ms-1870)/560);
-          const draw = smooth((ms-intake)/580);
+          const spread = smooth((ms-1870-lag)/640);
+          const p = Math.max(0,Math.min(1,(ms-intake)/550));
+          const draw = p*p*(1.9*p-.9); // eases back a touch, then accelerates in
           const spin = (ms-1870)/3010;
           const theta = startAngle - tau * (spin*spin*(2.35-1.05*spin));
           const radius = (1-draw) * spread;
-          const dx = x*(1-spread) + screen.clientWidth*.374*Math.cos(theta)*radius;
-          const dy = y*(1-spread) + screen.clientWidth*.247*Math.sin(theta)*radius;
+          const dx = x*drift*(1-spread) + screen.clientWidth*.374*Math.cos(theta)*radius;
+          const dy = y*drift*(1-spread) + screen.clientWidth*.247*Math.sin(theta)*radius;
           const depth = (1+Math.sin(theta))*.5;
           const scale = 1-spread*(.62-.16*depth+(index===0 || index===2 ? .11 : 0));
           const size = scale*(1-draw*.96);
@@ -2726,25 +2732,34 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         return play(card,keys,duration,delay,'linear');
       });
       const swallowed=time(4752);
-      const finish=swallowed+1500;
+      const finish=swallowed+1340;
       const pose=(after,y,w,h=w,easing='ease-in-out')=>({
         offset:(swallowed+after)/finish,transform:'translateY('+y+'px) scale('+w+','+h+')',opacity:1,easing
       });
       const reveal=play(jelly,[
-        {...pose(-swallowed,rise,1.18),opacity:0},
-        pose(180-swallowed,rise,1.18),
+        {...pose(-swallowed,rise+10,.72,.6,'cubic-bezier(.2,.7,.3,1)'),opacity:0},
+        pose(190-swallowed,rise-6,1.22,1.3),
+        pose(310-swallowed,rise+2,1.21,1.13),
+        pose(430-swallowed,rise,1.18),
         pose(time(3940)-swallowed,rise,1.18),
         pose(time(4430)-swallowed,rise,1.06,1.02,'cubic-bezier(.32,0,.48,1)'),
         pose(0,rise,.88,.78,'cubic-bezier(.2,.72,.25,1)'),
-        pose(185,rise,1.32,1.4),
-        pose(355,rise,1.2,1.1),
-        pose(465,rise,1.16,1.21),
-        pose(565,rise,1.18,1.18,'cubic-bezier(.55,0,.19,1)'),
-        pose(1130,-4,.99,1.03),
-        pose(1300,5,1.02,1.03),
-        pose(1420,-1,.995,.99),
-        pose(1500,0,1)
+        pose(175,rise,1.32,1.4),
+        pose(330,rise,1.19,1.12),
+        pose(440,rise,1.18,1.19),
+        pose(560,rise+7,1.27,1.04,'cubic-bezier(.5,0,.16,1)'),
+        pose(1050,-5,1),
+        pose(1200,3,1),
+        pose(1340,0,1)
       ],finish,0,'linear');
+      // Stretch on the way up and squash on arrival, kept apart so the flight stays one smooth curve.
+      const body=(after,w,h)=>({offset:(after-560)/780,transform:`translate(-50%,-50%) scale(${w},${h})`,easing:'ease-in-out'});
+      const chrome=[
+        play(canvas,[body(560,1,1),body(730,.92,1.12),body(1000,1.06,.93),body(1160,.98,1.025),body(1340,1,1)],780,swallowed+560,'linear'),
+        play(intro.querySelector('.skip-intro'),[{opacity:1},{opacity:0}],220,swallowed+420),
+        play(dock,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],380,swallowed+860,'cubic-bezier(.2,.7,.2,1)'),
+        play(identity,[{opacity:0,transform:'translateY(-8px) scale(.94)'},{opacity:1,transform:'none'}],300,swallowed+1000,'cubic-bezier(.2,.7,.2,1)')
+      ];
       const clock = jelly.getAnimations().find(a=>a.effect.getTiming().duration===finish) || jelly.getAnimations()[0];
       // Give the eyes time to settle when several cards pop almost together.
       const glances=[];
@@ -2778,16 +2793,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         if(ms<finish) requestAnimationFrame(followOrbit);
       }
       followOrbit();
-      await Promise.all([...fan, reveal]);
+      await Promise.all([...fan, reveal, ...chrome]);
       if (run !== playback) return;
       intro.hidden = true;
-      play(identity, [{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], 230);
       const firstTurn=messages.children.length===3&&phase==='start';
       endIntro();
       if(firstTurn){
         [...messages.children].forEach(row=>queueReply(row,true));
       }
-      glide(dock,{opacity:[0,1],y:[10,0],duration:320});
     }
 
     document.querySelector('.skip-intro').addEventListener('click', endIntro);
