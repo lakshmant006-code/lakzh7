@@ -1,0 +1,87 @@
+/* the agent lab on /rogo-felix: detailed agent marks and the one-agent close-up */
+
+/* 2. the detailed mark */
+.al-mark { position: relative; display: inline-block; line-height: 0; }
+.al-mark-svg { position: absolute; overflow: visible; pointer-events: none; }
+.al-fill { transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1), stroke .3s ease; }
+.al-fill-loop { animation: al-fill var(--loop, 5s) cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes al-fill { 0% { stroke-dashoffset: var(--c); } 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.al-sats { animation: al-spin var(--spin, 16s) linear infinite; }
+@keyframes al-spin { to { transform: rotate(360deg); } }
+.al-mark.is-waiting .rg-orb-ico { box-shadow: 0 0 0 4px rgba(197, 138, 44, .18), 0 10px 22px -8px rgba(197, 138, 44, .55); }
+
+/* 1. one agent, close up */
+.al-focus { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: rgba(250, 250, 249, .9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  opacity: 0; transform: scale(1.04); transition: opacity .35s ease, transform .5s cubic-bezier(.2, .9, .25, 1); }
+.al-focus.is-in { opacity: 1; transform: none; }
+.al-focus button { font: inherit; }
+.al-back { position: absolute; z-index: 3; top: 58px; left: 16px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: #fff; color: #232323; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px -8px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .06); }
+.al-seg { position: absolute; z-index: 3; top: 58px; right: 16px; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f1f1f0; }
+.al-seg button { border: 0; padding: 5px 9px; border-radius: 8px; background: transparent; color: #626262; font-size: 11.5px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s; }
+.al-seg button.is-on { background: #fff; color: #232323; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+.al-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.al-links line, .al-links path { fill: none; stroke: #dcdcda; stroke-width: 1.4; stroke-dasharray: 3 4; transition: stroke .4s ease; }
+.al-links .is-done { stroke: #9fbdb0; stroke-dasharray: none; }
+
+.al-center, .al-step, .al-title, .al-dot { position: absolute; left: 0; top: 0; will-change: transform; transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
+.al-center { margin: -37px 0 0 -37px; }
+.al-title { width: 0; text-align: center; }
+.al-title p { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; translate: -50% 0; }
+.al-title .al-sub { top: 30px; }
+.al-name { font-family: "Libre Baskerville", Georgia, serif; font-size: 21px; color: #232323; letter-spacing: -.01em; }
+.al-sub { font-size: 12.5px; color: #626262; font-variant-numeric: tabular-nums; }
+
+.al-step { width: 0; height: 0; }
+.al-node { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 600;
+  background: #fff; color: #8b8b86; box-shadow: 0 0 0 1px #e4e4e3, 0 4px 10px -6px rgba(0, 0, 0, .25); transition: background .35s ease, color .35s ease, box-shadow .35s ease, transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.al-node-orb { background: none; box-shadow: none; }
+.al-step.is-done .al-node:not(.al-node-orb) { background: #6f9a88; color: #fff; box-shadow: 0 0 0 1px #6f9a88; }
+.al-step.is-now .al-node { transform: scale(1.18); box-shadow: 0 0 0 1px #2f5d50, 0 0 0 6px rgba(47, 93, 80, .12); color: #2f5d50; }
+.al-step.is-now .al-node-orb { box-shadow: 0 0 0 5px rgba(47, 93, 80, .14); }
+.al-step.is-wait .al-node { transform: scale(1.18); background: #fbf3e6; color: #a8742a; box-shadow: 0 0 0 1px #c58a2c, 0 0 0 7px rgba(197, 138, 44, .16); animation: al-pulse 1.4s ease-in-out infinite; }
+.al-step.is-todo .al-node-orb { opacity: .55; filter: grayscale(.5); }
+.al-step.is-done .al-node-orb { opacity: .9; }
+@keyframes al-pulse { 50% { box-shadow: 0 0 0 1px #c58a2c, 0 0 0 11px rgba(197, 138, 44, .06); } }
+.al-label { position: absolute; white-space: nowrap; font-size: 11px; font-weight: 500; color: #626262; transition: color .3s; }
+.al-label-below .al-label { left: 0; top: 18px; translate: -50% 0; }
+.al-label-right .al-label { left: 24px; top: -8px; font-size: 13px; }
+.al-step.is-now .al-label, .al-step.is-wait .al-label { color: #232323; }
+.al-step.is-wait .al-label { color: #a8742a; }
+
+.al-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #2f5d50; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 0, .2); transition-timing-function: cubic-bezier(.45, 0, .2, 1); z-index: 2; }
+.al-dot.is-wait { background: #c58a2c; }
+
+.al-ask { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 34px; padding: 16px; border-radius: 16px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 18px 40px -18px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .05);
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .3s ease, transform .45s cubic-bezier(.2, .9, .25, 1); }
+.al-ask.is-in { opacity: 1; transform: none; pointer-events: auto; }
+.al-ask p { margin: 0; }
+.al-ask-t { font-size: 14px; font-weight: 600; color: #232323; }
+.al-ask-s { margin-top: 4px !important; font-size: 12.5px; color: #626262; }
+.al-ask-b { display: flex; gap: 8px; margin-top: 12px; }
+.al-ask-b button { border: 0; padding: 8px 14px; border-radius: 8px; background: #f1f1f0; color: #232323; font-size: 13px; font-weight: 500; cursor: pointer; }
+.al-ask-b button.is-main { background: #232323; color: #fff; }
+.al-done { position: absolute; left: 50%; bottom: 44px; margin: 0; padding: 7px 12px; border-radius: 99px; background: #e8f0ec; color: #2f5d50; font-size: 12px; font-weight: 500;
+  translate: -50% 0; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .4s cubic-bezier(.2, .9, .25, 1); pointer-events: none; }
+.al-done.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .al-fill-loop, .al-sats, .al-step.is-wait .al-node { animation: none; }
+}
+
+/* on the Rogo Agents page: a window over the page */
+.al-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(35, 35, 35, .28);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: al-fade .25s ease; }
+@keyframes al-fade { from { opacity: 0; } }
+.al-sheet { position: relative; width: min(440px, 100%); height: min(720px, calc(100vh - 48px)); border-radius: 24px; overflow: hidden; background: #fafaf9;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); animation: al-rise .45s cubic-bezier(.2, .9, .25, 1); }
+@keyframes al-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+.al-sheet .al-back, .al-sheet .al-seg { top: 16px; }
+.al-sheet .al-back svg { width: 16px; height: 16px; }
+.al-title .al-firm { top: 30px; font-size: 12px; color: #8b8b86; }
+.al-title.has-firm .al-sub { top: 50px; }
+.al-open { padding: 4px 10px; font-size: 12.5px; }
+@media (max-width: 560px) { .al-modal { padding: 0; } .al-sheet { width: 100%; height: 100%; border-radius: 0; } .al-sheet .al-back, .al-sheet .al-seg { top: 56px; } }
