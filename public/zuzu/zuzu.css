@@ -1,0 +1,135 @@
+/* Liquid glass, the onboarding, and the soft daylight it all sits in. */
+@property --light {syntax:'<angle>';inherits:true;initial-value:-42deg}
+:root {--light:-42deg;--spring:cubic-bezier(.3,1.2,.5,1);--spring-pop:cubic-bezier(.3,1.6,.5,1);transition:--light .5s ease-out}
+
+.phone .screen .lg {
+  position:relative;isolation:isolate;border:0;color:var(--ink);--tint:255 255 255;--body:.26;
+  background:
+    linear-gradient(178deg,rgb(255 255 255/.5),rgb(255 255 255/.06) 38%,rgb(255 255 255/.02) 62%,rgb(255 255 255/.34)),
+    rgb(var(--tint)/var(--body));
+  -webkit-backdrop-filter:blur(9px) saturate(170%) brightness(1.03);
+  backdrop-filter:blur(9px) saturate(170%) brightness(1.03);
+  box-shadow:
+    inset 0 0 0 .5px rgb(255 255 255/.55),
+    inset 0 9px 14px -11px rgb(58 40 92/.26),
+    inset 0 -9px 16px -8px rgb(255 255 255/.95),
+    0 0 0 .5px rgb(48 36 78/.09),
+    0 1px 2px rgb(44 32 74/.07),
+    0 10px 26px -9px rgb(44 32 74/.22);
+}
+.phone .screen .lg.bends {backdrop-filter:var(--lens,blur(9px)) saturate(160%) brightness(1.03)}
+/* Rim light: two bright arcs facing the light and its bounce, almost nothing between them. */
+.phone .screen .lg::before {
+  content:"";position:absolute;inset:0;z-index:1;padding:1.4px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--light),#fff 0deg,rgb(255 255 255/.85) 34deg,rgb(255 255 255/.08) 82deg,rgb(120 100 170/.16) 118deg,#fff 172deg,rgb(255 255 255/.9) 208deg,rgb(255 255 255/.08) 262deg,rgb(120 100 170/.14) 300deg,#fff 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+}
+.phone .screen .lg::after {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s;
+  background:radial-gradient(circle 95px at var(--px,50%) var(--py,50%),rgb(255 255 255/.95),transparent);
+}
+.phone .screen .lg:active::after {opacity:1;transition-duration:.06s}
+.phone .screen .lg.dark {--tint:26 22 34;--body:.84;color:#fff;
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255/.2),inset 0 9px 14px -10px rgb(255 255 255/.4),inset 0 -8px 14px -9px rgb(190 165 255/.5),0 1px 2px rgb(30 20 50/.2),0 12px 26px -9px rgb(30 20 50/.45);
+  background:linear-gradient(178deg,rgb(255 255 255/.2),rgb(255 255 255/0) 45%,rgb(180 150 255/.1)),rgb(var(--tint)/var(--body))}
+.phone .screen .lg.dark::before {opacity:.5}
+.phone .screen .lg.dark::after {background:radial-gradient(circle 90px at var(--px,50%) var(--py,50%),rgb(200 180 255/.5),transparent)}
+/* Glass swells under the finger instead of shrinking. */
+.phone .screen button.lg {transition:scale .5s var(--spring-pop),background-color .25s,opacity .25s;touch-action:manipulation}
+.phone .screen button.lg:active {scale:1.045 1.07;transition-duration:.14s,.25s,.25s}
+
+.phone .dock .composer.lg {--body:.34;backdrop-filter:blur(12px) saturate(160%)}
+.phone .dock .composer.lg.bends {backdrop-filter:var(--lens,blur(12px)) saturate(160%)}
+.phone .dock .composer.lg:focus-within {--body:.52}
+.phone .profile .identity.lg {--body:.42;position:relative;border-radius:99px}
+
+/* Daylight: something soft for the glass to bend. */
+.aura {position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;transition:opacity 1.2s}
+.aura i {position:absolute;left:50%;top:50%;width:150cqw;height:150cqw;margin:-75cqw;border-radius:50%;opacity:.9;
+  background:radial-gradient(closest-side,var(--c),transparent);transform:translate(var(--x),var(--y)) scale(var(--s,1));transition:transform 1.6s cubic-bezier(.3,.7,.2,1),opacity 1s}
+.aura i:nth-child(1){--c:#ffd3bdb8}.aura i:nth-child(2){--c:#c9e2ffc4}.aura i:nth-child(3){--c:#ffeab8b0}
+.aura i:nth-child(1){--x:-48cqw;--y:52cqw}.aura i:nth-child(2){--x:52cqw;--y:74cqw}.aura i:nth-child(3){--x:18cqw;--y:-88cqw}
+[data-step=name] .aura i:nth-child(1){--x:42cqw;--y:84cqw}[data-step=name] .aura i:nth-child(2){--x:-52cqw;--y:30cqw}[data-step=name] .aura i:nth-child(3){--x:48cqw;--y:-60cqw}
+[data-step=topics] .aura i:nth-child(1){--x:-46cqw;--y:14cqw}[data-step=topics] .aura i:nth-child(2){--x:44cqw;--y:52cqw}[data-step=topics] .aura i:nth-child(3){--x:-34cqw;--y:88cqw}
+[data-step=tone] .aura i:nth-child(1){--x:50cqw;--y:22cqw}[data-step=tone] .aura i:nth-child(2){--x:-44cqw;--y:62cqw}[data-step=tone] .aura i:nth-child(3){--x:0cqw;--y:-90cqw}
+[data-step=memory] .aura i:nth-child(1){--x:-30cqw;--y:84cqw}[data-step=memory] .aura i:nth-child(2){--x:46cqw;--y:8cqw}[data-step=memory] .aura i:nth-child(3){--x:-50cqw;--y:-30cqw}
+[data-step=chat] .aura i:nth-child(1){--x:-46cqw;--y:104cqw}[data-step=chat] .aura i:nth-child(2){--x:46cqw;--y:112cqw}[data-step=chat] .aura i:nth-child(3){--x:0cqw;--y:-120cqw}
+[data-step=chat] .aura {opacity:.75}
+
+.meet {position:absolute;inset:0;z-index:4}
+.meeting .home {z-index:6}
+.phone .meeting .jelly-button {z-index:5}
+.meet-body {position:absolute;inset:var(--top,46%) 22px auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.say {margin:0;font-size:32px;line-height:1.12;font-weight:640;letter-spacing:-.045em;text-wrap:balance;color:var(--ink)}
+.say.sub {font-size:17px;line-height:1.38;font-weight:430;letter-spacing:-.02em;color:#5a5562;max-width:300px}
+.say:empty {display:none}
+.say span {display:inline-block;will-change:transform,filter}
+.meet-slot {width:100%;margin-top:18px}
+.meet-goo {position:absolute;inset:0;filter:url(#goo);pointer-events:none}
+.meet-goo i {position:absolute;left:0;top:0;background:#e4d9fb;border-radius:40px}
+.meet-chips {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.phone .screen .meet-chip {display:inline-flex;align-items:center;gap:8px;height:47px;padding:0 17px 0 13px;border-radius:99px;font-size:16px;font-weight:540;letter-spacing:-.025em}
+.meet-chip svg {width:20px;height:20px;color:var(--hue)}
+.phone .screen .meet-chip[aria-pressed=true] {background:linear-gradient(178deg,rgb(255 255 255/.5),transparent 45%,rgb(255 255 255/.3)),color-mix(in srgb,var(--hue) 30%,transparent)}
+.phone .screen .meet-chip.known {padding-right:5px;gap:7px}
+.meet-chip .drop {display:grid;place-items:center;width:44px;height:44px;margin:0 -4px 0 -7px;border:0;border-radius:50%;background:none;color:#5a5562;padding:0}
+.meet-chip .drop svg {width:15px;height:15px;color:inherit}
+.meet-chip .drop:hover {color:var(--ink)}
+
+.phone .screen .tone {display:flex;width:252px;height:54px;margin:0 auto;padding:4px;border-radius:99px}
+.tone button {flex:1;border:0;background:none;border-radius:99px;font-size:16px;font-weight:560;letter-spacing:-.02em;color:#5a5562;transition:color .25s;z-index:2}
+.tone button[aria-checked=true] {color:var(--ink)}
+.tone b {position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:99px;z-index:0;
+  background:linear-gradient(178deg,#fff,rgb(255 255 255/.62));box-shadow:0 1px 2px rgb(44 32 74/.1),0 5px 14px -4px rgb(44 32 74/.26),inset 0 0 0 .5px #fff,inset 0 -5px 8px -5px rgb(150 120 220/.24)}
+.tone-sample {position:relative;min-height:74px;margin:20px auto 0;max-width:290px;font-size:18px;line-height:1.4;letter-spacing:-.02em;color:var(--ink)}
+
+/* One piece of glass does every job along the bottom: button, field, then the chat composer. */
+.phone .screen .pour {position:absolute;left:50%;bottom:calc(31px + var(--keys,0px));height:57px;width:var(--w,150px);border-radius:30px;margin:0;
+  transform:translate(-50%,var(--lift,0px));transition:width .62s var(--spring),transform .55s var(--spring),background-color .35s,opacity .25s,scale .5s var(--spring-pop)}
+.pour[data-mode=none] {opacity:0;pointer-events:none;scale:.7}
+.pour>* {position:absolute;transition:opacity .22s,filter .22s}
+.pour-cta {inset:0;border:0;border-radius:inherit;background:none;color:inherit;font-size:17px;font-weight:600;letter-spacing:-.025em;white-space:nowrap;padding:0;z-index:2}
+.pour input {inset:0 58px 0 20px;width:auto;border:0;outline:0;background:none;color:var(--ink);font-size:17px;letter-spacing:-.02em;padding:0;min-width:0}
+.pour input::placeholder {color:#5f5a68}
+.pour-send {right:8px;top:8px;width:41px;height:41px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;color:#fff;background:linear-gradient(#3a3643,#17141d);box-shadow:inset 0 1px 1px #ffffff50,0 2px 6px #0003;transition:opacity .2s,scale .4s var(--spring-pop)!important}
+.pour-send:disabled {opacity:0;scale:.3;pointer-events:none}
+.pour-send svg {width:20px;height:20px}
+.pour[data-mode=cta]>:is(input,.pour-send),.pour[data-mode=ask]>.pour-cta {opacity:0;filter:blur(5px);pointer-events:none;visibility:hidden;transition:opacity .16s,filter .16s,visibility 0s .16s}
+.phone .screen .pour[data-mode=cta]:active {scale:1.03 1.06}
+.phone .screen .pour:has(input:focus) {--body:.5}
+.meet-quiet,.meet-skip {position:absolute;border:0;background:none;color:#5a5562;font-size:15px;font-weight:520;letter-spacing:-.02em;min-height:44px;padding:0 16px;transition:opacity .25s}
+.meet-quiet {left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap}
+.meet-skip {right:14px;top:66px}
+.phone .screen .meet-back {position:absolute;left:17px;top:66px;width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
+.meet-back svg {width:19px;height:19px;margin-left:-2px}
+.meet :is(.meet-quiet,.meet-skip,.meet-back)[data-off] {opacity:0!important;pointer-events:none;visibility:hidden}
+.meet button:focus-visible {outline:2px solid #6b4fc0;outline-offset:3px}
+
+/* What Zuzu has heard so far, in orbit. */
+.bead {position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#fff;font-size:15px;font-weight:650;will-change:transform;
+  background:radial-gradient(circle at 31% 23%,#fff 0 7%,rgb(255 255 255/.5) 13%,transparent 32%),radial-gradient(circle at 64% 88%,rgb(255 255 255/.75),transparent 42%),color-mix(in srgb,var(--hue) 78%,transparent);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.55),inset 0 -3px 7px rgb(255 255 255/.5),inset 0 4px 7px color-mix(in srgb,var(--hue) 70%,#24123f),0 7px 15px -5px color-mix(in srgb,var(--hue) 75%,transparent)}
+.bead svg {width:17px;height:17px;filter:drop-shadow(0 1px 1px rgb(40 20 70/.35))}
+.flyer {position:absolute;left:0;top:0;z-index:7;pointer-events:none;font-size:17px;letter-spacing:-.02em;color:var(--ink);white-space:pre}
+
+.phone .memory-panel.lg[open] {position:absolute;bottom:25px;width:calc(100% - 50px);max-height:70%;overflow:auto;border:0;border-radius:50px;padding:22px 24px 12px;color:var(--ink);
+  background:linear-gradient(178deg,#fffc,#ffffff70 40%,#ffffffb0),#ffffffa8;backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:inset 0 0 0 1px #ffffffd9,inset 0 -9px 16px -8px #fff,0 0 0 .5px #3024421c,0 16px 44px -12px #2c204a59}
+.memory-panel .panel-heading h2 {display:flex;align-items:center;font-size:20px;letter-spacing:-.035em}
+.memory-panel .rune.glyph {width:21px;height:21px;filter:none}
+#memory-list {display:grid;margin:8px 0 4px}
+#memory-list div {display:flex;align-items:center;gap:12px;min-height:54px}
+#memory-list div+div {border-top:1px solid rgb(48 36 78/.09)}
+#memory-list span {flex:1;min-width:0;font-size:16px;letter-spacing:-.02em;overflow-wrap:anywhere}
+#memory-list small {display:block;font-size:13px;color:#5f5a68}
+#memory-list button {border:0;background:none;color:#5a5562;font-size:14px;font-weight:550;min-height:44px;padding:0 6px}
+#memory-list button:hover {color:#b3261e}
+
+@media(max-height:700px){.phone .meet .say:not(.sub){font-size:27px}.meet-slot{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){
+  :root,.aura i,.phone .screen .pour,.phone .screen button.lg,.pour>*{transition:none}
+}
+@media(prefers-reduced-transparency:reduce){
+  .phone .screen .lg:not(.dark){--body:.94}
+}
