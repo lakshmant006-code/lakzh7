@@ -246,4 +246,6 @@
 .zuzu-lead {color:var(--hue)}
 .rune {filter:none}
 .scene .action>.rune {width:22px;height:22px}
+/* On the purple button the dark phone would disappear, so it turns white. */
+.scene .action.primary>.rune {width:20px;height:20px;filter:brightness(0) invert(1)}
 .memory-panel .panel-heading .rune {width:28px;height:28px;margin-right:7px}
