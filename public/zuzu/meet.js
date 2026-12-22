@@ -49,7 +49,7 @@ const meet=(()=>{
       const ox=Math.cos(a)*rx,oy=front*ry,x=screen.clientWidth/2+ox*.975+oy*.22,y=z.y+4-ox*.22+oy*.975;
       const u=calm()?1:Math.max(0,Math.min(1,(now-b.t0)/b.time)),e=u*u*(3-2*u),lift=Math.sin(Math.PI*u)*-34;
       b.x=b.from.x+(x-b.from.x)*e;b.y=b.from.y+(y-b.from.y)*e+lift;
-      const size=(.84+.16*front)*e+b.start*(1-e);
+      const size=b.size=(.84+.16*front)*e+b.start*(1-e);
       b.el.style.zIndex=front>0||u<.8?6:3;
       b.el.style.opacity=Math.min(1,u*6)*(front>0?1:.86);
       b.el.style.transform=`translate(${b.x}px,${b.y}px) scale(${size})`;
@@ -85,8 +85,8 @@ const meet=(()=>{
       act(s,[{opacity:0,transform:'translateY(16px) scale(.94)',filter:'blur(9px)'},{opacity:1,transform:'none',filter:'blur(0)'}],620,soft,delay+i*44);
     });
   }
-  async function hush(){
-    const old=[...title.children,...sub.children,...slot.children];
+  async function hush(all=true){
+    const old=[...title.children,...sub.children,...all?slot.children:[]].filter(n=>n.style.opacity!=='0');
     if(!old.length)return;
     await Promise.all(old.map((s,i)=>act(s,[{opacity:1,filter:'blur(0)'},{opacity:0,transform:'translateY(-12px)',filter:'blur(7px)'}],190,'ease-in',Math.min(i*9,70)).then(()=>{s.style.opacity=0})));
   }
@@ -103,7 +103,9 @@ const meet=(()=>{
       pour.style.setProperty('--w',screen.clientWidth-34+'px');
     }
     pour.style.setProperty('--lift',lift+'px');
+    const changed=pour.dataset.mode!==mode;
     pour.dataset.mode=mode;
+    if(changed&&mode!=='none')ripple(pour);
   }
   const show=(node,on)=>node.toggleAttribute('data-off',!on);
   function hint(text,fn){if(text)quiet.textContent=text;quiet.onclick=fn;show(quiet,!!text)}
@@ -185,32 +187,33 @@ const meet=(()=>{
     node.innerHTML=face;node.append(label);
     return glass.add(node,{bend:30,bezel:15,blur:.8});
   }
-  // Chips bud off Zuzu as droplets, then set into glass.
-  function bud(nodes,run){
+  // One drop falls out of Zuzu, lands, and the pool pulls apart into glass chips.
+  function bud(nodes){
     if(calm())return;
-    const cx=screen.clientWidth/2,cy=screen.clientHeight*.235;
-    const blob=(w,h)=>{const i=document.createElement('i');i.style.width=w+'px';i.style.height=h+'px';goo.append(i);return i};
-    const root=blob(70,70),hub=k=>`translate(${cx-35}px,${cy-35}px) scale(${k})`;
-    act(root,[{transform:hub(1)},{transform:hub(.4)}],620,'ease-in',240).then(()=>root.remove());
-    root.style.opacity=0;root.animate([{opacity:1},{opacity:1}],860);
+    const cx=screen.clientWidth/2,zy=screen.clientHeight*.235,spots=nodes.map(spot);
+    const cy=(Math.min(...spots.map(p=>p.y))+Math.max(...spots.map(p=>p.y)))/2;
+    const blob=(w,h)=>{const i=document.createElement('i');i.style.cssText=`width:${w}px;height:${h}px;opacity:0`;goo.append(i);return i};
+    const drop=blob(58,58),fall=250,land=fall+400;
+    const d=(y,sx,sy)=>({transform:`translate(${cx-29}px,${y-29}px) scale(${sx},${sy})`,opacity:1});
+    act(drop,[{...d(zy+14,1,1),easing:'cubic-bezier(.5,0,.9,.6)'},{...d(cy-16,.74,1.42),offset:.44,easing:'ease-out'},{...d(cy,1.9,.62),offset:.6,easing:'ease-in-out'},d(cy,.2,.2)],900,'linear',fall).then(()=>drop.remove());
+    setTimeout(()=>gulp(1.5),fall);
     nodes.forEach((n,i)=>{
-      const to=spot(n),d=blob(to.w,to.h),delay=240+i*58; // let Zuzu land first
+      const to=spots[i],b=blob(to.w,to.h),delay=land+Math.hypot(to.x-cx,to.y-cy)*.5;
       const at=(x,y,sx,sy)=>`translate(${x-to.w/2}px,${y-to.h/2}px) scale(${sx},${sy})`;
-      d.style.opacity=0;
-      act(d,[{transform:at(cx,cy,.36,.9),opacity:1},{transform:at(cx+(to.x-cx)*.5,cy+(to.y-cy)*.55,.3,1.02),opacity:1,offset:.3},{transform:at(to.x,to.y,1,1),opacity:1,offset:.86},{transform:at(to.x,to.y,1,1),opacity:0}],820,soft,delay).then(()=>d.remove());
-      act(n,[{opacity:0,scale:.92},{opacity:0,scale:.92,offset:.45},{opacity:1,scale:1}],900,'ease-out',delay);
+      b.animate([{transform:at(cx,cy,.3,.6),opacity:1},{transform:at(to.x,to.y,1,1),opacity:1}],{duration:760,delay,easing:pop,fill:'forwards'}).finished
+        .then(()=>b.animate({opacity:[1,0]},{duration:200,fill:'forwards'}).finished).then(()=>b.remove(),()=>{});
+      act(n,[{opacity:0},{opacity:1}],300,'ease-out',delay+500);
     });
-    gulp(1.4);
+  }
+  // Glass that has just changed shape keeps rippling for a moment.
+  function ripple(node,big=1){
+    if(calm())return;
+    node.animate({scale:['1 1',`${1+.07*big} ${1-.11*big}`,`${1-.04*big} ${1+.08*big}`,`${1+.02*big} ${1-.03*big}`,'1 1']},{duration:640,easing:'ease-in-out'});
   }
   async function choose(){
     const run=await enter('topics',{y:.235,s:1.25,top:'39%',head:`Nice to meet you, ${name}.`,note:'What can I take off your plate?'});
     if(!run)return;
     const row=document.createElement('div');row.className='meet-chips';slot.append(row);
-    const ready=()=>{
-      if(picks.length)shape('cta',{label:'That’s it',lift:-46});else shape('none',{lift:-46});
-      hint('Something else',()=>other(row,ready));
-      pour.onsubmit=e=>{e.preventDefault();if(picks.length)voice()};
-    };
     function add(key,label,hue,face){
       const node=chip(label,hue,face);
       node.setAttribute('aria-pressed',picks.some(p=>p.key===key));
@@ -223,33 +226,16 @@ const meet=(()=>{
           addBead(key,hue,face,{x:p.x-p.w/2+23,y:p.y});
           look(p.x-screen.clientWidth/2,p.y-z.y);gulp(.5);
         }else{picks=picks.filter(p=>p.key!==key);dropBead(key)}
-        ready();
+        ripple(node,.9);ripple(pour,.7);
       };
       row.append(node);
       return node;
     }
-    row.add=add;
     const nodes=Object.entries(topics).map(([key,[label,hue]])=>add(key,label,hue,art(paths[key])));
-    for(const p of picks)if(p.key.startsWith('own'))nodes.push(add(p.key,p.label,p.hue,p.face));
-    ready();
-    bud(nodes,run);
+    shape('cta',{label:'That’s it'});
+    pour.onsubmit=e=>{e.preventDefault();voice()};
+    bud(nodes);
   }
-  function other(row,ready){
-    hint('Never mind',()=>{field.blur();ready()});
-    field.value='';go.disabled=true;
-    shape('ask',{placeholder:'Tell me in a few words',lift:-46});
-    field.focus({preventScroll:true});
-    pour.onsubmit=e=>{
-      e.preventDefault();
-      const text=field.value.trim().slice(0,28);
-      if(!text)return;
-      field.blur();
-      const node=row.add('own'+Date.now(),text[0].toUpperCase()+text.slice(1),'#6a6478',art(paths.other));
-      act(node,[{opacity:0,transform:'translateY(60px) scale(.6)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],560,pop);
-      node.click();
-    };
-  }
-
   const samples={Short:'“Booked. 7:30, patio.”',Chatty:'“Good news, the patio’s yours at 7:30. Leave by 7:15 and you’ll be early.”'};
   async function voice(){
     dropBead('tone');
@@ -283,8 +269,11 @@ const meet=(()=>{
     shape('cta',{label:'Sounds good'});
     pour.onsubmit=e=>{
       e.preventDefault();
-      const p=spot(thumb);
-      addBead('tone','#168a99',art(paths.tone),p);
+      // It waits where the choice was made, then joins the others on their way down.
+      const b=addBead('tone','#168a99',art(paths.tone),spot(thumb));
+      b.dock=true;b.size=1;b.el.style.zIndex=6;
+      b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
+      act(b.el,[{opacity:0,scale:1},{opacity:1,scale:1}],180,'ease-out');
       keep();
     };
   }
@@ -309,15 +298,21 @@ const meet=(()=>{
       node.append(x);row.append(node);
       return node;
     });
-    // Beads fall out of orbit and open into words.
+    // Bead and chip travel as one object: it leaves orbit, and opens into words as it lands.
     cards.forEach((n,i)=>{
       const b=beads.find(x=>x.key===facts[i].key),to=spot(n);
       if(!b)return;
       b.dock=true;b.el.style.zIndex=6;
-      const delay=240+i*75;
-      act(b.el,[{transform:`translate(${b.x}px,${b.y}px) scale(1)`,opacity:1},{transform:`translate(${to.x-to.w/2+23}px,${to.y}px) scale(.8)`,opacity:1,offset:.8},{transform:`translate(${to.x-to.w/2+23}px,${to.y}px) scale(.5)`,opacity:0}],520,'cubic-bezier(.5,0,.2,1)',delay).then(()=>b.el.remove());
-      act(n,[{opacity:0,clipPath:'inset(0 calc(100% - 46px) 0 0 round 30px)'},{opacity:1,clipPath:'inset(0 calc(100% - 46px) 0 0 round 30px)',offset:.2},{opacity:1,clipPath:'inset(0 0 0 0 round 30px)'}],560,soft,delay+400);
-      if(calm())b.el.remove();
+      if(calm()){b.el.remove();return}
+      const x=to.x-to.w/2+23,y=to.y,dx=b.x-x,dy=b.y-y,delay=i*55,time=900,ball='inset(5px calc(100% - 40px) 5px 5px round 30px)',steps=24;
+      const path=Array.from({length:steps+1},(_,k)=>{
+        const u=k/steps,m=Math.min(1,u/.68),e=m*m*m*(m*(6*m-15)+10),bow=Math.sin(Math.PI*e)*(dx>0?26:-26);
+        return {u,x:dx*(1-e)+bow,y:dy*(1-e),e};
+      });
+      const fade=(u,a,z)=>Math.max(0,Math.min(1,(u-a)/(z-a)));
+      act(b.el,path.map(q=>({offset:q.u,transform:`translate(${x+q.x}px,${y+q.y}px) scale(${(b.size||1)+(1.06-(b.size||1))*q.e})`,opacity:1-fade(q.u,.6,.8)})),time,'linear',delay).then(()=>b.el.remove());
+      act(n,path.map(q=>({offset:q.u,transform:`translate(${q.x}px,${q.y}px)`,opacity:fade(q.u,.5,.62)})),time,'linear',delay);
+      act(n,[{clipPath:ball},{clipPath:ball,offset:.56,easing:'cubic-bezier(.25,.9,.25,1)'},{clipPath:'inset(-14px -14px -30px -14px round 40px)'}],time+160,'linear',delay);
     });
     beads=[];
     shape('cta',{label:'Yes, remember',lift:-46});
@@ -335,6 +330,7 @@ const meet=(()=>{
       else learned.set(f.key,{kind:f.key==='tone'?'How I talk':'Help with',value:f.label});
     }
     const nodes=[...slot.querySelectorAll('.meet-chip')];
+    hush(false);
     if(kept){
       await Promise.all(nodes.map((n,i)=>{
         const p=spot(n);
