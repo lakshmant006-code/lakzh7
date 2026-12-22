@@ -23,6 +23,13 @@ services:
       - type: rewrite
         source: /azuri/
         destination: /azuri/index.html
+      # Zuzu, the onboarding prototype: a self-contained page in public/zuzu; must come before the catch-all
+      - type: rewrite
+        source: /zuzu
+        destination: /zuzu/index.html
+      - type: rewrite
+        source: /zuzu/
+        destination: /zuzu/index.html
       # the touchable meadow: a self-contained page in public/meadow; must come before the catch-all
       - type: rewrite
         source: /meadow
