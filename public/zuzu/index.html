@@ -7,7 +7,7 @@
   <style>
     :root {
       color-scheme: light;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+      font-family: "SF Pro Display", "SF Pro Text", -apple-system, "Inter Zuzu", sans-serif;
       -webkit-font-smoothing: antialiased;
       --surface: #f7f6f3;
       --bubble: #ebeae6;
@@ -22,7 +22,7 @@
     body {
       margin: 0;
       color: var(--ink);
-      background: radial-gradient(ellipse at 50% 24%, #f8f7f4 0%, #e5e3de 75%);
+      background: #f3f3f4;
     }
     button, input { font: inherit; }
     button { cursor: pointer; }
@@ -350,7 +350,7 @@
     .memory small {color:#7551be}
     .ticket {background:radial-gradient(ellipse at 90% -40%,#85bca9,transparent 67%),linear-gradient(130deg,#174e49,#0a3530);color:#fff8dd;padding:3.7cqw 4cqw}
     .ticket small {color:#bcf3db}
-    .ticket strong {font:600 6.1cqw/1.18 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.045em;margin:1.7cqw 0 2.1cqw}
+    .ticket strong {font-weight:600;font-size:6.1cqw;line-height:1.18;letter-spacing:-.045em;margin:1.7cqw 0 2.1cqw}
     .ticket em {font-weight:350;font-style:normal;color:#a4e9cb}
     .cake {background:#fff1e4}
     .cake small {color:#a94f31}
@@ -965,6 +965,7 @@
       :root {--press-scale:1;--press-icon-scale:1;--press-release:0ms;--press-dur:0ms;--press-hover-out:0ms;--press-hover-in:0ms}
     }
   </style>
+  <link rel="preload" href="/zuzu/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/zuzu/zuzu.css">
 </head>
 <body>
@@ -972,7 +973,6 @@
     <section class="phone" aria-label="Zuzu onboarding in an iPhone 17 frame">
       <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="screen opening">
-        <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="header-frost" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="status-bar" aria-hidden="true">
           <span>11:37</span>
