@@ -28,6 +28,13 @@
       "image": "/work/keep/keep-thumb-frame.jpg",
       "case": true
     },
+    "/rogo-adapt": {
+      "title": "Rogo: An AI Workspace Where Agents Do the Work | Lakshman Thota",
+      "description": "Case study: a concept for Rogo, an AI workspace where a lead agent oversees the rest, asks for approval with a before and after, and pilots every workflow before rollout. Designed and built end to end.",
+      "heading": "Rogo: An AI Workspace Where Agents Do the Work",
+      "image": "/work/rogo/rogo-thumb-frame.jpg",
+      "case": true
+    },
     "/quizai": {
       "title": "Reef: AI Powered Notetaking Application | Lakshman Thota",
       "description": "Case study: Reef turns uploaded lecture notes into instant summaries and self-scoring quizzes so studying actually happens. UX research, design and web development.",

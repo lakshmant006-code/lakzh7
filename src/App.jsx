@@ -11,6 +11,7 @@ const About = lazy(() => import("./pages/About/About"));
 const TimeManagementCaseStudy = lazy(() => import("./pages/TimeManagementCaseStudy/TimeManagementCaseStudy"));
 const QuizAICaseStudy = lazy(() => import("./pages/QuizAICaseStudy/QuizAICaseStudy"));
 const KeepCaseStudy = lazy(() => import("./pages/KeepCaseStudy/KeepCaseStudy"));
+const RogoCaseStudy = lazy(() => import("./pages/RogoCaseStudy/RogoCaseStudy"));
 const ProMoveCaseStudy = lazy(() => import("./pages/ProMoveCaseStudy/ProMoveCaseStudy"));
 const ChimeCaseStudy = lazy(() => import("./pages/ChimeCaseStudy/ChimeCaseStudy"));
 const CraftHub = lazy(() => import("./pages/CraftHub/CraftHub"));
@@ -103,6 +104,7 @@ function App() {
             <Route path="/work" element={<Navigate to="/" replace />} />
             <Route path="/time-management" element={<TimeManagementCaseStudy />} />
             <Route path="/keep" element={<KeepCaseStudy />} />
+            <Route path="/rogo-adapt" element={<RogoCaseStudy />} />
             <Route path="/quizai" element={<QuizAICaseStudy />} />
             <Route path="/hiku" element={<Navigate to="/" replace />} />
             <Route path="/pro-move" element={<ProMoveCaseStudy />} />
