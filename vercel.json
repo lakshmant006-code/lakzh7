@@ -23,6 +23,10 @@
   ],
   "rewrites": [
     {
+      "source": "/Zuzu",
+      "destination": "/zuzu"
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "destination": "/app.html"
     }

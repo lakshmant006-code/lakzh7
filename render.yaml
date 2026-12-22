@@ -30,6 +30,12 @@ services:
       - type: rewrite
         source: /zuzu/
         destination: /zuzu/index.html
+      - type: rewrite
+        source: /Zuzu
+        destination: /zuzu/index.html
+      - type: rewrite
+        source: /Zuzu/
+        destination: /zuzu/index.html
       # the touchable meadow: a self-contained page in public/meadow; must come before the catch-all
       - type: rewrite
         source: /meadow
