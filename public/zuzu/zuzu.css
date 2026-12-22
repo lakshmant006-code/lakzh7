@@ -219,7 +219,7 @@
 .grumble.loud {background:#c8321f;color:#fff;font-size:16px;font-weight:700}
 .steam {position:absolute;z-index:7;width:17px;height:17px;margin:-8px;border-radius:50%;background:#d9d3e4;filter:blur(3px);pointer-events:none}
 
-/* Hand-drawn icons. They carry their own colour, so they sit on plain surfaces. */
+/* 3D emoji icons. They carry their own colour, so they sit on plain surfaces. */
 .pic-icon {display:block;width:24px;height:24px;object-fit:contain;flex:none;pointer-events:none;-webkit-user-select:none;user-select:none}
 .app-icon {width:44px;height:44px;border-radius:0;background:none;box-shadow:none}
 .app-icon .pic-icon {width:44px;height:44px}
