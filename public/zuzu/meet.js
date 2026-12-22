@@ -41,7 +41,7 @@ const meet=(()=>{
     orbiting.forEach((b,i)=>{
       const want=i/orbiting.length*Math.PI*2;
       b.phase+=(want-b.phase)*Math.min(1,dt*4);
-      const a=b.phase+(calm()?0:now*.00075),front=Math.sin(a),rx=Math.min(screen.clientWidth/2-26,z.s*94),ry=z.s*27;
+      const a=b.phase+(calm()?0:now*.00075),front=Math.sin(a),rx=Math.min(screen.clientWidth/2-26,z.s*(step==='cards'?58:94)),ry=z.s*27;
       const ox=Math.cos(a)*rx,oy=front*ry,x=screen.clientWidth/2+ox*.975+oy*.22,y=z.y+4-ox*.22+oy*.975;
       const u=calm()?1:Math.max(0,Math.min(1,(now-b.t0)/b.time)),e=u*u*(3-2*u),lift=Math.sin(Math.PI*u)*-34;
       b.x=b.from.x+(x-b.from.x)*e;b.y=b.from.y+(y-b.from.y)*e+lift;
@@ -183,54 +183,65 @@ const meet=(()=>{
     node.innerHTML=face;node.append(label);
     return glass.add(node,{bend:30,bezel:15,blur:.8});
   }
-  /* The things Zuzu handles sweep past on an arc, left to right, settle, then dive into him; he rises to ask. */
+  /* The things Zuzu handles run a ring around Zuzu, who watches from the middle. Then the ring winds in and they slip behind Zuzu. */
   const deck=[
     ['weather','<b class="big">68°</b><span>At sunset</span>'],['call',app.picture('call')+'<b>On hold</b><span>0:26</span>'],['date','<small>Fri</small><b class="big">12</b><span>Dinner</span>'],
     ['flowers','<b>Pink tulips</b><span>Ready at 6</span>'],['ticket','<small>Table</small><b>Flour + Water</b><span>7:30 PM</span>'],['remind',app.picture('bell')+'<b>Leave at</b><span>7:15 PM</span>'],
     ['route','<b>8 min walk</b><span>To dinner</span>'],['gift',app.picture('cake')+'<b>Lemon cake</b><span>Pick up</span>'],['text',app.picture('text')+'<b>Mom replied</b><span>“Can’t wait”</span>']
   ];
   async function parade(){
-    const run=await enter('cards',{y:.575,s:1.5,top:'72%',head:`Nice to meet you, ${name}.`});
+    const run=await enter('cards',{y:.44,s:1.5,top:'76%',head:`Nice to meet you, ${name}.`});
     if(!run)return;
     shape('none');
     if(calm()){choose();return}
     const fan=document.createElement('div');fan.className='fan';fan.setAttribute('aria-hidden','true');
-    const cx=screen.clientWidth/2,R=350,py=screen.clientHeight*.285+R,mid=(deck.length-1)/2;
-    const at=(a,rad,k)=>`translate(${cx}px,${py}px) rotate(${a}deg) translateY(${-rad}px) scale(${k})`;
     const cards=deck.map(([kind,html],i)=>{
       const n=document.createElement('div');n.className='fan-card '+kind;n.innerHTML=html;
       if(kind==='route'||kind==='flowers'){
         const pic=document.querySelector('.task.'+kind+' svg')?.cloneNode(true);
         if(pic){pic.setAttribute('class','pic');pic.setAttribute('preserveAspectRatio','xMidYMid slice');n.prepend(pic)}
       }
-      const slot=i-mid,far=Math.abs(slot);
-      n.style.zIndex=20-far;
-      fan.append(n);
-      return {n,slot,far,a:slot*10.5};
+      n.style.opacity=0;fan.append(n);
+      return {n,x:0,y:0,top:0,gone:false};
     });
     screen.append(fan);
+    const clamp=x=>Math.max(0,Math.min(1,x)),gap=360/cards.length;
     const live=()=>run===token&&fan.isConnected;
-    const go=(c,keys,time,ease,delay=0)=>{c.n.style.transform=keys.at(-1).transform;return act(c.n,keys,time,ease,delay)};
-    look(-150,-120);setTimeout(()=>{if(live())look(0,-150)},900);
-    // 1. In from the left, round the arc, slowing into a fan. The nearer cards lead.
-    await Promise.all(cards.map(c=>go(c,[{transform:at(c.a-112,R,.92)},{transform:at(c.a,R,1)}],1750,'cubic-bezier(.16,.74,.2,1)',(mid-c.slot)*26)));
-    if(!live())return;
-    // 2. The middle one steps forward.
-    const hero=cards[mid];
-    go(hero,[{transform:at(0,R,1)},{transform:at(0,R+15,1.17)}],520,pop);
-    cards.filter(c=>c!==hero).forEach(c=>go(c,[{transform:at(c.a,R,1)},{transform:at(c.a+Math.sign(c.slot)*2.5,R-4,.96)}],520,soft));
-    await wait(760);
-    if(!live())return;
-    // 3. The fan folds shut behind it.
-    await Promise.all(cards.filter(c=>c!==hero).map(c=>go(c,[{transform:at(c.a+Math.sign(c.slot)*2.5,R-4,.96)},{transform:at(c.slot*1.6,R+8,1.06)}],430,'cubic-bezier(.5,0,.2,1)',(mid-c.far)*34)));
-    if(!live())return;
-    // 4. One by one they dive into Zuzu.
-    look(0,-120);
-    await Promise.all(cards.sort((a,b)=>a.far-b.far).map((c,i)=>{
-      const from=c===hero?at(0,R+15,1.17):at(c.slot*1.6,R+8,1.06),rad=py-z.y;
-      c.n.style.opacity=0;
-      return act(c.n,[{transform:from,opacity:1},{transform:at(c.slot*1.6,R+30,1.08),opacity:1,offset:.3,easing:'cubic-bezier(.6,0,.9,.5)'},{transform:at(0,rad,.1),opacity:.5}],520,'ease-out',i*62).then(()=>{if(live())gulp(.8)});
-    }));
+    await new Promise(done=>{
+      let turn=0,speed=250,before=0,full=0;
+      requestAnimationFrame(function tick(now){
+        if(!live())return done();
+        const dt=before?Math.min(.032,(now-before)/1000):0;before=now;
+        // They come in quickly, drift once the ring is whole, then spin up as it winds in.
+        if(!full&&turn>=360-gap+80)full=now;
+        const held=full?now-full:0,wind=held>1500?(held-1500)/1000:0;
+        speed+=((wind?430:full?46:250)-speed)*Math.min(1,dt*(wind?2.6:5));
+        turn+=speed*dt;
+        const cx=screen.clientWidth/2,R=Math.max(122,Math.min(152,screen.clientHeight*.174));
+        let left=0,seen=null;
+        cards.forEach((c,i)=>{
+          if(c.gone)return;
+          left++;
+          const ran=turn-gap*i;
+          if(ran<0)return;
+          // Every card enters from the left on the same line, which curls into the ring.
+          const arrive=1-clamp(ran/80),u=clamp((wind-i*.075)/.95),pull=u*u*(3-2*u);
+          const a=(ran-90)*Math.PI/180,up=(1+Math.cos(a))/2;
+          const rad=(R+200*arrive*arrive)*(1-pull);
+          c.x=Math.sin(a)*rad;c.y=-Math.cos(a)*rad;c.top=up;
+          const size=(.62+.34*Math.pow(up,1.6))*(1-pull*.74);
+          c.n.style.opacity=clamp(ran/14);
+          c.n.style.zIndex=Math.round(up*40)+(u?0:40);
+          c.n.style.transform=`translate(${cx+c.x}px,${z.y+c.y}px) rotate(${Math.sin(a)*30*(1-pull)}deg) scale(${size})`;
+          if(u===1){c.gone=true;c.n.remove();gulp(.7)}
+          // Zuzu follows the newest arrival, then whichever card is on top.
+          if(!full||!seen||c.top>seen.top)seen=c;
+        });
+        if(seen)look(seen.x*1.3,seen.y*1.3);
+        if(!left)return done();
+        requestAnimationFrame(tick);
+      });
+    });
     if(!live())return;
     fan.remove();gulp(1.8);express('Happy');
     await wait(150);
@@ -449,7 +460,7 @@ const meet=(()=>{
   addEventListener('resize',()=>{
     if(!meeting)return;
     home=jelly.offsetTop+jelly.offsetHeight/2;
-    const y={hello:.355,name:.3,cards:.575,topics:.235,tone:.27,memory:.215}[step];
+    const y={hello:.355,name:.3,cards:.44,topics:.235,tone:.27,memory:.215}[step];
     if(y)z.ty=screen.clientHeight*y;
     if(pour.dataset.mode==='ask')pour.style.setProperty('--w',screen.clientWidth-34+'px');
   });
