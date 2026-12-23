@@ -22,12 +22,12 @@ export const APPS = {
 };
 /* which sub-agent does each step, and the tool it does it in. Now and then a step is just the agent, with no tool */
 const ROUTE = {
-  "Pull releases": ["Researcher", "Snowflake"], "Check figures": ["Reviewer"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
-  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer"],
-  "Scan news": ["Researcher", "Snowflake"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer"], "Send digest": ["Orchestrator", "Slack"],
-  "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer"], "Update model": ["Analyst", "Excel"],
+  "Pull releases": ["Researcher", "Snowflake"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
+  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer", "SharePoint"],
+  "Scan news": ["Researcher", "Snowflake"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Orchestrator", "Slack"],
+  "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer", "Excel"], "Update model": ["Analyst", "Excel"],
   "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Orchestrator", "Slack"],
-  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer"], Publish: ["Orchestrator", "SharePoint"],
+  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
 /* one mark per kind of agent, drawn like the icons in the sidebar: a thin outline, nothing behind it */

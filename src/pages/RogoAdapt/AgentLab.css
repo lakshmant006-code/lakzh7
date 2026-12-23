@@ -20,10 +20,9 @@
 .al-panel { margin: 4px 0; background: #fff; border-radius: 12px; box-shadow: var(--ssr-sm); }
 .al-panel button { font: inherit; }
 .al-panel p { margin: 0; }
-.al-head { display: flex; align-items: center; gap: 12px; padding: 24px 20px 20px 32px; }
 .al-who { flex: 1; min-width: 0; margin-left: 10px; }
-.al-name { font-family: "Libre Baskerville", Georgia, serif; font-size: 21px; line-height: 1.3; color: #232323; letter-spacing: -.01em; }
-.al-sub { margin-top: 2px !important; font-size: 13px; color: #626262; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.al-name { font-family: "Libre Baskerville", Georgia, serif; font-size: 17px; line-height: 1.3; color: #232323; letter-spacing: -.01em; }
+.al-sub { margin-top: 2px !important; font-size: 12.5px; color: #626262; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .al-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f1f1f0; }
 .al-seg button { flex-shrink: 0; border: 0; padding: 6px 11px; border-radius: 8px; background: transparent; color: #626262; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s; }
 .al-seg button.is-on { background: #fff; color: #232323; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
@@ -36,20 +35,27 @@
 .al-cd-tip b { font-size: 12px; font-weight: 600; color: #1c7a55; }
 @keyframes al-in { from { opacity: 0; } }
 /* the agents running side by side */
-.al-watch { display: flex; gap: 4px; padding: 0 14px 14px; overflow-x: auto; scrollbar-width: none; }
-.al-watch button { position: relative; flex: 1 0 168px; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 6px 12px; padding: 12px 14px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; transition: background .2s; }
+.al-body { display: grid; grid-template: auto minmax(0, 1fr) / 272px minmax(0, 1fr); }
+/* down the left: the open agent, then every agent running */
+.al-rail { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 22px; padding: 26px 10px 20px 16px; }
+.al-head { display: flex; align-items: center; gap: 8px; padding-left: 12px; }
+.al-watch { display: grid; gap: 2px; }
+.al-watch button { display: grid; grid-template-columns: 16px minmax(0, 1fr) 50px; align-items: center; gap: 2px 9px; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; transition: background .3s; }
 .al-watch button:hover { background: #fafaf9; }
-.al-watch button.is-on { background: #f6f6f5; cursor: default; }
-.al-watch button:focus-visible { outline: 2px solid #2f5d50; outline-offset: -2px; }
-.al-watch-n { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; font-size: 12.5px; font-weight: 500; color: #232323; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.al-watch-n > span { overflow: hidden; text-overflow: ellipsis; }
-.al-watch-v { min-width: 58px; font-variant-numeric: tabular-nums; }
-.al-watch-v b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; color: #232323; }
-.al-watch-v i { font-style: normal; font-size: 11.5px; color: #a8742a; white-space: nowrap; }
-.al-mini { display: block; width: 100%; max-width: 150px; height: 44px; justify-self: end; overflow: hidden; }
+.al-watch button.is-on { background: #f4f5f3; cursor: default; }
+.al-watch button:focus-visible { outline: 2px solid #1c7a55; outline-offset: -2px; }
+.al-watch-n { display: contents; font-size: 12.5px; font-weight: 500; color: #232323; }
+.al-watch-n > :first-child { grid-row: 1 / 3; }
+.al-watch-n > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-watch-v { grid-column: 2; grid-row: 2; font-size: 12px; color: #626262; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.al-watch-v b { font-weight: 500; }
+.al-watch-v i { margin-left: 7px; font-style: normal; color: #96641f; }
+.al-mini { grid-column: 3; grid-row: 1 / 3; display: block; width: 50px; height: 28px; overflow: hidden; }
 .al-mini canvas { display: block; }
-.al-main { position: relative; }
+.al-bar { position: relative; z-index: 3; justify-self: end; display: flex; align-items: center; gap: 10px; padding: 20px 18px 0 0; }
+.al-main { position: relative; min-width: 0; }
 .al-stage { position: relative; height: 500px; }
+.al-body.is-candles .al-stage { height: 555px; margin-top: -55px; }
 .al-stage.is-candles { background: radial-gradient(44% 52% at 64% 48%, rgba(190, 226, 207, .42), transparent), radial-gradient(34% 40% at 28% 62%, rgba(255, 222, 200, .4), transparent); }
 
 .al-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
@@ -180,7 +186,7 @@
 
 /* Candles: the run as a live trading chart */
 .al-cd { position: absolute; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / 40px minmax(0, 1fr); padding: 14px 14px 14px 10px; font-variant-numeric: tabular-nums; }
-.al-cd.is-wide { grid-template-columns: 216px minmax(0, 1fr); padding: 18px 26px 18px 14px; }
+.al-cd.is-wide { grid-template-columns: 46px minmax(0, 1fr); padding: 22px 26px 18px 8px; }
 .al-cd p { margin: 0; }
 .al-cd-head { grid-column: 2; padding-bottom: 6px; }
 .al-cd-head em { font-style: normal; font-size: 12px; color: #626262; margin-left: 7px; }
@@ -188,26 +194,21 @@
 .al-cd-chart { position: relative; min-width: 0; min-height: 0; cursor: crosshair; touch-action: pan-y; }
 .al-cd-chart > canvas { position: absolute; left: 0; top: 0; display: block; }
 .al-cd-chart > svg { position: absolute; inset: 0; display: block; overflow: visible; }
-/* the agents, sitting on the left like prices */
+.al-cd.is-wide .al-cd-head { padding-right: 240px; }
+.al-cd .al-cd-told { min-height: 20px; margin-top: 3px; font-size: 12.5px; color: #626262; animation: al-in .7s ease-in-out; }
+.al-cd .al-cd-head .al-cd-told b { margin-right: 3px; font-size: 12.5px; font-weight: 600; }
+/* the agents, sitting on the left like prices; only the one at work has a ring */
 .al-cd-ax { position: relative; grid-column: 1; }
-.al-cd-dot { position: absolute; right: 12px; top: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #ececea; cursor: pointer; transition: background .8s ease-in-out, box-shadow .4s ease-in-out; }
+.al-cd-dot { position: absolute; right: 12px; top: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: background .5s ease-in-out; }
 .al-cd-dot::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .al-cd-dot > svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: #1c7a55; stroke-width: 1.5; stroke-linecap: round; }
-.al-cd-dot .al-role { position: relative; transition: opacity .8s ease-in-out; }
-.al-cd-dot.is-todo > svg { opacity: 0; }
-.al-cd-dot.is-todo .al-role { opacity: .45; }
+.al-cd-dot .al-role, .al-cd-dot .al-app { position: relative; transition: opacity .8s ease-in-out, filter .8s ease-in-out; }
+.al-cd-dot.is-todo .al-role, .al-cd-dot.is-todo .al-app { opacity: .4; filter: grayscale(1); }
 .al-cd-dot.is-now { background: #fff; }
-.al-cd-dot.is-done { background: #dcefe5; }
-.al-cd-dot.is-hot { box-shadow: 0 0 0 4px rgba(28, 122, 85, .14); }
+.al-cd-dot.is-hot { background: rgba(28, 60, 45, .07); }
 .al-cd-dot:focus-visible { outline: 2px solid #1c7a55; outline-offset: 3px; }
 .al-cd-halo { position: absolute; inset: 0; border-radius: 50%; background: rgba(28, 122, 85, .28); animation: al-halo 2.4s ease-out infinite; }
 @keyframes al-halo { from { transform: scale(.9); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
-.al-cd-told { display: none; position: absolute; left: 0; right: 50px; top: 0; height: 0; text-align: right; pointer-events: none; transition: transform .9s cubic-bezier(.45, 0, .15, 1); }
-.al-cd.is-wide .al-cd-told { display: block; }
-.al-cd-told p { translate: 0 -50%; animation: al-in .7s ease-in-out; }
-.al-cd-told b, .al-cd-told span { display: block; }
-.al-cd-told b { font-size: 12.5px; font-weight: 600; color: #232323; }
-.al-cd-told span { min-height: 32px; font-size: 11.5px; line-height: 1.4; color: #626262; }
 .al-cd-lvl path { fill: none; stroke: #9aa8a1; stroke-width: 1; stroke-dasharray: .5 5; stroke-linecap: round; opacity: .55; }
 .al-cd-lvl .is-run { stroke: #1c7a55; opacity: .4; transition: opacity .6s ease-in-out; }
 .al-cd-lvl.is-on .is-run { opacity: 1; stroke-width: 1.5; }
@@ -251,17 +252,21 @@
 /* the two charts at full size */
 .al-cd.is-wide .al-cd-head { padding-bottom: 12px; }
 .al-cd.is-wide .al-cd-head em { font-size: 13px; }
-.al-cd.is-wide .al-cd-head b { font-size: 24px; }
+.al-cd.is-wide .al-cd-head p:not(.al-cd-told) b { font-size: 24px; }
 .al-tl.is-wide .al-tl-l { gap: 8px; padding: 0 10px; font-size: 13px; }
 .al-tl.is-wide .al-tl-ticks span { font-size: 11.5px; }
 .al-tl.is-wide .al-tl-prog { width: 160px; }
 
-@media (max-width: 1100px) { .al-head { flex-wrap: wrap; } .al-seg { order: 3; } }
 @media (max-width: 820px) {
   .al-ask { right: 12px; bottom: 12px; }
-  .al-stage { height: 380px; }
-  .al-head { padding: 20px 12px 14px 24px; }
-  .al-seg { width: 100%; margin-left: -12px; overflow-x: auto; scrollbar-width: none; }
+  .al-body { display: flex; flex-direction: column; }
+  .al-rail { display: contents; }
+  .al-head { order: 0; padding: 20px 16px 0 22px; }
+  .al-bar { order: 1; justify-content: space-between; padding: 14px 10px 0 16px; }
+  .al-main { order: 2; }
+  .al-watch { order: 3; padding: 8px 8px 16px; }
+  .al-stage { height: 400px; }
+  .al-body.is-candles .al-stage { height: 420px; margin-top: 0; }
   .al-tl { padding: 14px 12px 12px 8px; }
   .al-wf { left: 44px; right: 12px; gap: 5px; }
   .al-wf-link { width: 5px; }

@@ -1,6 +1,6 @@
 /* Candles: one agent's run drawn like a trading chart, kept light. Each agent's turn is a stretch of thin candles, deep green when
    the run got more confident and pale when it got less. A warm line follows the average, and behind it all hangs a veil of
-   hairlines and dots. The agents sit on the left like the prices on a chart: each is a dot at the level its work gets to, with a
+   hairlines and dots. The agents sit on the left like the prices on a chart: each is the logo of the tool it works in, at the level its work gets to, with a
    dotted line running out from it. Point at anything to read what that agent did; pick a dot to run the chart there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
@@ -137,7 +137,9 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
 
   return (
     <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
-      <div className="al-cd-head"><p><b>{now.close.toFixed(0)}%</b><em>confident</em></p></div>
+      <div className="al-cd-head"><p><b>{now.close.toFixed(0)}%</b><em>confident</em></p>
+        <p className="al-cd-told" key={told.k}><b>{told.bar.lane}</b> {told.bar.start <= t ? say(told.bar) : told.bar.name === NEEDS ? "Signs it off" : told.bar.name}</p>
+      </div>
       <div className="al-cd-ax" style={{ height: h }}>
         {candles.map((x) => {
           const p = through(x, t), state = p >= 1 ? "done" : x === last ? "now" : "todo";
@@ -145,13 +147,11 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
             <button key={x.k} type="button" className={`al-cd-dot is-${state}${c === x ? " is-hot" : ""}`} style={{ width: D, height: D, transform: `translateY(${dots[x.k].y - D / 2}px)` }} aria-label={`${x.bar.lane}: ${x.bar.name === NEEDS ? "sign-off" : x.bar.name}`} aria-current={state === "now" ? "step" : undefined}
               onClick={() => onSeek(x.bar)} onPointerEnter={() => setHot({ k: x.k })} onPointerLeave={() => setHot(null)} onFocus={() => setHot({ k: x.k })} onBlur={() => setHot(null)}>
               {state === "now" && <i className="al-cd-halo" />}
-              <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.2" pathLength="1" strokeDasharray={`${p} 1`} /></svg>
-              <RoleIcon role={x.bar.lane} size={wide ? 15 : 13} />
+              {state === "now" && <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.2" pathLength="1" strokeDasharray={`${p} 1`} /></svg>}
+              {x.bar.app && x.bar.name !== NEEDS ? <AppTile app={x.bar.app} size={wide ? 16 : 14} /> : <RoleIcon role={x.bar.lane} size={wide ? 16 : 14} />}
             </button>
           );
         })}
-        {/* what that agent is doing, beside its dot */}
-        <div className="al-cd-told" style={{ transform: `translateY(${dots[told.k].y}px)` }}><p key={told.k}><b>{told.bar.lane}</b><span>{told.bar.start <= t ? say(told.bar) : told.bar.name === NEEDS ? "Signs it off" : told.bar.name}</span></p></div>
       </div>
       <div className="al-cd-chart" ref={box} onPointerLeave={() => setHot(null)}
         onPointerMove={(e) => setHot({ k: Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot), chart: true })}>
