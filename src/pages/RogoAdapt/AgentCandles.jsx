@@ -7,6 +7,7 @@ import { AppTile, LEAD, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
 
 const UP = "#1c7a55", DOWN = "#a5cfba", LINE = "#ee8a5b";
 const STICKS = 12, MOVES = STICKS; /* candles in a stretch, one move each */
+const SIGN = 20, ROOF = 36, TOP = 62;            /* sign-off has the top of the chart to itself; hairlines stop at the roof, candles stay under the top */
 const LO = 8, HI = 103;                          /* the scale */
 const seedOf = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const dice = (x) => () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
@@ -76,7 +77,7 @@ function draw(cv, { w, h, candles, t, Y, join, dim, line }) {
     all.forEach((c, i) => {
       for (let j = 0; j < 3; j++) {
         const id = i * 3 + j, x = c.x + (j - 1) * step / 3, breath = 0.86 + 0.14 * Math.sin(now * 0.7 + id * 0.45), tall = speck(id) ** 3;
-        const top = Y(c.hi) - (8 + tall * 92) * breath * c.grown, low = Y(c.lo) + (10 + speck(id + 900) ** 2 * 84) * breath * c.grown, a = shade(c);
+        const top = Math.max(Math.min(ROOF, Y(c.hi)), Y(c.hi) - (8 + tall * 92) * breath * c.grown), low = Y(c.lo) + (10 + speck(id + 900) ** 2 * 84) * breath * c.grown, a = shade(c);
         g.globalAlpha = 0.17 * a; g.fillRect(x, top, 0.6, low - top);
         for (let y = top, m = 0; y < low; y += 7 + speck(id + m) * 9, m++) { g.globalAlpha = (m === 0 ? 0.65 : 0.16 + 0.32 * speck(id * 7 + m)) * a; g.fillRect(x - 0.5, y, 1.4, 1.4); }
       }
@@ -115,14 +116,14 @@ export default function Candles({ name, plan, clock: t, opening, waiting, say, o
   const [entering] = useState(opening);      /* opened just now, rather than switched to */
   const [hot, setHot] = useState(null);      /* { k, chart }: the agent being pointed at, and whether that was on the chart */
 
-  const wide = w > 480, slot = w / candles.length, D = wide ? 26 : 22, Y = (v) => 24 + (1 - (v - LO) / (HI - LO)) * (h - 48);
+  const wide = w > 480, slot = w / candles.length, D = wide ? 26 : 22, Y = (v) => TOP + (1 - (v - LO) / (HI - LO)) * (h - TOP - 24);
   const last = [...candles].reverse().find((c) => c.bar.start <= t) || candles[0], now = formed(last, through(last, t));
   const c = hot && candles.find((x) => x.k === hot.k), begun = c && c.bar.start <= t, at = begun && formed(c, through(c, t));
   useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: begun ? c.k : null, line: true }); });
 
   /* where each agent's dot sits: at the level it gets to, nudged apart where two would touch */
   const dots = useMemo(() => {
-    const list = candles.map((x) => ({ k: x.k, level: Y(x.path[MOVES]) })).sort((a, b) => a.level - b.level);
+    const list = candles.map((x) => ({ k: x.k, level: x.bar.name === NEEDS ? SIGN : Y(x.path[MOVES]) })).sort((a, b) => a.level - b.level);
     list.forEach((x, i) => { x.y = i ? Math.max(x.level, list[i - 1].y + D + 5) : Math.max(D / 2, x.level); });
     return Object.fromEntries(list.map((x) => [x.k, x]));
   }, [candles, h, D]);
