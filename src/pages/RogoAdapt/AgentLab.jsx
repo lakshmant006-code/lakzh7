@@ -179,7 +179,7 @@ function shareFor(name, steps) {
    The open one follows the big chart. The others run up to their sign-off, hold there, then start the next run */
 const HOLD = 5;
 /* the tool in use, or the agent itself when it needs none */
-const NowIcon = ({ bar, live }) => (bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={18} /> : <RoleIcon role={bar.lane} size={18} live={live} />);
+const NowIcon = ({ bar, live }) => (bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={14} /> : <RoleIcon role={bar.lane} size={16} live={live} />);
 function Watchlist({ agents, open, t, onPick }) {
   const list = useMemo(() => agents.map((g) => {
     const steps = stepsFor(g.name), plan = planRun(steps, shareFor(g.name, steps), STEP_MS), gate = plan.bars.find((b) => b.name === NEEDS);
@@ -224,7 +224,8 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
   useEffect(() => { setPosted((m) => (step === 0 ? {} : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
 
   const share = useMemo(() => shareFor(agent.name, steps), [agent.name, steps]);
-  const { plan, t } = useRun({
+  const [hot, setHot] = useState(null);          /* the agent being pointed at, in the list or the chart */
+  const { plan, t, seek } = useRun({
     steps, share, step, waiting, stepMs: STEP_MS,
     onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); },
     onDone: () => {
@@ -257,8 +258,34 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
       </header>
       <Watchlist agents={agents} open={agent.name} t={t} onPick={onPick} />
       <div className="al-main">
+        <div className="al-side">
+          <div className="al-side-h"><p>Agents</p><span>{mmss(t)}</span></div>
+          <ol className="al-feed">
+            {plan.bars.map((b) => {
+              const p = clamp((t - b.start) / b.dur, 0, 1), now = p > 0 && p < 1, state = p >= 1 ? "done" : now ? (b.name === NEEDS && waiting ? "wait" : "now") : "todo";
+              return (
+                <li key={b.i} className={`is-${state}${hot === b.i + 1 ? " is-hot" : ""}`} aria-current={now ? "step" : undefined}>
+                  <button type="button" onClick={() => { if (state === "wait") return; setWaiting(false); seek(b); }} onPointerEnter={() => setHot(b.i + 1)} onPointerLeave={() => setHot(null)}>
+                    <RoleIcon role={b.lane} size={18} live={state === "now"} />
+                    <span className="al-feed-b"><b>{b.lane}</b><span>{state === "todo" ? (b.name === NEEDS ? "Sign-off" : b.name) : story(b, t)}</span></span>
+                    {b.app && b.name !== NEEDS && <AppTile app={b.app} size={14} />}
+                    <i className="al-feed-p" style={{ transform: `scaleX(${p})` }} />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <div className={`al-ask${waiting ? " is-in" : ""}`} aria-live="polite" inert={waiting ? undefined : ""}>
+            <p className="al-ask-t">{agent.name} needs you</p>
+            <p className="al-ask-s">It finished “{steps[Math.max(0, step - 1)]}”. Approve to let it carry on.</p>
+            <div className="al-ask-b">
+              <button type="button" className="is-main" onClick={() => setWaiting(false)}>Approve</button>
+              <button type="button" onClick={() => { setWaiting(false); setStep(Math.max(0, step - 2)); }}>Send back</button>
+            </div>
+          </div>
+        </div>
         <div className={`al-stage is-${layout}`} ref={stage}>
-          {layout === "candles" && <Candles {...view} />}
+          {layout === "candles" && <Candles {...view} say={(b) => story(b, t)} hot={hot} onHot={setHot} />}
           {layout === "trace" && <Trace {...view} />}
           {layout === "live" && <Timeline {...view} />}
           {layout === "waterfall" && <Waterfall {...view} />}
@@ -280,32 +307,6 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
             })}
             <i className={`al-dot${waiting ? " is-wait" : ""}`} style={{ transform: `translate(${cur.x}px, ${cur.y}px)` }} />
           </>}
-        </div>
-        <div className="al-side">
-          <div className="al-side-h"><p>Activity</p><span>{mmss(t)}</span></div>
-          <ol className="al-feed">
-            {plan.bars.map((b) => {
-              const p = clamp((t - b.start) / b.dur, 0, 1), now = p > 0 && p < 1, state = p >= 1 ? "done" : now ? (b.name === NEEDS && waiting ? "wait" : "now") : "todo";
-              return (
-                <li key={b.i} className={`is-${state}`} aria-current={now ? "step" : undefined}>
-                  {b.app && b.name !== NEEDS ? <AppTile app={b.app} size={24} /> : <RoleIcon role={b.lane} size={24} live={state === "now"} />}
-                  <div>
-                    <p>{b.name === NEEDS ? "Your sign-off" : b.name}</p>
-                    {state !== "todo" && <span>{story(b, t)}</span>}
-                  </div>
-                  <em>{state === "done" && CHECK}</em>
-                </li>
-              );
-            })}
-          </ol>
-          <div className={`al-ask${waiting ? " is-in" : ""}`} aria-live="polite" inert={waiting ? undefined : ""}>
-            <p className="al-ask-t">{agent.name} needs you</p>
-            <p className="al-ask-s">It finished “{steps[Math.max(0, step - 1)]}”. Approve to let it carry on.</p>
-            <div className="al-ask-b">
-              <button type="button" className="is-main" onClick={() => setWaiting(false)}>Approve</button>
-              <button type="button" onClick={() => { setWaiting(false); setStep(Math.max(0, step - 2)); }}>Send back</button>
-            </div>
-          </div>
         </div>
       </div>
     </>

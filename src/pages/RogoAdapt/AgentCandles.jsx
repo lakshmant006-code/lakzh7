@@ -1,10 +1,11 @@
-/* Candles: one agent's run drawn like a trading chart. Each step gets a stretch of the chart in its own colour, made of several
-   thin, square candles; the price is how confident the run is. A candle that closed higher is filled, one that closed lower
-   is hollow. Underneath is the tool the step is done in, or the agent when it needs none. All made up. */
+/* Candles: one agent's run drawn like a trading chart, kept light. Each agent's turn is a stretch of thin candles, deep green when
+   the run got more confident and pale when it got less. A warm line follows the average, and behind it all hangs a veil of
+   hairlines and dots. Point at a stretch to read what that agent did. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppTile, LANES, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
+import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
 
-const STICKS = 8, MOVES = STICKS; /* candles in a stretch, one move each */
+const UP = "#1c7a55", DOWN = "#a5cfba", LINE = "#ee8a5b";
+const STICKS = 12, MOVES = STICKS; /* candles in a stretch, one move each */
 const LEVEL = 90, LO = 8, HI = 103;              /* sign-off level, the scale */
 const seedOf = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const dice = (x) => () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
@@ -25,7 +26,7 @@ export function makeCandles(name, bars) {
     for (let j = 1; j <= MOVES; j++) { pull = pull * 0.4 + (r() - 0.5) * 17; walk.push(walk[j - 1] + pull); }
     const path = walk.map((w, j) => {
       const x = j / MOVES;
-      return clamp(open + (close - open) * x + (w - walk[MOVES] * x) * (held ? 0.12 : 0.5), LO + 3, 99);
+      return clamp(open + (close - open) * x + (w - walk[MOVES] * x) * (held ? 0.12 : 1.3), LO + 3, 99);
     });
     v = close;
     return { k, bar, path, wick: Array.from({ length: STICKS }, () => [r() ** 2 * (held ? 1 : 7), r() ** 2 * (held ? 1 : 7)]) };
@@ -43,28 +44,62 @@ const formed = (c, f) => span(c.path, 0, MOVES, eased(f));
 const through = (c, t) => clamp((t - c.bar.start) / c.bar.dur, 0, 1);
 const signed = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 
-/* the drawing, for the big chart and the small ones. `join` puts that many candles into one where there is less room */
-function draw(cv, { w, h, candles, t, Y, join, dim }) {
+/* the same scatter every time for the same spot */
+const speck = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+
+/* the drawing, for the big chart and the small ones. `join` puts that many candles into one where there is less room;
+   `airy` adds the veil and the line */
+function draw(cv, { w, h, candles, t, Y, join, dim, airy }) {
   const dpr = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), g = cv.getContext("2d");
   if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const slot = w / candles.length, n = STICKS / join, step = slot / (n + (n > 2 ? 1.2 : 0.3)), px = (v) => Math.round(v * dpr) / dpr;
-  const bw = Math.max(2, Math.round(step * 0.68)), line = w > 480 ? 1.5 : 1;
+  const slot = w / candles.length, n = STICKS / join, step = slot / n, bw = Math.max(1.5, step * 0.64), now = performance.now() / 1000;
+  const all = [];
   for (const c of candles) {
     if (c.bar.start > t) break;
-    const at = eased(through(c, t)), x0 = c.k * slot + (slot - step * n) / 2, base = dim != null && dim !== c.k ? 0.25 : 1;
-    g.fillStyle = g.strokeStyle = LANES[c.bar.lane].c; g.lineWidth = line;
+    const at = eased(through(c, t));
     for (let i = 0; i < n; i++) {
-      const a = i * join, b = a + join;
-      if (at <= a) break;
-      const s = span(c.path, a, b, at), grown = clamp((at - a) / join, 0, 1), [up, down] = c.wick[a];
-      const x = px(x0 + i * step + (step - bw) / 2), mid = px(x + (bw - line) / 2), top = Y(Math.max(s.open, s.close)), end = Math.max(top + line, Y(Math.min(s.open, s.close)));
-      const hi = Math.min(top, Y(Math.min(100, s.high + up * grown))), lo = Math.max(end, Y(s.low - down * grown));
-      g.globalAlpha = base * Math.min(1, grown * 4);                                /* each one fades in as it starts */
-      g.fillRect(mid, hi, line, top - hi); g.fillRect(mid, end, line, lo - end);
-      if (s.close >= s.open) g.fillRect(x, top, bw, end - top);
-      else g.strokeRect(x + line / 2, top + line / 2, bw - line, Math.max(0.5, end - top - line));
+      const a = i * join; if (at <= a) break;
+      const s = span(c.path, a, a + join, at), grown = clamp((at - a) / join, 0, 1), [up, down] = c.wick[a];
+      all.push({ ...s, k: c.k, grown, x: c.k * slot + (i + 0.5) * step, hi: Math.min(100, s.high + up * grown), lo: s.low - down * grown });
     }
+  }
+  const shade = (c) => (dim != null && dim !== c.k ? 0.36 : 1) * Math.min(1, c.grown * 3);
+
+  if (airy) {
+    g.fillStyle = "#2c4a3e";
+    all.forEach((c, i) => {
+      for (let j = 0; j < 3; j++) {
+        const id = i * 3 + j, x = c.x + (j - 1) * step / 3, breath = 0.86 + 0.14 * Math.sin(now * 0.7 + id * 0.45), tall = speck(id) ** 3;
+        const top = Y(c.hi) - (8 + tall * 92) * breath * c.grown, low = Y(c.lo) + (10 + speck(id + 900) ** 2 * 84) * breath * c.grown, a = shade(c);
+        g.globalAlpha = 0.17 * a; g.fillRect(x, top, 0.6, low - top);
+        for (let y = top, m = 0; y < low; y += 7 + speck(id + m) * 9, m++) { g.globalAlpha = (m === 0 ? 0.65 : 0.16 + 0.32 * speck(id * 7 + m)) * a; g.fillRect(x - 0.5, y, 1.4, 1.4); }
+      }
+    });
+  }
+  const thin = airy ? 1 : 0.8;
+  for (const c of all) {
+    const rise = c.close >= c.open, top = Y(Math.max(c.open, c.close)), end = Math.max(top + 1.2, Y(Math.min(c.open, c.close)));
+    g.fillStyle = rise ? UP : DOWN; g.globalAlpha = shade(c) * 0.75;
+    g.fillRect(c.x - thin / 2, Y(c.hi), thin, Y(c.lo) - Y(c.hi));
+    g.globalAlpha = shade(c); g.fillRect(c.x - bw / 2, top, bw, end - top);
+  }
+  if (airy && all.length > 1) {
+    /* the line: a running average, so it glides where the candles jump */
+    let avg = all[0].open; const pts = all.map((c) => { avg += (c.close - avg) * 0.24 * c.grown; return [c.x + step * (c.grown - 1) * 0.5, Y(avg) - 4]; });
+    const path = () => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); g.lineTo(...pts[pts.length - 1]); };
+    g.strokeStyle = LINE; g.lineJoin = g.lineCap = "round";
+    [[9, 0.1], [4.5, 0.14], [1.6, 1]].forEach(([width, a]) => { g.lineWidth = width; g.globalAlpha = a; path(); g.stroke(); });
+    /* small lights drifting along it */
+    g.fillStyle = LINE;
+    for (let d = 0; d < 5; d++) {
+      const u = ((now * 0.055 + d / 5) % 1) * (pts.length - 1), i = Math.floor(u), f = u - i, p = pts[i], q = pts[i + 1] || p, a = Math.sin(Math.PI * u / (pts.length - 1));
+      g.globalAlpha = 0.22 * a; g.beginPath(); g.arc(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 5, 0, 7); g.fill();
+      g.globalAlpha = a; g.beginPath(); g.arc(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 1.9, 0, 7); g.fill();
+    }
+    const [ex, ey] = pts[pts.length - 1], beat = 0.5 + 0.5 * Math.sin(now * 2.2);
+    g.globalAlpha = 0.16; g.beginPath(); g.arc(ex, ey, 7 + beat * 4, 0, 7); g.fill();
+    g.globalAlpha = 1; g.beginPath(); g.arc(ex, ey, 3, 0, 7); g.fill();
   }
   g.globalAlpha = 1;
 }
@@ -79,39 +114,29 @@ function useSize(w, h) {
   return [ref, dim];
 }
 
-export default function Candles({ name, plan, t, waiting }) {
+export default function Candles({ name, plan, t, waiting, say, hot, onHot }) {
   const candles = useMemo(() => makeCandles(name, plan.bars), [name, plan]);
-  const [box, dim] = useSize(380, 190), cv = useRef(null);
-  const [picked, setPicked] = useState(null);   /* the stretch under the pointer */
+  const [box, { w, h }] = useSize(380, 190), cv = useRef(null);
 
-  const wide = dim.w > 480, AX = wide ? 44 : 34, cw = Math.max(80, dim.w - AX), axisH = wide ? 88 : 50, base = Math.max(40, dim.h - axisH);
-  const slot = cw / candles.length, X = (k) => (k + 0.5) * slot, Y = (v) => 14 + (1 - (v - LO) / (HI - LO)) * (base - 14);
-  const seen = candles.filter((c) => c.bar.start <= t).map((c) => ({ ...c, ...formed(c, through(c, t)), c: LANES[c.bar.lane].c }));
-  const last = seen[seen.length - 1], shown = seen.find((c) => c.k === picked) || last;
-  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w: cw, h: base, candles, t, Y, join: wide ? 1 : 2, dim: shown === last ? null : shown.k }); });
+  const wide = w > 480, slot = w / candles.length, Y = (v) => 30 + (1 - (v - LO) / (HI - LO)) * (h - 60);
+  const seen = candles.filter((c) => c.bar.start <= t), last = seen[seen.length - 1], now = formed(last, through(last, t));
+  const c = seen.find((x) => x.k === hot), at = c && formed(c, through(c, t));      /* the stretch being pointed at, here or in the list */
+  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: c ? c.k : null, airy: true }); });
 
   return (
     <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
-      <div className="al-cd-head">
-        <p><b>{last.close.toFixed(0)}%</b><em>confident</em></p>
-      </div>
-      <div className="al-cd-chart" ref={box} onPointerLeave={() => setPicked(null)}
-        onPointerMove={(e) => setPicked(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot))}>
-        <svg width={dim.w} height={dim.h} aria-hidden="true">
-          {[25, 50, 75].map((v) => <line key={v} x1="0" x2={cw} y1={Y(v)} y2={Y(v)} className="al-cd-grid" />)}
-          <line x1="0" x2={cw} y1={base} y2={base} className="al-cd-base" />
-        </svg>
-        <canvas ref={cv} style={{ width: cw, height: base }} role="img" aria-label={`Confidence ${last.close.toFixed(0)} percent, ${last.bar.lane} working`} />
-        <svg width={dim.w} height={dim.h} aria-hidden="true">
-          <g className="al-cd-level"><line x1="0" x2={cw} y1={Y(LEVEL)} y2={Y(LEVEL)} /><text x="0" y={Y(LEVEL) - 6}>Sign-off</text></g>
-          {/* only the step you point at says what it added */}
-          {picked != null && shown.k === picked && <text x={X(shown.k)} y={Math.max(11, Y(Math.min(100, shown.high + 6)) - 6)} className="al-cd-d" style={{ fill: shown.c }}>{signed(shown.close - shown.open)}</text>}
-          <line x1={(last.k + through(last, t)) * slot} x2={cw} y1={Y(last.close)} y2={Y(last.close)} className="al-cd-now" style={{ stroke: last.c }} />
-          <g className="al-cd-tag" transform={`translate(${cw + 1} ${Y(last.close)})`}><rect y="-8.5" width={AX - 1} height="17" style={waiting ? undefined : { fill: last.c }} /><text x={(AX - 1) / 2} y="3.6">{last.close.toFixed(0)}</text></g>
-        </svg>
-        <div className="al-cd-apps" style={{ width: cw }}>
-          {candles.map((c) => <span key={c.k} className={c.bar.start > t ? "is-todo" : c === candles[last.k] ? "is-on" : ""} style={{ "--lc": LANES[c.bar.lane].c }}>{c.bar.app && c.bar.name !== NEEDS ? <AppTile app={c.bar.app} size={wide ? 32 : 24} /> : <RoleIcon role={c.bar.lane} size={wide ? 32 : 24} live={c === candles[last.k] && t < c.bar.start + c.bar.dur && !waiting} />}<b>{c.bar.name === NEEDS || !c.bar.app ? c.bar.lane : c.bar.app}</b>{wide && <em>{c.bar.name === NEEDS ? "Sign-off" : c.bar.name}</em>}</span>)}
-        </div>
+      <div className="al-cd-head"><p><b>{now.close.toFixed(0)}%</b><em>confident</em></p></div>
+      <div className="al-cd-chart" ref={box} onPointerLeave={() => onHot(null)}
+        onPointerMove={(e) => onHot(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot))}>
+        <svg width={w} height={h} aria-hidden="true"><g className="al-cd-level"><line x1="0" x2={w} y1={Y(LEVEL)} y2={Y(LEVEL)} /><text x={w} y={Y(LEVEL) - 7} textAnchor="end">Sign-off</text></g></svg>
+        <canvas ref={cv} style={{ width: w, height: h }} role="img" aria-label={`Confidence ${now.close.toFixed(0)} percent, ${last.bar.lane} working`} />
+        {c && (
+          <div className="al-cd-tip" role="tooltip" style={{ left: clamp((c.k + 0.5) * slot, 112, Math.max(112, w - 112)), top: Y(at.high) > 170 ? Y(at.high) - 150 : Math.min(h - 100, Y(at.low) + 40) }}>
+            <p><RoleIcon role={c.bar.lane} size={15} />{c.bar.lane}{c.bar.name !== NEEDS && c.bar.app && <i><AppTile app={c.bar.app} size={13} />{c.bar.app}</i>}</p>
+            <span>{say(c.bar)}</span>
+            {Math.abs(at.close - at.open) >= 0.05 && <b>{signed(at.close - at.open)} confidence</b>}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -120,7 +145,7 @@ export default function Candles({ name, plan, t, waiting }) {
 /* the same chart, small: one agent in the row of agents running side by side */
 export function MiniCandles({ candles, t }) {
   const [box, { w, h }] = useSize(120, 44), cv = useRef(null);
-  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y: (v) => 2 + (1 - (v - LO) / (HI - LO)) * (h - 4), join: 4 }); });
+  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y: (v) => 2 + (1 - (v - LO) / (HI - LO)) * (h - 4), join: 6 }); });
   return <span className="al-mini" ref={box} aria-hidden="true"><canvas ref={cv} style={{ width: w, height: h }} /></span>;
 }
 export const closeAt = (candles, t) => { const c = [...candles].reverse().find((x) => x.bar.start <= t) || candles[0]; return formed(c, through(c, t)).close; };

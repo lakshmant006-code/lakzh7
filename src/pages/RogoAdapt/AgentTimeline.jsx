@@ -86,6 +86,11 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
     const tick = (now) => {
       const dt = clamp((now - last) / 1000, 0, 0.05);   /* the first frame can be stamped before the clock started */ last = now;
       const s = st.current, { waiting: w, plan: P } = live.current;
+      if (s.to != null) {      /* on the way to a step you picked: glide there, then carry on */
+        s.t += (s.to - s.t) * (1 - Math.exp(-dt * 3.2));
+        if (Math.abs(s.to - s.t) < 0.04) { s.t = s.to; s.to = null; }
+        setT(s.t); raf = requestAnimationFrame(tick); return;
+      }
       if (!w) s.t += dt;
       const bars = P.bars.filter((b) => b.i >= 0);
       let idx = bars.findIndex((b) => s.t < b.start + b.dur + GAP);
@@ -104,11 +109,13 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
   /* sent back: wind the clock back to that step */
   useEffect(() => {
     const s = st.current, b = plan.bars.find((x) => x.i === step);
-    if (b && step < s.said) { s.t = b.start; s.said = step; s.ok = -1; }
+    if (b && s.to == null && step < s.said) { s.t = b.start; s.said = step; s.ok = -1; }
   }, [step, plan]);
   useEffect(() => { st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
 
-  return { plan, t };
+  /* run the chart up (or back) to the end of a step; the sign-off still waits for you */
+  const seek = (b) => { const s = st.current; s.to = b.name === NEEDS ? b.start + 0.4 : b.start + b.dur * 0.97; s.said = -1; s.ok = -1; };
+  return { plan, t, seek };
 }
 
 export default function Timeline({ name, steps, plan, t, waiting }) {
