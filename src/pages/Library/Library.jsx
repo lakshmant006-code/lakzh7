@@ -20,7 +20,7 @@ function Tile({ c, onOpen, onCopy }) {
 }
 
 /* Full-page pieces: a looping clip that links out to a page of its own in public/, ahead of the components. */
-const PAGES = [{ name: "Swarm", href: "/swarm", video: "/swarm/card.mp4", poster: "/swarm/card.webp", words: "swarm whirlpool particles rainbow webgl generative motion" }];
+const PAGES = [{ name: "Swarm", href: "/swarm", video: "/swarm/card.mp4", poster: "/swarm/card.webp", words: "swarm wave particles rainbow webgl generative motion" }];
 function PageTile({ p }) {
   const clip = useRef(null);
   useEffect(() => {                                                                  // plays only while it is on screen; stays a still for people who ask for less motion
