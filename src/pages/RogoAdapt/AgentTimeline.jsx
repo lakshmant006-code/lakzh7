@@ -20,13 +20,13 @@ export const APPS = {
   SharePoint: ["#036c70", "S", "sharepoint"], Salesforce: ["#0b8bd6", "S", "salesforce"],
   EDGAR: ["#3d4f66", "E"], "Capital IQ": ["#9b2c2c", "C"], Approval: ["#c58a2c", "✓"],
 };
-/* which sub-agent does each step, and the tool it needs for it. Plenty of steps are just the agent thinking, so no tool */
+/* which sub-agent does each step, and the tool it does it in. Now and then a step is just the agent, with no tool */
 const ROUTE = {
   "Pull releases": ["Researcher", "Snowflake"], "Check figures": ["Reviewer"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
-  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer"], "Check covenants": ["Reviewer"],
+  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer"],
   "Scan news": ["Researcher", "Snowflake"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer"], "Send digest": ["Orchestrator", "Slack"],
   "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer"], "Update model": ["Analyst", "Excel"],
-  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst"], "Flag breaches": ["Orchestrator", "Linear"],
+  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Orchestrator", "Slack"],
   "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
@@ -62,11 +62,11 @@ export function AppTile({ app, size = 14 }) {
 
 /* the plan: a short planning bar for the lead, then every step in turn */
 export function planRun(steps, share, stepMs) {
-  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", start: 0, dur: 2 }];
-  let t = 2 + GAP;
+  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Linear", start: 0, dur: 4 }];
+  let t = 4 + GAP;
   steps.forEach((s, i) => {
     const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
-    const dur = s === NEEDS ? 2.2 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 2.4, 6);
+    const dur = s === NEEDS ? 3.5 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 4.5, 8);
     bars.push({ i, name: s, lane, app, start: t, dur });
     t += dur + GAP;
   });

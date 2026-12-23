@@ -163,8 +163,8 @@ const THINKING = {
   Writer: ["Planning the outline", "Writing the draft", "Adding citations"], Reviewer: ["Reading it through", "Tying figures to source", "Noting what's off"],
 };
 const doingNow = (b, t, waiting) => { const say = DOING[b.app] || THINKING[b.lane]; return b.name === NEEDS ? say[waiting ? 0 : 1] : say[Math.floor(clamp((t - b.start) / b.dur, 0, 0.999) * say.length)]; };
-const VIEWS = ["candles", "trace", "live", "orbit", "pipeline", "waterfall", "ledger"];
-const STEP_MS = 1300;
+const VIEWS = ["candles", "trace", "live"];
+const STEP_MS = 2300;
 let lastView = VIEWS[0];   /* moving to another agent keeps the view you were in */
 const CHECK = <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 8.5l2.9 2.9 6.6-6.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
@@ -193,7 +193,7 @@ function Watchlist({ agents, open, t, onPick }) {
         return (
           <button key={g.name} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => !on && onPick(g)}>
             <span className="al-watch-n"><NowIcon bar={[...bars].reverse().find((b) => b.start <= at)} live={!held} /><span>{g.name}</span></span>
-            <span className="al-watch-v"><b>{v.toFixed(1)}</b><i>{held ? (gate ? "Needs you" : "Done") : `+${Math.max(0, v - candles[0].path[0]).toFixed(1)}`}</i></span>
+            <span className="al-watch-v"><b>{v.toFixed(0)}%</b>{held && gate && <i>Needs you</i>}</span>
             <MiniCandles candles={candles} t={at} />
           </button>
         );
@@ -282,19 +282,18 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
           </>}
         </div>
         <div className="al-side">
-          <div className="al-side-h"><p>Agents involved</p><span>{mmss(t)}</span></div>
+          <div className="al-side-h"><p>Activity</p><span>{mmss(t)}</span></div>
           <ol className="al-feed">
             {plan.bars.map((b) => {
               const p = clamp((t - b.start) / b.dur, 0, 1), now = p > 0 && p < 1, state = p >= 1 ? "done" : now ? (b.name === NEEDS && waiting ? "wait" : "now") : "todo";
               return (
                 <li key={b.i} className={`is-${state}`} aria-current={now ? "step" : undefined}>
-                  <RoleIcon role={b.lane} size={28} live={state === "now"} />
+                  {b.app && b.name !== NEEDS ? <AppTile app={b.app} size={24} /> : <RoleIcon role={b.lane} size={24} live={state === "now"} />}
                   <div>
-                    <p>{b.lane}</p>
-                    <span>{b.name !== NEEDS && <AppTile app={b.app} size={15} />}{now ? doingNow(b, t, waiting) : b.name === NEEDS ? "Sign-off" : !b.app || APPS[b.app][2] ? b.name : `${b.name}, ${b.app}`}</span>
-                    {now && <i style={{ width: `${p * 100}%` }} />}
+                    <p>{b.name === NEEDS ? "Your sign-off" : b.name}</p>
+                    {now && <span key={doingNow(b, t, waiting)}>{doingNow(b, t, waiting)}</span>}
                   </div>
-                  <em>{state === "done" ? <>{b.dur.toFixed(1)}s {CHECK}</> : state === "now" ? `${(t - b.start).toFixed(1)}s` : ""}</em>
+                  <em>{state === "done" && CHECK}</em>
                 </li>
               );
             })}

@@ -10,24 +10,25 @@ const BRIEF = {
 };
 /* what each step hands back; a step that uses a tool also has what it asks the tool and what the tool answers */
 const SAYS = {
+  "Plan the run": ["Planned", 'create_issues("run")', "Issues created"],
   "Pull releases": ["CPI, payrolls, retail sales", 'query("macro releases")', "14 series"], "Check figures": ["All figures tie"], "Draft brief": ["Draft, 2 pages", "new_document()", "Draft saved"],
   Format: ["Formatted, 6 slides", 'apply("house style")', "6 slides"], Send: ["Sent", 'send("macro list")', "Sent"],
-  "Gather filings": ["10-K and two 10-Qs", 'search("10-K, 10-Q")', "3 filings"], "Spread financials": ["5 years spread", 'fill("financials")', "Balances tie"], "Draft memo": ["Memo, 8 pages"], "Check covenants": ["1 covenant is tight"],
+  "Gather filings": ["10-K and two 10-Qs", 'search("10-K, 10-Q")', "3 filings"], "Spread financials": ["5 years spread", 'fill("financials")', "Balances tie"], "Draft memo": ["Memo, 8 pages", "new_document()", "Draft saved"], "Check covenants": ["1 covenant is tight"],
   "Scan news": ["23 stories", 'query("news, last 24h")', "23 stories"], "Match names": ["9 names matched", 'find("coverage list")', "9 accounts"], Summarise: ["9 summaries"], "Send digest": ["Posted", 'post("#coverage")', "Posted"],
   "Pull comps": ["12 peers", 'screen("peers")', "12 peers"], "Check outliers": ["2 outliers removed"], "Update model": ["Model updated", 'fill("comps")', "Recalculated"],
-  "Read terms": ["6 covenants", 'open("credit agreement")', "6 covenants"], "Track ratios": ["1 ratio is close"], "Flag breaches": ["Issue opened", 'create_issue("leverage")', "Issue opened"],
+  "Read terms": ["6 covenants", 'open("credit agreement")', "6 covenants"], "Track ratios": ["1 ratio is close", 'fill("ratios")', "Recalculated"], "Flag breaches": ["Alert posted", 'post("#credit-risk")', "Posted"],
   "Collect materials": ["11 files", 'open("board folder")', "11 files"], "Apply template": ["24 slides", 'apply("board template")', "24 slides"], "Check pages": ["2 pages fixed"], Publish: ["Published", 'upload("board pack")', "Published"],
 };
 
 function eventsFor(name, bars) {
   const out = [], add = (at, from, to, text, back, who) => out.push({ at, from, to, text, back: !!back, who, n: out.length });
   add(0, "You", "Orchestrator", BRIEF[name] || "Start the run", false, "You");
-  bars.slice(1).forEach((b) => {
+  bars.forEach((b) => {
     const [result = "Done", call = "run()", answer = "Done"] = SAYS[b.name] || [], at = (f) => b.start + b.dur * f;
     if (b.name === NEEDS) { add(b.start, "Orchestrator", "You", "Ready for your sign-off", false, "You"); add(at(1), "You", "Orchestrator", "Approved", true, "You"); return; }
     const lead = b.lane === "Orchestrator";
     if (!lead) add(b.start, "Orchestrator", b.lane, b.name, false, b.lane);
-    if (b.app) { add(at(lead ? 0 : 0.22), b.lane, b.app, call, false, b.lane); add(at(lead ? 1 : 0.66), b.app, b.lane, answer, true, b.lane); }
+    if (b.app) { add(at(lead ? 0.2 : 0.22), b.lane, b.app, call, false, b.lane); add(at(lead ? 1 : 0.66), b.app, b.lane, answer, true, b.lane); }
     if (!lead) add(at(1), b.lane, "Orchestrator", result, true, b.lane);
   });
   return out;
@@ -73,11 +74,11 @@ export default function Trace({ name, plan, t, waiting }) {
           {cols.map((c) => <i key={c} className="al-tr-life" style={{ left: X(c) }} />)}
           {spans.map((s) => <i key={s.c + s.a} className="al-tr-span" style={{ left: X(s.c) - 3, top: Y(s.a), height: Math.max(4, (s.b - s.a) * ROW), "--lc": color(s.c) }} />)}
           {seen.map((e) => {
-            const a = X(e.from), b = X(e.to), p = clamp((t - e.at) / 0.35, 0, 1), done = p >= 1 || (waiting && e === latest), half = e.text.length * 3.3 + 12;
+            const a = X(e.from), b = X(e.to), p = clamp((t - e.at) / 0.8, 0, 1), done = p >= 1 || (waiting && e === latest), half = e.text.length * 3.3 + 12;
             return (
               <React.Fragment key={e.n}>
                 {wide && <b className="al-tr-n" style={{ top: Y(e.n) - 8 }}>{e.n + 1}</b>}
-                <i className={`al-tr-line${e.back ? " is-back" : ""}${b < a ? " is-left" : ""}`} style={{ left: Math.min(a, b), width: Math.abs(b - a), top: Y(e.n), "--lc": color(e.who), transform: `scaleX(${done ? 1 : p})` }} />
+                <i className={`al-tr-line${e.back ? " is-back" : ""}${b < a ? " is-left" : ""}`} style={{ left: Math.min(a, b), width: Math.abs(b - a), top: Y(e.n), "--lc": color(e.who), transform: `scaleX(${done ? 1 : p * p * (3 - 2 * p)})` }} />
                 <button type="button" className={`al-tr-say${e.back ? " is-back" : ""}`} style={{ left: clamp((a + b) / 2, half, Math.max(half, w - half)), top: Y(e.n) - 20, "--lc": color(e.who) }}
                   onPointerEnter={() => setTip(e.n)} onPointerLeave={() => setTip(null)} onFocus={() => setTip(e.n)} onBlur={() => setTip(null)}>{e.text}</button>
               </React.Fragment>
