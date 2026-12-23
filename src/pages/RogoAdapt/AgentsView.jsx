@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FIRMS } from "./data";
 import { Menu, G, Glyph, Columns, Orb, useMounted, useNow } from "./Ui";
 import Felix, { felixTurn } from "./Felix";
-import { AgentMark, AgentWorkflow } from "./AgentLab";
+import { AgentMark, AgentPanel } from "./AgentLab";
 import "./AgentLab.css";
 import { ImpactBrief, DecisionCard, DECISIONS, SIGNAL, openDecisions } from "./Impact";
 
@@ -66,7 +66,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
   const now = useNow(1000);
   const [sel, setSel] = useState(() => (agents.find((g) => g.state === "live") || agents[0])?.id);
   const [runs, setRuns] = useState(() => seedRuns(agents));
-  const [flow, setFlow] = useState(null);   /* the agent open close up, with its workflow */
+  const [flow, setFlow] = useState(null);   /* the agent whose run is open under the map */
   const [log, setLog] = useState(() => [
     { k: "l-im", at: Date.now() - 20000, text: `traced ${SIGNAL.company}'s Q3 earnings through 7 documents. ${DECISIONS.length} need a decision.`, tone: "retried" },
     { k: "l0", at: Date.now() - 40000, text: "started the morning sweep across every firm." },
@@ -329,7 +329,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
             })}
             <span className="rg-fx-center"><Felix size={88} live eyes eyesRef={eyes} /></span>
             {nodes.map(({ g, x, y }) => (
-              <button key={g.id} data-orbit={g.id} type="button" className={`rg-fx-node is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => { pick(g.id, false); setFlow(g); }} aria-label={`${g.name}, ${g.state}: open its workflow`}>
+              <button key={g.id} data-orbit={g.id} type="button" className={`rg-fx-node is-${g.state}${g.id === cur?.id ? " is-on" : ""}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => { pick(g.id, false); setFlow((f) => (f?.id === g.id ? null : g)); }} aria-expanded={flow?.id === g.id} aria-label={`${g.name}, ${g.state}: show its workflow`}>
                 <AgentMark name={g.name} tone={g.orb} size={34} live={g.state === "live"} />
                 {waiting[g.id] && <b className="rg-fx-badge" aria-label="Needs a decision">1</b>}
                 <span>{g.name}</span>
@@ -337,6 +337,9 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
             ))}
           </div>
         </section>
+
+        {/* the picked agent at work, dropping down under the map */}
+        <AgentPanel agent={flow && { name: flow.name, tone: flow.orb }} firm={FIRMS[flow?.firm]?.name} onClose={() => setFlow(null)} />
 
         <div className="rg-fx-grid">
           {/* the fleet, live */}
@@ -398,7 +401,6 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
           )}
         </section>
       </div>
-      {flow && <AgentWorkflow agent={{ name: flow.name, tone: flow.orb }} firm={FIRMS[flow.firm]?.name} onClose={() => setFlow(null)} />}
     </div>
   );
 }

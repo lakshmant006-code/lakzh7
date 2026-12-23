@@ -1,0 +1,173 @@
+/* Live: one agent's run as it happens. Each lane is one of its sub-agents; each bar is a step done in the app it works in,
+   handed from lane to lane, scrolling past a fixed playhead. The apps are the ones a deal or credit team works in;
+   every run, time and step is made up. */
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Orb } from "./Ui";
+
+export const NEEDS = "Needs you";
+export const LANES = {
+  Lead: { c: "#2f5d50", tone: 0, note: "Plans the run and hands work out" },
+  Researcher: { c: "#4a78a0", tone: 1, note: "Pulls sources and filings" },
+  Analyst: { c: "#6a5ea6", tone: 2, note: "Works the numbers" },
+  Writer: { c: "#2f8a78", tone: 3, note: "Drafts and formats" },
+  Reviewer: { c: "#8a5f86", tone: 4, note: "Checks the work" },
+  You: { c: "#c58a2c", tone: 5, note: "Signs off" },
+};
+/* each app as a small tile: colour and letter */
+export const APPS = {
+  Rogo: ["#2f5d50", "R"], Excel: ["#1d6f42", "X"], Word: ["#2b579a", "W"], PowerPoint: ["#c43e1c", "P"], Outlook: ["#0f6cbd", "O"],
+  SharePoint: ["#036c70", "S"], Teams: ["#5b5fc7", "T"], EDGAR: ["#3d4f66", "E"], FactSet: ["#0b4a7d", "F"], "Capital IQ": ["#9b2c2c", "C"],
+  Salesforce: ["#0b8bd6", "S"], Approval: ["#c58a2c", "✓"],
+};
+/* which sub-agent does each step, and in which app */
+const ROUTE = {
+  "Pull releases": ["Researcher", "FactSet"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Lead", "Outlook"],
+  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer", "Excel"],
+  "Scan news": ["Researcher", "FactSet"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Lead", "Outlook"],
+  "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer", "Excel"], "Update model": ["Analyst", "Excel"],
+  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Lead", "Teams"],
+  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Lead", "SharePoint"],
+  [NEEDS]: ["You", "Approval"],
+};
+const GAP = 0.5, PLAY = 0.58; /* seconds between bars, where the playhead sits */
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+export function AppTile({ app, size = 14 }) {
+  const [c, l] = APPS[app] || ["#626262", "·"];
+  return <i className="al-app" style={{ width: size, height: size, background: c, fontSize: size * 0.62 }} title={app} aria-hidden="true">{l}</i>;
+}
+
+/* one run: the planned bars, and a clock that moves through them and holds while the agent waits on you */
+export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) {
+  /* the plan: a short planning bar for the lead, then every step in turn */
+  const plan = useMemo(() => {
+    const bars = [{ i: -1, name: "Plan the run", lane: "Lead", app: "Rogo", start: 0, dur: 2 }];
+    let t = 2 + GAP;
+    steps.forEach((s, i) => {
+      const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
+      const dur = s === NEEDS ? 2.2 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 2.4, 6);
+      bars.push({ i, name: s, lane, app, start: t, dur });
+      t += dur + GAP;
+    });
+    const lanes = ["Lead", ...new Set(bars.map((b) => b.lane).filter((l) => l !== "Lead" && l !== "You"))];
+    if (bars.some((b) => b.lane === "You")) lanes.push("You");
+    return { bars, total: t, lanes };
+  }, [steps, share, stepMs]);
+
+  /* the clock: runs unless the agent is waiting on you */
+  const [t, setT] = useState(0);
+  const st = useRef({ t: 0, said: -1, ok: -1 });
+  const live = useRef({ waiting, onStep, onDone, plan });
+  live.current = { waiting, onStep, onDone, plan };
+  useEffect(() => {
+    let raf, last = performance.now();
+    const tick = (now) => {
+      const dt = clamp((now - last) / 1000, 0, 0.05);   /* the first frame can be stamped before the clock started */ last = now;
+      const s = st.current, { waiting: w, plan: P } = live.current;
+      if (!w) s.t += dt;
+      const bars = P.bars.filter((b) => b.i >= 0);
+      let idx = bars.findIndex((b) => s.t < b.start + b.dur + GAP);
+      if (idx < 0) idx = bars.length - 1;
+      const b = bars[idx];
+      if (b.name === NEEDS && s.ok !== idx && s.t > b.start + 0.5) s.t = b.start + 0.5;   /* hold on the sign-off */
+      if (w && b.name === NEEDS) s.ok = idx;                                               /* approved once it lets go */
+      if (idx !== s.said) { s.said = idx; live.current.onStep(idx); }
+      if (s.t > P.total + 1) { s.t = 0; s.said = 0; s.ok = -1; live.current.onDone(); }
+      setT(s.t);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  /* sent back: wind the clock back to that step */
+  useEffect(() => {
+    const s = st.current, b = plan.bars.find((x) => x.i === step);
+    if (b && step < s.said) { s.t = b.start; s.said = step; s.ok = -1; }
+  }, [step, plan]);
+  useEffect(() => { st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
+
+  return { plan, t };
+}
+
+export default function Timeline({ name, steps, plan, t, waiting }) {
+  const box = useRef(null);
+  const [cw, setCw] = useState(360);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    const fit = () => setCw(el.clientWidth);
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const wide = cw > 480, SPAN = wide ? 13 : 9;   /* seconds in view */
+  const pps = cw / SPAN, playX = cw * PLAY, off = playX - t * pps;
+  const X = (sec) => sec * pps + off;
+  const LH = wide ? 50 : 34, BH = wide ? 32 : 24, laneY = (l) => plan.lanes.indexOf(l) * LH + LH / 2;
+  const ticks = [];
+  for (let k = Math.max(5, Math.floor((t - SPAN) / 5) * 5); k <= t + SPAN; k += 5) ticks.push(k);
+  const bars = plan.bars;
+  const prog = clamp(t / plan.total, 0, 1);
+  const doneSteps = bars.filter((b) => b.i >= 0 && t >= b.start + b.dur).length;
+  const hand = bars.slice(1).map((b, k) => ({ b, a: bars[k] })).filter(({ a, b }) => a.lane !== b.lane);
+  const handDone = hand.filter(({ b }) => t >= b.start).length;
+  const activeLane = (bars.find((b) => t >= b.start && t < b.start + b.dur + GAP) || bars[0]).lane;
+  const priority = /memo|covenant|board/i.test(name) ? "High" : "Normal";
+
+  return (
+    <div className={`al-tl${wide ? " is-wide" : ""}`}>
+      <div className="al-tl-head">
+        <span className="al-tl-live"><i />Live run</span>
+        <span className="al-tl-prog"><i style={{ width: `${prog * 100}%` }} /></span>
+        <span className="al-tl-pct">{Math.round(prog * 100)}%</span>
+      </div>
+      <div className="al-tl-body">
+        <div className="al-tl-lanes" style={{ paddingTop: 20 }}>
+          {plan.lanes.map((l) => (
+            <span key={l} className={`al-tl-who${l === activeLane ? " is-on" : ""}`} style={{ height: LH, "--lc": LANES[l].c }}>
+              <Orb seed={`lane-${l}`} tone={LANES[l].tone} size={wide ? 22 : 16} live={l === activeLane} />
+              <em role="tooltip"><b>{l}</b>{LANES[l].note}</em>
+            </span>
+          ))}
+        </div>
+        <div className="al-tl-chart" ref={box}>
+          <div className="al-tl-ticks">
+            {ticks.map((k) => <span key={k} style={{ transform: `translateX(${X(k)}px)` }}>{mmss(k)}</span>)}
+          </div>
+          <div className="al-tl-track" style={{ height: plan.lanes.length * LH }}>
+            {ticks.map((k) => <i key={k} className="al-tl-grid" style={{ transform: `translateX(${X(k)}px)` }} />)}
+            <svg className="al-tl-links" width={cw} height={plan.lanes.length * LH} aria-hidden="true">
+              {hand.map(({ a, b }) => {
+                const x0 = X(a.start + a.dur), y0 = laneY(a.lane), x1 = X(b.start), y1 = laneY(b.lane), xm = x0 + Math.max(4, (x1 - x0) / 2), sg = y1 > y0 ? 1 : -1, r = 5;
+                return (
+                  <g key={`${a.i}-${b.i}`} className={t >= b.start ? "is-done" : ""} style={{ "--lc": LANES[b.lane].c }}>
+                    <path d={`M${x0} ${y0}H${xm - r}Q${xm} ${y0} ${xm} ${y0 + sg * r}V${y1 - sg * r}Q${xm} ${y1} ${xm + r} ${y1}H${x1}`} />
+                    <circle cx={x0} cy={y0} r="2.6" />
+                  </g>
+                );
+              })}
+            </svg>
+            {bars.map((b) => {
+              const p = clamp((t - b.start) / b.dur, 0, 1), state = p >= 1 ? "done" : p > 0 ? "now" : "todo";
+              const hold = b.name === NEEDS && waiting && p > 0;
+              return (
+                <span key={b.i} className={`al-tl-bar is-${hold ? "wait" : state}`}
+                  style={{ transform: `translateX(${X(b.start)}px)`, top: laneY(b.lane) - BH / 2, height: BH, width: b.dur * pps, "--lc": LANES[b.lane].c }}>
+                  <i className="al-tl-fill" style={{ width: `${(hold ? 1 : p) * 100}%` }} />
+                  <span className="al-tl-l"><AppTile app={b.app} size={wide ? 18 : 14} />{b.name === NEEDS ? "Sign-off" : b.name}</span>
+                </span>
+              );
+            })}
+          </div>
+          <i className="al-tl-play" style={{ left: playX }} />
+        </div>
+      </div>
+      <div className="al-tl-foot">
+        <span><em>Priority</em><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">{[0, 1, 2].map((k) => <rect key={k} x={1 + k * 4} y={8 - k * 3} width="2.4" height={3 + k * 3} rx=".6" fill={k < (priority === "High" ? 3 : 2) ? "#c58a2c" : "#dcdcda"} />)}</svg>{priority}</span>
+        <span><em>Handoffs</em>⇄ {handDone}/{hand.length}</span>
+        <span><em>Runtime</em>{Math.floor(t)} s</span>
+        <span><em>Steps</em>{doneSteps}/{steps.length}</span>
+      </div>
+    </div>
+  );
+}
