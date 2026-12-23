@@ -3,7 +3,7 @@
    tool starts, its logo hops onto its first candle. The agents sit on the left like the prices on a chart: each is the logo of the tool it works in, at the level its work gets to, with a
    dotted line running out from it. Point at anything to read what that agent did; pick a dot to run the chart there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
+import { AppTile, LEAD, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
 
 const UP = "#1c7a55", DOWN = "#a5cfba", LINE = "#ee8a5b";
 const STICKS = 12, MOVES = STICKS; /* candles in a stretch, one move each */
@@ -50,18 +50,15 @@ const speck = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return
 /* every candle as it stands at t, and the average the line follows */
 function sticks({ w, candles, t, Y, join }) {
   const slot = w / candles.length, n = STICKS / join, step = slot / n, bw = Math.max(1.5, step * 0.64);
-  const all = [], avgs = []; let avg = candles[0].path[0], head = 0;
-  const WAVE = Math.min(3.2, n * 0.6);                                              /* candles growing at once, one after the other like a wave */
-  for (const c of candles) {
-    const f = through(c, t), begun = c.bar.start <= t;
-    if (begun) head = c.k * n + f * n - 0.5;
-    for (let i = 0; i < n; i++) {
-      const a = i * join, s = span(c.path, a, a + join, a + join), x = c.k * slot + (i + 0.5) * step;
-      avg += (s.close - avg) * 0.24; avgs.push([x, Y(avg) - 4]);
-      const q = begun ? smooth((f * (n + WAVE - 1) - i) / WAVE) : 0; if (q <= 0) continue;
-      const [up, down] = c.wick[a], to = (v) => s.open + (v - s.open) * q;
-      all.push({ open: s.open, close: to(s.close), k: c.k, grown: q, x, hi: Math.min(100, to(s.high + up)), lo: to(s.low - down) });
-    }
+  const all = [], avgs = []; let avg = candles[0].path[0];
+  /* one wave rolls through the whole run without stopping at a step's edge: `done` is how many candles in it is */
+  const WAVE = Math.min(3.2, n * 0.6), done = candles.reduce((m, c) => m + through(c, t), 0) * n, front = done + (WAVE - 1) * smooth(t / 0.9), head = done - 0.5;
+  for (const c of candles) for (let i = 0; i < n; i++) {
+    const a = i * join, s = span(c.path, a, a + join, a + join), x = c.k * slot + (i + 0.5) * step;
+    avg += (s.close - avg) * 0.24; avgs.push([x, Y(avg) - 4]);
+    const q = smooth((front - c.k * n - i) / WAVE); if (q <= 0) continue;
+    const [up, down] = c.wick[a], to = (v) => s.open + (v - s.open) * q;
+    all.push({ open: s.open, close: to(s.close), k: c.k, grown: q, x, hi: Math.min(100, to(s.high + up)), lo: to(s.low - down) });
   }
   return { all, avgs, head, step, bw };
 }
@@ -112,13 +109,14 @@ function useSize(w, h) {
   return [ref, dim];
 }
 
-export default function Candles({ name, plan, t, waiting, say, onSeek }) {
+export default function Candles({ name, plan, clock: t, opening, waiting, say, onSeek }) {
   const candles = useMemo(() => makeCandles(name, plan.bars), [name, plan]);
   const [box, { w, h }] = useSize(380, 190), cv = useRef(null);
+  const [entering] = useState(opening);      /* opened just now, rather than switched to */
   const [hot, setHot] = useState(null);      /* { k, chart }: the agent being pointed at, and whether that was on the chart */
 
   const wide = w > 480, slot = w / candles.length, D = wide ? 26 : 22, Y = (v) => 24 + (1 - (v - LO) / (HI - LO)) * (h - 48);
-  const last = [...candles].reverse().find((c) => c.bar.start <= t), now = formed(last, through(last, t));
+  const last = [...candles].reverse().find((c) => c.bar.start <= t) || candles[0], now = formed(last, through(last, t));
   const c = hot && candles.find((x) => x.k === hot.k), begun = c && c.bar.start <= t, at = begun && formed(c, through(c, t));
   useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: begun ? c.k : null, line: true }); });
 
@@ -128,7 +126,8 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
     list.forEach((x, i) => { x.y = i ? Math.max(x.level, list[i - 1].y + D + 5) : Math.max(D / 2, x.level); });
     return Object.fromEntries(list.map((x) => [x.k, x]));
   }, [candles, h, D]);
-  const told = c || last;
+  const levels = useMemo(() => candles.map((x) => dots[x.k]), [dots]);
+  const told = c || last, lines = opening ? clamp((t + 0.3) / 0.3, 0, 1) : 1;      /* the real lines take over once the dots are in place */
 
   /* each logo rests above whatever will be tallest around its first candle, worked out once so it never shifts under way */
   const S = wide ? 18 : 15;
@@ -138,15 +137,15 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
   }, [candles, w, h]);
 
   return (
-    <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
+    <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}${entering ? " is-entering" : ""}`}>
       <div className="al-cd-head"><p><b>{now.close.toFixed(0)}%</b><em>confident</em></p>
-        <p className="al-cd-told" key={told.k}><b>{told.bar.lane}</b> {told.bar.start <= t ? say(told.bar) : told.bar.name === NEEDS ? "Signs it off" : told.bar.name}</p>
+        <p className="al-cd-told" key={told.k}><b>{told.bar.lane}</b> {told.bar.start <= Math.max(t, 0) ? say(told.bar) : told.bar.name === NEEDS ? "Signs it off" : told.bar.name}</p>
       </div>
       <div className="al-cd-ax" style={{ height: h }}>
         {candles.map((x) => {
           const p = through(x, t), state = p >= 1 ? "done" : x === last ? "now" : "todo";
           return (
-            <button key={x.k} type="button" className={`al-cd-dot is-${state}${c === x ? " is-hot" : ""}`} style={{ width: D, height: D, transform: `translateY(${dots[x.k].y - D / 2}px)` }} aria-label={`${x.bar.lane}: ${x.bar.name === NEEDS ? "sign-off" : x.bar.name}`} aria-current={state === "now" ? "step" : undefined}
+            <button key={x.k} type="button" className={`al-cd-dot is-${state}${c === x ? " is-hot" : ""}`} style={{ width: D, height: D, transform: `translateY(${dots[x.k].y - D / 2}px)`, "--d": `${0.35 + x.k * 0.07}s` }} aria-label={`${x.bar.lane}: ${x.bar.name === NEEDS ? "sign-off" : x.bar.name}`} aria-current={state === "now" ? "step" : undefined}
               onClick={() => onSeek(x.bar)} onPointerEnter={() => setHot({ k: x.k })} onPointerLeave={() => setHot(null)} onFocus={() => setHot({ k: x.k })} onBlur={() => setHot(null)}>
               {state === "now" && <i className="al-cd-halo" />}
               {state === "now" && <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.2" pathLength="1" strokeDasharray={`${p} 1`} /></svg>}
@@ -157,7 +156,7 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
       </div>
       <div className="al-cd-chart" ref={box} onPointerLeave={() => setHot(null)}
         onPointerMove={(e) => setHot({ k: Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot), chart: true })}>
-        <svg width={w} height={h} aria-hidden="true">
+        <svg width={w} height={h} style={{ opacity: lines }} aria-hidden="true">
           {candles.map((x) => {
             const { y, level } = dots[x.k], from = `M-6 ${y}C8 ${y} 4 ${level} 20 ${level}H`, p = smooth(through(x, t)), on = c === x || (!c && x === last);
             return (
@@ -170,7 +169,8 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
           })}
         </svg>
         <canvas ref={cv} style={{ width: w, height: h }} role="img" aria-label={`Confidence ${now.close.toFixed(0)} percent, ${last.bar.lane} working`} />
-        {candles.filter((x) => t > x.bar.start && !(waiting && x === last)).map((x) => <Hopper key={x.k} bar={x.bar} t={t} from={{ x: -12 - D / 2, y: dots[x.k].y }} to={perches[x.k]} size={S} faded={begun && c !== x} />)}
+        {opening && lines < 1 && <Gather w={w} h={h} levels={levels} s={t + 1.4} fade={1 - lines} />}
+        {candles.filter((x) => t > x.bar.start - LEAD).map((x) => <Hopper key={x.k} bar={x.bar} t={t} from={{ x: -12 - D / 2, y: dots[x.k].y }} to={perches[x.k]} size={S} faded={begun && c !== x} />)}
         {begun && hot.chart && (
           <div className="al-cd-tip" role="tooltip" style={{ left: clamp((c.k + 0.5) * slot, 112, Math.max(112, w - 112)), top: Y(at.high) > 170 ? Y(at.high) - 150 : Math.min(h - 100, Y(at.low) + 40) }}>
             <p><RoleIcon role={c.bar.lane} size={15} />{c.bar.lane}{c.bar.name !== NEEDS && c.bar.app && <i><AppTile app={c.bar.app} size={13} />{c.bar.app}</i>}</p>
@@ -195,7 +195,7 @@ const spring = (s, response, damping) => {
    follows the clock, so jumping around the run plays it forwards or backwards */
 function Hopper({ bar, t, from, to, size, faded }) {
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-  const far = Math.abs(to.x - from.x), p = still ? 1 : spring(t - bar.start, 0.72 + Math.min(0.22, far / 3600), 0.86), q = Math.min(p, 1), o = 1 - q;
+  const far = Math.abs(to.x - from.x), p = still ? 1 : spring(t - bar.start + LEAD, 0.7 + Math.min(0.22, far / 3600), 0.86), q = Math.min(p, 1), o = 1 - q;
   const top = Math.max(size * 0.2, Math.min(from.y, to.y) - 40 - Math.min(26, far / 20)), lean = from.x + (to.x - from.x) * 0.22;
   const at = (a, b, c, e) => o * o * o * a + 3 * o * o * q * b + 3 * o * q * q * c + q * q * q * e;
   const x = at(from.x, lean, to.x, to.x), y = at(from.y, top, top, to.y) + Math.max(0, p - 1) * 160;      /* the little overshoot sinks into the candle */
@@ -205,6 +205,27 @@ function Hopper({ bar, t, from, to, size, faded }) {
       {bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={size} /> : <RoleIcon role={bar.lane} size={size} />}
     </span>
   );
+}
+
+/* the opening: loose dots drift in from all over and find their places as the dotted level lines */
+const DOTS = ["#1c7a55", "#a5cfba", "#ee8a5b", "#2c4a3e"], PAD = { l: 70, t: 90, r: 26, b: 20 };
+function Gather({ w, h, levels, s, fade }) {
+  const cv = useRef(null), W = w + PAD.l + PAD.r, H = h + PAD.t + PAD.b;
+  const dots = useMemo(() => levels.flatMap(({ y, level }, k) => Array.from({ length: Math.floor(w / 11) + 3 }, (_, i) => {
+    const id = k * 997 + i, u = Math.min(1, i / 4), o = 1 - u, x = i < 4 ? -6 * o ** 3 + 24 * o * o * u + 12 * o * u * u + 20 * u ** 3 : 20 + (i - 4) * 11, y1 = i < 4 ? y * (o ** 3 + 3 * o * o * u) + level * (3 * o * u * u + u ** 3) : level;
+    return { x, y: y1, a: speck(id) * W - PAD.l, b: speck(id + 5000) * H - PAD.t, bend: (speck(id + 9000) - 0.5) * 150, wait: Math.max(0, x / w) * 0.3 + speck(id + 700) * 0.14, r: 0.9 + speck(id + 300) * 1.5, c: DOTS[Math.floor(speck(id + 77) * 4)] };
+  })), [w, h, levels]);
+  useLayoutEffect(() => {
+    const el = cv.current, dpr = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), g = el.getContext("2d");
+    if (el.width !== W * dpr || el.height !== H * dpr) { el.width = W * dpr; el.height = H * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.translate(PAD.l, PAD.t);
+    for (const p of dots) {
+      const q = Math.min(1, spring(s - p.wait, 0.78, 0.92)), side = Math.sin(Math.PI * q) * p.bend, dx = p.x - p.a, dy = p.y - p.b, len = Math.hypot(dx, dy) || 1;
+      g.fillStyle = p.c; g.globalAlpha = Math.min(1, s * 5) * (0.9 - 0.5 * q ** 6) * fade;
+      g.beginPath(); g.arc(p.a + dx * q - dy / len * side, p.b + dy * q + dx / len * side, p.r + (0.7 - p.r) * q ** 6, 0, 7); g.fill();
+    }
+  });
+  return <canvas className="al-cd-gather" ref={cv} style={{ left: -PAD.l, top: -PAD.t, width: W, height: H }} aria-hidden="true" />;
 }
 
 /* the same chart, small: one agent in the row of agents running side by side */

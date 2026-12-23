@@ -25,53 +25,9 @@ const NEEDS = "Needs you";
 const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 export const stepsFor = (name) => WORKFLOWS[name] || SPARE.slice(0, 4);
-/* twelve recent runs: mostly clean, now and then flagged */
-export const runsFor = (name) => { const r = rng(hash(name)); return Array.from({ length: 12 }, () => (r() < 0.16 ? "flag" : "clean")); };
 
-const GREEN = "#2f5d50", SAGE = "#6f9a88", AMBER = "#c58a2c", IDLE = "#e4e4e3";
-
-/* 2. the detailed mark: the agent's orb, a ring that fills as a run goes, a ring of its last twelve runs,
-   and a small satellite for each step circling it */
-export function AgentMark({ name, tone, size = 36, detail = true, satellites = true, progress = null, runs = null, live = true, waiting = false }) {
-  const steps = (WORKFLOWS[name] || SPARE).length;
-  const h = hash(name);
-  const pad = Math.round(size * 0.42), S = size + pad * 2, c = S / 2;
-  const r1 = size / 2 + size * 0.1, r2 = size / 2 + size * 0.22, r3 = size / 2 + size * 0.36;
-  const sw = Math.max(1.2, size * 0.045);
-  const C1 = 2 * Math.PI * r1;
-  const hist = runs || runsFor(name);
-  const loop = 3.5 + (h % 5);                                   /* seconds per run, for marks that just run on their own */
-  return (
-    <span className={`al-mark${waiting ? " is-waiting" : ""}`} style={{ width: size, height: size }}>
-      <Orb seed={name} tone={tone} size={size} live={live} />
-      {detail && (
-        <svg className="al-mark-svg" width={S} height={S} viewBox={`0 0 ${S} ${S}`} style={{ left: -pad, top: -pad }} aria-hidden="true">
-          <circle cx={c} cy={c} r={r1} fill="none" stroke="rgba(47,93,80,.12)" strokeWidth={sw} />
-          <circle
-            className={progress == null ? "al-fill-loop" : "al-fill"}
-            cx={c} cy={c} r={r1} fill="none" stroke={waiting ? AMBER : GREEN} strokeWidth={sw} strokeLinecap="round"
-            strokeDasharray={C1}
-            strokeDashoffset={progress == null ? undefined : C1 * (1 - progress)}
-            style={{ "--c": C1, "--loop": `${loop}s`, transform: `rotate(-90deg)`, transformOrigin: `${c}px ${c}px` }}
-          />
-          {hist.map((k, i) => {
-            const a0 = (-90 + i * 30 + 4) * (Math.PI / 180), a1 = (-90 + i * 30 + 26) * (Math.PI / 180);
-            return <path key={i} d={`M${c + r2 * Math.cos(a0)} ${c + r2 * Math.sin(a0)}A${r2} ${r2} 0 0 1 ${c + r2 * Math.cos(a1)} ${c + r2 * Math.sin(a1)}`}
-              fill="none" stroke={k === "flag" ? AMBER : k === "clean" ? SAGE : IDLE} strokeWidth={sw * 1.1} strokeLinecap="round" opacity={k === "clean" ? 0.75 : 1} />;
-          })}
-          {satellites && (
-            <g className="al-sats" style={{ transformOrigin: `${c}px ${c}px`, "--spin": `${14 + (h % 9)}s` }}>
-              {Array.from({ length: steps }, (_, i) => {
-                const a = (i / steps) * Math.PI * 2 + (h % 360) * (Math.PI / 180);
-                return <circle key={i} cx={c + r3 * Math.cos(a)} cy={c + r3 * Math.sin(a)} r={Math.max(1.3, size * 0.045)} fill={i === 0 ? GREEN : "#9fbdb0"} />;
-              })}
-            </g>
-          )}
-        </svg>
-      )}
-    </span>
-  );
-}
+/* 2. the agent's mark: just its ball, slowly turning */
+export const AgentMark = ({ name, tone, size = 36, live = true }) => <span className="al-mark" style={{ width: size, height: size }}><Orb seed={name} tone={tone} size={size} live={live} /></span>;
 
 /* where each step sits in the two diagram views: around the agent, or in a line from it (down the page when narrow) */
 function place(layout, n, W, H) {
@@ -188,10 +144,10 @@ function Watchlist({ agents, open, t, onPick }) {
   const clock = performance.now() / 1000;      /* the panel redraws every frame, so this moves on its own */
   return (
     <div className="al-watch" role="group" aria-label="Agents running now">
-      {list.map(({ g, bars, candles, end, gate, from }) => {
+      {list.map(({ g, bars, candles, end, gate, from }, i) => {
         const on = g.name === open, at = on ? t : Math.min(end, (clock + from) % (end + HOLD)), v = closeAt(candles, at), held = !on && at >= end;
         return (
-          <button key={g.name} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => !on && onPick(g)}>
+          <button key={g.name} type="button" style={{ "--d": `${0.2 + i * 0.06}s` }} className={on ? "is-on" : ""} aria-pressed={on} onClick={() => !on && onPick(g)}>
             <span className="al-watch-n"><NowIcon bar={[...bars].reverse().find((b) => b.start <= at)} live={!held} /><span>{g.name}</span></span>
             <span className="al-watch-v"><b>{v.toFixed(0)}%</b>{held && gate && <i>Needs you</i>}</span>
             <MiniCandles candles={candles} t={at} />
@@ -204,14 +160,13 @@ function Watchlist({ agents, open, t, onPick }) {
 
 /* 1. one agent at work: a big view of the run on the left, and what each sub-agent is doing, app by app, on the right.
    Every view reads the same clock, so switching never restarts the run */
-function AgentRun({ agent, firm, agents, onPick, onClose }) {
+function AgentRun({ agent, firm, agents, first, onPick, onClose }) {
   const stage = useRef(null);
   const [{ W, H }, setSize] = useState({ W: 640, H: 440 });
   const [layout, setLayout] = useState(lastView);
   const steps = useMemo(() => stepsFor(agent.name), [agent.name]);
   const [step, setStep] = useState(0);
   const [waiting, setWaiting] = useState(false);
-  const [runs, setRuns] = useState(() => runsFor(agent.name));
   const [done, setDone] = useState(null);       /* a short "run complete" note */
   const [posted, setPosted] = useState({});     /* when each step was posted, for the ledger */
   useLayoutEffect(() => {
@@ -224,12 +179,11 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
   useEffect(() => { setPosted((m) => (step === 0 ? {} : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
 
   const share = useMemo(() => shareFor(agent.name, steps), [agent.name, steps]);
-  const { plan, t, seek } = useRun({
+  const { plan, t, clock, opening, seek } = useRun({
     steps, share, step, waiting, stepMs: STEP_MS,
     onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); },
     onDone: () => {
       const flag = Math.random() < 0.15;
-      setRuns((r) => [...r.slice(1), flag ? "flag" : "clean"]);
       setDone(flag ? "Run complete · one thing flagged" : "Run complete · clean");
       setStep(0);
     },
@@ -237,11 +191,11 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
 
   const flat = layout !== "orbit" && layout !== "pipeline", chain = layout === "pipeline";
   const L = place(layout, steps.length, W, H), cur = L.pts[step] || L.center;
-  const mark = { name: agent.name, tone: agent.tone, progress: clamp(t / plan.total, 0, 1), runs, waiting };
+  const mark = { name: agent.name, tone: agent.tone, live: true };
   const view = { name: agent.name, steps, share, step, waiting, plan, t };
 
   return (
-    <div className={`al-body is-${layout}`}>
+    <div className={`al-body is-${layout}${first ? " is-first" : ""}`}>
       <div className="al-rail">
         <header className="al-head">
           <AgentMark {...mark} size={40} />
@@ -263,7 +217,7 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
       </div>
       <div className="al-main">
         <div className={`al-stage is-${layout}`} ref={stage}>
-          {layout === "candles" && <Candles {...view} say={(b) => story(b, t)} onSeek={(b) => { if (waiting && b.name === NEEDS) return; setWaiting(false); seek(b); }} />}
+          {layout === "candles" && <Candles {...view} clock={clock} opening={opening} say={(b) => story(b, t)} onSeek={(b) => { if (waiting && b.name === NEEDS) return; setWaiting(false); seek(b); }} />}
           {layout === "trace" && <Trace {...view} />}
           {layout === "live" && <Timeline {...view} />}
           {layout === "waterfall" && <Waterfall {...view} />}
@@ -305,7 +259,7 @@ export function AgentPanel({ agent, firm, agents, onPick, onClose }) {
   const [kept, setKept] = useState(null);       /* stays while it folds */
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (agent) { setKept({ agent, firm }); return undefined; }
+    if (agent) { setKept((k) => ({ agent, firm, first: !k }));      /* `first`: opened from closed, so everything comes in */ return undefined; }
     setOpen(false);
     const id = setTimeout(() => setKept(null), 480);
     return () => clearTimeout(id);
@@ -332,7 +286,7 @@ export function AgentPanel({ agent, firm, agents, onPick, onClose }) {
     <div ref={box} className={`al-drop${open ? " is-open" : ""}`}>
       <div className="al-drop-in">
         <section className="al-panel" aria-label={`${kept.agent.name} workflow`} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-          <AgentRun key={kept.agent.name} agent={kept.agent} firm={kept.firm} agents={agents} onPick={onPick} onClose={onClose} />
+          <AgentRun key={kept.agent.name} agent={kept.agent} firm={kept.firm} first={kept.first} agents={agents} onPick={onPick} onClose={onClose} />
         </section>
       </div>
     </div>

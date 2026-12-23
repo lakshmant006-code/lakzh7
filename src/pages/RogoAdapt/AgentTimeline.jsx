@@ -47,7 +47,11 @@ export function RoleIcon({ role, size = 24, live = false }) {
   );
 }
 const PACE = 0.6;                /* how long a step takes, against its natural length; lower is quicker */
-const GAP = 0.25, PLAY = 0.58; /* seconds between bars, where the playhead sits */
+const GAP = 0, PLAY = 0.58; /* seconds between bars (none: each step runs into the next), where the playhead sits */
+export const LEAD = 0.5;          /* a tool sets off this long before its step, so it lands as its candles begin */
+/* the first time an agent opens, the clock starts early enough for the chart to put itself together */
+const INTRO = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 1.4;
+const start0 = () => ({ t: -INTRO, said: -1, ok: -1, fresh: INTRO > 0 });
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -78,8 +82,8 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
   const plan = useMemo(() => planRun(steps, share, stepMs), [steps, share, stepMs]);
 
   /* the clock: runs unless the agent is waiting on you */
-  const [t, setT] = useState(0);
-  const st = useRef({ t: 0, said: -1, ok: -1 });
+  const [t, setT] = useState(-INTRO);
+  const st = useRef(null); if (!st.current) st.current = start0();
   const live = useRef({ waiting, onStep, onDone, plan });
   live.current = { waiting, onStep, onDone, plan };
   useEffect(() => {
@@ -93,6 +97,7 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
         setT(s.t); raf = requestAnimationFrame(tick); return;
       }
       if (!w) s.t += dt;
+      if (s.t >= 0) s.fresh = false;
       const bars = P.bars.filter((b) => b.i >= 0);
       let idx = bars.findIndex((b) => s.t < b.start + b.dur + GAP);
       if (idx < 0) idx = bars.length - 1;
@@ -100,7 +105,7 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
       if (b.name === NEEDS && s.ok !== idx && s.t > b.start + 0.5) s.t = b.start + 0.5;   /* hold on the sign-off */
       if (w && b.name === NEEDS) s.ok = idx;                                               /* approved once it lets go */
       if (idx !== s.said) { s.said = idx; live.current.onStep(idx); }
-      if (s.t > P.total + 1) { s.t = 0; s.said = 0; s.ok = -1; live.current.onDone(); }
+      if (s.t > P.total + 1) { s.t = INTRO ? -LEAD : 0; s.said = 0; s.ok = -1; live.current.onDone(); }
       setT(s.t);
       raf = requestAnimationFrame(tick);
     };
@@ -112,11 +117,12 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
     const s = st.current, b = plan.bars.find((x) => x.i === step);
     if (b && s.to == null && step < s.said) { s.t = b.start; s.said = step; s.ok = -1; }
   }, [step, plan]);
-  useEffect(() => { st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
+  useEffect(() => { st.current = start0(); }, [plan]);
 
   /* run the chart up (or back) to the end of a step; the sign-off still waits for you */
-  const seek = (b) => { const s = st.current; s.to = b.name === NEEDS ? b.start + 0.02 : b.start + b.dur * 0.97; s.said = -1; s.ok = -1; };
-  return { plan, t, seek };
+  const seek = (b) => { const s = st.current; s.fresh = false; s.to = b.name === NEEDS ? b.start + 0.02 : b.start + b.dur * 0.97; s.said = -1; s.ok = -1; };
+  /* `clock` can be below zero while an agent gets ready; everything that only cares about the work gets `t` */
+  return { plan, t: Math.max(0, t), clock: t, opening: st.current.fresh, seek };
 }
 
 export default function Timeline({ name, steps, plan, t, waiting }) {

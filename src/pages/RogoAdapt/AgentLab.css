@@ -2,13 +2,6 @@
 
 /* 2. the detailed mark */
 .al-mark { position: relative; display: inline-block; line-height: 0; }
-.al-mark-svg { position: absolute; overflow: visible; pointer-events: none; }
-.al-fill { transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1), stroke .3s ease; }
-.al-fill-loop { animation: al-fill var(--loop, 5s) cubic-bezier(.45, 0, .55, 1) infinite; }
-@keyframes al-fill { 0% { stroke-dashoffset: var(--c); } 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-.al-sats { animation: al-spin var(--spin, 16s) linear infinite; }
-@keyframes al-spin { to { transform: rotate(360deg); } }
-.al-mark.is-waiting .rg-orb-ico { box-shadow: 0 0 0 4px rgba(197, 138, 44, .18), 0 10px 22px -8px rgba(197, 138, 44, .55); }
 
 /* this page runs wider than the rest, so the panel has room */
 .rg-page-in.rg-fx { max-width: 1320px; }
@@ -39,6 +32,15 @@
 .al-close:hover { background: #f5f5f4; color: #232323; }
 .al-cd-tip { position: absolute; z-index: 4; translate: -50% 0; width: 212px; padding: 11px 13px; border-radius: 12px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(28, 60, 45, .07), 0 10px 30px rgba(28, 60, 45, .12); pointer-events: none; transition: left .6s var(--spring), top .6s var(--spring); animation: al-pop .6s var(--spring); }
 @keyframes al-pop { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+/* opening: the ball grows in, the agents rise one after another, then the tools */
+.al-mark .rg-orb-ico.is-live i { animation-duration: 7s; }
+.al-body.is-first .al-mark { animation: al-ball .9s var(--spring) .08s backwards; }
+@keyframes al-ball { from { opacity: 0; transform: scale(.2) rotate(-90deg); } }
+.al-body.is-first .al-who, .al-body.is-first .al-watch button, .al-body.is-first .al-bar, .al-cd.is-entering .al-cd-head { animation: al-rise .7s var(--spring) var(--d, .14s) backwards; }
+@keyframes al-rise { from { opacity: 0; transform: translateY(14px); } }
+.al-cd.is-entering .al-cd-dot > .al-app, .al-cd.is-entering .al-cd-dot > .al-role { animation: al-tool .7s var(--spring) var(--d) backwards; }
+@keyframes al-tool { from { opacity: 0; transform: scale(.2); } }
+.al-cd-gather { position: absolute; pointer-events: none; }
 .al-stage > * { animation: al-view .4s var(--sheet); }
 @keyframes al-view { from { opacity: 0; transform: scale(.985); } }
 .al-cd-tip p { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #232323; }
@@ -99,7 +101,7 @@
 .al-ask-b button { border: 0; padding: 8px 14px; border-radius: 8px; background: #fff; color: #232323; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .25s, transform .6s var(--spring); }
 .al-ask-b button.is-main { background: #232323; color: #fff; }
 @media (prefers-reduced-motion: reduce) {
-  .al-fill-loop, .al-sats, .al-step.is-wait .al-node { animation: none; }
+  .al-step.is-wait .al-node { animation: none; }
 }
 
 .al-open { padding: 4px 10px; font-size: 12.5px; }
@@ -286,4 +288,4 @@
   .al-lg { left: 12px; right: 12px; font-size: 12px; }
   .al-lg-r { grid-template-columns: 30px 1fr 96px 50px; padding: 10px 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .al-drop, .al-drop *, .al-seg::before { transition: none !important; } .al-stage > *, .al-cd-tip { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .al-drop, .al-drop *, .al-seg::before { transition: none !important; } .al-stage > *, .al-cd-tip, .al-body.is-first *, .al-cd.is-entering * { animation: none !important; } }
