@@ -348,16 +348,23 @@ const app=(()=>{
     dinner:['find dinner','food','Find somewhere for dinner'],remind:['set a reminder','bell','Set a reminder'],calls:['make a call','call','Call a restaurant'],
     gifts:['pick a gift','gift','Help me find a gift'],texts:['write a text','text','Write a text'],list:['start a list','cart','Start a grocery list'],plan:['plan something','cal','Plan something']
   };
+  // Three hand-painted strokes: a loaded start, an uneven belly and dry bristles where the brush lifts.
+  const strokes=[
+    'M2 8.500C1 5.500 5 4 11 3.800C48 2.200 92 4.600 138 2.600C158 1.800 178 1.600 195 2.400L186 3.900L199 4.600L181 6L192 7.300L170 7.700C126 8.600 84 7.400 44 10.200C30 11.200 16 12.600 8 11.800C4 11.400 2.500 10.200 2 8.500Z',
+    'M3 6.200C4 3.200 10 3 18 3.700C62 6.400 104 3 150 4.300C168 4.700 184 5.200 198 4.200L188 6.300L196 7.600L176 8.200L187 9.900L164 10C120 10 78 8.200 36 10.600C24 11.300 12 11.600 6 10.400C3 9.700 2.300 8 3 6.200Z',
+    'M2 9.800C2 7 7 6 14 5.500C56 2.400 100 3.200 144 1.800C164 1.200 182 1 197 2.600L183 3.300L194 5L174 5.300L184 7L160 6.700C118 6.700 80 8.600 42 11.200C28 12.200 14 13.200 7 12.600C3.500 12.200 2 11.400 2 9.800Z'];
   // What Zuzu can do, said as one sentence. The things in it are tappable, so there is no menu to read.
   function offer(keys){
     const said=h('p','actions can');let n=0;
     const say=node=>{said.append(node);act(node,[{opacity:0,translate:'0 12px',filter:'blur(5px)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],520,soft,200+n++*75);return node};
     say(h('span','','I can'));
     keys.forEach((key,i)=>{
-      const [phrase,k,ask]=starts[key],b=h('button','can-do',phrase);
+      const [phrase,k,ask]=starts[key],word=h('span','can-word',phrase),b=h('button','can-do',word);
+      word.insertAdjacentHTML('beforeend','<svg class="brush" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="'+strokes[i%3]+'"/></svg>');
       b.insertAdjacentHTML('beforeend',svg(k));b.onclick=()=>respond(ask);
       const tail=i===keys.length-1?'.':i===keys.length-2?' or':',';
       said.append(' ');say(h('span','can-bit',b,tail));
+      act(b.querySelector('.brush'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],460,'cubic-bezier(.5,.05,.2,1)',620+i*170);
       act(b.querySelector('.pic-icon'),[{scale:.2,rotate:'-24deg'},{scale:1,rotate:'0deg'}],620,pop,320+i*150);
     });
     if(ready!==false){said.append(' ');say(h('span','','Or just ask.'))}

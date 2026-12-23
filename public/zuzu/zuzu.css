@@ -299,3 +299,9 @@
 .can-do:active .pic-icon {scale:1.25}
 .scene .said {white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:350px){.scene .actions.can {font-size:24px;line-height:42px}.can-do .pic-icon {width:28px;height:28px}}
+
+/* A brush stroke under each thing you can tap. */
+.can-word {position:relative;display:inline-block;isolation:isolate}
+.brush {position:absolute;z-index:-1;left:-3px;bottom:1px;width:calc(100% + 7px);height:12px;fill:#c9b5f7;transform-origin:0 60%;transition:fill .2s,scale .4s var(--spring-pop)}
+.can-do:hover .brush {fill:#b89ff2}
+.can-do:active .brush {fill:#a98cec;scale:1 1.7}
