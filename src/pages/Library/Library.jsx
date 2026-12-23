@@ -19,14 +19,23 @@ function Tile({ c, onOpen, onCopy }) {
   );
 }
 
-/* Full-page pieces: a still that links out to a page of its own in public/, ahead of the components. */
-const PAGES = [{ name: "Swarm", href: "/swarm", image: "/swarm/card.webp", words: "swarm particles wave webgl generative motion" }];
-const PageTile = ({ p }) => (
-  <a className="lib-tile lib-tile-page" href={p.href} aria-label={`${p.name}: open the page`}>
-    <div className="lib-tile-stage"><img src={p.image} alt="" width="760" height="724" /></div>
-    <div className="lib-tile-foot"><span>{p.name}</span><b aria-hidden="true">Open ↗</b></div>
-  </a>
-);
+/* Full-page pieces: a looping clip that links out to a page of its own in public/, ahead of the components. */
+const PAGES = [{ name: "Swarm", href: "/swarm", video: "/swarm/card.mp4", poster: "/swarm/card.webp", words: "swarm whirlpool particles rainbow webgl generative motion" }];
+function PageTile({ p }) {
+  const clip = useRef(null);
+  useEffect(() => {                                                                  // plays only while it is on screen; stays a still for people who ask for less motion
+    const v = clip.current; v.muted = true;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) v.play().catch(() => {}); else v.pause(); }); io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <a className="lib-tile lib-tile-page" href={p.href} aria-label={`${p.name}: open the page`}>
+      <div className="lib-tile-stage"><video ref={clip} src={p.video} poster={p.poster} muted loop playsInline preload="metadata" tabIndex={-1} aria-hidden="true" /></div>
+      <div className="lib-tile-foot"><span>{p.name}</span><b aria-hidden="true">Open ↗</b></div>
+    </a>
+  );
+}
 
 function Detail({ c, onClose, onCopy }) {
   const [vals, setVals] = useState(() => defaultsOf(c));
