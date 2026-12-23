@@ -43,6 +43,25 @@ services:
       - type: rewrite
         source: /meadow/
         destination: /meadow/index.html
+      # the SF design job map: a self-contained page in public/sf-roadmap; must come before the catch-all
+      - type: rewrite
+        source: /sf-roadmap
+        destination: /sf-roadmap/index.html
+      - type: rewrite
+        source: /sf-roadmap/
+        destination: /sf-roadmap/index.html
+      - type: rewrite
+        source: /SF-roadmap
+        destination: /sf-roadmap/index.html
+      - type: rewrite
+        source: /SF-Roadmap
+        destination: /sf-roadmap/index.html
+      - type: rewrite
+        source: /SF%20roadmap
+        destination: /sf-roadmap/index.html
+      - type: rewrite
+        source: /sf%20roadmap
+        destination: /sf-roadmap/index.html
       - type: rewrite
         source: /*
         destination: /app.html
