@@ -2,25 +2,9 @@
    was when it picked the tool up and closes where the tool left it, so you can see what each app added, or took away when
    a check found something. The bars underneath are how much it read there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Orb } from "./Ui";
-import { APPS, AppTile, LANES, NEEDS, clamp, mmss, useRun } from "./AgentTimeline";
+import { APPS, AppTile, NEEDS, clamp } from "./AgentTimeline";
 
 const MOVES = 16, LEVEL = 90, LO = 12, HI = 101; /* moves in a candle, sign-off level, the scale */
-/* what it is doing inside each app, in order */
-const DOING = {
-  Rogo: ["Reading the brief", "Splitting up the work"],
-  EDGAR: ["Opening the 10-K", "Reading the debt notes", "Saving the filings"],
-  FactSet: ["Querying the latest data", "Pulling the series", "Saving the sources"],
-  "Capital IQ": ["Screening for peers", "Pulling multiples", "Saving the comp set"],
-  Excel: ["Opening the workbook", "Tying figures to source", "Recalculating"],
-  Word: ["Opening the template", "Writing the draft", "Adding citations"],
-  PowerPoint: ["Opening the deck", "Applying the house style", "Checking each page"],
-  Outlook: ["Addressing the email", "Attaching the file", "Sending"],
-  SharePoint: ["Opening the deal folder", "Reading documents", "Logging versions"],
-  Teams: ["Opening the channel", "Writing the alert", "Posting"],
-  Salesforce: ["Opening the account list", "Matching names", "Saving matches"],
-  Approval: ["Waiting for your sign-off", "Signed off"],
-};
 const seedOf = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const dice = (x) => () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
 
@@ -51,9 +35,7 @@ function formed(c, f) {
 }
 const signed = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 
-export default function Candles(props) {
-  const { name, steps, waiting } = props;
-  const { plan, t } = useRun(props);
+export default function Candles({ name, plan, t, waiting }) {
   const candles = useMemo(() => makeCandles(name, plan.bars), [name, plan]);
   const box = useRef(null);
   const [dim, setDim] = useState({ w: 380, h: 190 });
@@ -65,17 +47,15 @@ export default function Candles(props) {
     return () => ro.disconnect();
   }, []);
 
-  const AX = 34, cw = Math.max(80, dim.w - AX), axisH = 40, volH = Math.min(24, dim.h * 0.12), ph = Math.max(40, dim.h - axisH - volH - 6), base = dim.h - axisH;
-  const slot = cw / candles.length, body = Math.min(34, slot * 0.58), X = (k) => (k + 0.5) * slot;
+  const wide = dim.w > 480, AX = wide ? 44 : 34, cw = Math.max(80, dim.w - AX), axisH = wide ? 50 : 40, volH = dim.h * 0.12, ph = Math.max(40, dim.h - axisH - volH - 6), base = dim.h - axisH;
+  const slot = cw / candles.length, body = Math.min(66, slot * 0.58), X = (k) => (k + 0.5) * slot;
   const Y = (v) => 14 + (1 - (v - LO) / (HI - LO)) * (ph - 14);
   const seen = candles.filter((c) => c.bar.start <= t).map((c) => ({ ...c, ...formed(c, (t - c.bar.start) / c.bar.dur) }));
-  const last = seen[seen.length - 1], shown = seen.find((c) => c.k === picked) || last, { bar } = shown;
+  const last = seen[seen.length - 1], shown = seen.find((c) => c.k === picked) || last;
   const up = shown.close >= shown.open, move = last.close - last.open, flat = Math.abs(move) < 0.05;
-  const say = DOING[bar.app] || DOING.Excel;
-  const doing = bar.name === NEEDS ? say[waiting ? 0 : 1] : say[Math.floor(clamp((t - bar.start) / bar.dur, 0, 0.999) * say.length)];
 
   return (
-    <div className={`al-cd${waiting ? " is-wait" : ""}`}>
+    <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
       <div className="al-cd-head">
         <p><em>Confidence</em><b>{last.close.toFixed(1)}</b>{!flat && <i className={move >= 0 ? "is-up" : "is-down"}>{move >= 0 ? "▲" : "▼"} {Math.abs(move).toFixed(1)}</i>}</p>
         <p className="al-cd-ohlc">{[["O", shown.open], ["H", shown.high], ["L", shown.low], ["C", shown.close]].map(([k, v]) => <span key={k}>{k} <b className={up ? "is-up" : "is-down"}>{v.toFixed(1)}</b></span>)}</p>
@@ -101,7 +81,7 @@ export default function Candles(props) {
               <g key={c.k} className="al-cd-c" opacity={shown !== last && shown !== c ? 0.35 : 1}>
                 {on && <rect x={x - body / 2 - 4} y={y0 - 4} width={body + 8} height={h + 8} rx="9" fill={col} className="al-cd-glow" />}
                 <line x1={x} x2={x} y1={Y(c.high)} y2={Y(c.low)} stroke={col} strokeWidth="1.6" strokeLinecap="round" />
-                <rect x={x - body / 2} y={y0} width={body} height={h} rx={Math.min(5, h / 2)} fill={g} />
+                <rect x={x - body / 2} y={y0} width={body} height={h} rx={Math.min(wide ? 8 : 5, h / 2)} fill={g} />
                 {Math.abs(c.close - c.open) >= 0.05 && <text x={x} y={Y(c.high) - 6} className={`al-cd-d${rise ? "" : " is-down"}`}>{signed(c.close - c.open)}</text>}
                 <rect x={x - body / 2} y={base - c.vol * volH} width={body} height={c.vol * volH} rx="2" fill={col} opacity=".2" />
               </g>
@@ -112,14 +92,8 @@ export default function Candles(props) {
           <g className="al-cd-tag" transform={`translate(${cw + 1} ${Y(last.close)})`}><rect y="-8.5" width={AX - 1} height="17" rx="4" /><text x={(AX - 1) / 2} y="3.6">{last.close.toFixed(1)}</text></g>
         </svg>
         <div className="al-cd-apps" style={{ width: cw }}>
-          {candles.map((c) => <span key={c.k} className={c.bar.start > t ? "is-todo" : c === candles[last.k] ? "is-on" : ""}><AppTile app={c.bar.app} size={16} />{c.bar.name === NEEDS ? "You" : c.bar.app}</span>)}
+          {candles.map((c) => <span key={c.k} className={c.bar.start > t ? "is-todo" : c === candles[last.k] ? "is-on" : ""}><AppTile app={c.bar.app} size={wide ? 22 : 16} />{c.bar.name === NEEDS ? "You" : c.bar.app}</span>)}
         </div>
-      </div>
-      <div className="al-cd-foot">
-        <Orb seed={`lane-${bar.lane}`} tone={LANES[bar.lane].tone} size={20} live />
-        <p><b>{bar.lane}</b> {shown === last ? doing : bar.name}</p>
-        <span>{mmss(shown === last ? t : bar.start)}</span>
-        <span>{plan.bars.filter((b) => b.i >= 0 && t >= b.start + b.dur).length}/{steps.length} steps</span>
       </div>
     </div>
   );

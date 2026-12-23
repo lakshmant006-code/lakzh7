@@ -1,9 +1,8 @@
 /* The agent lab on /rogo-felix: a detailed mark for every agent, a close-up of one agent's workflow,
    and the DialKit folder to experiment with both. All agents, steps and runs are made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Orb } from "./Ui";
-import Timeline from "./AgentTimeline";
+import Timeline, { AppTile, clamp, mmss, useRun } from "./AgentTimeline";
 import Candles from "./AgentCandles";
 
 /* each agent's own workflow; "Needs you" is where it stops for a person */
@@ -21,35 +20,10 @@ export const WORKFLOWS = {
 };
 const SPARE = ["Gather inputs", "Check sources", "Draft", "Review", "Format", "Deliver", "Log"];
 const NEEDS = "Needs you";
-export const AGENT_NAMES = Object.keys(WORKFLOWS);
-
-/* the lab's dials (a folder in the Felix panel) and their defaults */
-export const WORKFLOW_DIALS = {
-  openAgent: { type: "action", label: "Open agent" },
-  closeAgent: { type: "action", label: "Close agent" },
-  agent: { type: "select", options: AGENT_NAMES, default: "Credit memo drafter" },
-  layout: { type: "select", options: ["orbit", "pipeline", "waterfall", "ledger"], default: "orbit" },
-  stepMs: [1300, 400, 4000, 50],
-  steps: { type: "stepper", default: 0, min: 0, max: 7 },          /* 0: the agent's own steps */
-  needsYou: true,
-  detailMarks: true,
-  satellites: true,
-  tapToOpen: true,
-};
-export const WORKFLOW_DEFAULTS = { agent: "Credit memo drafter", layout: "orbit", stepMs: 1300, steps: 0, needsYou: true, detailMarks: true, satellites: true, tapToOpen: true };
 
 const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-export const stepsFor = (name, count = 0, needsYou = true) => {
-  let s = [...(WORKFLOWS[name] || SPARE.slice(0, 4))];
-  if (!needsYou) s = s.filter((x) => x !== NEEDS);
-  if (count > 0) {
-    if (s.length > count) s = s.slice(0, count);
-    let k = 0;
-    while (s.length < count) { const n = SPARE[k++ % SPARE.length]; if (!s.includes(n)) s.splice(s.length - (s[s.length - 1] === NEEDS ? 1 : 0), 0, n); else if (k > 20) s.push(n + " " + k); }
-  }
-  return s;
-};
+export const stepsFor = (name) => WORKFLOWS[name] || SPARE.slice(0, 4);
 /* twelve recent runs: mostly clean, now and then flagged */
 export const runsFor = (name) => { const r = rng(hash(name)); return Array.from({ length: 12 }, () => (r() < 0.16 ? "flag" : "clean")); };
 
@@ -98,21 +72,16 @@ export function AgentMark({ name, tone, size = 36, detail = true, satellites = t
   );
 }
 
-/* on a phone the tabs sit lower, under the status bar, so the two chart views start lower too */
-const drop = () => (window.innerWidth <= 560 ? 40 : 0);
-
-/* where each step sits in each layout, around the agent at (cx, cy) */
-function place(layout, n, W, H, name) {
-  const cx = W / 2;
+/* where each step sits in the two diagram views: around the agent, or in a line from it (down the page when narrow) */
+function place(layout, n, W, H) {
+  const list = (f) => Array.from({ length: n }, (_, i) => f(i));
   if (layout === "pipeline") {
-    const top = 300, gap = Math.min(66, (H - top - 170) / Math.max(1, n - 1));
-    return { center: { x: cx, y: 150 }, pts: Array.from({ length: n }, (_, i) => ({ x: cx - 70, y: top + i * gap })), label: "right" };
+    if (W > 520) { const x0 = 220, gap = (W - x0 - 70) / Math.max(1, n - 1); return { center: { x: 88, y: H / 2 }, pts: list((i) => ({ x: x0 + i * gap, y: H / 2 })), label: "below" }; }
+    const y0 = 148, gap = (H - y0 - 24) / Math.max(1, n - 1);
+    return { center: { x: W / 2, y: 56 }, pts: list((i) => ({ x: W / 2 - 60, y: y0 + i * gap })), label: "right" };
   }
-  const cy = 330;
-  if (layout === "live" || layout === "candles") return { center: { x: cx, y: 112 + drop() }, pts: [], label: "below" };
-  if (layout === "waterfall" || layout === "ledger") return { center: { x: cx, y: 150 }, pts: [], label: "below" };
-  const R = Math.min(128, W * 0.33);
-  return { center: { x: cx, y: cy }, pts: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; }), label: "below" };
+  const c = { x: W / 2, y: H / 2 - 6 }, rx = Math.min(250, W * 0.36), ry = Math.min(160, H * 0.37);
+  return { center: c, pts: list((i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: c.x + Math.cos(a) * rx, y: c.y + Math.sin(a) * ry }; }), label: "below" };
 }
 
 const pct = (v) => `${v.toFixed(1)}%`;
@@ -120,7 +89,7 @@ const hms = (d) => (d ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-d
 const stateOf = (i, step, waiting) => (i < step ? "done" : i === step ? (waiting ? "wait" : "now") : "todo");
 
 /* Waterfall: a bridge chart, each step a floating bar adding its share to the finished work, then the total */
-function Waterfall({ steps, share, step, waiting, stepMs }) {
+function Waterfall({ steps, share, step, waiting, plan, t }) {
   let run = 0;
   const cols = steps.map((s, i) => { const from = run; run += share[i]; return { s, i, from, v: share[i], st: stateOf(i, step, waiting) }; });
   const built = cols.filter((c) => c.st === "done").reduce((a, c) => a + c.v, 0);
@@ -131,7 +100,7 @@ function Waterfall({ steps, share, step, waiting, stepMs }) {
         <div key={c.s + c.i} className={`al-wf-col is-${c.st}${c.s === NEEDS ? " is-gate" : ""}`}>
           <div className="al-wf-plot">
             <span className="al-wf-bar" style={{ bottom: `${c.from}%`, height: `${c.v}%` }}>
-              <i key={c.st === "now" ? `n${step}` : c.st} style={{ animationDuration: `${stepMs}ms` }} />
+              <i style={c.st === "now" ? { height: `${clamp((t - plan.bars[c.i + 1].start) / plan.bars[c.i + 1].dur, 0, 1) * 100}%` } : undefined} />
               <b>{c.s === NEEDS ? "✓" : `+${Math.round(c.v)}`}</b>
             </span>
             {c.i < cols.length && <span className="al-wf-link" style={{ bottom: `${c.from + c.v}%` }} />}
@@ -172,136 +141,172 @@ function Ledger({ steps, share, step, waiting, posted }) {
   );
 }
 
-/* 1. one agent, close up: its steps laid out around it, a dot travelling to the step it's on, and a stop where it needs you */
-export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
-  const ref = useRef(null);
-  const [size, setSize] = useState({ W: 393, H: 852 });
-  const [layout, setLayout] = useState(cfg.layout);
-  const steps = useMemo(() => stepsFor(agent.name, cfg.steps, cfg.needsYou), [agent.name, cfg.steps, cfg.needsYou]);
+/* what it is doing inside each app, in order */
+const DOING = {
+  Rogo: ["Reading the brief", "Splitting up the work"],
+  EDGAR: ["Opening the 10-K", "Reading the debt notes", "Saving the filings"],
+  FactSet: ["Querying the latest data", "Pulling the series", "Saving the sources"],
+  "Capital IQ": ["Screening for peers", "Pulling multiples", "Saving the comp set"],
+  Excel: ["Opening the workbook", "Tying figures to source", "Recalculating"],
+  Word: ["Opening the template", "Writing the draft", "Adding citations"],
+  PowerPoint: ["Opening the deck", "Applying the house style", "Checking each page"],
+  Outlook: ["Addressing the email", "Attaching the file", "Sending"],
+  SharePoint: ["Opening the deal folder", "Reading documents", "Logging versions"],
+  Teams: ["Opening the channel", "Writing the alert", "Posting"],
+  Salesforce: ["Opening the account list", "Matching names", "Saving matches"],
+  Approval: ["Waiting for your sign-off", "Signed off"],
+};
+const doingNow = (b, t, waiting) => { const say = DOING[b.app] || DOING.Excel; return b.name === NEEDS ? say[waiting ? 0 : 1] : say[Math.floor(clamp((t - b.start) / b.dur, 0, 0.999) * say.length)]; };
+const VIEWS = ["candles", "live", "orbit", "pipeline", "waterfall", "ledger"];
+const STEP_MS = 1300;
+const CHECK = <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 8.5l2.9 2.9 6.6-6.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+/* 1. one agent at work: a big view of the run on the left, and what each sub-agent is doing, app by app, on the right.
+   Every view reads the same clock, so switching never restarts the run */
+function AgentRun({ agent, firm, onClose }) {
+  const stage = useRef(null);
+  const [{ W, H }, setSize] = useState({ W: 640, H: 440 });
+  const [layout, setLayout] = useState("candles");
+  const steps = useMemo(() => stepsFor(agent.name), [agent.name]);
   const [step, setStep] = useState(0);
   const [waiting, setWaiting] = useState(false);
   const [runs, setRuns] = useState(() => runsFor(agent.name));
   const [done, setDone] = useState(null);       /* a short "run complete" note */
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => setLayout(cfg.layout), [cfg.layout]);
+  const [posted, setPosted] = useState({});     /* when each step was posted, for the ledger */
   useLayoutEffect(() => {
-    const el = ref.current?.parentElement; if (!el) return undefined;
+    const el = stage.current; if (!el) return undefined;
     const fit = () => setSize({ W: el.clientWidth, H: el.clientHeight });
     fit(); const ro = new ResizeObserver(fit); ro.observe(el);
-    const id = requestAnimationFrame(() => setShown(true));
-    return () => { ro.disconnect(); cancelAnimationFrame(id); };
+    return () => ro.disconnect();
   }, []);
-  useEffect(() => { setStep(0); setWaiting(false); setRuns(runsFor(agent.name)); }, [agent.name, steps.length]);
+  useEffect(() => { if (!done) return undefined; const id = setTimeout(() => setDone(null), 1800); return () => clearTimeout(id); }, [done]);
+  useEffect(() => { setPosted((m) => (step === 0 ? {} : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
 
-  /* the run: one step every stepMs, stop at "Needs you", then start again */
-  const finish = () => {
-    const flag = Math.random() < 0.15;
-    setRuns((r) => [...r.slice(1), flag ? "flag" : "clean"]);
-    setDone(flag ? "Run complete · one thing flagged" : "Run complete · clean");
-    setTimeout(() => setDone(null), 1600);
-    setStep(0);
-  };
-  useEffect(() => {
-    if (waiting || layout === "live" || layout === "candles") return undefined;   /* these two run their own clock */
-    const id = setTimeout(() => {
-      if (step >= steps.length - 1) { finish(); return; }
-      const next = step + 1;
-      setStep(next);
-      if (steps[next] === NEEDS) setWaiting(true);
-    }, step >= steps.length - 1 ? cfg.stepMs * 1.4 : cfg.stepMs);
-    return () => clearTimeout(id);
-  }, [step, waiting, steps, cfg.stepMs, layout]);
-
-  const { W, H } = size;
-  const L = place(layout, steps.length, W, H, agent.name);
-  const cur = L.pts[step] || L.center;
-  const progress = steps.length > 1 ? step / (steps.length - 1) : 1;
-  const flat = layout === "waterfall" || layout === "ledger" || layout === "live" || layout === "candles";   /* the two finance views draw their own steps */
-  const chain = layout === "pipeline";
   /* what each step adds to the finished piece of work, in percent (the approval adds little but has to happen) */
   const share = useMemo(() => {
     const r = rng(hash(agent.name) + 3), raw = steps.map((x) => (x === NEEDS ? 0.25 : 0.6 + r()));
     const sum = raw.reduce((a, b) => a + b, 0);
     return raw.map((x) => (x / sum) * 100);
   }, [agent.name, steps]);
-  const [posted, setPosted] = useState({});             /* when each step was posted, for the ledger */
-  useEffect(() => { setPosted((m) => (step === 0 ? { 0: m[0] } : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
-  const run = { name: agent.name, steps, share, step, waiting, stepMs: cfg.stepMs, onDone: finish,
-    onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); } };
+  const { plan, t } = useRun({
+    steps, share, step, waiting, stepMs: STEP_MS,
+    onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); },
+    onDone: () => {
+      const flag = Math.random() < 0.15;
+      setRuns((r) => [...r.slice(1), flag ? "flag" : "clean"]);
+      setDone(flag ? "Run complete · one thing flagged" : "Run complete · clean");
+      setStep(0);
+    },
+  });
+
+  const flat = layout !== "orbit" && layout !== "pipeline", chain = layout === "pipeline";
+  const L = place(layout, steps.length, W, H), cur = L.pts[step] || L.center;
+  const mark = { name: agent.name, tone: agent.tone, progress: clamp(t / plan.total, 0, 1), runs, waiting };
+  const view = { name: agent.name, steps, share, step, waiting, plan, t };
 
   return (
-    <div ref={ref} className={`al-focus is-${layout}${shown ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <button type="button" className="al-back" aria-label="Close" onClick={onClose}>
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-      <div className="al-seg" role="tablist" aria-label="Workflow view">
-        {["candles", "live", "orbit", "pipeline", "waterfall", "ledger"].map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={layout === k} className={layout === k ? "is-on" : ""} onClick={() => setLayout(k)}>{k[0].toUpperCase() + k.slice(1)}</button>
-        ))}
-      </div>
-
-      {!flat && <svg className="al-links" width={W} height={H} aria-hidden="true">
-        {chain
-          ? L.pts.slice(1).map((p, i) => { const a = L.pts[i], mx = (a.x + p.x) / 2 + (layout === "constellation" ? (p.y - a.y) * 0.25 : 0), my = (a.y + p.y) / 2 - (layout === "constellation" ? (p.x - a.x) * 0.25 : 0);
-            return <path key={i} d={`M${a.x} ${a.y}Q${mx} ${my} ${p.x} ${p.y}`} className={i < step ? "is-done" : ""} />; })
-          : L.pts.map((p, i) => <line key={i} x1={L.center.x} y1={L.center.y} x2={p.x} y2={p.y} className={i < step ? "is-done" : ""} />)}
-        {chain && <line x1={L.center.x} y1={L.center.y + 46} x2={L.pts[0].x} y2={L.pts[0].y} className="is-done" />}
-      </svg>}
-
-      {/* the agent */}
-      <div className="al-center" style={{ transform: `translate(${L.center.x}px, ${L.center.y}px)` }}>
-        <AgentMark name={agent.name} tone={agent.tone} size={74} progress={progress} runs={runs} waiting={waiting} satellites={cfg.satellites} />
-      </div>
-      <div className={`al-title${sub ? " has-firm" : ""}`} style={{ transform: `translate(${W / 2}px, ${layout === "orbit" ? 100 : layout === "live" || layout === "candles" ? 178 + drop() : 222}px)` }}>
-        <p className="al-name">{agent.name}</p>
-        {sub && <p className="al-firm">{sub}</p>}
-        <p className="al-sub">{waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length} · ${steps[step]}`}</p>
-      </div>
-
-      {/* its steps */}
-      {layout === "live" && <Timeline {...run} />}
-      {layout === "candles" && <Candles {...run} />}
-      {flat && layout === "waterfall" && <Waterfall steps={steps} share={share} step={step} waiting={waiting} stepMs={cfg.stepMs} />}
-      {flat && layout === "ledger" && <Ledger steps={steps} share={share} step={step} waiting={waiting} posted={posted} />}
-      {!flat && steps.map((s, i) => {
-        const p = L.pts[i], state = i < step ? "done" : i === step ? (waiting ? "wait" : "now") : "todo";
-        return (
-          <div key={s + i} className={`al-step is-${state} al-label-${L.label}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
-            <span className="al-node">{state === "done" ? <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 8.5l2.9 2.9 6.6-6.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg> : i + 1}</span>
-            <span className="al-label">{s}</span>
+    <>
+      <header className="al-head">
+        <AgentMark {...mark} size={44} />
+        <div className="al-who">
+          <p className="al-name">{agent.name}</p>
+          <p className="al-sub">{firm} · {done || (waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length} · ${steps[step]}`)}</p>
+        </div>
+        <div className="al-seg" role="tablist" aria-label="Workflow view">
+          {VIEWS.map((k) => <button key={k} type="button" role="tab" aria-selected={layout === k} className={layout === k ? "is-on" : ""} onClick={() => setLayout(k)}>{k[0].toUpperCase() + k.slice(1)}</button>)}
+        </div>
+        <button type="button" className="al-close" aria-label={`Close ${agent.name}`} onClick={onClose}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        </button>
+      </header>
+      <div className="al-main">
+        <div className={`al-stage is-${layout}`} ref={stage}>
+          {layout === "candles" && <Candles {...view} />}
+          {layout === "live" && <Timeline {...view} />}
+          {layout === "waterfall" && <Waterfall {...view} />}
+          {layout === "ledger" && <Ledger {...view} posted={posted} />}
+          {!flat && <>
+            <svg className="al-links" width={W} height={H} aria-hidden="true">
+              {chain && <line x1={L.center.x} y1={L.center.y} x2={L.pts[0].x} y2={L.pts[0].y} className="is-done" />}
+              {L.pts.map((p, i) => { const a = chain ? L.pts[i - 1] : L.center; return a && <line key={i} x1={a.x} y1={a.y} x2={p.x} y2={p.y} className={i < step + (chain ? 1 : 0) ? "is-done" : ""} />; })}
+            </svg>
+            <div className="al-center" style={{ transform: `translate(${L.center.x}px, ${L.center.y}px)` }}><AgentMark {...mark} size={74} /></div>
+            {steps.map((s, i) => {
+              const p = L.pts[i], state = stateOf(i, step, waiting);
+              return (
+                <div key={s} className={`al-step is-${state} al-label-${L.label}`} style={{ transform: `translate(${p.x}px, ${p.y}px)` }}>
+                  <span className="al-node">{state === "done" ? CHECK : i + 1}</span>
+                  <span className="al-label">{s}</span>
+                </div>
+              );
+            })}
+            <i className={`al-dot${waiting ? " is-wait" : ""}`} style={{ transform: `translate(${cur.x}px, ${cur.y}px)` }} />
+          </>}
+        </div>
+        <div className="al-side">
+          <div className="al-side-h"><p>Activity</p><span>{mmss(t)}</span></div>
+          <ol className="al-feed">
+            {plan.bars.map((b) => {
+              const p = clamp((t - b.start) / b.dur, 0, 1), now = p > 0 && p < 1, state = p >= 1 ? "done" : now ? (b.name === NEEDS && waiting ? "wait" : "now") : "todo";
+              return (
+                <li key={b.i} className={`is-${state}`} aria-current={now ? "step" : undefined}>
+                  <AppTile app={b.app} size={24} />
+                  <div>
+                    <p>{b.name === NEEDS ? "Your sign-off" : b.name}</p>
+                    <span>{now ? doingNow(b, t, waiting) : b.name === NEEDS ? "You" : `${b.lane} in ${b.app}`}</span>
+                    {now && <i style={{ width: `${p * 100}%` }} />}
+                  </div>
+                  <em>{state === "done" ? <>{b.dur.toFixed(1)}s {CHECK}</> : state === "now" ? `${(t - b.start).toFixed(1)}s` : ""}</em>
+                </li>
+              );
+            })}
+          </ol>
+          <div className={`al-ask${waiting ? " is-in" : ""}`} aria-live="polite" inert={waiting ? undefined : ""}>
+            <p className="al-ask-t">{agent.name} needs you</p>
+            <p className="al-ask-s">It finished “{steps[Math.max(0, step - 1)]}”. Approve to let it carry on.</p>
+            <div className="al-ask-b">
+              <button type="button" className="is-main" onClick={() => setWaiting(false)}>Approve</button>
+              <button type="button" onClick={() => { setWaiting(false); setStep(Math.max(0, step - 2)); }}>Send back</button>
+            </div>
           </div>
-        );
-      })}
-      {/* the dot that carries the work to the step it's on */}
-      {!flat && <i className={`al-dot${waiting ? " is-wait" : ""}`} style={{ transform: `translate(${cur.x}px, ${cur.y}px)`, transitionDuration: `${Math.min(700, cfg.stepMs * 0.5)}ms` }} />}
-
-      {/* stopped for a person */}
-      <div className={`al-ask${waiting ? " is-in" : ""}`}>
-        <p className="al-ask-t">{agent.name} needs you</p>
-        <p className="al-ask-s">It finished “{steps[Math.max(0, step - 1)]}”. Approve to let it carry on.</p>
-        <div className="al-ask-b">
-          <button type="button" className="is-main" onClick={() => setWaiting(false)}>Approve</button>
-          <button type="button" onClick={() => { setWaiting(false); setStep(Math.max(0, step - 2)); }}>Send back</button>
         </div>
       </div>
-      <p className={`al-done${done ? " is-in" : ""}`}>{done}</p>
-    </div>
+    </>
   );
 }
 
-const LIVE_CFG = { ...WORKFLOW_DEFAULTS, layout: "candles" };
-/* on the Rogo Agents page: the close-up in a window over the page (full screen on a phone) */
-export function AgentWorkflow({ agent, firm, onClose }) {
+/* the panel that drops down under the agents; pass agent={null} to fold it away */
+export function AgentPanel({ agent, firm, onClose }) {
+  const box = useRef(null);
+  const [kept, setKept] = useState(null);       /* stays while it folds */
+  const [open, setOpen] = useState(false);
   useEffect(() => {
-    const key = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
-  return createPortal(
-    <div className="al-modal" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label={`${agent.name} workflow`}>
-      <div className="al-sheet"><AgentFocus agent={agent} cfg={LIVE_CFG} onClose={onClose} sub={firm} /></div>
-    </div>,
-    document.body,
+    if (agent) { setKept({ agent, firm }); return undefined; }
+    setOpen(false);
+    const id = setTimeout(() => setKept(null), 480);
+    return () => clearTimeout(id);
+  }, [agent?.name]);
+  const there = !!kept && !!agent;
+  useEffect(() => {
+    if (!there) return undefined;
+    const id = requestAnimationFrame(() => {
+      setOpen(true);
+      /* bring the whole panel into view, but never scroll past its top */
+      const el = box.current, page = el?.closest(".rg-page"); if (!page) return;
+      const top = el.getBoundingClientRect().top - page.getBoundingClientRect().top + 24, need = top + el.firstChild.scrollHeight + 16 - page.clientHeight;
+      const by = top < 0 ? top - 16 : Math.min(need, top - 16);
+      if (top < 0 || by > 0) page.scrollBy({ top: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [there, kept?.agent.name]);
+  if (!kept) return null;
+  return (
+    <div ref={box} className={`al-drop${open ? " is-open" : ""}`}>
+      <div className="al-drop-in">
+        <section className="al-panel" aria-label={`${kept.agent.name} workflow`} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
+          <AgentRun key={kept.agent.name} agent={kept.agent} firm={kept.firm} onClose={onClose} />
+        </section>
+      </div>
+    </div>
   );
 }

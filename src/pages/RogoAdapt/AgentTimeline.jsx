@@ -29,7 +29,7 @@ const ROUTE = {
   "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Lead", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
-const GAP = 0.5, SPAN = 9, PLAY = 0.58; /* seconds between bars, seconds in view, where the playhead sits */
+const GAP = 0.5, PLAY = 0.58; /* seconds between bars, where the playhead sits */
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -56,11 +56,8 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
   }, [steps, share, stepMs]);
 
   /* the clock: runs unless the agent is waiting on you */
-  const from = () => { const b = plan.bars.find((x) => x.i === step); return step > 0 && b ? { t: b.start + (waiting ? 0.5 : 0), said: step, ok: -1 } : { t: 0, said: -1, ok: -1 }; };
-  const st = useRef(null);
-  if (!st.current) st.current = from();
-  const [t, setT] = useState(st.current.t);
-  const first = useRef(true);
+  const [t, setT] = useState(0);
+  const st = useRef({ t: 0, said: -1, ok: -1 });
   const live = useRef({ waiting, onStep, onDone, plan });
   live.current = { waiting, onStep, onDone, plan };
   useEffect(() => {
@@ -88,13 +85,12 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
     const s = st.current, b = plan.bars.find((x) => x.i === step);
     if (b && step < s.said) { s.t = b.start; s.said = step; s.ok = -1; }
   }, [step, plan]);
-  useEffect(() => { if (first.current) { first.current = false; return; } st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
+  useEffect(() => { st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
 
   return { plan, t };
 }
 
-export default function Timeline({ name, steps, share, step, waiting, stepMs, onStep, onDone }) {
-  const { plan, t } = useRun({ steps, share, step, waiting, stepMs, onStep, onDone });
+export default function Timeline({ name, steps, plan, t, waiting }) {
   const box = useRef(null);
   const [cw, setCw] = useState(360);
   useLayoutEffect(() => {
@@ -104,9 +100,10 @@ export default function Timeline({ name, steps, share, step, waiting, stepMs, on
     return () => ro.disconnect();
   }, []);
 
+  const wide = cw > 480, SPAN = wide ? 13 : 9;   /* seconds in view */
   const pps = cw / SPAN, playX = cw * PLAY, off = playX - t * pps;
   const X = (sec) => sec * pps + off;
-  const LH = 30, laneY = (l) => plan.lanes.indexOf(l) * LH + LH / 2;
+  const LH = wide ? 50 : 34, BH = wide ? 32 : 24, laneY = (l) => plan.lanes.indexOf(l) * LH + LH / 2;
   const ticks = [];
   for (let k = Math.max(5, Math.floor((t - SPAN) / 5) * 5); k <= t + SPAN; k += 5) ticks.push(k);
   const bars = plan.bars;
@@ -118,7 +115,7 @@ export default function Timeline({ name, steps, share, step, waiting, stepMs, on
   const priority = /memo|covenant|board/i.test(name) ? "High" : "Normal";
 
   return (
-    <div className="al-tl">
+    <div className={`al-tl${wide ? " is-wide" : ""}`}>
       <div className="al-tl-head">
         <span className="al-tl-live"><i />Live run</span>
         <span className="al-tl-prog"><i style={{ width: `${prog * 100}%` }} /></span>
@@ -128,7 +125,7 @@ export default function Timeline({ name, steps, share, step, waiting, stepMs, on
         <div className="al-tl-lanes" style={{ paddingTop: 20 }}>
           {plan.lanes.map((l) => (
             <span key={l} className={`al-tl-who${l === activeLane ? " is-on" : ""}`} style={{ height: LH, "--lc": LANES[l].c }}>
-              <Orb seed={`lane-${l}`} tone={LANES[l].tone} size={16} live={l === activeLane} />
+              <Orb seed={`lane-${l}`} tone={LANES[l].tone} size={wide ? 22 : 16} live={l === activeLane} />
               <em role="tooltip"><b>{l}</b>{LANES[l].note}</em>
             </span>
           ))}
@@ -155,9 +152,9 @@ export default function Timeline({ name, steps, share, step, waiting, stepMs, on
               const hold = b.name === NEEDS && waiting && p > 0;
               return (
                 <span key={b.i} className={`al-tl-bar is-${hold ? "wait" : state}`}
-                  style={{ transform: `translateX(${X(b.start)}px)`, top: laneY(b.lane) - 11, width: b.dur * pps, "--lc": LANES[b.lane].c }}>
+                  style={{ transform: `translateX(${X(b.start)}px)`, top: laneY(b.lane) - BH / 2, height: BH, width: b.dur * pps, "--lc": LANES[b.lane].c }}>
                   <i className="al-tl-fill" style={{ width: `${(hold ? 1 : p) * 100}%` }} />
-                  <span className="al-tl-l"><AppTile app={b.app} />{b.name === NEEDS ? "Sign-off" : b.name}</span>
+                  <span className="al-tl-l"><AppTile app={b.app} size={wide ? 18 : 14} />{b.name === NEEDS ? "Sign-off" : b.name}</span>
                 </span>
               );
             })}
