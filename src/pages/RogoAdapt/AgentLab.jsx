@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { Orb } from "./Ui";
 import Timeline from "./AgentTimeline";
+import Candles from "./AgentCandles";
 
 /* each agent's own workflow; "Needs you" is where it stops for a person */
 export const WORKFLOWS = {
@@ -97,6 +98,9 @@ export function AgentMark({ name, tone, size = 36, detail = true, satellites = t
   );
 }
 
+/* on a phone the tabs sit lower, under the status bar, so the two chart views start lower too */
+const drop = () => (window.innerWidth <= 560 ? 40 : 0);
+
 /* where each step sits in each layout, around the agent at (cx, cy) */
 function place(layout, n, W, H, name) {
   const cx = W / 2;
@@ -105,7 +109,7 @@ function place(layout, n, W, H, name) {
     return { center: { x: cx, y: 150 }, pts: Array.from({ length: n }, (_, i) => ({ x: cx - 70, y: top + i * gap })), label: "right" };
   }
   const cy = 330;
-  if (layout === "live") return { center: { x: cx, y: 112 }, pts: [], label: "below" };
+  if (layout === "live" || layout === "candles") return { center: { x: cx, y: 112 + drop() }, pts: [], label: "below" };
   if (layout === "waterfall" || layout === "ledger") return { center: { x: cx, y: 150 }, pts: [], label: "below" };
   const R = Math.min(128, W * 0.33);
   return { center: { x: cx, y: cy }, pts: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; }), label: "below" };
@@ -199,7 +203,7 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
     setStep(0);
   };
   useEffect(() => {
-    if (waiting || layout === "live") return undefined;   /* the live view runs its own clock */
+    if (waiting || layout === "live" || layout === "candles") return undefined;   /* these two run their own clock */
     const id = setTimeout(() => {
       if (step >= steps.length - 1) { finish(); return; }
       const next = step + 1;
@@ -213,7 +217,7 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
   const L = place(layout, steps.length, W, H, agent.name);
   const cur = L.pts[step] || L.center;
   const progress = steps.length > 1 ? step / (steps.length - 1) : 1;
-  const flat = layout === "waterfall" || layout === "ledger" || layout === "live";   /* the two finance views draw their own steps */
+  const flat = layout === "waterfall" || layout === "ledger" || layout === "live" || layout === "candles";   /* the two finance views draw their own steps */
   const chain = layout === "pipeline";
   /* what each step adds to the finished piece of work, in percent (the approval adds little but has to happen) */
   const share = useMemo(() => {
@@ -223,6 +227,8 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
   }, [agent.name, steps]);
   const [posted, setPosted] = useState({});             /* when each step was posted, for the ledger */
   useEffect(() => { setPosted((m) => (step === 0 ? { 0: m[0] } : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
+  const run = { name: agent.name, steps, share, step, waiting, stepMs: cfg.stepMs, onDone: finish,
+    onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); } };
 
   return (
     <div ref={ref} className={`al-focus is-${layout}${shown ? " is-in" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -230,7 +236,7 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div className="al-seg" role="tablist" aria-label="Workflow view">
-        {["live", "orbit", "pipeline", "waterfall", "ledger"].map((k) => (
+        {["candles", "live", "orbit", "pipeline", "waterfall", "ledger"].map((k) => (
           <button key={k} type="button" role="tab" aria-selected={layout === k} className={layout === k ? "is-on" : ""} onClick={() => setLayout(k)}>{k[0].toUpperCase() + k.slice(1)}</button>
         ))}
       </div>
@@ -247,15 +253,15 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
       <div className="al-center" style={{ transform: `translate(${L.center.x}px, ${L.center.y}px)` }}>
         <AgentMark name={agent.name} tone={agent.tone} size={74} progress={progress} runs={runs} waiting={waiting} satellites={cfg.satellites} />
       </div>
-      <div className={`al-title${sub ? " has-firm" : ""}`} style={{ transform: `translate(${W / 2}px, ${layout === "orbit" ? 100 : layout === "live" ? 178 : 222}px)` }}>
+      <div className={`al-title${sub ? " has-firm" : ""}`} style={{ transform: `translate(${W / 2}px, ${layout === "orbit" ? 100 : layout === "live" || layout === "candles" ? 178 + drop() : 222}px)` }}>
         <p className="al-name">{agent.name}</p>
         {sub && <p className="al-firm">{sub}</p>}
         <p className="al-sub">{waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length} · ${steps[step]}`}</p>
       </div>
 
       {/* its steps */}
-      {layout === "live" && <Timeline name={agent.name} steps={steps} share={share} step={step} waiting={waiting} stepMs={cfg.stepMs}
-        onStep={(i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); }} onDone={finish} />}
+      {layout === "live" && <Timeline {...run} />}
+      {layout === "candles" && <Candles {...run} />}
       {flat && layout === "waterfall" && <Waterfall steps={steps} share={share} step={step} waiting={waiting} stepMs={cfg.stepMs} />}
       {flat && layout === "ledger" && <Ledger steps={steps} share={share} step={step} waiting={waiting} posted={posted} />}
       {!flat && steps.map((s, i) => {
@@ -284,7 +290,7 @@ export function AgentFocus({ agent, cfg = WORKFLOW_DEFAULTS, onClose, sub }) {
   );
 }
 
-const LIVE_CFG = { ...WORKFLOW_DEFAULTS, layout: "live" };
+const LIVE_CFG = { ...WORKFLOW_DEFAULTS, layout: "candles" };
 /* on the Rogo Agents page: the close-up in a window over the page (full screen on a phone) */
 export function AgentWorkflow({ agent, firm, onClose }) {
   useEffect(() => {

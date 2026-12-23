@@ -4,8 +4,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Orb } from "./Ui";
 
-const NEEDS = "Needs you";
-const LANES = {
+export const NEEDS = "Needs you";
+export const LANES = {
   Lead: { c: "#2f5d50", tone: 0, note: "Plans the run and hands work out" },
   Researcher: { c: "#4a78a0", tone: 1, note: "Pulls sources and filings" },
   Analyst: { c: "#6a5ea6", tone: 2, note: "Works the numbers" },
@@ -14,7 +14,7 @@ const LANES = {
   You: { c: "#c58a2c", tone: 5, note: "Signs off" },
 };
 /* each app as a small tile: colour and letter */
-const APPS = {
+export const APPS = {
   Rogo: ["#2f5d50", "R"], Excel: ["#1d6f42", "X"], Word: ["#2b579a", "W"], PowerPoint: ["#c43e1c", "P"], Outlook: ["#0f6cbd", "O"],
   SharePoint: ["#036c70", "S"], Teams: ["#5b5fc7", "T"], EDGAR: ["#3d4f66", "E"], FactSet: ["#0b4a7d", "F"], "Capital IQ": ["#9b2c2c", "C"],
   Salesforce: ["#0b8bd6", "S"], Approval: ["#c58a2c", "✓"],
@@ -30,15 +30,16 @@ const ROUTE = {
   [NEEDS]: ["You", "Approval"],
 };
 const GAP = 0.5, SPAN = 9, PLAY = 0.58; /* seconds between bars, seconds in view, where the playhead sits */
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function AppTile({ app, size = 14 }) {
   const [c, l] = APPS[app] || ["#626262", "·"];
   return <i className="al-app" style={{ width: size, height: size, background: c, fontSize: size * 0.62 }} title={app} aria-hidden="true">{l}</i>;
 }
 
-export default function Timeline({ name, steps, share, step, waiting, stepMs, onStep, onDone }) {
+/* one run: the planned bars, and a clock that moves through them and holds while the agent waits on you */
+export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) {
   /* the plan: a short planning bar for the lead, then every step in turn */
   const plan = useMemo(() => {
     const bars = [{ i: -1, name: "Plan the run", lane: "Lead", app: "Rogo", start: 0, dur: 2 }];
@@ -54,24 +55,18 @@ export default function Timeline({ name, steps, share, step, waiting, stepMs, on
     return { bars, total: t, lanes };
   }, [steps, share, stepMs]);
 
-  const box = useRef(null);
-  const [cw, setCw] = useState(360);
-  useLayoutEffect(() => {
-    const el = box.current; if (!el) return undefined;
-    const fit = () => setCw(el.clientWidth);
-    fit(); const ro = new ResizeObserver(fit); ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   /* the clock: runs unless the agent is waiting on you */
-  const [t, setT] = useState(0);
-  const st = useRef({ t: 0, said: -1, ok: -1 });
+  const from = () => { const b = plan.bars.find((x) => x.i === step); return step > 0 && b ? { t: b.start + (waiting ? 0.5 : 0), said: step, ok: -1 } : { t: 0, said: -1, ok: -1 }; };
+  const st = useRef(null);
+  if (!st.current) st.current = from();
+  const [t, setT] = useState(st.current.t);
+  const first = useRef(true);
   const live = useRef({ waiting, onStep, onDone, plan });
   live.current = { waiting, onStep, onDone, plan };
   useEffect(() => {
     let raf, last = performance.now();
     const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const dt = clamp((now - last) / 1000, 0, 0.05);   /* the first frame can be stamped before the clock started */ last = now;
       const s = st.current, { waiting: w, plan: P } = live.current;
       if (!w) s.t += dt;
       const bars = P.bars.filter((b) => b.i >= 0);
@@ -93,7 +88,21 @@ export default function Timeline({ name, steps, share, step, waiting, stepMs, on
     const s = st.current, b = plan.bars.find((x) => x.i === step);
     if (b && step < s.said) { s.t = b.start; s.said = step; s.ok = -1; }
   }, [step, plan]);
-  useEffect(() => { st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
+  useEffect(() => { if (first.current) { first.current = false; return; } st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
+
+  return { plan, t };
+}
+
+export default function Timeline({ name, steps, share, step, waiting, stepMs, onStep, onDone }) {
+  const { plan, t } = useRun({ steps, share, step, waiting, stepMs, onStep, onDone });
+  const box = useRef(null);
+  const [cw, setCw] = useState(360);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    const fit = () => setCw(el.clientWidth);
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const pps = cw / SPAN, playX = cw * PLAY, off = playX - t * pps;
   const X = (sec) => sec * pps + off;
