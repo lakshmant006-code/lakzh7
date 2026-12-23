@@ -29,23 +29,6 @@
 .al-seg button.is-on { background: #fff; color: #232323; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 .al-close { flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #626262; cursor: pointer; }
 .al-close:hover { background: #f5f5f4; color: #232323; }
-/* the agents in this run, down the left: pick one and the chart runs up to it */
-.al-feed { list-style: none; margin: 0 0 12px; padding: 0; }
-.al-feed button { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; cursor: pointer; transition: background .4s ease-in-out, opacity .6s ease-in-out; }
-.al-feed li.is-now button, .al-feed li.is-wait button { background: rgba(28, 122, 85, .07); }
-.al-feed li.is-hot button { background: rgba(28, 122, 85, .11); }
-.al-feed button:focus-visible { outline: 2px solid #1c7a55; outline-offset: -2px; }
-.al-feed-b { min-width: 0; }
-.al-feed-b b, .al-feed-b span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.al-feed-b b { font-size: 13px; font-weight: 500; line-height: 1.35; color: #232323; }
-.al-feed-b span { font-size: 11.5px; line-height: 1.4; min-height: 16px; color: #626262; }
-.al-feed .is-todo .al-role, .al-feed .is-todo .al-app { opacity: .4; filter: grayscale(1); }
-.al-feed .is-todo b { color: #757570; }
-.al-feed .is-wait .al-feed-b span { color: #96641f; }
-.al-feed-p { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 1.5px; border-radius: 2px; background: #1c7a55; transform-origin: left; opacity: 0; transition: opacity .6s; }
-.al-feed .is-now .al-feed-p { opacity: .7; }
-.al-cd-level line { stroke: #1c7a55; stroke-dasharray: 1 5; stroke-linecap: round; opacity: .55; }
-.al-cd-level text { font-size: 11px; font-weight: 500; fill: #1c7a55; }
 .al-cd-tip { position: absolute; z-index: 4; translate: -50% 0; width: 212px; padding: 11px 13px; border-radius: 12px; background: rgba(255, 255, 255, .82); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(28, 60, 45, .07), 0 10px 30px rgba(28, 60, 45, .12); pointer-events: none; transition: left .35s ease-in-out, top .35s ease-in-out; animation: al-in .3s ease-in-out; }
 .al-cd-tip p { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #232323; }
 .al-cd-tip i { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-style: normal; font-size: 11.5px; font-weight: 400; color: #626262; }
@@ -65,12 +48,9 @@
 .al-watch-v i { font-style: normal; font-size: 11.5px; color: #a8742a; white-space: nowrap; }
 .al-mini { display: block; width: 100%; max-width: 150px; height: 44px; justify-self: end; overflow: hidden; }
 .al-mini canvas { display: block; }
-.al-main { display: grid; grid-template-columns: 292px minmax(0, 1fr); }
+.al-main { position: relative; }
 .al-stage { position: relative; height: 500px; }
 .al-stage.is-candles { background: radial-gradient(44% 52% at 64% 48%, rgba(190, 226, 207, .42), transparent), radial-gradient(34% 40% at 28% 62%, rgba(255, 222, 200, .4), transparent); }
-.al-side { display: flex; flex-direction: column; min-width: 0; padding: 18px 8px 20px 14px; }
-.al-side-h { display: flex; justify-content: space-between; margin-bottom: 8px; padding: 0 12px; font-size: 13px; color: #626262; font-variant-numeric: tabular-nums; }
-.al-side-h p { font-weight: 600; color: #232323; }
 
 .al-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .al-links line, .al-links path { fill: none; stroke: #dcdcda; stroke-width: 1.4; stroke-dasharray: 3 4; transition: stroke .4s ease; }
@@ -94,7 +74,7 @@
 .al-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #2f5d50; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 0, .2); transition-timing-function: cubic-bezier(.45, 0, .2, 1); z-index: 2; }
 .al-dot.is-wait { background: #c58a2c; }
 
-.al-ask { margin-top: auto; padding: 14px; border-radius: 12px; background: #fbf3e6; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity .3s ease, transform .45s cubic-bezier(.2, .9, .25, 1), visibility .3s; }
+.al-ask { position: absolute; z-index: 5; right: 24px; bottom: 24px; width: 264px; padding: 14px; border-radius: 12px; background: #fbf3e6; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity .3s ease, transform .45s cubic-bezier(.2, .9, .25, 1), visibility .3s; }
 .al-ask.is-in { opacity: 1; transform: none; visibility: visible; }
 .al-ask-t { font-size: 14px; font-weight: 600; color: #232323; }
 .al-ask-s { margin-top: 4px !important; font-size: 12.5px; color: #626262; }
@@ -199,14 +179,39 @@
 .al-tl-foot em { font-style: normal; color: #8b8b86; }
 
 /* Candles: the run as a live trading chart */
-.al-cd { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 18px 16px 16px 28px; font-variant-numeric: tabular-nums; }
+.al-cd { position: absolute; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / 40px minmax(0, 1fr); padding: 14px 14px 14px 10px; font-variant-numeric: tabular-nums; }
+.al-cd.is-wide { grid-template-columns: 216px minmax(0, 1fr); padding: 18px 26px 18px 14px; }
 .al-cd p { margin: 0; }
-.al-cd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px 8px 0; }
+.al-cd-head { grid-column: 2; padding-bottom: 6px; }
 .al-cd-head em { font-style: normal; font-size: 12px; color: #626262; margin-left: 7px; }
 .al-cd-head b { font-size: 16px; font-weight: 600; color: #232323; }
-.al-cd-chart { position: relative; flex: 1; min-height: 0; cursor: crosshair; touch-action: pan-y; }
+.al-cd-chart { position: relative; min-width: 0; min-height: 0; cursor: crosshair; touch-action: pan-y; }
 .al-cd-chart > canvas { position: absolute; left: 0; top: 0; display: block; }
-.al-cd-chart > svg { position: absolute; inset: 0; display: block; }
+.al-cd-chart > svg { position: absolute; inset: 0; display: block; overflow: visible; }
+/* the agents, sitting on the left like prices */
+.al-cd-ax { position: relative; grid-column: 1; }
+.al-cd-dot { position: absolute; right: 12px; top: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #ececea; cursor: pointer; transition: background .8s ease-in-out, box-shadow .4s ease-in-out; }
+.al-cd-dot::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.al-cd-dot > svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: #1c7a55; stroke-width: 1.5; stroke-linecap: round; }
+.al-cd-dot .al-role { position: relative; transition: opacity .8s ease-in-out; }
+.al-cd-dot.is-todo > svg { opacity: 0; }
+.al-cd-dot.is-todo .al-role { opacity: .45; }
+.al-cd-dot.is-now { background: #fff; }
+.al-cd-dot.is-done { background: #dcefe5; }
+.al-cd-dot.is-hot { box-shadow: 0 0 0 4px rgba(28, 122, 85, .14); }
+.al-cd-dot:focus-visible { outline: 2px solid #1c7a55; outline-offset: 3px; }
+.al-cd-halo { position: absolute; inset: 0; border-radius: 50%; background: rgba(28, 122, 85, .28); animation: al-halo 2.4s ease-out infinite; }
+@keyframes al-halo { from { transform: scale(.9); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+.al-cd-told { display: none; position: absolute; left: 0; right: 50px; top: 0; height: 0; text-align: right; pointer-events: none; transition: transform .9s cubic-bezier(.45, 0, .15, 1); }
+.al-cd.is-wide .al-cd-told { display: block; }
+.al-cd-told p { translate: 0 -50%; animation: al-in .7s ease-in-out; }
+.al-cd-told b, .al-cd-told span { display: block; }
+.al-cd-told b { font-size: 12.5px; font-weight: 600; color: #232323; }
+.al-cd-told span { min-height: 32px; font-size: 11.5px; line-height: 1.4; color: #626262; }
+.al-cd-lvl path { fill: none; stroke: #9aa8a1; stroke-width: 1; stroke-dasharray: .5 5; stroke-linecap: round; opacity: .55; }
+.al-cd-lvl .is-run { stroke: #1c7a55; opacity: .4; transition: opacity .6s ease-in-out; }
+.al-cd-lvl.is-on .is-run { opacity: 1; stroke-width: 1.5; }
+.al-cd-lvl text { font-size: 11px; font-weight: 500; fill: #1c7a55; }
 .al-app.is-logo { background: none; border-radius: 0; }
 .al-app.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .al-role { display: inline-block; flex-shrink: 0; line-height: 0; color: #232323; }
@@ -241,7 +246,7 @@
 .al-tr-tip span { font-size: 11.5px; color: #626262; }
 .rg-fx-rest { display: contents; }
 .rg-fx-rest.is-away { display: none; }
-@media (prefers-reduced-motion: reduce) { .al-role.is-live svg, .al-tr .al-tr-say { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .al-cd-halo, .al-role.is-live svg, .al-tr .al-tr-say { animation: none; } }
 
 /* the two charts at full size */
 .al-cd.is-wide .al-cd-head { padding-bottom: 12px; }
@@ -253,12 +258,10 @@
 
 @media (max-width: 1100px) { .al-head { flex-wrap: wrap; } .al-seg { order: 3; } }
 @media (max-width: 820px) {
-  .al-main { grid-template-columns: 1fr; }
-  .al-side { order: 2; padding: 12px 6px 16px; }
+  .al-ask { right: 12px; bottom: 12px; }
   .al-stage { height: 380px; }
   .al-head { padding: 20px 12px 14px 24px; }
   .al-seg { width: 100%; margin-left: -12px; overflow-x: auto; scrollbar-width: none; }
-  .al-cd { padding: 14px 8px 12px 16px; }
   .al-tl { padding: 14px 12px 12px 8px; }
   .al-wf { left: 44px; right: 12px; gap: 5px; }
   .al-wf-link { width: 5px; }

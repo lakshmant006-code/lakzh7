@@ -1,12 +1,13 @@
 /* Candles: one agent's run drawn like a trading chart, kept light. Each agent's turn is a stretch of thin candles, deep green when
    the run got more confident and pale when it got less. A warm line follows the average, and behind it all hangs a veil of
-   hairlines and dots. Point at a stretch to read what that agent did. All made up. */
+   hairlines and dots. The agents sit on the left like the prices on a chart: each is a dot at the level its work gets to, with a
+   dotted line running out from it. Point at anything to read what that agent did; pick a dot to run the chart there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
 
 const UP = "#1c7a55", DOWN = "#a5cfba", LINE = "#ee8a5b";
 const STICKS = 12, MOVES = STICKS; /* candles in a stretch, one move each */
-const LEVEL = 90, LO = 8, HI = 103;              /* sign-off level, the scale */
+const LO = 8, HI = 103;                          /* the scale */
 const seedOf = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const dice = (x) => () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
 
@@ -38,9 +39,8 @@ function span(path, a, b, x) {
   const close = path[j] + (path[j + 1] - path[j]) * (end - j), seen = [...path.slice(a, Math.max(a, j) + 1), close];
   return { open: path[a], close, high: Math.max(...seen), low: Math.min(...seen) };
 }
-/* every candle starts gently and settles gently */
-const eased = (f) => { const u = clamp(f, 0, 1) * MOVES, i = Math.floor(u), x = u - i; return i + x * x * x * (x * (x * 6 - 15) + 10); };
-const formed = (c, f) => span(c.path, 0, MOVES, eased(f));
+const smooth = (x) => { const u = clamp(x, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10); };
+const formed = (c, f) => span(c.path, 0, MOVES, clamp(f, 0, 1) * MOVES);
 const through = (c, t) => clamp((t - c.bar.start) / c.bar.dur, 0, 1);
 const signed = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 
@@ -54,14 +54,17 @@ function draw(cv, { w, h, candles, t, Y, join, dim, airy }) {
   if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const slot = w / candles.length, n = STICKS / join, step = slot / n, bw = Math.max(1.5, step * 0.64), now = performance.now() / 1000;
-  const all = [];
+  const all = [], avgs = []; let avg = candles[0].path[0], head = 0;
+  const WAVE = Math.min(3.2, n * 0.6);                                              /* candles growing at once, one after the other like a wave */
   for (const c of candles) {
-    if (c.bar.start > t) break;
-    const at = eased(through(c, t));
+    const f = through(c, t), begun = c.bar.start <= t;
+    if (begun) head = c.k * n + f * n - 0.5;
     for (let i = 0; i < n; i++) {
-      const a = i * join; if (at <= a) break;
-      const s = span(c.path, a, a + join, at), grown = clamp((at - a) / join, 0, 1), [up, down] = c.wick[a];
-      all.push({ ...s, k: c.k, grown, x: c.k * slot + (i + 0.5) * step, hi: Math.min(100, s.high + up * grown), lo: s.low - down * grown });
+      const a = i * join, s = span(c.path, a, a + join, a + join), x = c.k * slot + (i + 0.5) * step;
+      avg += (s.close - avg) * 0.24; avgs.push([x, Y(avg) - 4]);
+      const q = begun ? smooth((f * (n + WAVE - 1) - i) / WAVE) : 0; if (q <= 0) continue;
+      const [up, down] = c.wick[a], to = (v) => s.open + (v - s.open) * q;
+      all.push({ open: s.open, close: to(s.close), k: c.k, grown: q, x, hi: Math.min(100, to(s.high + up)), lo: to(s.low - down) });
     }
   }
   const shade = (c) => (dim != null && dim !== c.k ? 0.36 : 1) * Math.min(1, c.grown * 3);
@@ -84,9 +87,9 @@ function draw(cv, { w, h, candles, t, Y, join, dim, airy }) {
     g.fillRect(c.x - thin / 2, Y(c.hi), thin, Y(c.lo) - Y(c.hi));
     g.globalAlpha = shade(c); g.fillRect(c.x - bw / 2, top, bw, end - top);
   }
-  if (airy && all.length > 1) {
+  if (airy && head > 0.5) {
     /* the line: a running average, so it glides where the candles jump */
-    let avg = all[0].open; const pts = all.map((c) => { avg += (c.close - avg) * 0.24 * c.grown; return [c.x + step * (c.grown - 1) * 0.5, Y(avg) - 4]; });
+    const j = Math.floor(head), e = avgs[j], z = avgs[Math.min(j + 1, avgs.length - 1)], pts = [...avgs.slice(0, j + 1), [e[0] + (z[0] - e[0]) * (head - j), e[1] + (z[1] - e[1]) * (head - j)]];
     const path = () => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); g.lineTo(...pts[pts.length - 1]); };
     g.strokeStyle = LINE; g.lineJoin = g.lineCap = "round";
     [[9, 0.1], [4.5, 0.14], [1.6, 1]].forEach(([width, a]) => { g.lineWidth = width; g.globalAlpha = a; path(); g.stroke(); });
@@ -114,23 +117,58 @@ function useSize(w, h) {
   return [ref, dim];
 }
 
-export default function Candles({ name, plan, t, waiting, say, hot, onHot }) {
+export default function Candles({ name, plan, t, waiting, say, onSeek }) {
   const candles = useMemo(() => makeCandles(name, plan.bars), [name, plan]);
   const [box, { w, h }] = useSize(380, 190), cv = useRef(null);
+  const [hot, setHot] = useState(null);      /* { k, chart }: the agent being pointed at, and whether that was on the chart */
 
-  const wide = w > 480, slot = w / candles.length, Y = (v) => 30 + (1 - (v - LO) / (HI - LO)) * (h - 60);
-  const seen = candles.filter((c) => c.bar.start <= t), last = seen[seen.length - 1], now = formed(last, through(last, t));
-  const c = seen.find((x) => x.k === hot), at = c && formed(c, through(c, t));      /* the stretch being pointed at, here or in the list */
-  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: c ? c.k : null, airy: true }); });
+  const wide = w > 480, slot = w / candles.length, D = wide ? 26 : 22, Y = (v) => 24 + (1 - (v - LO) / (HI - LO)) * (h - 48);
+  const last = [...candles].reverse().find((c) => c.bar.start <= t), now = formed(last, through(last, t));
+  const c = hot && candles.find((x) => x.k === hot.k), begun = c && c.bar.start <= t, at = begun && formed(c, through(c, t));
+  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: begun ? c.k : null, airy: true }); });
+
+  /* where each agent's dot sits: at the level it gets to, nudged apart where two would touch */
+  const dots = useMemo(() => {
+    const list = candles.map((x) => ({ k: x.k, level: Y(x.path[MOVES]) })).sort((a, b) => a.level - b.level);
+    list.forEach((x, i) => { x.y = i ? Math.max(x.level, list[i - 1].y + D + 5) : Math.max(D / 2, x.level); });
+    return Object.fromEntries(list.map((x) => [x.k, x]));
+  }, [candles, h, D]);
+  const told = c || last;
 
   return (
     <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
       <div className="al-cd-head"><p><b>{now.close.toFixed(0)}%</b><em>confident</em></p></div>
-      <div className="al-cd-chart" ref={box} onPointerLeave={() => onHot(null)}
-        onPointerMove={(e) => onHot(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot))}>
-        <svg width={w} height={h} aria-hidden="true"><g className="al-cd-level"><line x1="0" x2={w} y1={Y(LEVEL)} y2={Y(LEVEL)} /><text x={w} y={Y(LEVEL) - 7} textAnchor="end">Sign-off</text></g></svg>
+      <div className="al-cd-ax" style={{ height: h }}>
+        {candles.map((x) => {
+          const p = through(x, t), state = p >= 1 ? "done" : x === last ? "now" : "todo";
+          return (
+            <button key={x.k} type="button" className={`al-cd-dot is-${state}${c === x ? " is-hot" : ""}`} style={{ width: D, height: D, transform: `translateY(${dots[x.k].y - D / 2}px)` }} aria-label={`${x.bar.lane}: ${x.bar.name === NEEDS ? "sign-off" : x.bar.name}`} aria-current={state === "now" ? "step" : undefined}
+              onClick={() => onSeek(x.bar)} onPointerEnter={() => setHot({ k: x.k })} onPointerLeave={() => setHot(null)} onFocus={() => setHot({ k: x.k })} onBlur={() => setHot(null)}>
+              {state === "now" && <i className="al-cd-halo" />}
+              <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12.2" pathLength="1" strokeDasharray={`${p} 1`} /></svg>
+              <RoleIcon role={x.bar.lane} size={wide ? 15 : 13} />
+            </button>
+          );
+        })}
+        {/* what that agent is doing, beside its dot */}
+        <div className="al-cd-told" style={{ transform: `translateY(${dots[told.k].y}px)` }}><p key={told.k}><b>{told.bar.lane}</b><span>{told.bar.start <= t ? say(told.bar) : told.bar.name === NEEDS ? "Signs it off" : told.bar.name}</span></p></div>
+      </div>
+      <div className="al-cd-chart" ref={box} onPointerLeave={() => setHot(null)}
+        onPointerMove={(e) => setHot({ k: Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot), chart: true })}>
+        <svg width={w} height={h} aria-hidden="true">
+          {candles.map((x) => {
+            const { y, level } = dots[x.k], from = `M-6 ${y}C8 ${y} 4 ${level} 20 ${level}H`, p = smooth(through(x, t)), on = c === x || (!c && x === last);
+            return (
+              <g key={x.k} className={`al-cd-lvl${on ? " is-on" : ""}`}>
+                <path d={`${from}${w}`} />
+                {p > 0 && <path className="is-run" d={`${from}${20 + ((x.k + 1) * slot - 20) * p}`} />}
+                {x.bar.name === NEEDS && <text x={w} y={level - 7} textAnchor="end">Sign-off</text>}
+              </g>
+            );
+          })}
+        </svg>
         <canvas ref={cv} style={{ width: w, height: h }} role="img" aria-label={`Confidence ${now.close.toFixed(0)} percent, ${last.bar.lane} working`} />
-        {c && (
+        {begun && hot.chart && (
           <div className="al-cd-tip" role="tooltip" style={{ left: clamp((c.k + 0.5) * slot, 112, Math.max(112, w - 112)), top: Y(at.high) > 170 ? Y(at.high) - 150 : Math.min(h - 100, Y(at.low) + 40) }}>
             <p><RoleIcon role={c.bar.lane} size={15} />{c.bar.lane}{c.bar.name !== NEEDS && c.bar.app && <i><AppTile app={c.bar.app} size={13} />{c.bar.app}</i>}</p>
             <span>{say(c.bar)}</span>
