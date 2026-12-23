@@ -131,3 +131,51 @@
 .al-lg-r.is-done .al-lg-b { color: #2f5d50; }
 .al-lg-tot { border-bottom: 3px double #3a3a37; font-weight: 600; }
 .al-lg-tot > span:nth-child(4) { color: #2f5d50; }
+
+/* Live: the run as it happens, lane by lane, past a fixed playhead */
+.al-focus.is-live .al-center .al-mark { transform: scale(.82); transition: transform .5s cubic-bezier(.2, .9, .25, 1); }
+.al-tl { position: absolute; left: 16px; right: 16px; top: 262px; padding: 12px 14px 12px 10px; border-radius: 16px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 14px 32px -18px rgba(0, 0, 0, .28), 0 0 0 1px rgba(0, 0, 0, .05); animation: al-rise .45s cubic-bezier(.2, .9, .25, 1); }
+.al-tl-head { display: flex; align-items: center; gap: 10px; padding: 0 0 10px 4px; }
+.al-tl-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #232323; margin-right: auto; }
+.al-tl-live i { width: 7px; height: 7px; border-radius: 50%; background: #3f9d6e; box-shadow: 0 0 0 3px rgba(63, 157, 110, .18); animation: al-blink 1.2s ease-in-out infinite; }
+.al-tl-prog { width: 70px; height: 5px; border-radius: 9px; background: #ececea; overflow: hidden; }
+.al-tl-prog i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #9fbdb0, #2f5d50 70%, #c58a2c); }
+.al-tl-pct { width: 32px; text-align: right; font-size: 11.5px; color: #8b8b86; font-variant-numeric: tabular-nums; }
+
+.al-tl-body { display: grid; grid-template-columns: 26px 1fr; }
+.al-tl-lanes { display: flex; flex-direction: column; }
+.al-tl-who { position: relative; display: grid; place-items: center; }
+.al-tl-who .rg-orb-ico { opacity: .55; transition: opacity .3s, transform .3s; }
+.al-tl-who.is-on .rg-orb-ico { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 0 0 4.5px var(--lc); }
+.al-tl-who em { position: absolute; z-index: 5; left: 28px; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 1px; padding: 6px 9px; border-radius: 8px;
+  background: #232323; color: rgba(255, 255, 255, .7); font-style: normal; font-size: 10.5px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .2s; }
+.al-tl-who em b { color: #fff; font-size: 11.5px; font-weight: 600; }
+.al-tl-who:hover em { opacity: 1; transform: none; }
+
+.al-tl-chart { position: relative; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.al-tl-ticks { position: relative; height: 20px; }
+.al-tl-ticks span { position: absolute; left: 0; top: 0; translate: -50% 0; font-size: 10px; color: #a3a39e; font-variant-numeric: tabular-nums; }
+.al-tl-track { position: relative; }
+.al-tl-grid { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: #f1f1f0; }
+.al-tl-links { position: absolute; left: 0; top: 0; overflow: visible; }
+.al-tl-links path { fill: none; stroke: #d6d6d3; stroke-width: 1.3; transition: stroke .3s; }
+.al-tl-links circle { fill: #fff; stroke: #c4c4c0; stroke-width: 1.2; }
+.al-tl-links .is-done path { stroke: var(--lc); opacity: .55; }
+.al-tl-links .is-done circle { stroke: var(--lc); }
+.al-tl-bar { position: absolute; left: 0; height: 22px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--lc) 7%, #fafaf9); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 14%, transparent); }
+.al-tl-fill { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--lc) 20%, #fff); }
+.al-tl-bar.is-now .al-tl-fill { border-right: 2px solid var(--lc); }
+.al-tl-l { position: relative; display: flex; align-items: center; gap: 5px; height: 100%; padding: 0 7px; font-size: 11px; font-weight: 500; white-space: nowrap; color: #a3a39e; transition: color .3s; }
+.al-tl-bar.is-now .al-tl-l, .al-tl-bar.is-done .al-tl-l { color: color-mix(in srgb, var(--lc) 75%, #232323); }
+.al-tl-bar.is-todo .al-app { filter: grayscale(1); opacity: .45; }
+.al-tl-bar.is-wait { box-shadow: inset 0 0 0 1.5px #c58a2c, 0 0 0 4px rgba(197, 138, 44, .14); animation: al-pulse-b 1.4s ease-in-out infinite; }
+.al-tl-bar.is-wait .al-tl-fill { background: #fbf3e6; }
+.al-tl-bar.is-wait .al-tl-l { color: #a8742a; }
+.al-app { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 3.5px; color: #fff; font-style: normal; font-weight: 700; line-height: 1; transition: filter .3s, opacity .3s; }
+.al-tl-play { position: absolute; top: 14px; bottom: 0; width: 1.5px; margin-left: -.75px; background: #2f5d50; pointer-events: none; }
+.al-tl-play::before { content: ""; position: absolute; left: 50%; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #2f5d50; box-shadow: 0 0 0 3px rgba(47, 93, 80, .15); }
+
+.al-tl-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 12px; padding: 10px 4px 0; border-top: 1px solid #f1f1f0; font-size: 12px; color: #232323; font-variant-numeric: tabular-nums; }
+.al-tl-foot span { display: flex; align-items: center; gap: 6px; }
+.al-tl-foot em { width: 62px; font-style: normal; color: #8b8b86; }
