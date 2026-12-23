@@ -23,7 +23,7 @@ function Tile({ c, onOpen, onCopy }) {
 const PAGES = [{ name: "Swarm", href: "/swarm", image: "/swarm/card.webp", words: "swarm particles wave webgl generative motion" }];
 const PageTile = ({ p }) => (
   <a className="lib-tile lib-tile-page" href={p.href} aria-label={`${p.name}: open the page`}>
-    <div className="lib-tile-stage"><img src={p.image} alt="" width="760" height="698" /></div>
+    <div className="lib-tile-stage"><img src={p.image} alt="" width="760" height="724" /></div>
     <div className="lib-tile-foot"><span>{p.name}</span><b aria-hidden="true">Open ↗</b></div>
   </a>
 );

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Swarm wave</title>
-<meta name="claude:search" content="A full-screen generative artwork: about 200,000 particles sweep along a floor and curl upward in bands of red, gold, white and lavender, above scrolling syntax-coloured source code, a dense readout matrix and stacked colour bars on black. Move the pointer to push the particles; open Tune to change flow, scatter and bend. Also: particle simulation, creative coding, WebGL audiovisual interface.">
+<meta name="claude:search" content="A full-screen generative artwork: about 200,000 particles split along a centre line and curl up and down as mirror images in rainbow bands, violet through red, over scrolling syntax-coloured source code, a dense readout matrix and stacked colour bars on black. Move the pointer to push the particles; open Tune to change flow, scatter and bend. Also: particle simulation, creative coding, WebGL audiovisual interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A live particle wave: about 200,000 grains curl upward in red, gold, white and lavender above the page's own scrolling source code. Move the pointer to push it.">
+<meta name="description" content="A live particle wave: grains in rainbow order, violet to red, curl up and down as mirror images over the page's own scrolling source code. Move the pointer to push it.">
 <meta name="theme-color" content="#020503">
 <link rel="canonical" href="https://lakzh7.art/swarm">
 <style>
@@ -25,7 +25,7 @@ input{display:block;width:100%;height:32px;margin:0;accent-color:#ff5a26}
 #err{position:absolute;right:16px;top:40%;max-width:240px}
 </style></head><body>
 <canvas id="base" role="img" aria-label="Scrolling source code, a matrix of live readings and stacked colour bars"></canvas>
-<canvas id="gl" role="img" aria-label="A wave of particles curling upward in bands of red, gold, white and lavender"></canvas>
+<canvas id="gl" role="img" aria-label="Two mirrored waves of particles, one curling up and one down, in rainbow bands from violet to red"></canvas>
 <div id="ui"><button id="open" aria-expanded="false" aria-controls="panel">Tune</button>
 <div id="panel" hidden>
 <label>Flow<input id="flow" type="range" min="0" max="3" step=".01"></label>
@@ -45,19 +45,17 @@ try { Object.assign(set, JSON.parse(localStorage.getItem('swarm') || '{}')); } c
 let W, H, D, colW, splitY, fieldW, fieldH, dirty = true;
 const base = $('base'), ctx = base.getContext('2d');
 const glc = $('gl'), gl = glc.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
-const OVER = 0.07;                      // how far the spray may fall over the code
 const codeCanvas = document.createElement('canvas'), codeCtx = codeCanvas.getContext('2d');
 
 function resize() {
   W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2);
   colW = Math.round(Math.min(W * 0.256, H * 0.44));
-  splitY = Math.round(H * 0.525);
+  splitY = Math.round(H * 0.5);
   fieldW = W - colW; fieldH = splitY;
   base.width = W * D; base.height = H * D;
   base.style.cssText = `width:${W}px;height:${H}px;left:0;top:0`;
-  const gh = Math.round(fieldH * (1 + OVER));
-  glc.width = fieldW * D; glc.height = gh * D;
-  glc.style.cssText = `left:${colW}px;top:0;width:${fieldW}px;height:${gh}px`;
+  glc.width = fieldW * D; glc.height = H * D;                           // both halves: the wave above and its mirror below
+  glc.style.cssText = `left:${colW}px;top:0;width:${fieldW}px;height:${H}px`;
   $('ui').style.left = colW + 8 + 'px';
   dirty = true; codeTop = -1;
 }
@@ -67,7 +65,7 @@ const TD = 48, TS = 256, DMAX = 1.45;
 const asymptote = d => 0.443 + 0.40 * d;
 function height(s, d) {
   const k = 0.1075 * set.bend * Math.max(0.22, 1 - 0.75 * d);
-  return k * Math.pow(s, 2.18) / Math.pow(Math.max(1 - s, 1e-6), 0.64) - 0.03 * Math.min(d, 1) * Math.min(1, s * 5);
+  return k * Math.pow(s, 2.18) / Math.pow(Math.max(1 - s, 1e-6), 0.64);
 }
 const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 let pathLength = 1.6;
@@ -104,7 +102,7 @@ function buildTable() {
 const VERT = `#version 300 es
 precision highp float; precision highp sampler2D;
 layout(location=0) in vec4 a;   // path phase, layer depth, kind, seed
-uniform sampler2D path; uniform float phase, time, scatter, px; uniform vec2 res; uniform vec4 ptr;
+uniform sampler2D path; uniform float phase, time, scatter, px; uniform vec2 res; uniform vec4 ptr; uniform float side;   // side: 1 pours up, -1 is the mirror pouring down
 out vec4 col; out vec3 form;
 float h(float n){ return fract(sin(n*91.345)*47453.545); }
 vec2 at(float q, float d){
@@ -113,7 +111,12 @@ vec2 at(float q, float d){
   return mix(mix(texelFetch(path,i,0).xy, texelFetch(path,i+ivec2(1,0),0).xy, f.x),
              mix(texelFetch(path,i+ivec2(0,1),0).xy, texelFetch(path,i+ivec2(1,1),0).xy, f.x), f.y);
 }
-vec3 rgb(int c){ return vec3((c>>16)&255,(c>>8)&255,c&255)/255.; }
+// violet, indigo, blue, green, yellow, orange, red: seven bands from the inner edge out
+const vec3 V[7] = vec3[7](vec3(.56,.22,.95), vec3(.27,.22,.80), vec3(.10,.50,.97), vec3(.10,.68,.33), vec3(1.,.85,.13), vec3(1.,.50,.08), vec3(.93,.15,.14));
+vec3 spectrum(float d){
+  float x = clamp((d-.035)/.13, 0., 6.99), i = floor(x);
+  return mix(V[int(i)], V[int(min(i+1.,6.))], smoothstep(.82,1.,x-i));
+}
 void main(){
   float s = a.w*1000., r1 = h(s+1.), r2 = h(s+2.), r3 = h(s+3.), r4 = h(s+4.);
   float q = fract(a.x + phase), d = a.y; int kind = int(a.z);
@@ -127,34 +130,28 @@ void main(){
   vec2 away = (p-ptr.xy)*vec2(asp,1.); float dist = length(away);
   float push = ptr.z*exp(-dist*dist/.018);
   p += (away/(dist+.02))*push*(.05+.1*r1)/vec2(asp,1.);
-  float size; vec3 c; float alpha = 1.; float ell = 1.; float ang = r1*6.28+time*(r2-.5)*1.4;
+  float size; vec3 c = spectrum(a.y); float alpha = 1.; float ell = 1.; float ang = r1*6.28+time*(r2-.5)*1.4;
   if(kind==0){                       // comb of beads on the leading edge
-    c = mix(rgb(0xf0dca8), rgb(0x9b8a4a), clamp(d/.03,0.,1.)); size=.0125*(1.-d*9.); ell=.62; ang=-.5;
+    c = mix(vec3(.90,.80,1.), V[0], clamp(d/.03,0.,1.)); size=.0125*(1.-d*9.); ell=.62; ang=-.5*side;
   } else if(kind==1){                // ordered ribs
-    c = mix(rgb(0x4e5526), rgb(0xcf3d22), smoothstep(.045,.085,d));
-    c = mix(c, rgb(0xe06a22), smoothstep(.13,.19,d));
-    c = mix(c, rgb(0xdc9e2a), smoothstep(.17,.25,d));
-    c = mix(c, rgb(0xd8bb3e), smoothstep(.26,.44,d));
     float row = h(floor(a.x*280.+.5)*.37);
-    c *= .72+.3*row+.34*(r1-.35); if(r2>.965) c = mix(c, vec3(1.,.93,.7), .7);
+    c *= .72+.3*row+.34*(r1-.35); if(r2>.965) c = mix(c, vec3(1.), .55);
     size=.0062;
-  } else if(kind==2){                // lavender body
+  } else if(kind==2){                // loose body
     float breathe = .5+.5*sin(time*.9+q*3.-1.2);
-    c = mix(rgb(0x5d4c9c), rgb(0xa691dc), r1*.75+.25*breathe);
-    c = mix(c, rgb(0xe6dcff), step(.93-.12*breathe, r2)); c = mix(c, rgb(0x2a2352), step(.93,r3)*.8);
+    c *= .72+.4*r1+.12*breathe; c = mix(c, vec3(1.), step(.94-.08*breathe, r2)*.6); c *= 1.-.6*step(.94,r3);
     size=.0066*(.7+.9*r4); ell=.72;
-  } else if(kind==3){                // pale flakes
-    c = mix(rgb(0xf6e6ee), rgb(0xcdb9ea), r1*r1); if(r2>.9) c = rgb(0x8d8248);
+  } else if(kind==3){                // bright flakes where the ribs break up
+    c = mix(c, vec3(1.), .12+.45*r1*r1); if(r2>.93) c *= .5;
     size=.0088*(.5+.95*r4); ell=.6;
   } else {                           // loose grains
     float far = smoothstep(.85,1.2,d);
-    c = mix(rgb(0x8f80b8), rgb(0xf5f1ff), step(.45,r1)); c *= .5+.6*r3;
+    c = mix(V[int(4.+min(2.,r2*3.2))], vec3(1.,.95,.9), step(.86,r1)*.8); c *= .55+.55*r3;
     size=.0125*(.28+1.1*r4*r4*r4+.3*far); ell=.72; 
   }
   float foot = smoothstep(.0,.42,q);
   size *= mix(kind==1?.7:.34,1.,foot)*(1.+push*.5);
-  float bottom = ${OVER};
-  gl_Position = vec4(p.x*2.-1., ((p.y+bottom)/(1.+bottom))*2.-1., 0., 1.);
+  gl_Position = vec4(p.x*2.-1., p.y*side, 0., 1.);
   gl_PointSize = max(size*px, 1.4);
   col = vec4(c, alpha*smoothstep(0.,.01,q)); form = vec3(ang, ell, float(kind));
 }`;
@@ -190,8 +187,8 @@ function initGL() {
     gl.attachShader(prog, sh);
   }
   gl.linkProgram(prog); gl.useProgram(prog);
-  uni = Object.fromEntries(['path', 'phase', 'time', 'scatter', 'px', 'res', 'ptr'].map(n => [n, gl.getUniformLocation(prog, n)]));
-  const data = particles(Math.min(innerWidth, innerHeight) < 600 ? 0.6 : 1); count = data.length / 4;
+  uni = Object.fromEntries(['path', 'phase', 'time', 'scatter', 'px', 'res', 'ptr', 'side'].map(n => [n, gl.getUniformLocation(prog, n)]));
+  const data = particles(Math.min(innerWidth, innerHeight) < 600 ? 0.5 : 1); count = data.length / 4;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
   texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -204,8 +201,11 @@ function drawField(t, phase) {
   gl.viewport(0, 0, glc.width, glc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1f(uni.phase, phase % 1); gl.uniform1f(uni.time, t); gl.uniform1f(uni.scatter, set.scatter);
   gl.uniform1f(uni.px, fieldH * D * Math.max(1, Math.min(1.5, fieldW / fieldH / 1.5)));
-  gl.uniform2f(uni.res, fieldW, fieldH); gl.uniform4f(uni.ptr, ptr.x, ptr.y, ptr.on, 0);
-  gl.drawArrays(gl.POINTS, 0, count);
+  gl.uniform2f(uni.res, fieldW, fieldH); 
+  for (const side of [-1, 1]) {
+    gl.uniform1f(uni.side, side); gl.uniform4f(uni.ptr, ptr.x, ptr.y * side, ptr.on, 0);
+    gl.drawArrays(gl.POINTS, 0, count);
+  }
 }
 
 // ---------- the code is this page's own source ----------
@@ -236,7 +236,7 @@ function drawCode(t) {
       for (const p of source[n]) if (p.tok.trim()) { codeCtx.fillStyle = p.c; codeCtx.fillText(p.tok, x0 - colW + p.x * cw, i * lh); }
     }
   }
-  ctx.save(); ctx.beginPath(); ctx.rect(colW, splitY, fieldW, h); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(colW, splitY, fieldW * 0.6, h); ctx.clip();      // the code ends behind the wave
   ctx.drawImage(codeCanvas, colW, splitY - (scroll - top) * lh, codeCanvas.width / D, codeCanvas.height / D);
   ctx.restore();
 }
@@ -280,16 +280,13 @@ function matrix(t, phase, x, y, w, h) {
   key(0.33, 0.09 + 0.12 * (0.5 + 0.5 * Math.sin(t * 0.9 - 2)), '#ff5a26'); key(0.62, 0.07, '#7c3a34');
   key(0, 0.15, '#4b4a50', 1); key(0.21, 0.07, '#b9b7cc', 1); key(0.32, 0.06, '#5b62b4', 1); key(0.42, 0.07, '#a5a3bd', 1);
 }
-// each band: height, reach (0..3 columns), colour per column
-const BANDS = [
-  [4, 3, '#a9b4f2 #a9b4f2 #a9b4f2 #a9b4f2'], [11, 3, '#4653b8 #6472dc #6472dc #4a62d2'], [9, 3, '#3a48a8 #6472dc #6472dc #3f5bcb'], [4, 3, '#5b74e0 #6f86e6 #9d9cf0 #9d9cf0'],
-  [6, 3, '#f2ead8 #f7efcf #f3d67a #f3d67a'], [5, 3, '#6f9a74 #ffc81e #d8963a #5f9d4c'], [4, 3, '#6fa0d8 #ffc81e #d88a34 #4f9a4a'], [7, 3, '#4d9a46 #ffc21e #cf7a30 #5a9a4a'],
-  [5, 3, '#ee8f48 #ffb51e #c5602a #6a9648'], [3, 3, '#f7c8b0 #ffb51e #c5602a #6a9648'], [7, 3, '#f0a62c #ffae22 #f0b83a #86b452'], [4, 2, '#f03a22 #fb3420 #ee3320'],
-  [5, 2, '#d8b8dc #fb3420 #ee3320'], [9, 2, '#e23420 #f8301e #c83a24'], [4, 2, '#7a4a28 #8a4428 #6a3a26'], [7, 3, '#cbd63c #a8c848 #9cc654 #86bc5e'], [7, 2, '#5a5a3c #4a5238 #3c4434'],
-  [5, 2, '#e8964a #a8623c #4a4a44'], [4, 1, '#1c5a34 #1a5a34'], [6, 1, '#2aa05a #1c6a3c'], [8, 1, '#1f7a44 #186038'], [4, 1, '#8a84c0 #3f6a5a'],
-  [40, -1, ''], [4, 0, '#f0b84a'], [9, -1, ''], [4, 0, '#d8a45c'], [3, 0, '#9ab85a'], [7, -1, ''], [4, 1, '#d8683a #a8c04a'], [3, 0, '#f0a040'], [9, -1, ''], [4, 1, '#8a88c8 #2c3470'],
-  [18, -1, ''], [5, 2, '#f0b04a #ffc04a #cdb8c4'], [3, 1, '#c88a4a #8aa848'], [8, -1, ''], [5, 1, '#ffb52c #9cc04c'], [6, 0, '#ef5a2a'], [3, 0, '#a89cc8'], [9, -1, ''], [6, 2, '#e8a03a #ffb52c #ffb52c'], [6, 1, '#8ab8c8 #b8a860'], [22, -1, '']
-].map(([h, reach, c]) => ({ h, reach, c: c.split(' ') }));
+// each band: height, reach (0..3 columns); the first stack runs violet to red, the short bars below repeat it
+const VIBGYOR = [[143, 56, 242], [69, 56, 204], [26, 128, 247], [26, 173, 84], [255, 217, 33], [255, 128, 20], [237, 38, 36]];
+const shade = (c, k) => `rgb(${c.map(v => Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k))})`;
+const BANDS = [[4, 3], [11, 3], [9, 3], [4, 3], [6, 3], [5, 3], [4, 3], [7, 3], [5, 3], [3, 3], [7, 3], [4, 2], [5, 2], [9, 2], [4, 2], [7, 3], [7, 2], [5, 2], [4, 1], [6, 1], [8, 1], [4, 1], [40, -1], [4, 0], [9, -1], [4, 0], [3, 0], [7, -1], [4, 1], [3, 0], [9, -1], [4, 1], [18, -1], [5, 2], [3, 1], [8, -1], [5, 1], [6, 0], [3, 0], [9, -1], [6, 2], [6, 1], [22, -1]].map(([h, reach], i) => {
+  const hue = VIBGYOR[i < 22 ? Math.floor(i / 22 * 7) : (i - 22) % 7];
+  return { h, reach, c: [0, 1, 2, 3].map(k => shade(hue, 0.55 + 0.75 * rand(i * 4.3 + k * 1.9))) };
+});
 const CYCLE = BANDS.reduce((s, b) => s + b.h, 0), EDGE = [0, 0.31, 0.64, 0.82, 1];
 function bars(t, x, y, w, h) {
   const k = h / 268, shift = (t * 2.6 + CYCLE - 14) % CYCLE;
@@ -351,7 +348,7 @@ $('open').addEventListener('click', () => { const p = $('panel'); p.hidden = !p.
 $('play').addEventListener('click', () => { running = !running; sync(); render(); });
 $('reset').addEventListener('click', () => { Object.assign(set, DEFAULTS); dirty = true; try { localStorage.removeItem('swarm'); } catch (e) {} sync(); });
 base.style.touchAction = 'none';
-const aim = e => { ptr.x = (e.clientX - colW) / fieldW; ptr.y = 1 - e.clientY / fieldH; ptr.want = ptr.x > 0 && ptr.y > -0.05 ? 1 : 0; };
+const aim = e => { ptr.x = (e.clientX - colW) / fieldW; ptr.y = 1 - e.clientY / fieldH; ptr.want = ptr.x > 0 ? 1 : 0; };
 base.addEventListener('pointermove', aim); base.addEventListener('pointerdown', aim);
 base.addEventListener('pointerleave', () => { ptr.want = 0; });
 base.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptr.want = 0; });
