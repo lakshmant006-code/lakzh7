@@ -23,6 +23,22 @@
   ],
   "rewrites": [
     {
+      "source": "/SF-roadmap",
+      "destination": "/sf-roadmap"
+    },
+    {
+      "source": "/SF-Roadmap",
+      "destination": "/sf-roadmap"
+    },
+    {
+      "source": "/SF%20roadmap",
+      "destination": "/sf-roadmap"
+    },
+    {
+      "source": "/sf%20roadmap",
+      "destination": "/sf-roadmap"
+    },
+    {
       "source": "/Zuzu",
       "destination": "/zuzu"
     },

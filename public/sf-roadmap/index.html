@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SF design job map</title>
+<meta name="description" content="A map of San Francisco showing Y Combinator startup offices as app-icon pins, with their open product design and design engineering roles. Search and filter companies in a small Liquid Glass panel, open one to see its product, roles and address, follow straight lines linking nearby offices, and find coffee spots close to them. Light and dark. A startup job map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a9d3f5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#17324a" media="(prefers-color-scheme:dark)">
+<link rel="canonical" href="https://lakzh7.art/sf-roadmap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23007aff'/><path d='M16 26s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z' fill='%23fff'/><circle cx='16' cy='14' r='2.6' fill='%23007aff'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="/sf-roadmap/styles.css">
+<script src="/sf-roadmap/anime.min.js"></script>
+</head>
+<body>
+<!-- SF Symbols-style glyphs, drawn for this page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.7 12.7 4.3 4.3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 10 16"><path d="m2 2 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 12 20"><path d="m10 2-8 8 8 8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 20 20"><path d="M3 10h14"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 20 20"><path d="M3 7V4.5A1.5 1.5 0 0 1 4.500 3H7m6 0h2.500A1.500 1.500 0 0 1 17 4.500V7m0 6v2.500a1.500 1.500 0 0 1-1.500 1.500H13m-6 0H4.500A1.500 1.500 0 0 1 3 15.500V13"/></symbol>
+  <symbol id="i-bldg" viewBox="0 0 20 20"><path d="M4 17V4.500A1.500 1.500 0 0 1 5.500 3h4A1.500 1.500 0 0 1 11 4.500V17m0-9h3.500A1.500 1.500 0 0 1 16 9.500V17M2.500 17h15M7.500 6.500v.01M7.500 10v.01M7.500 13.500v.01M13.500 11.500v.01M13.500 14v.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 20 20"><path d="m2.500 5 5-2 5 2 5-2v12l-5 2-5-2-5 2zM7.500 3v12M12.500 5v12"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 20 20"><path d="M10 18s-5.500-5.300-5.500-9.500a5.500 5.500 0 0 1 11 0C15.500 12.700 10 18 10 18z"/><circle cx="10" cy="8.500" r="1.800"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 20 20"><circle cx="11" cy="3.200" r="1.300"/><path d="m7 18 2.200-5 .6-6L6.500 9v2.500M9.800 7l1.700 2.500 2.700 1M9.200 12l2.800 2 1 4"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 20 20"><path d="M4 8h10v4.500a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM14 9h1.200a2 2 0 0 1 0 4.200H14M7 3.200v2M11 3.200v2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.500"/><path d="M10 9.300v4.200M10 6.500v.01"/></symbol>
+  <symbol id="i-flt" viewBox="0 0 20 20"><path d="M3 6h14M5.500 10h9M8 14h4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16.500 12A7 7 0 0 1 8 3.500a7 7 0 1 0 8.500 8.500z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.300"/><path d="M10 2.500v1.500M10 16v1.500M2.500 10H4M16 10h1.500M4.700 4.700l1 1M14.300 14.300l1 1M4.700 15.300l1-1M14.300 5.700l1-1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></symbol>
+</defs></svg>
+
+<main id="wrap">
+  <svg id="m" role="img" aria-label="Street map of San Francisco with company pins and walking connections">
+    <defs><clipPath id="squircle"><rect x="-14" y="-36" width="28" height="28" rx="6.500"/></clipPath></defs>
+    <g id="base"></g><g id="top"></g><g id="pins"></g><g id="labs"></g>
+  </svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lens"></defs></svg>
+  <div class="gl ctl">
+    <button id="in" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-plus"/></svg></button>
+    <button id="out" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-minus"/></svg></button>
+    <button id="fit" aria-label="Fit all pins" title="Fit all pins"><svg><use href="#i-fit"/></svg></button>
+    <button id="dt" aria-label="Zoom to downtown" title="Downtown"><svg><use href="#i-bldg"/></svg></button>
+    <button id="all" aria-label="Whole city" title="Whole city"><svg><use href="#i-map"/></svg></button>
+    <button id="thm"><svg><use href="#i-moon"/></svg></button>
+    <button id="inf" aria-label="Map key" title="Map key" aria-expanded="false"><svg><use href="#i-info"/></svg></button>
+  </div>
+  <div class="gl" id="leg" hidden><span><i style="background:var(--ok)"></i>Company or listed address</span><span><i style="background:var(--check)"></i>Check first</span><span><i style="background:var(--mail)"></i>Mailbox</span><span><i style="background:var(--cafe)"></i>Coffee</span><span><i class="l"></i>Links between nearby offices</span></div>
+  <span class="osm">© OpenStreetMap contributors</span>
+  <div class="gl" id="tip"></div>
+  <div class="gl" id="card" role="status"></div>
+</main>
+
+<aside id="panel" class="gl" aria-label="Companies">
+  <button id="grab" aria-label="Resize panel"><i></i></button>
+  <section id="home">
+    <h1 class="sr">Design jobs in SF</h1>
+    <header>
+      <div class="bar">
+        <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Design jobs in SF" aria-label="Search companies" autocomplete="off"></label>
+        <button id="flt" class="ic" aria-label="Filters" title="Filters" aria-expanded="false" aria-controls="opts"><svg><use href="#i-flt"/></svg></button>
+        <button id="exp" class="ic" aria-label="Show list" title="Show list" aria-expanded="false" aria-controls="scroll"><svg><use href="#i-down"/></svg></button>
+      </div>
+      <div class="seg" id="f" role="group" aria-label="Role type"><span class="thumb"></span></div>
+    </header>
+    <div class="g" id="opts" hidden>
+      <div class="opt"><span id="gl">New grads only</span><button id="gb" class="sw" role="switch" aria-labelledby="gl"></button></div>
+      <div class="opt"><span id="ol">Design roles only</span><button id="ob" class="sw" role="switch" aria-labelledby="ol"></button></div>
+      <div class="opt"><span id="kl">Coffee spots</span><button id="kb" class="sw" role="switch" aria-labelledby="kl"></button></div>
+    </div>
+    <div id="scroll"><div id="list"></div></div>
+  </section>
+  <section id="detail" hidden></section>
+</aside>
+
+<script src="/sf-roadmap/data.js"></script>
+<script src="/sf-roadmap/icons.js"></script>
+<script src="/sf-roadmap/coffee.js"></script>
+<script src="/sf-roadmap/app.js"></script>
+</body>
+</html>
