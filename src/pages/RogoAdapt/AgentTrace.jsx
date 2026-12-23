@@ -66,7 +66,7 @@ export default function Trace({ name, plan, t, waiting }) {
       <div className="al-tr-cols">
         {cols.map((c) => {
           const on = c === using || (LANES[c] && (c === busy?.lane || (c === "You" && waiting)));
-          return <span key={c} className={`al-tr-col${on ? " is-on" : ""}`} style={{ left: X(c), "--lc": color(c) }} title={c}>{LANES[c] ? <RoleIcon role={c} size={18} live={on} plain /> : <AppTile app={c} size={16} />}{wide && c}</span>;
+          return <span key={c} className={`al-tr-col${on ? " is-on" : ""}`} style={{ left: X(c), "--lc": color(c) }} title={c}>{LANES[c] ? <RoleIcon role={c} size={18} live={on} /> : <AppTile app={c} size={16} />}{wide && c}</span>;
         })}
       </div>
       <div className="al-tr-body" ref={box}>

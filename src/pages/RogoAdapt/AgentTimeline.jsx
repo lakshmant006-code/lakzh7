@@ -30,22 +30,19 @@ const ROUTE = {
   "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
-/* one small pixel mark per kind of agent, five squares by five: a tree for the one handing out work, a viewfinder for the
-   one looking things up, bars, lines of text, a tick, and a person. The squares ripple while that agent is working */
-const PIXELS = {
-  Orchestrator: "..#.. ..#.. ##### #...# #...#",
-  Researcher: "##.## #...# ..#.. #...# ##.##",
-  Analyst: "....# ..#.# ..#.# #.#.# #.#.#",
-  Writer: "##### ..... ####. ..... ##...",
-  Reviewer: "....# ...## #.##. ###.. .#...",
-  You: ".###. .###. ..#.. .###. #####",
+/* one mark per kind of agent, drawn like the icons in the sidebar: a thin outline, nothing behind it */
+const ROLE_ICONS = {
+  Orchestrator: <><circle cx="12" cy="5.5" r="2.5" /><circle cx="5" cy="18.5" r="2.5" /><circle cx="19" cy="18.5" r="2.5" /><path d="M12 8v4M5 16v-2a2 2 0 012-2h10a2 2 0 012 2v2" /></>,
+  Researcher: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.2 15.2L20.500 20.500" /></>,
+  Analyst: <path d="M5 20v-6M12 20V4M19 20V9.500" />,
+  Writer: <path d="M4 20l1.200-4.800L15.800 4.600a2.500 2.500 0 013.600 3.600L8.800 18.800 4 20zM13.600 6.800l3.600 3.600" />,
+  Reviewer: <><circle cx="12" cy="12" r="8.500" /><path d="M8.300 12.300l2.600 2.600 4.900-5.300" /></>,
+  You: <><circle cx="12" cy="8" r="3.800" /><path d="M4.500 20c.8-3.800 3.700-5.700 7.500-5.700s6.700 1.900 7.500 5.700" /></>,
 };
-export function RoleIcon({ role, size = 24, live = false, plain = false }) {
+export function RoleIcon({ role, size = 24, live = false }) {
   return (
-    <span className={`al-role${role === "You" ? " is-you" : ""}${live ? " is-live" : ""}${plain ? " is-plain" : ""}`} style={{ width: size, height: size, "--lc": LANES[role].c }} aria-hidden="true">
-      <svg width={size * (plain ? 0.8 : 0.54)} height={size * (plain ? 0.8 : 0.54)} viewBox="0 0 5 5" fill="currentColor">
-        {PIXELS[role].split(" ").flatMap((row, y) => [...row].map((p, x) => p === "#" && <rect key={`${x}${y}`} x={x + 0.06} y={y + 0.06} width=".88" height=".88" style={{ animationDelay: `${(x + y) * 0.11}s` }} />))}
-      </svg>
+    <span className={`al-role${live ? " is-live" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">{ROLE_ICONS[role]}</svg>
     </span>
   );
 }
@@ -149,7 +146,7 @@ export default function Timeline({ name, steps, plan, t, waiting }) {
         <div className="al-tl-lanes" style={{ paddingTop: 20 }}>
           {plan.lanes.map((l) => (
             <span key={l} className={`al-tl-who${l === activeLane ? " is-on" : ""}`} style={{ height: LH, "--lc": LANES[l].c }}>
-              <RoleIcon role={l} size={wide ? 26 : 20} live={l === activeLane} />
+              <RoleIcon role={l} size={wide ? 22 : 18} live={l === activeLane} />
               <em role="tooltip"><b>{l}</b>{LANES[l].note}</em>
             </span>
           ))}
