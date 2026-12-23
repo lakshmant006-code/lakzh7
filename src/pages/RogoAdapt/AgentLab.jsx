@@ -2,8 +2,8 @@
    and the DialKit folder to experiment with both. All agents, steps and runs are made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Orb } from "./Ui";
-import Timeline, { AppTile, clamp, mmss, useRun } from "./AgentTimeline";
-import Candles from "./AgentCandles";
+import Timeline, { AppTile, clamp, mmss, planRun, useRun } from "./AgentTimeline";
+import Candles, { MiniCandles, closeAt, makeCandles } from "./AgentCandles";
 
 /* each agent's own workflow; "Needs you" is where it stops for a person */
 export const WORKFLOWS = {
@@ -161,9 +161,41 @@ const VIEWS = ["candles", "live", "orbit", "pipeline", "waterfall", "ledger"];
 const STEP_MS = 1300;
 const CHECK = <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 8.5l2.9 2.9 6.6-6.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
+/* what each step adds to the finished piece of work, in percent (the approval adds little but has to happen) */
+function shareFor(name, steps) {
+  const r = rng(hash(name) + 3), raw = steps.map((x) => (x === NEEDS ? 0.25 : 0.6 + r()));
+  const sum = raw.reduce((a, b) => a + b, 0);
+  return raw.map((x) => (x / sum) * 100);
+}
+
+/* every running agent at the same time, like a watchlist: each has its own candles and price; pick one to open it large.
+   The open one follows the big chart. The others run up to their sign-off, hold there, then start the next run */
+const HOLD = 5;
+function Watchlist({ agents, open, t, onPick }) {
+  const list = useMemo(() => agents.map((g) => {
+    const steps = stepsFor(g.name), plan = planRun(steps, shareFor(g.name, steps), STEP_MS), gate = plan.bars.find((b) => b.name === NEEDS);
+    return { g, candles: makeCandles(g.name, plan.bars), end: gate ? gate.start : plan.total, gate: !!gate, from: hash(g.name) % 17 };
+  }), [agents.map((g) => g.name).join()]);
+  const clock = performance.now() / 1000;      /* the panel redraws every frame, so this moves on its own */
+  return (
+    <div className="al-watch" role="group" aria-label="Agents running now">
+      {list.map(({ g, candles, end, gate, from }) => {
+        const on = g.name === open, at = on ? t : Math.min(end, (clock + from) % (end + HOLD)), v = closeAt(candles, at), held = !on && at >= end;
+        return (
+          <button key={g.name} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => !on && onPick(g)}>
+            <span className="al-watch-n">{g.name}</span>
+            <span className="al-watch-v"><b>{v.toFixed(1)}</b><i>{held ? (gate ? "Needs you" : "Done") : `+${(v - candles[0].path[0]).toFixed(1)}`}</i></span>
+            <MiniCandles candles={candles} t={at} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* 1. one agent at work: a big view of the run on the left, and what each sub-agent is doing, app by app, on the right.
    Every view reads the same clock, so switching never restarts the run */
-function AgentRun({ agent, firm, onClose }) {
+function AgentRun({ agent, firm, agents, onPick, onClose }) {
   const stage = useRef(null);
   const [{ W, H }, setSize] = useState({ W: 640, H: 440 });
   const [layout, setLayout] = useState("candles");
@@ -182,12 +214,7 @@ function AgentRun({ agent, firm, onClose }) {
   useEffect(() => { if (!done) return undefined; const id = setTimeout(() => setDone(null), 1800); return () => clearTimeout(id); }, [done]);
   useEffect(() => { setPosted((m) => (step === 0 ? {} : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
 
-  /* what each step adds to the finished piece of work, in percent (the approval adds little but has to happen) */
-  const share = useMemo(() => {
-    const r = rng(hash(agent.name) + 3), raw = steps.map((x) => (x === NEEDS ? 0.25 : 0.6 + r()));
-    const sum = raw.reduce((a, b) => a + b, 0);
-    return raw.map((x) => (x / sum) * 100);
-  }, [agent.name, steps]);
+  const share = useMemo(() => shareFor(agent.name, steps), [agent.name, steps]);
   const { plan, t } = useRun({
     steps, share, step, waiting, stepMs: STEP_MS,
     onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); },
@@ -219,6 +246,7 @@ function AgentRun({ agent, firm, onClose }) {
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
       </header>
+      <Watchlist agents={agents} open={agent.name} t={t} onPick={onPick} />
       <div className="al-main">
         <div className={`al-stage is-${layout}`} ref={stage}>
           {layout === "candles" && <Candles {...view} />}
@@ -276,7 +304,7 @@ function AgentRun({ agent, firm, onClose }) {
 }
 
 /* the panel that drops down under the agents; pass agent={null} to fold it away */
-export function AgentPanel({ agent, firm, onClose }) {
+export function AgentPanel({ agent, firm, agents, onPick, onClose }) {
   const box = useRef(null);
   const [kept, setKept] = useState(null);       /* stays while it folds */
   const [open, setOpen] = useState(false);
@@ -304,7 +332,7 @@ export function AgentPanel({ agent, firm, onClose }) {
     <div ref={box} className={`al-drop${open ? " is-open" : ""}`}>
       <div className="al-drop-in">
         <section className="al-panel" aria-label={`${kept.agent.name} workflow`} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
-          <AgentRun key={kept.agent.name} agent={kept.agent} firm={kept.firm} onClose={onClose} />
+          <AgentRun key={kept.agent.name} agent={kept.agent} firm={kept.firm} agents={agents} onPick={onPick} onClose={onClose} />
         </section>
       </div>
     </div>

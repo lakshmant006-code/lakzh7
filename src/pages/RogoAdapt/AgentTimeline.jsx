@@ -38,22 +38,24 @@ export function AppTile({ app, size = 14 }) {
   return <i className="al-app" style={{ width: size, height: size, background: c, fontSize: size * 0.62 }} title={app} aria-hidden="true">{l}</i>;
 }
 
+/* the plan: a short planning bar for the lead, then every step in turn */
+export function planRun(steps, share, stepMs) {
+  const bars = [{ i: -1, name: "Plan the run", lane: "Lead", app: "Rogo", start: 0, dur: 2 }];
+  let t = 2 + GAP;
+  steps.forEach((s, i) => {
+    const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
+    const dur = s === NEEDS ? 2.2 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 2.4, 6);
+    bars.push({ i, name: s, lane, app, start: t, dur });
+    t += dur + GAP;
+  });
+  const lanes = ["Lead", ...new Set(bars.map((b) => b.lane).filter((l) => l !== "Lead" && l !== "You"))];
+  if (bars.some((b) => b.lane === "You")) lanes.push("You");
+  return { bars, total: t, lanes };
+}
+
 /* one run: the planned bars, and a clock that moves through them and holds while the agent waits on you */
 export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) {
-  /* the plan: a short planning bar for the lead, then every step in turn */
-  const plan = useMemo(() => {
-    const bars = [{ i: -1, name: "Plan the run", lane: "Lead", app: "Rogo", start: 0, dur: 2 }];
-    let t = 2 + GAP;
-    steps.forEach((s, i) => {
-      const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
-      const dur = s === NEEDS ? 2.2 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 2.4, 6);
-      bars.push({ i, name: s, lane, app, start: t, dur });
-      t += dur + GAP;
-    });
-    const lanes = ["Lead", ...new Set(bars.map((b) => b.lane).filter((l) => l !== "Lead" && l !== "You"))];
-    if (bars.some((b) => b.lane === "You")) lanes.push("You");
-    return { bars, total: t, lanes };
-  }, [steps, share, stepMs]);
+  const plan = useMemo(() => planRun(steps, share, stepMs), [steps, share, stepMs]);
 
   /* the clock: runs unless the agent is waiting on you */
   const [t, setT] = useState(0);

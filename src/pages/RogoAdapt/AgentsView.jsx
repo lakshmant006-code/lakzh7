@@ -339,7 +339,8 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
         </section>
 
         {/* the picked agent at work, dropping down under the map */}
-        <AgentPanel agent={flow && { name: flow.name, tone: flow.orb }} firm={FIRMS[flow?.firm]?.name} onClose={() => setFlow(null)} />
+        <AgentPanel agent={flow && { name: flow.name, tone: flow.orb }} firm={FIRMS[flow?.firm]?.name}
+          agents={agents.filter((g) => g.state === "live" || g.id === flow?.id)} onPick={(g) => { pick(g.id, false); setFlow(g); }} onClose={() => setFlow(null)} />
 
         <div className="rg-fx-grid">
           {/* the fleet, live */}

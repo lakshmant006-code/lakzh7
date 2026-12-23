@@ -2,14 +2,15 @@
    was when it picked the tool up and closes where the tool left it, so you can see what each app added, or took away when
    a check found something. The bars underneath are how much it read there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { APPS, AppTile, NEEDS, clamp } from "./AgentTimeline";
+import { AppTile, NEEDS, clamp } from "./AgentTimeline";
 
+const GREEN = "#1f7a58"; /* a livelier green than the ink one: that greys out once it is see-through */
 const MOVES = 16, LEVEL = 90, LO = 12, HI = 101; /* moves in a candle, sign-off level, the scale */
 const seedOf = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const dice = (x) => () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
 
 /* every candle's path up front, so a rewind or a view switch shows the same chart */
-function makeCandles(name, bars) {
+export function makeCandles(name, bars) {
   const r = dice(seedOf(name) + 41), gate = bars.findIndex((b) => b.name === NEEDS), rises = (b) => b.lane !== "Reviewer" && b.name !== NEEDS;
   const weight = bars.map(() => 0.5 + r());                                    /* some tools add more than others */
   let v = 22;
@@ -64,26 +65,22 @@ export default function Candles({ name, plan, t, waiting }) {
         onPointerMove={(e) => setPicked(Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / slot))}>
         <svg width={dim.w} height={dim.h} role="img" aria-label={`Confidence ${last.close.toFixed(0)} percent, ${last.bar.lane} working in ${last.bar.app}`}>
           <defs>
-            {candles.map((c) => (
-              <linearGradient key={c.k} id={`al-cd-g${c.k}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={`color-mix(in srgb, ${APPS[c.bar.app][0]} 38%, #fff)`} />
-                <stop offset="1" stopColor={APPS[c.bar.app][0]} />
-              </linearGradient>
-            ))}
+            <linearGradient id="al-cd-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={GREEN} stopOpacity=".42" /><stop offset="1" stopColor={GREEN} stopOpacity=".1" /></linearGradient>
           </defs>
           {[20, 40, 60, 80].map((v) => <g key={v}><line x1="0" x2={cw} y1={Y(v)} y2={Y(v)} className="al-cd-grid" />{Math.abs(Y(v) - Y(last.close)) > 12 && <text x={cw + 7} y={Y(v) + 3} className="al-cd-t">{v}</text>}</g>)}
           <g className="al-cd-level"><line x1="0" x2={cw} y1={Y(LEVEL)} y2={Y(LEVEL)} /><text x="0" y={Y(LEVEL) - 4}>Sign-off level</text></g>
           {/* each candle opens where the last one closed */}
           {seen.slice(1).map((c, i) => <line key={c.k} x1={X(seen[i].k) + body / 2} x2={X(c.k) - body / 2} y1={Y(c.open)} y2={Y(c.open)} className="al-cd-join" />)}
           {seen.map((c) => {
-            const x = X(c.k), y0 = Y(Math.max(c.open, c.close)), h = Math.max(3, Y(Math.min(c.open, c.close)) - y0), g = `url(#al-cd-g${c.k})`, col = APPS[c.bar.app][0], rise = c.close >= c.open, on = c === last;
+            const x = X(c.k), y0 = Y(Math.max(c.open, c.close)), h = Math.max(3, Y(Math.min(c.open, c.close)) - y0), rise = c.close >= c.open, on = c === last;
             return (
               <g key={c.k} className="al-cd-c" opacity={shown !== last && shown !== c ? 0.35 : 1}>
-                {on && <rect x={x - body / 2 - 4} y={y0 - 4} width={body + 8} height={h + 8} rx="9" fill={col} className="al-cd-glow" />}
-                <line x1={x} x2={x} y1={Y(c.high)} y2={Y(c.low)} stroke={col} strokeWidth="1.6" strokeLinecap="round" />
-                <rect x={x - body / 2} y={y0} width={body} height={h} rx={Math.min(wide ? 8 : 5, h / 2)} fill={g} />
+                {on && <rect x={x - body / 2 - 4} y={y0 - 4} width={body + 8} height={h + 8} rx="9" fill={GREEN} className="al-cd-glow" />}
+                {/* see-through green; one that closed lower is left hollow, as on a trading chart. The wick stops at the body */}
+                <path d={`M${x} ${Y(c.high)}V${y0}M${x} ${y0 + h}V${Math.max(y0 + h, Y(c.low))}`} stroke={GREEN} strokeWidth="1.4" strokeLinecap="round" />
+                <rect x={x - body / 2 + 0.5} y={y0} width={body - 1} height={h} rx={Math.min(wide ? 8 : 5, h / 2)} fill={rise ? "url(#al-cd-g)" : "none"} stroke={GREEN} strokeOpacity=".6" strokeWidth="1.2" strokeDasharray={rise ? undefined : "3 2.5"} />
                 {Math.abs(c.close - c.open) >= 0.05 && <text x={x} y={Y(c.high) - 6} className={`al-cd-d${rise ? "" : " is-down"}`}>{signed(c.close - c.open)}</text>}
-                <rect x={x - body / 2} y={base - c.vol * volH} width={body} height={c.vol * volH} rx="2" fill={col} opacity=".2" />
+                <rect x={x - body / 2} y={base - c.vol * volH} width={body} height={c.vol * volH} rx="2" fill={GREEN} opacity=".12" />
               </g>
             );
           })}
@@ -98,3 +95,22 @@ export default function Candles({ name, plan, t, waiting }) {
     </div>
   );
 }
+
+/* the same chart, small: one agent in the row of agents running side by side */
+export function MiniCandles({ candles, t }) {
+  const W = 120, H = 44, slot = W / candles.length, body = Math.min(12, slot * 0.6), Y = (v) => 3 + (1 - (v - LO) / (HI - LO)) * (H - 6);
+  return (
+    <svg className="al-mini" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      {candles.filter((c) => c.bar.start <= t).map((c) => {
+        const f = formed(c, (t - c.bar.start) / c.bar.dur), x = (c.k + 0.5) * slot, y0 = Y(Math.max(f.open, f.close)), h = Math.max(1.5, Y(Math.min(f.open, f.close)) - y0);
+        return (
+          <g key={c.k} stroke={GREEN} strokeOpacity=".6" strokeWidth=".9">
+            <path d={`M${x} ${Y(f.high)}V${y0}M${x} ${y0 + h}V${Math.max(y0 + h, Y(f.low))}`} />
+            <rect x={x - body / 2} y={y0} width={body} height={h} rx={Math.min(2, h / 2)} fill={f.close >= f.open ? GREEN : "none"} fillOpacity=".25" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+export const closeAt = (candles, t) => { const c = [...candles].reverse().find((x) => x.bar.start <= t) || candles[0]; return formed(c, (t - c.bar.start) / c.bar.dur).close; };
