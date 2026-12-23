@@ -5,6 +5,7 @@ import drawings from "../api/hand-drawings.js";
 import drawing from "../api/hand-drawing.js";
 import portrait from "../api/upload-portrait.js";
 import px from "../api/px.js";
+import zuzu from "../api/zuzu.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -14,6 +15,7 @@ app.all("/api/hand-drawings", drawings);
 app.all("/api/hand-drawing", drawing);
 app.all("/api/upload-portrait", portrait);
 app.all("/api/px", px);
+app.all("/api/zuzu", zuzu);
 app.use((_req, res) => res.status(404).json({ error: "not found" }));
 
 const port = process.env.PORT || 3001;

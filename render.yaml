@@ -66,3 +66,8 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      # Zuzu's open questions: a Claude API key, and the ID of the model that answers
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ZUZU_MODEL
+        sync: false

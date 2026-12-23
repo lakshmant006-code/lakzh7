@@ -41,6 +41,7 @@ const app=(()=>{
   function post(text,node,actions=[]){
     const el=showScene('<p></p>');
     if(text)el.firstChild.textContent=text;else el.firstChild.remove();
+    said('assistant',text);
     if(node)el.append(node);
     if(actions.length)el.append(h('div','actions',...actions.map(([label,fn,k])=>{
       const b=button(label,typeof fn==='string'?()=>respond(fn):fn,'action');
@@ -335,33 +336,96 @@ const app=(()=>{
     post(v('I’ll keep that in mind.','Good to know. I’ll keep that in mind.'),box);
     next=[['What do you remember?','heart'],['Find somewhere for dinner','food']];
   }
+  const facts=()=>[...nickname?[['Your name',nickname]]:[],...keepsake?[['Coming up',keepsake]]:[],...[...learned.values()].map(f=>[f.kind,f.value])];
   function known(){
-    const facts=[...nickname?[['Your name',nickname]]:[],...keepsake?[['Coming up',keepsake]]:[],...[...learned.values()].map(f=>[f.kind,f.value])];
-    if(!facts.length){post('Nothing yet. Tell me something and I’ll keep it.');return}
-    post('Here’s everything.',h('div','app-card',...facts.map(([kind,value])=>row('heart',value,kind))),[['Change something',()=>identity.click()]]);
+    const all=facts();
+    if(!all.length){post('Nothing yet. Tell me something and I’ll keep it.');return}
+    post('Here’s everything.',h('div','app-card',...all.map(([kind,value])=>row('heart',value,kind))),[['Change something',()=>identity.click()]]);
   }
 
   /* ---- understanding ---- */
   const starts={
-    dinner:['Dinner','Find a table','food','Find somewhere for dinner'],remind:['Reminder','At the right time','bell','Set a reminder'],calls:['Call','I’ll wait on hold','call','Call a restaurant'],
-    gifts:['Gift','For someone you like','gift','Help me find a gift'],texts:['Text','Say it well','text','Write a text'],list:['List','Groceries, packing','cart','Start a grocery list'],plan:['Plan','Step by step','cal','Plan something']
+    dinner:['find dinner','food','Find somewhere for dinner'],remind:['set a reminder','bell','Set a reminder'],calls:['make a call','call','Call a restaurant'],
+    gifts:['pick a gift','gift','Help me find a gift'],texts:['write a text','text','Write a text'],list:['start a list','cart','Start a grocery list'],plan:['plan something','cal','Plan something']
   };
-  function grid(keys){
-    return h('div','actions app-starts',...keys.map((key,i)=>{
-      const [title,note,k,say]=starts[key],b=h('button','app-start',badge(k),h('strong','',title),h('span','',note));
-      b.onclick=()=>respond(say);
-      act(b,[{opacity:0,transform:'translateY(22px) scale(.9)'},{opacity:1,transform:'none'}],560,pop,260+i*60);
-      return b;
-    }));
+  // What Zuzu can do, said as one sentence. The things in it are tappable, so there is no menu to read.
+  function offer(keys){
+    const said=h('p','actions can');let n=0;
+    const say=node=>{said.append(node);act(node,[{opacity:0,translate:'0 12px',filter:'blur(5px)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],520,soft,200+n++*75);return node};
+    say(h('span','','I can'));
+    keys.forEach((key,i)=>{
+      const [phrase,k,ask]=starts[key],b=h('button','can-do',phrase);
+      b.insertAdjacentHTML('beforeend',svg(k));b.onclick=()=>respond(ask);
+      const tail=i===keys.length-1?'.':i===keys.length-2?' or':',';
+      said.append(' ');say(h('span','can-bit',b,tail));
+      act(b.querySelector('.pic-icon'),[{scale:.2,rotate:'-24deg'},{scale:1,rotate:'0deg'}],620,pop,320+i*150);
+    });
+    if(ready!==false){said.append(' ');say(h('span','','Or just ask.'))}
+    return said;
   }
   const strong=/^(please |can you |could you )?(remind|don[’']?t let me|text |message |write|draft|remember|call me |what[’']?s|what do|what can|show|set |start a |plan |help me|add .+ list|forget)|\btimer\b|\bremind me\b/i;
+
+  /* ---- anything else goes to Claude, through the site's own server ---- */
+  let ready=null,stop=null,talk=[];
+  fetch('/api/zuzu').then(r=>r.json()).then(x=>{ready=!!x.ready},()=>{});
+  const said=(role,text)=>{if(text)talk=[...talk,{role,text}].slice(-12)};
+  const asks=/^(what|why|how|who|whose|where|when|which|is|are|am|was|were|do|does|did|can|could|should|would|will|tell me|explain|describe|give me|recommend|suggest|teach me|i feel|i[’']?m)\b|\?$/;
+  const chore=/^(can|could|will|would) you (please )?(find|book|call|ring|text|message|tell (?!me)|add|plan|organi[sz]e|set|start|make a (list|call)|write an invite)\b/;
+  function open(text){
+    if(talk[talk.length-1]?.role!=='user')said('user',text);
+    const el=document.createElement('div'),p=h('p','said'),indicator=h('div','incoming typing');
+    el.className='scene incoming pending';el.append(p);el.setAttribute('aria-busy','true');
+    indicator.setAttribute('role','status');indicator.append(h('span','sr-only','Zuzu is thinking'));
+    removeActions();messages.append(indicator,el);
+    const group={indicator,rows:[el]},control=new AbortController();
+    pendingReplies.add(group);window.mood.think(indicator);goTo(chat.scrollHeight);
+    let full='',shown=0,ended=false,frame=0;
+    const close=()=>{ended=true;el.removeAttribute('aria-busy');if(stop===halt)stop=null};
+    const halt=()=>{
+      control.abort();cancelAnimationFrame(frame);close();
+      if(full){p.textContent=full;finishReply(group,false);said('assistant',full)}
+      else{pendingReplies.delete(group);indicator.remove();el.remove();window.mood.rest()}
+    };
+    stop=halt;
+    // Words arrive in bursts, so let them out at an even pace and keep the last line in view unless you scrolled away.
+    function speak(){
+      if(shown<full.length){
+        if(pendingReplies.has(group))finishReply(group);
+        const follow=chat.scrollHeight-chat.clientHeight-chat.scrollTop<90;
+        shown=calm()?full.length:Math.min(full.length,shown+Math.max(2,Math.ceil((full.length-shown)/14)));
+        p.textContent=full.slice(0,shown);
+        if(follow)chat.scrollTop=chat.scrollHeight;
+      }
+      if(ended&&shown>=full.length){close();said('assistant',full);prompt();return}
+      frame=requestAnimationFrame(speak);
+    }
+    const now=new Date().toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+    fetch('/api/zuzu',{method:'POST',signal:control.signal,headers:{'content-type':'application/json'},body:JSON.stringify({messages:talk,name:who,chatty,time:now,facts:facts().map(([kind,value])=>kind+': '+value)})}).then(async r=>{
+      if(!r.ok||!/^text\/plain/.test(r.headers.get('content-type')||'')){const x=await r.json().catch(()=>({}));throw new Error(x.error||'failed')}
+      ready=true;speak();
+      const reader=r.body.getReader(),decode=new TextDecoder();
+      for(;;){
+        const {value,done}=await reader.read();
+        if(done)break;
+        full+=decode.decode(value,{stream:true}).replace(/\*\*/g,'');
+      }
+      ended=true;
+    }).catch(e=>{
+      if(control.signal.aborted)return;
+      const begun=!!full;halt();
+      if(begun)return;
+      if(e.message==='off'){ready=false;cannot(text);return}
+      if(e.message==='day'){post('I’ve answered all I can today. Ask me again tomorrow.');return}
+      post(e.message==='minute'?'Give me a minute to catch up, then ask again.':'I lost my train of thought. Ask me again?',null,[['Try again',()=>{appendMessage(text,true);open(text);scrollToLatest()}]]);
+    });
+  }
   function route(text){
     const q=text.toLowerCase().replace(/[.!?]+$/,'').trim();
     let m;
     if(/^(hi|hey|hello|yo)( zuzu)?$/.test(q)){post(`Hey${who?' '+who:''}. What do you need?`);return}
     if(/^(thanks|thank you|ty|great|perfect|ok|okay|cool|nice)\b/.test(q)&&q.length<24){post(v('Anytime.','Anytime. I’m here if anything else comes up.'));return}
     if(/^(never ?mind|cancel|stop|no)$/.test(q)){post('No problem.');return}
-    if(/what can you do|^help$/.test(q)){post('A few things. Pick one, or just tell me.',grid(['remind','list','texts','gifts','calls','plan']));return}
+    if(/what can you do|^help$/.test(q)){post('',offer(['remind','list','texts','gifts','calls','plan']));return}
     if(last&&(m=q.match(/^(?:make|move|change|push|snooze) (?:it|that)\b(.*)/))){
       const later=m[1].match(new RegExp(span+'\\s+(later|earlier)')),bump=m[1].match(new RegExp('(?:by|for)\\s+'+span));
       const w=when(m[1]),date=later?new Date(+last.date+length(later)*(later[3]==='later'?1:-1)):bump?new Date(+last.date+length(bump)):w?.date;
@@ -396,6 +460,7 @@ const app=(()=>{
     if((m=text.match(/^(?:please )?(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my |the |our )?(.*?)\s*list/i))){addTo(listName(m[2]),split(m[1]));return}
     if((m=text.match(/^(?:buy|get|pick up|we need|i need to buy)\s+(.+)/i))&&!/gift|present/.test(q)){addTo('Groceries',split(m[1]));return}
     if((m=text.match(/(?:start|make|create|new)\s+(?:an?|my)?\s*(.*?)\s*list(?:\s*(?::|with|for)\s*(.+))?/i))){addTo(listName(m[1]),m[2]?split(m[2]):[]);return}
+    if(ready!==false&&asks.test(q)&&!chore.test(q)){open(text);return}
     if(/invite/.test(q)&&/write|draft|send/.test(q)){m=text.match(/\b(?:for|to)\s+(?:my\s+)?([a-z]+)/i);compose(m?cap(m[1]):'','Want to come to dinner on Friday at 7:30');return}
     if((m=text.match(/^(?:please )?(?:(?:write|draft|send)\s+(?:an?\s+)?(?:text|message|note)(?:\s+(?:to|for))?|text|message|tell)(?:\s+(?:my\s+)?(?!about\b|to\b)([a-z’'-]+))?\s*(.*)/i))&&(m[1]||!m[2]||/about/i.test(m[2]))){
       const topic=m[2].match(/^about\s+(.+)/i);
@@ -405,7 +470,11 @@ const app=(()=>{
     if((m=text.match(/^(?:please )?(?:call|ring|phone)\s*(.*)/i))){call(tidy(m[1]));return}
     if((m=text.match(/^(?:help me )?(?:plan|organi[sz]e)\s*(.*)/i))){plan(/^something$/i.test(tidy(m[1]))?'':tidy(m[1]));return}
     if(/dinner|restaurant|table|eat out|reservation/.test(q)){dinner();return}
-    // Not sure: say so, and still offer something useful with their own words.
+    if(ready!==false){open(text);return}
+    cannot(text);
+  }
+  // Open questions are switched off: say so, and still offer something useful with their own words.
+  function cannot(text){
     const short=tidy(text).length>34?'that':'“'+tidy(text)+'”';
     post(`I can’t do ${short} in this preview yet. I can hold on to it for you.`,null,[['Remind me',()=>respond('Remind me about '+tidy(text)),'bell'],['Add to a list',()=>{appendMessage('Add it to a list',true);addTo('To do',[cap(tidy(text))])},'list'],['What can you do?','What can you do?','heart']]);
   }
@@ -416,6 +485,7 @@ const app=(()=>{
     text=text.trim();
     if(!text)return;
     next=null;used.add(text.toLowerCase());
+    stop?.();said('user',text);
     study(text,!!awaiting);
     const direct=strong.test(text),busy=phase!=='idle'&&phase!=='done';
     if((phase==='idle'||!direct)&&!awaiting&&handleBirthday(text)){prompt();return}
@@ -473,6 +543,17 @@ const app=(()=>{
     }));
     shelf.scrollLeft=0;
   }
+  // A mouse can drag the row too, the way a finger swipes it.
+  let drag=null;
+  shelf.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,from:shelf.scrollLeft,moved:false}});
+  window.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x;
+    if(Math.abs(dx)>4)drag.moved=true;
+    if(drag.moved)shelf.scrollLeft=drag.from-dx;
+  });
+  window.addEventListener('pointerup',()=>{const was=drag;if(was)setTimeout(()=>{if(drag===was)drag=null})});
+  shelf.addEventListener('click',e=>{if(drag?.moved){e.stopPropagation();e.preventDefault()}},true);
   shelf.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){shelf.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
   input.addEventListener('input',prompt);
   // The birthday flow moves on by its own buttons, so watch the thread rather than every button.
@@ -550,7 +631,7 @@ const app=(()=>{
   };
 
   function reset(){
-    halt(false);
+    stop?.();talk=[];halt(false);
     agenda.forEach(x=>clearTimeout(x.timer));timers.forEach(t=>clearInterval(t.tick));
     agenda=[];lists=new Map();timers=new Set();used=new Set();awaiting=last=next=null;
     screen.querySelector('.app-toast')?.remove();
@@ -560,7 +641,7 @@ const app=(()=>{
     who=me.name;chatty=me.tone==='Chatty';picks=me.picks;
     const keys=picks.filter(k=>starts[k]);
     for(const k of ['remind','list','dinner','texts'])if(keys.length<4&&!keys.includes(k))keys.push(k);
-    post(`Hey${who?' '+who:''}. `+v('What’s first?','Good to have you here. Tell me what’s going on, or start with one of these.'),grid(keys.slice(0,4)));
+    post(`Hey${who?' '+who:''}. `+v('What’s first?','Good to have you here. What’s going on?'),offer(keys.slice(0,4)));
     prompt();
   }
   return {begin,reset,add,when,picture};

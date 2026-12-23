@@ -187,17 +187,12 @@
 .app-seg button[aria-pressed=true] {background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(44 32 74/.1),0 4px 10px -4px rgb(44 32 74/.24)}
 .app-ring {flex:none;width:42px;height:42px;border-radius:50%;background:conic-gradient(#e8663f calc(var(--left,1)*360deg),#f6ded5 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 15.7px);mask:radial-gradient(circle,transparent 15px,#000 15.7px)}
 .app-text .app-time {font-size:27px;font-weight:560;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.scene .app-starts {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-.app-start {display:grid;justify-items:start;gap:2px;padding:14px;border:0;border-radius:24px;background:#fff;color:var(--ink);text-align:left;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.12),0 12px 26px -15px rgb(44 32 74/.3)}
-.app-start:hover {background:#fbfaff}
-.app-start strong {font-size:16px;font-weight:600;letter-spacing:-.025em;margin-top:12px}
-.app-start span {font-size:13.5px;color:#5f5a68;letter-spacing:-.01em}
 .scene .action>svg {width:17px;height:17px}
 .phone .screen .app-toast {position:absolute;left:14px;right:14px;top:56px;z-index:9;border-radius:30px;padding:4px 14px;--body:.8;transform-origin:50% -10px}
-.phone .screen :is(.app-start,.app-tool,.app-tick,.app-save,.app-open,.app-add button,.app-seg button,.idea):focus-visible {outline:2px solid #6b4fc0;outline-offset:2px}
+.phone .screen :is(.can-do,.app-tool,.app-tick,.app-save,.app-open,.app-add button,.app-seg button,.idea):focus-visible {outline:2px solid #6b4fc0;outline-offset:2px}
 
 /* Suggestions above the composer. */
-.ideas {display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 12px;overscroll-behavior-x:contain}
+.ideas {pointer-events:auto;touch-action:pan-x;-webkit-overflow-scrolling:touch;user-select:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 12px;overscroll-behavior-x:contain}
 .ideas::-webkit-scrollbar {display:none}
 .ideas[hidden] {display:none}
 .idea {display:flex;align-items:center;gap:7px;flex:none;height:44px;padding:0 15px 0 12px;border:0;border-radius:99px;background:rgb(255 255 255/.9);color:#2c2835;font-size:14.5px;font-weight:520;letter-spacing:-.02em;white-space:nowrap;box-shadow:inset 0 0 0 .5px rgb(48 36 78/.16),0 6px 16px -9px rgb(44 32 74/.34)}
@@ -221,7 +216,7 @@
 @keyframes doing {50%{transform:translateY(-3px) rotate(-9deg) scale(1.12)}}
 @keyframes shimmer {from{background-position:120% 0}to{background-position:-20% 0}}
 @media(prefers-reduced-motion:reduce){.doing svg{animation:none}.doing-text{animation:none;color:#6a6474;background:none}.app-tick svg{transition:none}}
-@media(max-height:600px){.app-start{padding:10px 12px}.app-start strong{margin-top:7px}.ideas{padding-bottom:8px}}
+@media(max-height:600px){.ideas{padding-bottom:8px}}
 
 /* Cotton on the floor, and what Zuzu thinks of it. */
 .jelly-button>canvas {transition:scale .45s var(--spring-pop)}
@@ -231,8 +226,7 @@
 .pic-icon {display:block;width:24px;height:24px;object-fit:contain;flex:none;pointer-events:none;-webkit-user-select:none;user-select:none}
 .app-icon {width:44px;height:44px;border-radius:0;background:none;box-shadow:none}
 .app-icon .pic-icon {width:44px;height:44px}
-.app-start .app-icon,.app-start .app-icon .pic-icon {width:52px;height:52px}
-.app-start:hover .pic-icon,.idea:hover .pic-icon,.meet-chip:hover .pic-icon {animation:wiggle .5s ease-in-out}
+.idea:hover .pic-icon,.meet-chip:hover .pic-icon {animation:wiggle .5s ease-in-out}
 .meet-chip .pic-icon {width:28px;height:28px}
 .idea {padding-left:10px}
 .scene .action>.pic-icon {width:22px;height:22px}
@@ -295,3 +289,13 @@
   .meet-chip.known .drop {width:32px;height:36px;margin-left:-6px}
   .meet-chips:has(.known) {gap:6px 5px}
 }
+
+/* What Zuzu can do, as one big sentence. The things you can tap are the dark words with a picture. */
+.scene .actions.can {display:block;margin:2px 0 0;font-size:28px;line-height:46px;font-weight:600;letter-spacing:-.04em;color:#8a8492;text-wrap:pretty}
+.can>span,.can-bit {display:inline-block;white-space:nowrap}
+.phone .screen .can-do {display:inline;border:0;padding:0;margin:0;background:none;box-shadow:none;color:var(--ink);font:inherit;letter-spacing:inherit;cursor:pointer;touch-action:manipulation}
+.can-do .pic-icon {display:inline-block;width:33px;height:33px;margin:-4px 1px 0 7px;vertical-align:middle;transition:scale .4s var(--spring-pop)}
+.can-do:hover .pic-icon {animation:wiggle .5s ease-in-out}
+.can-do:active .pic-icon {scale:1.25}
+.scene .said {white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:350px){.scene .actions.can {font-size:24px;line-height:42px}.can-do .pic-icon {width:28px;height:28px}}
