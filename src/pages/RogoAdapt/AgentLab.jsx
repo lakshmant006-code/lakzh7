@@ -2,7 +2,7 @@
    and the DialKit folder to experiment with both. All agents, steps and runs are made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Orb } from "./Ui";
-import Timeline, { RoleIcon, clamp, mmss, planRun, useRun } from "./AgentTimeline";
+import Timeline, { APPS, AppTile, RoleIcon, clamp, mmss, planRun, useRun } from "./AgentTimeline";
 import Candles, { MiniCandles, closeAt, makeCandles } from "./AgentCandles";
 
 /* each agent's own workflow; "Needs you" is where it stops for a person */
@@ -143,16 +143,16 @@ function Ledger({ steps, share, step, waiting, posted }) {
 
 /* what it is doing inside each app, in order */
 const DOING = {
-  Rogo: ["Reading the brief", "Splitting up the work"],
+  Linear: ["Reading the brief", "Opening a task per agent"],
   EDGAR: ["Opening the 10-K", "Reading the debt notes", "Saving the filings"],
-  FactSet: ["Querying the latest data", "Pulling the series", "Saving the sources"],
+  Snowflake: ["Querying the latest data", "Pulling the series", "Saving the sources"],
   "Capital IQ": ["Screening for peers", "Pulling multiples", "Saving the comp set"],
   Excel: ["Opening the workbook", "Tying figures to source", "Recalculating"],
   Word: ["Opening the template", "Writing the draft", "Adding citations"],
   PowerPoint: ["Opening the deck", "Applying the house style", "Checking each page"],
   Outlook: ["Addressing the email", "Attaching the file", "Sending"],
   SharePoint: ["Opening the deal folder", "Reading documents", "Logging versions"],
-  Teams: ["Opening the channel", "Writing the alert", "Posting"],
+  Slack: ["Opening the channel", "Writing the alert", "Posting"],
   Salesforce: ["Opening the account list", "Matching names", "Saving matches"],
   Approval: ["Waiting for your sign-off", "Signed off"],
 };
@@ -174,16 +174,16 @@ const HOLD = 5;
 function Watchlist({ agents, open, t, onPick }) {
   const list = useMemo(() => agents.map((g) => {
     const steps = stepsFor(g.name), plan = planRun(steps, shareFor(g.name, steps), STEP_MS), gate = plan.bars.find((b) => b.name === NEEDS);
-    return { g, candles: makeCandles(g.name, plan.bars), end: gate ? gate.start : plan.total, gate: !!gate, from: hash(g.name) % 17 };
+    return { g, bars: plan.bars, candles: makeCandles(g.name, plan.bars), end: gate ? gate.start : plan.total, gate: !!gate, from: hash(g.name) % 17 };
   }), [agents.map((g) => g.name).join()]);
   const clock = performance.now() / 1000;      /* the panel redraws every frame, so this moves on its own */
   return (
     <div className="al-watch" role="group" aria-label="Agents running now">
-      {list.map(({ g, candles, end, gate, from }) => {
+      {list.map(({ g, bars, candles, end, gate, from }) => {
         const on = g.name === open, at = on ? t : Math.min(end, (clock + from) % (end + HOLD)), v = closeAt(candles, at), held = !on && at >= end;
         return (
           <button key={g.name} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => !on && onPick(g)}>
-            <span className="al-watch-n">{g.name}</span>
+            <span className="al-watch-n"><AppTile app={[...bars].reverse().find((b) => b.start <= at && b.name !== NEEDS)?.app} size={18} /><span>{g.name}</span></span>
             <span className="al-watch-v"><b>{v.toFixed(1)}</b><i>{held ? (gate ? "Needs you" : "Done") : `+${Math.max(0, v - candles[0].path[0]).toFixed(1)}`}</i></span>
             <MiniCandles candles={candles} t={at} />
           </button>
@@ -281,7 +281,7 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
                   <RoleIcon role={b.lane} size={28} />
                   <div>
                     <p>{b.lane}</p>
-                    <span>{now ? doingNow(b, t, waiting) : b.name === NEEDS ? "Sign-off" : `${b.name} in ${b.app}`}</span>
+                    <span>{b.name !== NEEDS && <AppTile app={b.app} size={15} />}{now ? doingNow(b, t, waiting) : b.name === NEEDS ? "Sign-off" : APPS[b.app][2] ? b.name : `${b.name}, ${b.app}`}</span>
                     {now && <i style={{ width: `${p * 100}%` }} />}
                   </div>
                   <em>{state === "done" ? <>{b.dur.toFixed(1)}s {CHECK}</> : state === "now" ? `${(t - b.start).toFixed(1)}s` : ""}</em>

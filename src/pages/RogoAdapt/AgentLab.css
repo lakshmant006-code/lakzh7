@@ -37,7 +37,8 @@
 .al-watch button.is-on { background: #f3f7f5; cursor: default; }
 .al-watch button.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #2f5d50; }
 .al-watch button:focus-visible { outline: 2px solid #2f5d50; outline-offset: -2px; }
-.al-watch-n { grid-column: 1 / -1; font-size: 12.5px; font-weight: 500; color: #232323; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-watch-n { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; font-size: 12.5px; font-weight: 500; color: #232323; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-watch-n > span { overflow: hidden; text-overflow: ellipsis; }
 .al-watch-v { min-width: 58px; font-variant-numeric: tabular-nums; }
 .al-watch-v b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; color: #232323; }
 .al-watch-v i { font-style: normal; font-size: 11.5px; color: #2f5d50; white-space: nowrap; }
@@ -214,6 +215,8 @@
 .al-cd-tag text { fill: #fff; font-size: 10px; font-weight: 600; text-anchor: middle; }
 .al-cd.is-wait .al-cd-tag rect { fill: #a8742a; }
 .al-cd.is-wait .al-cd-tag { animation: al-blink 1.4s ease-in-out infinite; }
+.al-app.is-logo { background: none; border-radius: 0; }
+.al-app.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .al-role { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: #e3efe9; color: #2f5d50; }
 .al-role.is-you { background: #f8ead2; color: #a8742a; }
 .al-cd-apps { position: absolute; left: 0; bottom: 0; height: 42px; display: flex; pointer-events: none; }
@@ -222,6 +225,9 @@
 .al-cd-apps em { font-style: normal; }
 .al-cd-apps .al-role, .al-cd-apps b { transition: opacity .3s; }
 .al-cd-apps .is-todo .al-role, .al-feed .is-todo .al-role { filter: grayscale(1); opacity: .6; }
+.al-cd-apps .is-todo .al-app, .al-feed .is-todo .al-app { filter: grayscale(1); opacity: .5; }
+.al-cd-apps .al-app { border-radius: 7px; }
+.al-feed .al-app { margin-right: 6px; vertical-align: -3px; }
 .al-cd-apps .is-todo b { color: #8b8b86; }
 .al-cd-apps .is-on .al-role { box-shadow: 0 0 0 1.5px currentColor; }
 .al-cd:not(.is-wide) .al-cd-apps span:not(.is-on) b { visibility: hidden; }

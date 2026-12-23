@@ -2,7 +2,7 @@
    how confident the run was when that sub-agent started and closes where it left it, so you can see what each one added,
    or took away when a check found something. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { NEEDS, RoleIcon, clamp } from "./AgentTimeline";
+import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
 
 const GREEN = "#1f7a58"; /* a livelier green than the ink one: that greys out once it is see-through */
 const MOVES = 16, LEVEL = 90, LO = 12, HI = 101; /* moves in a candle, sign-off level, the scale */
@@ -88,7 +88,7 @@ export default function Candles({ name, plan, t, waiting }) {
           <g className="al-cd-tag" transform={`translate(${cw + 1} ${Y(last.close)})`}><rect y="-8.5" width={AX - 1} height="17" rx="4" /><text x={(AX - 1) / 2} y="3.6">{last.close.toFixed(1)}</text></g>
         </svg>
         <div className="al-cd-apps" style={{ width: cw }}>
-          {candles.map((c) => <span key={c.k} className={c.bar.start > t ? "is-todo" : c === candles[last.k] ? "is-on" : ""}><RoleIcon role={c.bar.lane} size={wide ? 30 : 24} /><b>{c.bar.lane}</b>{wide && <em>{c.bar.name === NEEDS ? "Sign-off" : c.bar.name}</em>}</span>)}
+          {candles.map((c) => <span key={c.k} className={c.bar.start > t ? "is-todo" : c === candles[last.k] ? "is-on" : ""}>{c.bar.name === NEEDS ? <RoleIcon role="You" size={wide ? 30 : 24} /> : <AppTile app={c.bar.app} size={wide ? 30 : 24} />}<b>{c.bar.lane}</b>{wide && <em>{c.bar.name === NEEDS ? "Sign-off" : c.bar.name}</em>}</span>)}
         </div>
       </div>
     </div>

@@ -12,19 +12,21 @@ export const LANES = {
   Reviewer: { c: "#8a5f86", note: "Checks the work" },
   You: { c: "#c58a2c", note: "Signs off" },
 };
-/* each app as a small tile: colour and letter */
+/* the apps the agents work in: colour, letter, and the logo in /public/rogo/apps. EDGAR and Capital IQ have no freely
+   licensed logo, so they keep a letter tile */
 export const APPS = {
-  Rogo: ["#2f5d50", "R"], Excel: ["#1d6f42", "X"], Word: ["#2b579a", "W"], PowerPoint: ["#c43e1c", "P"], Outlook: ["#0f6cbd", "O"],
-  SharePoint: ["#036c70", "S"], Teams: ["#5b5fc7", "T"], EDGAR: ["#3d4f66", "E"], FactSet: ["#0b4a7d", "F"], "Capital IQ": ["#9b2c2c", "C"],
-  Salesforce: ["#0b8bd6", "S"], Approval: ["#c58a2c", "✓"],
+  Rogo: ["#2f5d50", "R"], Slack: ["#4a154b", "S", "slack"], Linear: ["#222326", "L", "linear"], Snowflake: ["#29b5e8", "S", "snowflake"],
+  Excel: ["#1d6f42", "X", "excel"], Word: ["#2b579a", "W", "word"], PowerPoint: ["#c43e1c", "P", "powerpoint"], Outlook: ["#0f6cbd", "O", "outlook"],
+  SharePoint: ["#036c70", "S", "sharepoint"], Salesforce: ["#0b8bd6", "S", "salesforce"],
+  EDGAR: ["#3d4f66", "E"], "Capital IQ": ["#9b2c2c", "C"], Approval: ["#c58a2c", "✓"],
 };
 /* which sub-agent does each step, and in which app */
 const ROUTE = {
-  "Pull releases": ["Researcher", "FactSet"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
+  "Pull releases": ["Researcher", "Snowflake"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
   "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer", "Excel"],
-  "Scan news": ["Researcher", "FactSet"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Orchestrator", "Outlook"],
+  "Scan news": ["Researcher", "Snowflake"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Orchestrator", "Slack"],
   "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer", "Excel"], "Update model": ["Analyst", "Excel"],
-  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Orchestrator", "Teams"],
+  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Orchestrator", "Slack"],
   "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
@@ -49,13 +51,14 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function AppTile({ app, size = 14 }) {
-  const [c, l] = APPS[app] || ["#626262", "·"];
+  const [c, l, logo] = APPS[app] || ["#626262", "·"];
+  if (logo) return <i className="al-app is-logo" style={{ width: size, height: size }} title={app} aria-hidden="true"><img src={`/rogo/apps/${logo}.svg`} alt="" draggable="false" /></i>;
   return <i className="al-app" style={{ width: size, height: size, background: c, fontSize: size * 0.62 }} title={app} aria-hidden="true">{l}</i>;
 }
 
 /* the plan: a short planning bar for the lead, then every step in turn */
 export function planRun(steps, share, stepMs) {
-  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Rogo", start: 0, dur: 2 }];
+  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Linear", start: 0, dur: 2 }];
   let t = 2 + GAP;
   steps.forEach((s, i) => {
     const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
