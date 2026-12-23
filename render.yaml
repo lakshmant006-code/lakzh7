@@ -62,6 +62,13 @@ services:
       - type: rewrite
         source: /sf%20roadmap
         destination: /sf-roadmap/index.html
+      # the swarm wave: a self-contained page in public/swarm; must come before the catch-all
+      - type: rewrite
+        source: /swarm
+        destination: /swarm/index.html
+      - type: rewrite
+        source: /swarm/
+        destination: /swarm/index.html
       - type: rewrite
         source: /*
         destination: /app.html
