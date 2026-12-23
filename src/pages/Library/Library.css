@@ -77,3 +77,9 @@ html.hand-mode .lib button, html.hand-mode .lib .lib-tile { cursor: pointer !imp
 .lib-actions { margin-top: auto; padding-top: 8px; }
 .lib-side { gap: 8px; }
 .lib-ctl { min-height: 26px; height: auto; padding-top: 2px; padding-bottom: 2px; }
+
+/* a tile that links to a full page */
+.lib-tile-page { display: block; color: inherit; text-decoration: none; }
+.lib-tile-page .lib-tile-stage { cursor: pointer; }
+.lib-tile-page img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lib-tile-page:focus-visible .lib-tile-foot b { opacity: 1; }

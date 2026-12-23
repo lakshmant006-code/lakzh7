@@ -19,6 +19,15 @@ function Tile({ c, onOpen, onCopy }) {
   );
 }
 
+/* Full-page pieces: a still that links out to a page of its own in public/, ahead of the components. */
+const PAGES = [{ name: "Swarm", href: "/swarm", image: "/swarm/card.webp", words: "swarm particles wave webgl generative motion" }];
+const PageTile = ({ p }) => (
+  <a className="lib-tile lib-tile-page" href={p.href} aria-label={`${p.name}: open the page`}>
+    <div className="lib-tile-stage"><img src={p.image} alt="" width="760" height="698" /></div>
+    <div className="lib-tile-foot"><span>{p.name}</span><b aria-hidden="true">Open ↗</b></div>
+  </a>
+);
+
 function Detail({ c, onClose, onCopy }) {
   const [vals, setVals] = useState(() => defaultsOf(c));
   const Comp = c.Component;
@@ -85,11 +94,12 @@ export default function Library() {
 
   const list = useMemo(() => COMPONENTS.filter((c) => (cat === "All" || c.category === cat) && (!q || `${c.name} ${c.category} ${c.description} ${c.from || ""}`.toLowerCase().includes(q.toLowerCase()))), [cat, q]);
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map((k) => [k, k === "All" ? COMPONENTS.length : COMPONENTS.filter((c) => c.category === k).length])), []);
+  const pages = cat === "All" ? PAGES.filter((p) => !q || p.words.includes(q.toLowerCase())) : [];
   const current = COMPONENTS.find((c) => c.id === open) || null;
 
   return (
     <main className="lib">
-      {list.length ? <div className="lib-grid">{list.map((c) => <Tile key={c.id} c={c} onOpen={setOpen} onCopy={onCopy} />)}</div> : <p className="lib-empty">Nothing matches "{q}".</p>}
+      {list.length || pages.length ? <div className="lib-grid">{pages.map((p) => <PageTile key={p.href} p={p} />)}{list.map((c) => <Tile key={c.id} c={c} onOpen={setOpen} onCopy={onCopy} />)}</div> : <p className="lib-empty">Nothing matches "{q}".</p>}
       {current && <Detail c={current} onClose={() => setOpen(null)} onCopy={onCopy} />}
       <div className={`lib-toast${toast ? " on" : ""}`} role="status">{toast}</div>
     </main>
