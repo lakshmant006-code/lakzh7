@@ -5,11 +5,11 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 
 export const NEEDS = "Needs you";
 export const LANES = {
-  Orchestrator: { c: "#2f5d50", note: "Plans the run and hands work out" },
-  Researcher: { c: "#4a78a0", note: "Pulls sources and filings" },
-  Analyst: { c: "#6a5ea6", note: "Works the numbers" },
-  Writer: { c: "#2f8a78", note: "Drafts and formats" },
-  Reviewer: { c: "#8a5f86", note: "Checks the work" },
+  Orchestrator: { c: "#1f7a4d", note: "Plans the run and hands work out" },
+  Researcher: { c: "#2f6fb5", note: "Pulls sources and filings" },
+  Analyst: { c: "#7054c4", note: "Works the numbers" },
+  Writer: { c: "#0c7f8c", note: "Drafts and formats" },
+  Reviewer: { c: "#b5467c", note: "Checks the work" },
   You: { c: "#c58a2c", note: "Signs off" },
 };
 /* the apps the agents work in: colour, letter, and the logo in /public/rogo/apps. EDGAR and Capital IQ have no freely
@@ -20,29 +20,32 @@ export const APPS = {
   SharePoint: ["#036c70", "S", "sharepoint"], Salesforce: ["#0b8bd6", "S", "salesforce"],
   EDGAR: ["#3d4f66", "E"], "Capital IQ": ["#9b2c2c", "C"], Approval: ["#c58a2c", "✓"],
 };
-/* which sub-agent does each step, and in which app */
+/* which sub-agent does each step, and the tool it needs for it. Plenty of steps are just the agent thinking, so no tool */
 const ROUTE = {
-  "Pull releases": ["Researcher", "Snowflake"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
-  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer", "Excel"],
-  "Scan news": ["Researcher", "Snowflake"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Orchestrator", "Slack"],
-  "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer", "Excel"], "Update model": ["Analyst", "Excel"],
-  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Orchestrator", "Slack"],
-  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Orchestrator", "SharePoint"],
+  "Pull releases": ["Researcher", "Snowflake"], "Check figures": ["Reviewer"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
+  "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer"], "Check covenants": ["Reviewer"],
+  "Scan news": ["Researcher", "Snowflake"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer"], "Send digest": ["Orchestrator", "Slack"],
+  "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer"], "Update model": ["Analyst", "Excel"],
+  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst"], "Flag breaches": ["Orchestrator", "Linear"],
+  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
-/* one mark per kind of agent, so you can tell them apart at a glance */
-const ROLE_ICONS = {
-  Orchestrator: <><circle cx="12" cy="12" r="2.6" /><circle cx="12" cy="4.6" r="1.7" /><circle cx="19" cy="15.8" r="1.7" /><circle cx="5" cy="15.8" r="1.7" /><path d="M12 9.4V6.3M14.3 13.3l3.2 1.7M9.7 13.3L6.5 15" /></>,
-  Researcher: <><circle cx="10.8" cy="10.8" r="5.4" /><path d="M14.9 14.9L19.4 19.4" /></>,
-  Analyst: <path d="M5.5 19v-6M12 19V5M18.5 19v-9.5" />,
-  Writer: <path d="M5 19l1-4.2L15.8 5a2.1 2.1 0 013 3L9.1 17.9 5 19zM13.8 7l3 3" />,
-  Reviewer: <><path d="M12 4l6.5 2.4v5c0 4-2.700 6.900-6.500 8.600-3.800-1.700-6.500-4.600-6.500-8.600v-5L12 4z" /><path d="M9.200 12l2 2 3.700-3.900" /></>,
-  You: <><circle cx="12" cy="8.6" r="3.500" /><path d="M5.500 19.200c.8-3.500 3.400-5.200 6.500-5.200s5.700 1.700 6.500 5.200" /></>,
+/* one small pixel mark per kind of agent, five squares by five: a tree for the one handing out work, a viewfinder for the
+   one looking things up, bars, lines of text, a tick, and a person. The squares ripple while that agent is working */
+const PIXELS = {
+  Orchestrator: "..#.. ..#.. ##### #...# #...#",
+  Researcher: "##.## #...# ..#.. #...# ##.##",
+  Analyst: "....# ..#.# ..#.# #.#.# #.#.#",
+  Writer: "##### ..... ####. ..... ##...",
+  Reviewer: "....# ...## #.##. ###.. .#...",
+  You: ".###. .###. ..#.. .###. #####",
 };
-export function RoleIcon({ role, size = 24 }) {
+export function RoleIcon({ role, size = 24, live = false, plain = false }) {
   return (
-    <span className={`al-role${role === "You" ? " is-you" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ROLE_ICONS[role]}</svg>
+    <span className={`al-role${role === "You" ? " is-you" : ""}${live ? " is-live" : ""}${plain ? " is-plain" : ""}`} style={{ width: size, height: size, "--lc": LANES[role].c }} aria-hidden="true">
+      <svg width={size * (plain ? 0.8 : 0.54)} height={size * (plain ? 0.8 : 0.54)} viewBox="0 0 5 5" fill="currentColor">
+        {PIXELS[role].split(" ").flatMap((row, y) => [...row].map((p, x) => p === "#" && <rect key={`${x}${y}`} x={x + 0.06} y={y + 0.06} width=".88" height=".88" style={{ animationDelay: `${(x + y) * 0.11}s` }} />))}
+      </svg>
     </span>
   );
 }
@@ -51,6 +54,7 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function AppTile({ app, size = 14 }) {
+  if (!app) return null;
   const [c, l, logo] = APPS[app] || ["#626262", "·"];
   if (logo) return <i className="al-app is-logo" style={{ width: size, height: size }} title={app} aria-hidden="true"><img src={`/rogo/apps/${logo}.svg`} alt="" draggable="false" /></i>;
   return <i className="al-app" style={{ width: size, height: size, background: c, fontSize: size * 0.62 }} title={app} aria-hidden="true">{l}</i>;
@@ -58,7 +62,7 @@ export function AppTile({ app, size = 14 }) {
 
 /* the plan: a short planning bar for the lead, then every step in turn */
 export function planRun(steps, share, stepMs) {
-  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Linear", start: 0, dur: 2 }];
+  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", start: 0, dur: 2 }];
   let t = 2 + GAP;
   steps.forEach((s, i) => {
     const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
@@ -145,7 +149,7 @@ export default function Timeline({ name, steps, plan, t, waiting }) {
         <div className="al-tl-lanes" style={{ paddingTop: 20 }}>
           {plan.lanes.map((l) => (
             <span key={l} className={`al-tl-who${l === activeLane ? " is-on" : ""}`} style={{ height: LH, "--lc": LANES[l].c }}>
-              <RoleIcon role={l} size={wide ? 26 : 20} />
+              <RoleIcon role={l} size={wide ? 26 : 20} live={l === activeLane} />
               <em role="tooltip"><b>{l}</b>{LANES[l].note}</em>
             </span>
           ))}
