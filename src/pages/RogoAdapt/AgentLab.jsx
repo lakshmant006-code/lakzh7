@@ -145,16 +145,16 @@ function Ledger({ steps, share, step, waiting, posted }) {
 /* the run in words: what is being said while a step is on, and what is left once it's done */
 const STORY = {
   "Plan the run": ["Splitting the work into tasks in Linear", "Split the work into tasks in Linear"],
-  "Pull releases": ["Pulling this week's data from Snowflake", "Pulled 14 series from Snowflake"], "Check figures": ["Reviewer is tying figures to source", "Reviewer tied every figure to source"],
+  "Pull releases": ["Pulling this week's data from Snowflake", "Pulled 14 series from Snowflake"], "Check figures": ["Tying figures to source in Excel", "Tied every figure to source"],
   "Draft brief": ["Writing the brief in Word", "Wrote a 2-page brief in Word"], Format: ["Laying it out in PowerPoint", "Laid out 6 slides in PowerPoint"], Send: ["Addressing the email in Outlook", "Sent it to the macro list"],
   "Gather filings": ["Searching EDGAR for recent filings", "Found a 10-K and two 10-Qs"], "Spread financials": ["Entering five years into Excel", "Spread five years, balances tie"],
-  "Draft memo": ["Writing the memo in Word", "Wrote an 8-page memo in Word"], "Check covenants": ["Reviewer is testing each covenant", "Reviewer found one tight covenant"],
+  "Draft memo": ["Writing the memo in Word", "Wrote an 8-page memo in Word"], "Check covenants": ["Testing each covenant in SharePoint", "Found one tight covenant"],
   "Scan news": ["Reading the last 24 hours of news", "Read 23 stories from last night"], "Match names": ["Matching names to Salesforce accounts", "Matched 9 coverage accounts"],
-  Summarise: ["Writer is summarising each story", "Writer kept it to 9 short summaries"], "Send digest": ["Posting the digest in Slack", "Posted to #coverage in Slack"],
-  "Pull comps": ["Screening Capital IQ for peers", "Found 12 peers in Capital IQ"], "Check outliers": ["Reviewer is looking for outliers", "Reviewer removed 2 outliers"], "Update model": ["Updating multiples in Excel", "Updated the model in Excel"],
+  Summarise: ["Summarising each story in Word", "Kept it to 9 short summaries"], "Send digest": ["Posting the digest in Slack", "Posted to #coverage in Slack"],
+  "Pull comps": ["Screening Capital IQ for peers", "Found 12 peers in Capital IQ"], "Check outliers": ["Looking for outliers in Excel", "Removed 2 outliers"], "Update model": ["Updating multiples in Excel", "Updated the model in Excel"],
   "Read terms": ["Reading the agreement in SharePoint", "Found 6 covenants to watch"], "Track ratios": ["Working out the ratios in Excel", "One ratio is close to its limit"], "Flag breaches": ["Writing an alert in Slack", "Alerted the credit team in Slack"],
   "Collect materials": ["Collecting files from SharePoint", "Collected 11 files from SharePoint"], "Apply template": ["Applying the template in PowerPoint", "Built 24 slides in PowerPoint"],
-  "Check pages": ["Reviewer is reading every page", "Reviewer fixed 2 pages"], Publish: ["Uploading the pack to SharePoint", "Published the pack to SharePoint"],
+  "Check pages": ["Reading every page in PowerPoint", "Fixed 2 pages"], Publish: ["Uploading the pack to SharePoint", "Published the pack to SharePoint"],
   [NEEDS]: ["Waiting for you to approve it", "You approved it"],
 };
 /* the sentence types itself out as the step starts */
@@ -179,7 +179,7 @@ function shareFor(name, steps) {
    The open one follows the big chart. The others run up to their sign-off, hold there, then start the next run */
 const HOLD = 5;
 /* the tool in use, or the agent itself when it needs none */
-const NowIcon = ({ bar, live }) => (bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={18} /> : <RoleIcon role={bar.lane} size={18} live={live} />);
+const NowIcon = ({ bar, live }) => (bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={14} /> : <RoleIcon role={bar.lane} size={16} live={live} />);
 function Watchlist({ agents, open, t, onPick }) {
   const list = useMemo(() => agents.map((g) => {
     const steps = stepsFor(g.name), plan = planRun(steps, shareFor(g.name, steps), STEP_MS), gate = plan.bars.find((b) => b.name === NEEDS);
@@ -224,7 +224,7 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
   useEffect(() => { setPosted((m) => (step === 0 ? {} : { ...m, [step - 1]: m[step - 1] || new Date() })); }, [step]);
 
   const share = useMemo(() => shareFor(agent.name, steps), [agent.name, steps]);
-  const { plan, t } = useRun({
+  const { plan, t, seek } = useRun({
     steps, share, step, waiting, stepMs: STEP_MS,
     onStep: (i) => { setStep(i); if (steps[i] === NEEDS) setWaiting(true); },
     onDone: () => {
@@ -241,24 +241,29 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
   const view = { name: agent.name, steps, share, step, waiting, plan, t };
 
   return (
-    <>
-      <header className="al-head">
-        <AgentMark {...mark} size={44} />
-        <div className="al-who">
-          <p className="al-name">{agent.name}</p>
-          <p className="al-sub">{firm} · {done || (waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length} · ${steps[step]}`)}</p>
-        </div>
+    <div className={`al-body is-${layout}`}>
+      <div className="al-rail">
+        <header className="al-head">
+          <AgentMark {...mark} size={40} />
+          <div className="al-who">
+            <p className="al-name">{agent.name}</p>
+            <p className="al-sub">{firm}</p>
+            <p className="al-sub">{done || (waiting ? "Waiting on you" : steps[step] === NEEDS ? "Approved, finishing up" : `Step ${step + 1} of ${steps.length}`)}</p>
+          </div>
+        </header>
+        <Watchlist agents={agents} open={agent.name} t={t} onPick={onPick} />
+      </div>
+      <div className="al-bar">
         <div className="al-seg" role="tablist" aria-label="Workflow view">
           {VIEWS.map((k) => <button key={k} type="button" role="tab" aria-selected={layout === k} className={layout === k ? "is-on" : ""} onClick={() => { lastView = k; setLayout(k); }}>{k[0].toUpperCase() + k.slice(1)}</button>)}
         </div>
         <button type="button" className="al-close" aria-label={`Close ${agent.name}`} onClick={onClose}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
-      </header>
-      <Watchlist agents={agents} open={agent.name} t={t} onPick={onPick} />
+      </div>
       <div className="al-main">
         <div className={`al-stage is-${layout}`} ref={stage}>
-          {layout === "candles" && <Candles {...view} />}
+          {layout === "candles" && <Candles {...view} say={(b) => story(b, t)} onSeek={(b) => { if (waiting && b.name === NEEDS) return; setWaiting(false); seek(b); }} />}
           {layout === "trace" && <Trace {...view} />}
           {layout === "live" && <Timeline {...view} />}
           {layout === "waterfall" && <Waterfall {...view} />}
@@ -281,34 +286,16 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
             <i className={`al-dot${waiting ? " is-wait" : ""}`} style={{ transform: `translate(${cur.x}px, ${cur.y}px)` }} />
           </>}
         </div>
-        <div className="al-side">
-          <div className="al-side-h"><p>Activity</p><span>{mmss(t)}</span></div>
-          <ol className="al-feed">
-            {plan.bars.map((b) => {
-              const p = clamp((t - b.start) / b.dur, 0, 1), now = p > 0 && p < 1, state = p >= 1 ? "done" : now ? (b.name === NEEDS && waiting ? "wait" : "now") : "todo";
-              return (
-                <li key={b.i} className={`is-${state}`} aria-current={now ? "step" : undefined}>
-                  {b.app && b.name !== NEEDS ? <AppTile app={b.app} size={24} /> : <RoleIcon role={b.lane} size={24} live={state === "now"} />}
-                  <div>
-                    <p>{b.name === NEEDS ? "Your sign-off" : b.name}</p>
-                    {state !== "todo" && <span>{story(b, t)}</span>}
-                  </div>
-                  <em>{state === "done" && CHECK}</em>
-                </li>
-              );
-            })}
-          </ol>
-          <div className={`al-ask${waiting ? " is-in" : ""}`} aria-live="polite" inert={waiting ? undefined : ""}>
-            <p className="al-ask-t">{agent.name} needs you</p>
-            <p className="al-ask-s">It finished “{steps[Math.max(0, step - 1)]}”. Approve to let it carry on.</p>
-            <div className="al-ask-b">
-              <button type="button" className="is-main" onClick={() => setWaiting(false)}>Approve</button>
-              <button type="button" onClick={() => { setWaiting(false); setStep(Math.max(0, step - 2)); }}>Send back</button>
-            </div>
+        <div className={`al-ask${waiting ? " is-in" : ""}`} aria-live="polite" inert={waiting ? undefined : ""}>
+          <p className="al-ask-t">{agent.name} needs you</p>
+          <p className="al-ask-s">It finished “{steps[Math.max(0, step - 1)]}”. Approve to let it carry on.</p>
+          <div className="al-ask-b">
+            <button type="button" className="is-main" onClick={() => setWaiting(false)}>Approve</button>
+            <button type="button" onClick={() => { setWaiting(false); setStep(Math.max(0, step - 2)); }}>Send back</button>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

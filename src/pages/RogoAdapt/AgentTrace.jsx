@@ -11,13 +11,13 @@ const BRIEF = {
 /* what each step hands back; a step that uses a tool also has what it asks the tool and what the tool answers */
 const SAYS = {
   "Plan the run": ["Planned", 'create_issues("run")', "Issues created"],
-  "Pull releases": ["CPI, payrolls, retail sales", 'query("macro releases")', "14 series"], "Check figures": ["All figures tie"], "Draft brief": ["Draft, 2 pages", "new_document()", "Draft saved"],
+  "Pull releases": ["CPI, payrolls, retail sales", 'query("macro releases")', "14 series"], "Check figures": ["All figures tie", 'compare("figures", "source")', "All tie"], "Draft brief": ["Draft, 2 pages", "new_document()", "Draft saved"],
   Format: ["Formatted, 6 slides", 'apply("house style")', "6 slides"], Send: ["Sent", 'send("macro list")', "Sent"],
-  "Gather filings": ["10-K and two 10-Qs", 'search("10-K, 10-Q")', "3 filings"], "Spread financials": ["5 years spread", 'fill("financials")', "Balances tie"], "Draft memo": ["Memo, 8 pages", "new_document()", "Draft saved"], "Check covenants": ["1 covenant is tight"],
-  "Scan news": ["23 stories", 'query("news, last 24h")', "23 stories"], "Match names": ["9 names matched", 'find("coverage list")', "9 accounts"], Summarise: ["9 summaries"], "Send digest": ["Posted", 'post("#coverage")', "Posted"],
-  "Pull comps": ["12 peers", 'screen("peers")', "12 peers"], "Check outliers": ["2 outliers removed"], "Update model": ["Model updated", 'fill("comps")', "Recalculated"],
+  "Gather filings": ["10-K and two 10-Qs", 'search("10-K, 10-Q")', "3 filings"], "Spread financials": ["5 years spread", 'fill("financials")', "Balances tie"], "Draft memo": ["Memo, 8 pages", "new_document()", "Draft saved"], "Check covenants": ["1 covenant is tight", 'open("credit agreement")', "6 covenants"],
+  "Scan news": ["23 stories", 'query("news, last 24h")', "23 stories"], "Match names": ["9 names matched", 'find("coverage list")', "9 accounts"], Summarise: ["9 summaries", "new_document()", "Draft saved"], "Send digest": ["Posted", 'post("#coverage")', "Posted"],
+  "Pull comps": ["12 peers", 'screen("peers")', "12 peers"], "Check outliers": ["2 outliers removed", 'filter("outliers")', "2 found"], "Update model": ["Model updated", 'fill("comps")', "Recalculated"],
   "Read terms": ["6 covenants", 'open("credit agreement")', "6 covenants"], "Track ratios": ["1 ratio is close", 'fill("ratios")', "Recalculated"], "Flag breaches": ["Alert posted", 'post("#credit-risk")', "Posted"],
-  "Collect materials": ["11 files", 'open("board folder")', "11 files"], "Apply template": ["24 slides", 'apply("board template")', "24 slides"], "Check pages": ["2 pages fixed"], Publish: ["Published", 'upload("board pack")', "Published"],
+  "Collect materials": ["11 files", 'open("board folder")', "11 files"], "Apply template": ["24 slides", 'apply("board template")', "24 slides"], "Check pages": ["2 pages fixed", 'review("24 slides")', "2 to fix"], Publish: ["Published", 'upload("board pack")', "Published"],
 };
 
 function eventsFor(name, bars) {
