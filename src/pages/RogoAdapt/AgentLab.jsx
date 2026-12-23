@@ -2,7 +2,7 @@
    and the DialKit folder to experiment with both. All agents, steps and runs are made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Orb } from "./Ui";
-import Timeline, { APPS, AppTile, RoleIcon, clamp, mmss, planRun, useRun } from "./AgentTimeline";
+import Timeline, { AppTile, RoleIcon, clamp, mmss, planRun, useRun } from "./AgentTimeline";
 import Trace from "./AgentTrace";
 import Candles, { MiniCandles, closeAt, makeCandles } from "./AgentCandles";
 
@@ -142,27 +142,27 @@ function Ledger({ steps, share, step, waiting, posted }) {
   );
 }
 
-/* what it is doing inside each app, in order */
-const DOING = {
-  Linear: ["Opening the project", "Writing the issue", "Assigning it"],
-  EDGAR: ["Opening the 10-K", "Reading the debt notes", "Saving the filings"],
-  Snowflake: ["Querying the latest data", "Pulling the series", "Saving the sources"],
-  "Capital IQ": ["Screening for peers", "Pulling multiples", "Saving the comp set"],
-  Excel: ["Opening the workbook", "Tying figures to source", "Recalculating"],
-  Word: ["Opening the template", "Writing the draft", "Adding citations"],
-  PowerPoint: ["Opening the deck", "Applying the house style", "Checking each page"],
-  Outlook: ["Addressing the email", "Attaching the file", "Sending"],
-  SharePoint: ["Opening the deal folder", "Reading documents", "Logging versions"],
-  Slack: ["Opening the channel", "Writing the alert", "Posting"],
-  Salesforce: ["Opening the account list", "Matching names", "Saving matches"],
-  Approval: ["Waiting for your sign-off", "Signed off"],
+/* the run in words: what is being said while a step is on, and what is left once it's done */
+const STORY = {
+  "Plan the run": ["Splitting the work into tasks in Linear", "Split the work into tasks in Linear"],
+  "Pull releases": ["Pulling this week's data from Snowflake", "Pulled 14 series from Snowflake"], "Check figures": ["Reviewer is tying figures to source", "Reviewer tied every figure to source"],
+  "Draft brief": ["Writing the brief in Word", "Wrote a 2-page brief in Word"], Format: ["Laying it out in PowerPoint", "Laid out 6 slides in PowerPoint"], Send: ["Addressing the email in Outlook", "Sent it to the macro list"],
+  "Gather filings": ["Searching EDGAR for recent filings", "Found a 10-K and two 10-Qs"], "Spread financials": ["Entering five years into Excel", "Spread five years, balances tie"],
+  "Draft memo": ["Writing the memo in Word", "Wrote an 8-page memo in Word"], "Check covenants": ["Reviewer is testing each covenant", "Reviewer found one tight covenant"],
+  "Scan news": ["Reading the last 24 hours of news", "Read 23 stories from last night"], "Match names": ["Matching names to Salesforce accounts", "Matched 9 coverage accounts"],
+  Summarise: ["Writer is summarising each story", "Writer kept it to 9 short summaries"], "Send digest": ["Posting the digest in Slack", "Posted to #coverage in Slack"],
+  "Pull comps": ["Screening Capital IQ for peers", "Found 12 peers in Capital IQ"], "Check outliers": ["Reviewer is looking for outliers", "Reviewer removed 2 outliers"], "Update model": ["Updating multiples in Excel", "Updated the model in Excel"],
+  "Read terms": ["Reading the agreement in SharePoint", "Found 6 covenants to watch"], "Track ratios": ["Working out the ratios in Excel", "One ratio is close to its limit"], "Flag breaches": ["Writing an alert in Slack", "Alerted the credit team in Slack"],
+  "Collect materials": ["Collecting files from SharePoint", "Collected 11 files from SharePoint"], "Apply template": ["Applying the template in PowerPoint", "Built 24 slides in PowerPoint"],
+  "Check pages": ["Reviewer is reading every page", "Reviewer fixed 2 pages"], Publish: ["Uploading the pack to SharePoint", "Published the pack to SharePoint"],
+  [NEEDS]: ["Waiting for you to approve it", "You approved it"],
 };
-/* the same for a step that needs no tool */
-const THINKING = {
-  Orchestrator: ["Reading the brief", "Splitting up the work"], Researcher: ["Looking for sources", "Reading", "Taking notes"], Analyst: ["Reading the numbers", "Working out ratios", "Checking totals"],
-  Writer: ["Planning the outline", "Writing the draft", "Adding citations"], Reviewer: ["Reading it through", "Tying figures to source", "Noting what's off"],
+/* the sentence types itself out as the step starts */
+const story = (b, t) => {
+  const [doing, done] = STORY[b.name] || [`Working on it in ${b.app}`, "Finished"];
+  if (t >= b.start + b.dur) return done;
+  return b.name === NEEDS ? doing : doing.slice(0, Math.ceil(clamp((t - b.start) / 1.6, 0, 1) * doing.length));
 };
-const doingNow = (b, t, waiting) => { const say = DOING[b.app] || THINKING[b.lane]; return b.name === NEEDS ? say[waiting ? 0 : 1] : say[Math.floor(clamp((t - b.start) / b.dur, 0, 0.999) * say.length)]; };
 const VIEWS = ["candles", "trace", "live"];
 const STEP_MS = 2300;
 let lastView = VIEWS[0];   /* moving to another agent keeps the view you were in */
@@ -179,7 +179,7 @@ function shareFor(name, steps) {
    The open one follows the big chart. The others run up to their sign-off, hold there, then start the next run */
 const HOLD = 5;
 /* the tool in use, or the agent itself when it needs none */
-const NowIcon = ({ bar, live }) => (bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={18} /> : <RoleIcon role={bar.lane} size={18} live={live} plain />);
+const NowIcon = ({ bar, live }) => (bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={18} /> : <RoleIcon role={bar.lane} size={18} live={live} />);
 function Watchlist({ agents, open, t, onPick }) {
   const list = useMemo(() => agents.map((g) => {
     const steps = stepsFor(g.name), plan = planRun(steps, shareFor(g.name, steps), STEP_MS), gate = plan.bars.find((b) => b.name === NEEDS);
@@ -291,7 +291,7 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
                   {b.app && b.name !== NEEDS ? <AppTile app={b.app} size={24} /> : <RoleIcon role={b.lane} size={24} live={state === "now"} />}
                   <div>
                     <p>{b.name === NEEDS ? "Your sign-off" : b.name}</p>
-                    {now && <span key={doingNow(b, t, waiting)}>{doingNow(b, t, waiting)}</span>}
+                    {state !== "todo" && <span>{story(b, t)}</span>}
                   </div>
                   <em>{state === "done" && CHECK}</em>
                 </li>
