@@ -254,7 +254,7 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
         <Watchlist agents={agents} open={agent.name} t={t} onPick={onPick} />
       </div>
       <div className="al-bar">
-        <div className="al-seg" role="tablist" aria-label="Workflow view">
+        <div className="al-seg" role="tablist" aria-label="Workflow view" style={{ "--i": VIEWS.indexOf(layout), "--n": VIEWS.length }}>
           {VIEWS.map((k) => <button key={k} type="button" role="tab" aria-selected={layout === k} className={layout === k ? "is-on" : ""} onClick={() => { lastView = k; setLayout(k); }}>{k[0].toUpperCase() + k.slice(1)}</button>)}
         </div>
         <button type="button" className="al-close" aria-label={`Close ${agent.name}`} onClick={onClose}>
