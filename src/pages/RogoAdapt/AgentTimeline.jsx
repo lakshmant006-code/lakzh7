@@ -30,20 +30,19 @@ const ROUTE = {
   "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
-/* one drawn mark per kind of agent, no frame: a soft shape with crisp lines over it, in that agent's colour */
+/* one mark per kind of agent, drawn like the icons in the sidebar: a thin outline, nothing behind it */
 const ROLE_ICONS = {
-  Orchestrator: [<circle cx="12" cy="5.5" r="3" />, <><circle cx="12" cy="5.5" r="3" /><circle cx="5" cy="18.500" r="2.500" /><circle cx="12" cy="18.500" r="2.500" /><circle cx="19" cy="18.500" r="2.500" /><path d="M12 8.500V16M5 16v-1.500a2.500 2.500 0 012.500-2.500h9a2.500 2.500 0 012.500 2.500V16" /></>],
-  Researcher: [<circle cx="10.500" cy="10.500" r="7" />, <><circle cx="10.500" cy="10.500" r="7" /><path d="M15.700 15.700L21 21M7.500 9.200h6M7.500 12.200h3.800" /></>],
-  Analyst: [<path d="M4 14h4v7H4zM10 11h4v10h-4zM16 7.500h4V21h-4z" />, <path d="M4 21v-6M12 21v-9M20 21V9.500M3.500 9.500L9 5l4 2.500L20.500 3" />],
-  Writer: [<path d="M4 20l1.200-5L15.500 4.700a2.700 2.700 0 013.800 3.800L9 18.800 4 20z" />, <path d="M4 20l1.200-5L15.500 4.700a2.700 2.700 0 013.800 3.800L9 18.800 4 20zM13.500 6.700l3.800 3.800M14 20.500h6.500" />],
-  Reviewer: [<path d="M12 3l7.500 2.800v5.400c0 4.600-3 7.900-7.500 9.800-4.500-1.900-7.500-5.200-7.500-9.800V5.800L12 3z" />, <path d="M12 3l7.500 2.800v5.400c0 4.600-3 7.900-7.500 9.800-4.500-1.900-7.500-5.200-7.500-9.800V5.800L12 3zM8.600 11.900l2.500 2.500 4.500-4.800" />],
-  You: [<circle cx="12" cy="8" r="4.200" />, <><circle cx="12" cy="8" r="4.200" /><path d="M4 20.500c.9-4 4-6 8-6s7.100 2 8 6" /></>],
+  Orchestrator: <><circle cx="12" cy="5.5" r="2.5" /><circle cx="5" cy="18.5" r="2.5" /><circle cx="19" cy="18.5" r="2.5" /><path d="M12 8v4M5 16v-2a2 2 0 012-2h10a2 2 0 012 2v2" /></>,
+  Researcher: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.2 15.2L20.500 20.500" /></>,
+  Analyst: <path d="M5 20v-6M12 20V4M19 20V9.500" />,
+  Writer: <path d="M4 20l1.200-4.800L15.800 4.600a2.500 2.500 0 013.600 3.600L8.800 18.800 4 20zM13.600 6.800l3.600 3.600" />,
+  Reviewer: <><circle cx="12" cy="12" r="8.500" /><path d="M8.300 12.300l2.600 2.600 4.900-5.300" /></>,
+  You: <><circle cx="12" cy="8" r="3.800" /><path d="M4.500 20c.8-3.800 3.700-5.700 7.500-5.700s6.700 1.900 7.500 5.700" /></>,
 };
 export function RoleIcon({ role, size = 24, live = false }) {
-  const [soft, lines] = ROLE_ICONS[role];
   return (
-    <span className={`al-role${live ? " is-live" : ""}`} style={{ width: size, height: size, "--lc": LANES[role].c }} aria-hidden="true">
-      <svg width={size} height={size} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round"><g className="al-role-s" fill="currentColor">{soft}</g><g fill="none" stroke="currentColor" strokeWidth={size < 20 ? 2 : 1.6}>{lines}</g></svg>
+    <span className={`al-role${live ? " is-live" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">{ROLE_ICONS[role]}</svg>
     </span>
   );
 }
