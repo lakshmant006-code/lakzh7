@@ -130,9 +130,12 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
   }, [candles, h, D]);
   const told = c || last;
 
-  /* each logo rests on whatever is tallest around its first candle, so it never sits inside a neighbour */
-  const { all, step } = sticks({ w, candles, t, Y, join: wide ? 1 : 2 }), S = wide ? 18 : 15;
-  const perch = (x) => { const cx = x.k * slot + step / 2, near = all.filter((q) => Math.abs(q.x - cx) < S / 2 + step / 2); return { x: cx, y: Math.max(S / 2, Math.min(...near.map((q) => Y(q.hi)), h) - S / 2 - 3) }; };
+  /* each logo rests above whatever will be tallest around its first candle, worked out once so it never shifts under way */
+  const S = wide ? 18 : 15;
+  const perches = useMemo(() => {
+    const { all, step } = sticks({ w, candles, t: 1e6, Y, join: wide ? 1 : 2 });
+    return candles.map((x) => { const cx = x.k * slot + step / 2; return { x: cx, y: Math.max(S / 2, Math.min(...all.filter((q) => Math.abs(q.x - cx) < S / 2 + step / 2).map((q) => Y(q.hi))) - S / 2 - 3) }; });
+  }, [candles, w, h]);
 
   return (
     <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
@@ -167,7 +170,7 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
           })}
         </svg>
         <canvas ref={cv} style={{ width: w, height: h }} role="img" aria-label={`Confidence ${now.close.toFixed(0)} percent, ${last.bar.lane} working`} />
-        {candles.filter((x) => t > x.bar.start && !(waiting && x === last)).map((x) => <Hopper key={x.k} bar={x.bar} t={t} from={{ x: -12 - D / 2, y: dots[x.k].y }} to={perch(x)} size={S} faded={begun && c !== x} />)}
+        {candles.filter((x) => t > x.bar.start && !(waiting && x === last)).map((x) => <Hopper key={x.k} bar={x.bar} t={t} from={{ x: -12 - D / 2, y: dots[x.k].y }} to={perches[x.k]} size={S} faded={begun && c !== x} />)}
         {begun && hot.chart && (
           <div className="al-cd-tip" role="tooltip" style={{ left: clamp((c.k + 0.5) * slot, 112, Math.max(112, w - 112)), top: Y(at.high) > 170 ? Y(at.high) - 150 : Math.min(h - 100, Y(at.low) + 40) }}>
             <p><RoleIcon role={c.bar.lane} size={15} />{c.bar.lane}{c.bar.name !== NEEDS && c.bar.app && <i><AppTile app={c.bar.app} size={13} />{c.bar.app}</i>}</p>
@@ -180,19 +183,25 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
   );
 }
 
-/* a tool starting work: its logo hops off the left, drops onto the first candle of its stretch, squashes a little and stays there.
-   It all follows the clock, so jumping around the run plays it forwards or backwards */
-const FLY = 0.62, SETTLE = 0.42;
+/* an iOS-style spring: where it is s seconds after letting go, on its way from 0 to 1. `response` is how quick it is, and
+   damping just under 1 means it settles with a breath instead of a bounce */
+const spring = (s, response, damping) => {
+  if (s <= 0) return 0;
+  const w0 = 2 * Math.PI / response, wd = w0 * Math.sqrt(1 - damping * damping);
+  return 1 - Math.exp(-damping * w0 * s) * (Math.cos(wd * s) + damping * w0 / wd * Math.sin(wd * s));
+};
+/* a tool starting work: its logo lifts off the left, glides along one curve that ends right above the first candle of its
+   stretch, and settles down onto it. One spring drives all of it, so there is no seam between flying and landing. It
+   follows the clock, so jumping around the run plays it forwards or backwards */
 function Hopper({ bar, t, from, to, size, faded }) {
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-  const s = t - bar.start, u = still ? 1 : clamp(s / FLY, 0, 1), v = still ? 1 : clamp((s - FLY) / SETTLE, 0, 1);
-  const top = Math.max(size / 2, Math.min(from.y, to.y) - 44), up = 0.38;                /* up for a bit, then a longer fall */
-  const x = from.x + (to.x - from.x) * (u * u * (3 - 2 * u));
-  const y = u < up ? from.y + (top - from.y) * (1 - (1 - u / up) ** 2) : top + (to.y - top) * ((u - up) / (1 - up)) ** 2;
-  const hop = v < 1 ? Math.abs(Math.sin(v * Math.PI * 2)) * (1 - v) ** 2 * 9 : 0, squash = u === 1 ? Math.cos(v * Math.PI * 3) * (1 - v) ** 2 * 0.3 : -0.1 * Math.sin(u * Math.PI);
+  const far = Math.abs(to.x - from.x), p = still ? 1 : spring(t - bar.start, 0.72 + Math.min(0.22, far / 3600), 0.86), q = Math.min(p, 1), o = 1 - q;
+  const top = Math.max(size * 0.2, Math.min(from.y, to.y) - 40 - Math.min(26, far / 20)), lean = from.x + (to.x - from.x) * 0.22;
+  const at = (a, b, c, e) => o * o * o * a + 3 * o * o * q * b + 3 * o * q * q * c + q * q * q * e;
+  const x = at(from.x, lean, to.x, to.x), y = at(from.y, top, top, to.y) + Math.max(0, p - 1) * 160;      /* the little overshoot sinks into the candle */
+  const air = Math.sin(Math.PI * q);
   return (
-    <span className="al-hop" style={{ width: size, height: size, opacity: faded ? 0.3 : 1, transform: `translate(${x - size / 2}px, ${y - hop - size / 2}px) rotate(${(1 - u) * u * -70}deg) scale(${1 + squash}, ${1 - squash})` }} aria-hidden="true">
-      {v > 0 && v < 1 && <i style={{ transform: `scale(${0.6 + v * 1.3})`, opacity: (1 - v) * 0.5 }} />}
+    <span className="al-hop" style={{ width: size, height: size, opacity: faded ? 0.3 : Math.min(1, q * 12), transform: `translate3d(${x - size / 2}px, ${y - size / 2}px, 0) rotate(${air * -5}deg) scale(${1 + air * 0.22})`, filter: air > 0.02 ? `drop-shadow(0 ${air * 7}px ${air * 6}px rgba(28, 60, 45, ${air * 0.22}))` : undefined }} aria-hidden="true">
       {bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={size} /> : <RoleIcon role={bar.lane} size={size} />}
     </span>
   );
