@@ -196,6 +196,8 @@
 .al-cd.is-wide .al-cd-head { padding-right: 240px; }
 .al-cd .al-cd-told { min-height: 20px; margin-top: 3px; font-size: 12.5px; color: #626262; animation: al-in .7s ease-in-out; }
 .al-cd .al-cd-head .al-cd-told b { margin-right: 3px; font-size: 12.5px; font-weight: 600; }
+.al-hop { position: absolute; left: 0; top: 0; z-index: 2; display: grid; place-items: center; transform-origin: 50% 100%; pointer-events: none; will-change: transform; transition: opacity .35s ease-in-out; }
+.al-hop > i:first-child:not(.al-app) { position: absolute; inset: -4px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #1c7a55; }
 /* the agents, sitting on the left like prices; only the one at work has a ring */
 .al-cd-ax { position: relative; grid-column: 1; }
 .al-cd-dot { position: absolute; right: 12px; top: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: background .5s ease-in-out; }
