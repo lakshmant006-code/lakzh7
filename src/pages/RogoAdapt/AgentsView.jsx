@@ -237,7 +237,11 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
     }, lead);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [wave]);
-  const review = () => brief.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const review = () => {
+    const go = () => brief.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!flow) { go(); return; }
+    setFlow(null); setTimeout(go, 520);   /* the rest of the page comes back once the panel has folded */
+  };
 
   const pick = (id, scroll) => {
     setSel(id);
@@ -342,6 +346,8 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
         <AgentPanel agent={flow && { name: flow.name, tone: flow.orb }} firm={FIRMS[flow?.firm]?.name}
           agents={agents.filter((g) => g.state === "live" || g.id === flow?.id)} onPick={(g) => { pick(g.id, false); setFlow(g); }} onClose={() => setFlow(null)} />
 
+        {/* with an agent open, it's just the map and that agent; the rest steps aside until it's closed */}
+        <div className={`rg-fx-rest${flow ? " is-away" : ""}`}>
         <div className="rg-fx-grid">
           {/* the fleet, live */}
           <section className="rg-card rg-rise" style={{ animationDelay: "80ms" }}>
@@ -401,6 +407,7 @@ export default function AgentsView({ agents, onAgent, impact = {}, setImpact = (
             </button>
           )}
         </section>
+        </div>
       </div>
     </div>
   );

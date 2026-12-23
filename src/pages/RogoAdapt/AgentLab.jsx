@@ -2,7 +2,7 @@
    and the DialKit folder to experiment with both. All agents, steps and runs are made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Orb } from "./Ui";
-import Timeline, { AppTile, clamp, mmss, planRun, useRun } from "./AgentTimeline";
+import Timeline, { RoleIcon, clamp, mmss, planRun, useRun } from "./AgentTimeline";
 import Candles, { MiniCandles, closeAt, makeCandles } from "./AgentCandles";
 
 /* each agent's own workflow; "Needs you" is where it stops for a person */
@@ -184,7 +184,7 @@ function Watchlist({ agents, open, t, onPick }) {
         return (
           <button key={g.name} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => !on && onPick(g)}>
             <span className="al-watch-n">{g.name}</span>
-            <span className="al-watch-v"><b>{v.toFixed(1)}</b><i>{held ? (gate ? "Needs you" : "Done") : `+${(v - candles[0].path[0]).toFixed(1)}`}</i></span>
+            <span className="al-watch-v"><b>{v.toFixed(1)}</b><i>{held ? (gate ? "Needs you" : "Done") : `+${Math.max(0, v - candles[0].path[0]).toFixed(1)}`}</i></span>
             <MiniCandles candles={candles} t={at} />
           </button>
         );
@@ -272,16 +272,16 @@ function AgentRun({ agent, firm, agents, onPick, onClose }) {
           </>}
         </div>
         <div className="al-side">
-          <div className="al-side-h"><p>Activity</p><span>{mmss(t)}</span></div>
+          <div className="al-side-h"><p>Agents involved</p><span>{mmss(t)}</span></div>
           <ol className="al-feed">
             {plan.bars.map((b) => {
               const p = clamp((t - b.start) / b.dur, 0, 1), now = p > 0 && p < 1, state = p >= 1 ? "done" : now ? (b.name === NEEDS && waiting ? "wait" : "now") : "todo";
               return (
                 <li key={b.i} className={`is-${state}`} aria-current={now ? "step" : undefined}>
-                  <AppTile app={b.app} size={24} />
+                  <RoleIcon role={b.lane} size={28} />
                   <div>
-                    <p>{b.name === NEEDS ? "Your sign-off" : b.name}</p>
-                    <span>{now ? doingNow(b, t, waiting) : b.name === NEEDS ? "You" : `${b.lane} in ${b.app}`}</span>
+                    <p>{b.lane}</p>
+                    <span>{now ? doingNow(b, t, waiting) : b.name === NEEDS ? "Sign-off" : `${b.name} in ${b.app}`}</span>
                     {now && <i style={{ width: `${p * 100}%` }} />}
                   </div>
                   <em>{state === "done" ? <>{b.dur.toFixed(1)}s {CHECK}</> : state === "now" ? `${(t - b.start).toFixed(1)}s` : ""}</em>
@@ -317,13 +317,17 @@ export function AgentPanel({ agent, firm, agents, onPick, onClose }) {
   const there = !!kept && !!agent;
   useEffect(() => {
     if (!there) return undefined;
-    const id = requestAnimationFrame(() => {
+    let id = requestAnimationFrame(() => {
       setOpen(true);
       /* bring the whole panel into view, but never scroll past its top */
       const el = box.current, page = el?.closest(".rg-page"); if (!page) return;
       const top = el.getBoundingClientRect().top - page.getBoundingClientRect().top + 24, need = top + el.firstChild.scrollHeight + 16 - page.clientHeight;
       const by = top < 0 ? top - 16 : Math.min(need, top - 16);
-      if (top < 0 || by > 0) page.scrollBy({ top: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      if (top >= 0 && by <= 0) return;
+      /* the page only gets longer as the panel unfolds, so scroll along with it rather than asking for the end up front */
+      const from = page.scrollTop, t0 = performance.now(), ms = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 620;
+      const go = (n) => { const x = clamp((n - t0) / ms, 0, 1); page.scrollTop = from + by * (1 - (1 - x) ** 3); if (x < 1) id = requestAnimationFrame(go); };
+      id = requestAnimationFrame(go);
     });
     return () => cancelAnimationFrame(id);
   }, [there, kept?.agent.name]);

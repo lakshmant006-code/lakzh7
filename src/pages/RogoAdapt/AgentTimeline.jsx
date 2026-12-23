@@ -2,16 +2,15 @@
    handed from lane to lane, scrolling past a fixed playhead. The apps are the ones a deal or credit team works in;
    every run, time and step is made up. */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Orb } from "./Ui";
 
 export const NEEDS = "Needs you";
 export const LANES = {
-  Lead: { c: "#2f5d50", tone: 0, note: "Plans the run and hands work out" },
-  Researcher: { c: "#4a78a0", tone: 1, note: "Pulls sources and filings" },
-  Analyst: { c: "#6a5ea6", tone: 2, note: "Works the numbers" },
-  Writer: { c: "#2f8a78", tone: 3, note: "Drafts and formats" },
-  Reviewer: { c: "#8a5f86", tone: 4, note: "Checks the work" },
-  You: { c: "#c58a2c", tone: 5, note: "Signs off" },
+  Orchestrator: { c: "#2f5d50", note: "Plans the run and hands work out" },
+  Researcher: { c: "#4a78a0", note: "Pulls sources and filings" },
+  Analyst: { c: "#6a5ea6", note: "Works the numbers" },
+  Writer: { c: "#2f8a78", note: "Drafts and formats" },
+  Reviewer: { c: "#8a5f86", note: "Checks the work" },
+  You: { c: "#c58a2c", note: "Signs off" },
 };
 /* each app as a small tile: colour and letter */
 export const APPS = {
@@ -21,14 +20,30 @@ export const APPS = {
 };
 /* which sub-agent does each step, and in which app */
 const ROUTE = {
-  "Pull releases": ["Researcher", "FactSet"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Lead", "Outlook"],
+  "Pull releases": ["Researcher", "FactSet"], "Check figures": ["Reviewer", "Excel"], "Draft brief": ["Writer", "Word"], Format: ["Writer", "PowerPoint"], Send: ["Orchestrator", "Outlook"],
   "Gather filings": ["Researcher", "EDGAR"], "Spread financials": ["Analyst", "Excel"], "Draft memo": ["Writer", "Word"], "Check covenants": ["Reviewer", "Excel"],
-  "Scan news": ["Researcher", "FactSet"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Lead", "Outlook"],
+  "Scan news": ["Researcher", "FactSet"], "Match names": ["Analyst", "Salesforce"], Summarise: ["Writer", "Word"], "Send digest": ["Orchestrator", "Outlook"],
   "Pull comps": ["Researcher", "Capital IQ"], "Check outliers": ["Reviewer", "Excel"], "Update model": ["Analyst", "Excel"],
-  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Lead", "Teams"],
-  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Lead", "SharePoint"],
+  "Read terms": ["Researcher", "SharePoint"], "Track ratios": ["Analyst", "Excel"], "Flag breaches": ["Orchestrator", "Teams"],
+  "Collect materials": ["Researcher", "SharePoint"], "Apply template": ["Writer", "PowerPoint"], "Check pages": ["Reviewer", "PowerPoint"], Publish: ["Orchestrator", "SharePoint"],
   [NEEDS]: ["You", "Approval"],
 };
+/* one mark per kind of agent, so you can tell them apart at a glance */
+const ROLE_ICONS = {
+  Orchestrator: <><circle cx="12" cy="12" r="2.6" /><circle cx="12" cy="4.6" r="1.7" /><circle cx="19" cy="15.8" r="1.7" /><circle cx="5" cy="15.8" r="1.7" /><path d="M12 9.4V6.3M14.3 13.3l3.2 1.7M9.7 13.3L6.5 15" /></>,
+  Researcher: <><circle cx="10.8" cy="10.8" r="5.4" /><path d="M14.9 14.9L19.4 19.4" /></>,
+  Analyst: <path d="M5.5 19v-6M12 19V5M18.5 19v-9.5" />,
+  Writer: <path d="M5 19l1-4.2L15.8 5a2.1 2.1 0 013 3L9.1 17.9 5 19zM13.8 7l3 3" />,
+  Reviewer: <><path d="M12 4l6.5 2.4v5c0 4-2.700 6.900-6.500 8.600-3.800-1.700-6.500-4.600-6.500-8.600v-5L12 4z" /><path d="M9.200 12l2 2 3.700-3.900" /></>,
+  You: <><circle cx="12" cy="8.6" r="3.500" /><path d="M5.500 19.200c.8-3.500 3.400-5.200 6.500-5.200s5.700 1.700 6.500 5.200" /></>,
+};
+export function RoleIcon({ role, size = 24 }) {
+  return (
+    <span className={`al-role${role === "You" ? " is-you" : ""}`} style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size * 0.64} height={size * 0.64} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ROLE_ICONS[role]}</svg>
+    </span>
+  );
+}
 const GAP = 0.5, PLAY = 0.58; /* seconds between bars, where the playhead sits */
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -40,7 +55,7 @@ export function AppTile({ app, size = 14 }) {
 
 /* the plan: a short planning bar for the lead, then every step in turn */
 export function planRun(steps, share, stepMs) {
-  const bars = [{ i: -1, name: "Plan the run", lane: "Lead", app: "Rogo", start: 0, dur: 2 }];
+  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Rogo", start: 0, dur: 2 }];
   let t = 2 + GAP;
   steps.forEach((s, i) => {
     const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
@@ -48,7 +63,7 @@ export function planRun(steps, share, stepMs) {
     bars.push({ i, name: s, lane, app, start: t, dur });
     t += dur + GAP;
   });
-  const lanes = ["Lead", ...new Set(bars.map((b) => b.lane).filter((l) => l !== "Lead" && l !== "You"))];
+  const lanes = ["Orchestrator", ...new Set(bars.map((b) => b.lane).filter((l) => l !== "Orchestrator" && l !== "You"))];
   if (bars.some((b) => b.lane === "You")) lanes.push("You");
   return { bars, total: t, lanes };
 }
@@ -127,7 +142,7 @@ export default function Timeline({ name, steps, plan, t, waiting }) {
         <div className="al-tl-lanes" style={{ paddingTop: 20 }}>
           {plan.lanes.map((l) => (
             <span key={l} className={`al-tl-who${l === activeLane ? " is-on" : ""}`} style={{ height: LH, "--lc": LANES[l].c }}>
-              <Orb seed={`lane-${l}`} tone={LANES[l].tone} size={wide ? 22 : 16} live={l === activeLane} />
+              <RoleIcon role={l} size={wide ? 26 : 20} />
               <em role="tooltip"><b>{l}</b>{LANES[l].note}</em>
             </span>
           ))}
