@@ -122,8 +122,11 @@ const meet=(()=>{
     return run;
   }
 
+  // 0 on the shortest phones, 1 on a tall one. The opening tightens up so the ring, words and button never touch.
+  const room=()=>Math.max(0,Math.min(1,(screen.clientHeight-540)/334));
+  const helloY=()=>.35+.08*room();
   async function hello(){
-    const run=await enter('hello',{y:.43,s:1.5,top:'71%',head:'Hi, I’m Zuzu.',note:'Tell me what you need. I’ll take it from there.'});
+    const run=await enter('hello',{y:helloY(),s:1.12+.38*room(),top:62+9*room()+'%',head:'Hi, I’m Zuzu.',note:'Tell me what you need. I’ll take it from there.'});
     if(!run)return;
     const leave=circle();
     pour.onsubmit=e=>{e.preventDefault();leave();ask()}; // ask right away, so phones still open the keyboard
@@ -222,7 +225,7 @@ const meet=(()=>{
       const whole=turn>=360-gap+80,wind=leaving?(now-leaving)/1000:0;
       speed+=((leaving?430:whole?26:250)-speed)*Math.min(1,dt*(leaving?6:4));
       turn+=speed*dt;
-      const cx=screen.clientWidth/2,R=Math.max(122,Math.min(154,screen.clientHeight*.176));
+      const cx=screen.clientWidth/2,R=Math.max(96,Math.min(154,screen.clientHeight*.176)),fit=Math.min(1,.3+R/200);
       let left=0,seen=null;
       cards.forEach((c,i)=>{
         if(c.gone)return;
@@ -235,7 +238,7 @@ const meet=(()=>{
         c.x=Math.sin(a)*rad;c.y=-Math.cos(a)*rad;c.top=up;
         c.n.style.opacity=clamp(ran/14);
         c.n.style.zIndex=Math.round(up*40)+(u?0:40);
-        c.n.style.transform=`translate(${cx+c.x}px,${z.y+c.y}px) translate(-50%,-50%) rotate(${Math.sin(a)*24*(1-pull)}deg) scale(${(.66+.34*Math.pow(up,1.6))*(1-pull*.74)})`;
+        c.n.style.transform=`translate(${cx+c.x}px,${z.y+c.y}px) translate(-50%,-50%) rotate(${Math.sin(a)*24*(1-pull)}deg) scale(${(.66+.34*Math.pow(up,1.6))*(1-pull*.74)*fit})`;
         if(u===1){c.gone=true;c.n.remove();gulp(.7)}
         if(!whole||!seen||c.top>seen.top)seen=c;
       });
@@ -258,7 +261,7 @@ const meet=(()=>{
     node.animate({scale:['1 1',`${1+.07*big} ${1-.11*big}`,`${1-.04*big} ${1+.08*big}`,`${1+.02*big} ${1-.03*big}`,'1 1']},{duration:640,easing:'ease-in-out'});
   }
   async function choose(){
-    const run=await enter('topics',{y:.235,s:1.25,top:'39%',head:`Nice to meet you, ${name}.`,note:'What can I take off your plate?'});
+    const run=await enter('topics',{y:.235-.045*(1-room()),s:1+.25*room(),top:33+6*room()+'%',head:`Nice to meet you, ${name}.`,note:'What can I take off your plate?'});
     if(!run)return;
     const row=document.createElement('div');row.className='meet-chips';slot.append(row);
     function add(key,label,hue,face){
@@ -326,7 +329,7 @@ const meet=(()=>{
   }
 
   async function keep(){
-    const run=await enter('memory',{y:.215,s:1.2,top:'37%',head:'Can I remember this?',note:'You can change or forget anything, anytime.'});
+    const run=await enter('memory',{y:.215-.05*(1-room()),s:.95+.25*room(),top:27+10*room()+'%',head:'Can I remember this?',note:'You can change or forget anything, anytime.'});
     if(!run)return;
     const row=document.createElement('div');row.className='meet-chips';slot.append(row);
     const facts=[{key:'name',label:name,hue:'#7a55d4',face:'<b style="color:var(--hue)">Aa</b>'},...picks,{key:'tone',label:tone==='Short'?'Keep it short':'Keep it chatty',hue:'#168a99',face:app.picture('voice')}];
@@ -459,14 +462,20 @@ const meet=(()=>{
   addEventListener('resize',()=>{
     if(!meeting)return;
     home=jelly.offsetTop+jelly.offsetHeight/2;
-    const y={hello:.43,name:.3,topics:.235,tone:.27,memory:.215}[step];
+    const y={hello:helloY(),name:.3,topics:.235-.045*(1-room()),tone:.27,memory:.215-.05*(1-room())}[step];
     if(y)z.ty=screen.clientHeight*y;
     if(pour.dataset.mode==='ask')pour.style.setProperty('--w',screen.clientWidth-34+'px');
   });
-  window.visualViewport?.addEventListener('resize',()=>{
-    const keys=innerWidth<=480?Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop):0;
+  const typing=()=>{
+    const keys=innerWidth<=480?Math.max(0,innerHeight-visualViewport.height):0;
     el.style.setProperty('--keys',(keys>80?keys-18:0)+'px');
-  });
+    // iPhones lay the keyboard over the page. In the chat, shrink to the space that is left so Zuzu and the last message stay in view.
+    const over=keys>80&&!meeting,root=document.documentElement,was=root.classList.contains('typing-over');
+    root.classList.toggle('typing-over',over);
+    root.style.setProperty('--seen',visualViewport.height+'px');root.style.setProperty('--seen-top',visualViewport.offsetTop+'px');
+    if(over&&!was)requestAnimationFrame(()=>goTo(chat.scrollHeight));
+  };
+  for(const type of ['resize','scroll'])window.visualViewport?.addEventListener(type,typing);
   return {start,stop};
 })();
 

@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-  <title>Zuzu — iPhone 17 onboarding</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zuzu">
+  <title>Zuzu</title>
   <style>
     :root {
       color-scheme: light;
@@ -970,6 +974,7 @@
 </head>
 <body>
   <main class="stage">
+    <p class="turn">Turn your phone upright to chat with Zuzu.</p>
     <section class="phone" aria-label="Zuzu onboarding in an iPhone 17 frame">
       <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="screen opening">
@@ -2890,6 +2895,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   <script src="/zuzu/cotton.js"></script>
   <script src="/zuzu/chat.js"></script>
   <script src="/zuzu/meet.js"></script>
-  <script src="/zuzu/agentation.js" defer></script>
+  <script>
+    // The feedback toolbar is for reviewing on a computer. On a phone it would sit on top of the send button.
+    if(!matchMedia('(max-width:480px),(pointer:coarse)').matches){
+      const s=document.createElement('script');s.src='/zuzu/agentation.js';document.body.append(s);
+    }
+  </script>
 </body>
 </html>

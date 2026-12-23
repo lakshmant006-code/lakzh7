@@ -249,3 +249,49 @@
 /* On the purple button the dark phone would disappear, so it turns white. */
 .scene .action.primary>.rune {width:20px;height:20px;filter:brightness(0) invert(1)}
 .memory-panel .panel-heading .rune {width:28px;height:28px;margin-right:7px}
+
+/* On a real phone Zuzu is the app: no drawn status bar, camera or home bar, edge to edge. */
+.turn {display:none}
+@media(max-width:480px){
+  html,body {height:100%;overflow:hidden;overscroll-behavior:none;background:#fff}
+  .stage {padding:0;gap:0;min-height:0;height:100dvh}
+  .phone {--notch:env(safe-area-inset-top,0px);--foot:env(safe-area-inset-bottom,0px);position:fixed;inset:0 0 auto;height:100dvh}
+  .phone .screen {height:100%}
+  .phone .status-bar {flex-basis:calc(var(--notch) + 8px);padding:0;pointer-events:none}
+  .phone .status-bar>*,.phone .home {display:none}
+  .header-frost {height:calc(var(--notch) + 146px)}
+  .meet-skip {top:calc(var(--notch) + 12px)}
+  .phone .screen .meet-back {top:calc(var(--notch) + 12px)}
+  .phone .screen .app-toast {top:calc(var(--notch) + 10px)}
+  .phone .dock {padding-bottom:max(14px,var(--foot))}
+  .typing-over .phone {top:var(--seen-top);height:var(--seen)}
+  .typing-over .phone .dock {padding-bottom:10px}
+}
+/* A phone on its side is too short for Zuzu, so ask for a turn instead of shrinking everything. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  html,body {overflow:hidden;background:#fff}
+  .stage>:not(.turn) {visibility:hidden}
+  .turn {position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;margin:0;background:#fff;color:#222127;font-size:20px;font-weight:600;letter-spacing:-.03em}
+}
+/* The smallest phones: slimmer chips and tighter words, so nothing reaches the button. */
+@media(max-width:480px) and (max-height:620px),(max-width:350px){
+  .phone .meet .say:not(.sub) {font-size:25px}
+  .phone .meet .say.sub {font-size:15.5px}
+  .phone .screen .meet-chips {gap:8px 7px}
+  .phone .screen .meet-chip {min-height:40px;height:40px;font-size:14.5px;padding-inline:9px 12px}
+  .phone .screen .meet-chip .pic-icon {width:23px;height:23px}
+}
+/* Every topic picked still has to clear the button on a phone. */
+@media(max-width:480px) and (max-height:760px){
+  .meet-chips:has(.known) {gap:8px 7px}
+  .phone .screen .meet-chip.known {height:40px;min-height:40px;font-size:15px;padding-left:10px;padding-right:3px}
+  .phone .screen .meet-chip.known .pic-icon {width:23px;height:23px}
+  .meet-chip.known .drop {width:36px;height:40px}
+}
+@media(max-width:480px) and (max-height:620px),(max-width:350px){
+  .meet-body {inset-inline:8px}
+  .phone .screen .meet-chip.known {height:36px;min-height:36px;font-size:14px;gap:5px;padding-left:8px}
+  .phone .screen .meet-chip.known .pic-icon {width:20px;height:20px}
+  .meet-chip.known .drop {width:32px;height:36px;margin-left:-6px}
+  .meet-chips:has(.known) {gap:6px 5px}
+}
