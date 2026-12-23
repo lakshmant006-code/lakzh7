@@ -46,7 +46,8 @@ export function RoleIcon({ role, size = 24, live = false }) {
     </span>
   );
 }
-const GAP = 0.5, PLAY = 0.58; /* seconds between bars, where the playhead sits */
+const PACE = 0.6;                /* how long a step takes, against its natural length; lower is quicker */
+const GAP = 0.25, PLAY = 0.58; /* seconds between bars, where the playhead sits */
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -59,11 +60,11 @@ export function AppTile({ app, size = 14 }) {
 
 /* the plan: a short planning bar for the lead, then every step in turn */
 export function planRun(steps, share, stepMs) {
-  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Linear", start: 0, dur: 4 }];
-  let t = 4 + GAP;
+  const bars = [{ i: -1, name: "Plan the run", lane: "Orchestrator", app: "Linear", start: 0, dur: 4 * PACE }];
+  let t = 4 * PACE + GAP;
   steps.forEach((s, i) => {
     const [lane, app] = ROUTE[s] || ["Analyst", "Excel"];
-    const dur = s === NEEDS ? 3.5 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 4.5, 8);
+    const dur = PACE * (s === NEEDS ? 3.5 : clamp((stepMs / 1000) * (1.6 + (share[i] / 100) * steps.length * 0.8), 4.5, 8));
     bars.push({ i, name: s, lane, app, start: t, dur });
     t += dur + GAP;
   });
@@ -87,7 +88,7 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
       const dt = clamp((now - last) / 1000, 0, 0.05);   /* the first frame can be stamped before the clock started */ last = now;
       const s = st.current, { waiting: w, plan: P } = live.current;
       if (s.to != null) {      /* on the way to a step you picked: glide there, then carry on */
-        s.t += (s.to - s.t) * (1 - Math.exp(-dt * 3.2));
+        s.t += (s.to - s.t) * (1 - Math.exp(-dt * 5));
         if (Math.abs(s.to - s.t) < 0.04) { s.t = s.to; s.to = null; }
         setT(s.t); raf = requestAnimationFrame(tick); return;
       }
@@ -114,7 +115,7 @@ export function useRun({ steps, share, step, waiting, stepMs, onStep, onDone }) 
   useEffect(() => { st.current = { t: 0, said: -1, ok: -1 }; }, [plan]);
 
   /* run the chart up (or back) to the end of a step; the sign-off still waits for you */
-  const seek = (b) => { const s = st.current; s.to = b.name === NEEDS ? b.start + 0.4 : b.start + b.dur * 0.97; s.said = -1; s.ok = -1; };
+  const seek = (b) => { const s = st.current; s.to = b.name === NEEDS ? b.start + 0.02 : b.start + b.dur * 0.97; s.said = -1; s.ok = -1; };
   return { plan, t, seek };
 }
 

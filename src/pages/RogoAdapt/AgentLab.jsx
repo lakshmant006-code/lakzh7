@@ -161,7 +161,7 @@ const STORY = {
 const story = (b, t) => {
   const [doing, done] = STORY[b.name] || [`Working on it in ${b.app}`, "Finished"];
   if (t >= b.start + b.dur) return done;
-  return b.name === NEEDS ? doing : doing.slice(0, Math.ceil(clamp((t - b.start) / 1.6, 0, 1) * doing.length));
+  return b.name === NEEDS ? doing : doing.slice(0, Math.ceil(clamp((t - b.start) / 0.9, 0, 1) * doing.length));
 };
 const VIEWS = ["candles", "trace", "live"];
 const STEP_MS = 2300;

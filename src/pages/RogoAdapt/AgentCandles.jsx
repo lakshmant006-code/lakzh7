@@ -1,5 +1,6 @@
 /* Candles: one agent's run drawn like a trading chart, kept light. Each agent's turn is a stretch of thin candles, deep green when
-   the run got more confident and pale when it got less. A warm line follows the average. The agents sit on the left like the prices on a chart: each is the logo of the tool it works in, at the level its work gets to, with a
+   the run got more confident and pale when it got less. A plain line follows the average. When a
+   tool starts, its logo hops onto its first candle. The agents sit on the left like the prices on a chart: each is the logo of the tool it works in, at the level its work gets to, with a
    dotted line running out from it. Point at anything to read what that agent did; pick a dot to run the chart there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
@@ -43,12 +44,11 @@ const formed = (c, f) => span(c.path, 0, MOVES, clamp(f, 0, 1) * MOVES);
 const through = (c, t) => clamp((t - c.bar.start) / c.bar.dur, 0, 1);
 const signed = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 
-/* the drawing, for the big chart and the small ones. `join` puts that many candles into one where there is less room;
-   `line` adds the line */
-function draw(cv, { w, h, candles, t, Y, join, dim, line }) {
-  const dpr = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), g = cv.getContext("2d");
-  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+/* the same scatter every time for the same spot */
+const speck = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+
+/* every candle as it stands at t, and the average the line follows */
+function sticks({ w, candles, t, Y, join }) {
   const slot = w / candles.length, n = STICKS / join, step = slot / n, bw = Math.max(1.5, step * 0.64);
   const all = [], avgs = []; let avg = candles[0].path[0], head = 0;
   const WAVE = Math.min(3.2, n * 0.6);                                              /* candles growing at once, one after the other like a wave */
@@ -63,8 +63,28 @@ function draw(cv, { w, h, candles, t, Y, join, dim, line }) {
       all.push({ open: s.open, close: to(s.close), k: c.k, grown: q, x, hi: Math.min(100, to(s.high + up)), lo: to(s.low - down) });
     }
   }
+  return { all, avgs, head, step, bw };
+}
+/* the drawing, for the big chart and the small ones. `join` puts that many candles into one where there is less room;
+   `line` adds the line and, behind the candles, a veil of hairlines and dots */
+function draw(cv, { w, h, candles, t, Y, join, dim, line }) {
+  const dpr = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), g = cv.getContext("2d");
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const { all, avgs, head, step, bw } = sticks({ w, candles, t, Y, join }), now = performance.now() / 1000;
   const shade = (c) => (dim != null && dim !== c.k ? 0.36 : 1) * Math.min(1, c.grown * 3);
 
+  if (line) {
+    g.fillStyle = "#2c4a3e";
+    all.forEach((c, i) => {
+      for (let j = 0; j < 3; j++) {
+        const id = i * 3 + j, x = c.x + (j - 1) * step / 3, breath = 0.86 + 0.14 * Math.sin(now * 0.7 + id * 0.45), tall = speck(id) ** 3;
+        const top = Y(c.hi) - (8 + tall * 92) * breath * c.grown, low = Y(c.lo) + (10 + speck(id + 900) ** 2 * 84) * breath * c.grown, a = shade(c);
+        g.globalAlpha = 0.17 * a; g.fillRect(x, top, 0.6, low - top);
+        for (let y = top, m = 0; y < low; y += 7 + speck(id + m) * 9, m++) { g.globalAlpha = (m === 0 ? 0.65 : 0.16 + 0.32 * speck(id * 7 + m)) * a; g.fillRect(x - 0.5, y, 1.4, 1.4); }
+      }
+    });
+  }
   const thin = line ? 1 : 0.8;
   for (const c of all) {
     const rise = c.close >= c.open, top = Y(Math.max(c.open, c.close)), end = Math.max(top + 1.2, Y(Math.min(c.open, c.close)));
@@ -110,6 +130,10 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
   }, [candles, h, D]);
   const told = c || last;
 
+  /* each logo rests on whatever is tallest around its first candle, so it never sits inside a neighbour */
+  const { all, step } = sticks({ w, candles, t, Y, join: wide ? 1 : 2 }), S = wide ? 18 : 15;
+  const perch = (x) => { const cx = x.k * slot + step / 2, near = all.filter((q) => Math.abs(q.x - cx) < S / 2 + step / 2); return { x: cx, y: Math.max(S / 2, Math.min(...near.map((q) => Y(q.hi)), h) - S / 2 - 3) }; };
+
   return (
     <div className={`al-cd${waiting ? " is-wait" : ""}${wide ? " is-wide" : ""}`}>
       <div className="al-cd-head"><p><b>{now.close.toFixed(0)}%</b><em>confident</em></p>
@@ -143,6 +167,7 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
           })}
         </svg>
         <canvas ref={cv} style={{ width: w, height: h }} role="img" aria-label={`Confidence ${now.close.toFixed(0)} percent, ${last.bar.lane} working`} />
+        {candles.filter((x) => t > x.bar.start && !(waiting && x === last)).map((x) => <Hopper key={x.k} bar={x.bar} t={t} from={{ x: -12 - D / 2, y: dots[x.k].y }} to={perch(x)} size={S} faded={begun && c !== x} />)}
         {begun && hot.chart && (
           <div className="al-cd-tip" role="tooltip" style={{ left: clamp((c.k + 0.5) * slot, 112, Math.max(112, w - 112)), top: Y(at.high) > 170 ? Y(at.high) - 150 : Math.min(h - 100, Y(at.low) + 40) }}>
             <p><RoleIcon role={c.bar.lane} size={15} />{c.bar.lane}{c.bar.name !== NEEDS && c.bar.app && <i><AppTile app={c.bar.app} size={13} />{c.bar.app}</i>}</p>
@@ -152,6 +177,24 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
         )}
       </div>
     </div>
+  );
+}
+
+/* a tool starting work: its logo hops off the left, drops onto the first candle of its stretch, squashes a little and stays there.
+   It all follows the clock, so jumping around the run plays it forwards or backwards */
+const FLY = 0.62, SETTLE = 0.42;
+function Hopper({ bar, t, from, to, size, faded }) {
+  const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const s = t - bar.start, u = still ? 1 : clamp(s / FLY, 0, 1), v = still ? 1 : clamp((s - FLY) / SETTLE, 0, 1);
+  const top = Math.max(size / 2, Math.min(from.y, to.y) - 44), up = 0.38;                /* up for a bit, then a longer fall */
+  const x = from.x + (to.x - from.x) * (u * u * (3 - 2 * u));
+  const y = u < up ? from.y + (top - from.y) * (1 - (1 - u / up) ** 2) : top + (to.y - top) * ((u - up) / (1 - up)) ** 2;
+  const hop = v < 1 ? Math.abs(Math.sin(v * Math.PI * 2)) * (1 - v) ** 2 * 9 : 0, squash = u === 1 ? Math.cos(v * Math.PI * 3) * (1 - v) ** 2 * 0.3 : -0.1 * Math.sin(u * Math.PI);
+  return (
+    <span className="al-hop" style={{ width: size, height: size, opacity: faded ? 0.3 : 1, transform: `translate(${x - size / 2}px, ${y - hop - size / 2}px) rotate(${(1 - u) * u * -70}deg) scale(${1 + squash}, ${1 - squash})` }} aria-hidden="true">
+      {v > 0 && v < 1 && <i style={{ transform: `scale(${0.6 + v * 1.3})`, opacity: (1 - v) * 0.5 }} />}
+      {bar.app && bar.name !== NEEDS ? <AppTile app={bar.app} size={size} /> : <RoleIcon role={bar.lane} size={size} />}
+    </span>
   );
 }
 
