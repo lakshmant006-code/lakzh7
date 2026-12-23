@@ -8,6 +8,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Zuzu">
   <title>Zuzu</title>
+  <script>
+    // If a picture or emoji doesn't load (a dropped connection, or the site's bot check), ask for a fresh copy up to three times.
+    addEventListener('error',e=>{
+      const img=e.target;
+      if(!(img instanceof HTMLImageElement)||!img.src.includes('/zuzu/'))return;
+      const tries=+(img.dataset.tries||0)+1;
+      if(tries>3)return;
+      img.dataset.tries=tries;
+      const url=new URL(img.src);url.searchParams.set('again',tries+'-'+Date.now().toString(36));
+      setTimeout(()=>{img.src=url.href},700*tries*tries);
+    },true);
+  </script>
   <style>
     :root {
       color-scheme: light;
