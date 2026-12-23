@@ -209,7 +209,8 @@
 .al-cd.is-wait .al-cd-tag { animation: al-blink 1.4s ease-in-out infinite; }
 .al-app.is-logo { background: none; border-radius: 0; }
 .al-app.is-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.al-role { display: inline-block; flex-shrink: 0; line-height: 0; color: var(--lc, #2f5d50); }
+.al-role { display: inline-block; flex-shrink: 0; line-height: 0; color: #232323; }
+.al-role svg { transform: scale(.8); }
 .al-role-s { opacity: .16; }
 .al-cd-apps { position: absolute; left: 0; bottom: 0; height: 42px; display: flex; pointer-events: none; }
 .al-cd-apps span:not(.al-role) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 11.5px; line-height: 1.3; color: #626262; white-space: nowrap; }
