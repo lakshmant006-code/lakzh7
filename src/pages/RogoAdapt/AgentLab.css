@@ -56,7 +56,6 @@
 .al-main { position: relative; min-width: 0; }
 .al-stage { position: relative; height: 500px; }
 .al-body.is-candles .al-stage { height: 555px; margin-top: -55px; }
-.al-stage.is-candles { background: radial-gradient(44% 52% at 64% 48%, rgba(190, 226, 207, .42), transparent), radial-gradient(34% 40% at 28% 62%, rgba(255, 222, 200, .4), transparent); }
 
 .al-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .al-links line, .al-links path { fill: none; stroke: #dcdcda; stroke-width: 1.4; stroke-dasharray: 3 4; transition: stroke .4s ease; }

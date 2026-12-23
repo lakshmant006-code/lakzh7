@@ -1,6 +1,5 @@
 /* Candles: one agent's run drawn like a trading chart, kept light. Each agent's turn is a stretch of thin candles, deep green when
-   the run got more confident and pale when it got less. A warm line follows the average, and behind it all hangs a veil of
-   hairlines and dots. The agents sit on the left like the prices on a chart: each is the logo of the tool it works in, at the level its work gets to, with a
+   the run got more confident and pale when it got less. A warm line follows the average. The agents sit on the left like the prices on a chart: each is the logo of the tool it works in, at the level its work gets to, with a
    dotted line running out from it. Point at anything to read what that agent did; pick a dot to run the chart there. All made up. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppTile, NEEDS, RoleIcon, clamp } from "./AgentTimeline";
@@ -44,16 +43,13 @@ const formed = (c, f) => span(c.path, 0, MOVES, clamp(f, 0, 1) * MOVES);
 const through = (c, t) => clamp((t - c.bar.start) / c.bar.dur, 0, 1);
 const signed = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 
-/* the same scatter every time for the same spot */
-const speck = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-
 /* the drawing, for the big chart and the small ones. `join` puts that many candles into one where there is less room;
-   `airy` adds the veil and the line */
-function draw(cv, { w, h, candles, t, Y, join, dim, airy }) {
+   `line` adds the line */
+function draw(cv, { w, h, candles, t, Y, join, dim, line }) {
   const dpr = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), g = cv.getContext("2d");
   if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-  const slot = w / candles.length, n = STICKS / join, step = slot / n, bw = Math.max(1.5, step * 0.64), now = performance.now() / 1000;
+  const slot = w / candles.length, n = STICKS / join, step = slot / n, bw = Math.max(1.5, step * 0.64);
   const all = [], avgs = []; let avg = candles[0].path[0], head = 0;
   const WAVE = Math.min(3.2, n * 0.6);                                              /* candles growing at once, one after the other like a wave */
   for (const c of candles) {
@@ -69,40 +65,19 @@ function draw(cv, { w, h, candles, t, Y, join, dim, airy }) {
   }
   const shade = (c) => (dim != null && dim !== c.k ? 0.36 : 1) * Math.min(1, c.grown * 3);
 
-  if (airy) {
-    g.fillStyle = "#2c4a3e";
-    all.forEach((c, i) => {
-      for (let j = 0; j < 3; j++) {
-        const id = i * 3 + j, x = c.x + (j - 1) * step / 3, breath = 0.86 + 0.14 * Math.sin(now * 0.7 + id * 0.45), tall = speck(id) ** 3;
-        const top = Y(c.hi) - (8 + tall * 92) * breath * c.grown, low = Y(c.lo) + (10 + speck(id + 900) ** 2 * 84) * breath * c.grown, a = shade(c);
-        g.globalAlpha = 0.17 * a; g.fillRect(x, top, 0.6, low - top);
-        for (let y = top, m = 0; y < low; y += 7 + speck(id + m) * 9, m++) { g.globalAlpha = (m === 0 ? 0.65 : 0.16 + 0.32 * speck(id * 7 + m)) * a; g.fillRect(x - 0.5, y, 1.4, 1.4); }
-      }
-    });
-  }
-  const thin = airy ? 1 : 0.8;
+  const thin = line ? 1 : 0.8;
   for (const c of all) {
     const rise = c.close >= c.open, top = Y(Math.max(c.open, c.close)), end = Math.max(top + 1.2, Y(Math.min(c.open, c.close)));
     g.fillStyle = rise ? UP : DOWN; g.globalAlpha = shade(c) * 0.75;
     g.fillRect(c.x - thin / 2, Y(c.hi), thin, Y(c.lo) - Y(c.hi));
     g.globalAlpha = shade(c); g.fillRect(c.x - bw / 2, top, bw, end - top);
   }
-  if (airy && head > 0.5) {
+  if (line && head > 0.5) {
     /* the line: a running average, so it glides where the candles jump */
     const j = Math.floor(head), e = avgs[j], z = avgs[Math.min(j + 1, avgs.length - 1)], pts = [...avgs.slice(0, j + 1), [e[0] + (z[0] - e[0]) * (head - j), e[1] + (z[1] - e[1]) * (head - j)]];
     const path = () => { g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); g.lineTo(...pts[pts.length - 1]); };
     g.strokeStyle = LINE; g.lineJoin = g.lineCap = "round";
-    [[9, 0.1], [4.5, 0.14], [1.6, 1]].forEach(([width, a]) => { g.lineWidth = width; g.globalAlpha = a; path(); g.stroke(); });
-    /* small lights drifting along it */
-    g.fillStyle = LINE;
-    for (let d = 0; d < 5; d++) {
-      const u = ((now * 0.055 + d / 5) % 1) * (pts.length - 1), i = Math.floor(u), f = u - i, p = pts[i], q = pts[i + 1] || p, a = Math.sin(Math.PI * u / (pts.length - 1));
-      g.globalAlpha = 0.22 * a; g.beginPath(); g.arc(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 5, 0, 7); g.fill();
-      g.globalAlpha = a; g.beginPath(); g.arc(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 1.9, 0, 7); g.fill();
-    }
-    const [ex, ey] = pts[pts.length - 1], beat = 0.5 + 0.5 * Math.sin(now * 2.2);
-    g.globalAlpha = 0.16; g.beginPath(); g.arc(ex, ey, 7 + beat * 4, 0, 7); g.fill();
-    g.globalAlpha = 1; g.beginPath(); g.arc(ex, ey, 3, 0, 7); g.fill();
+    g.lineWidth = 1.6; g.globalAlpha = 1; path(); g.stroke();
   }
   g.globalAlpha = 1;
 }
@@ -125,7 +100,7 @@ export default function Candles({ name, plan, t, waiting, say, onSeek }) {
   const wide = w > 480, slot = w / candles.length, D = wide ? 26 : 22, Y = (v) => 24 + (1 - (v - LO) / (HI - LO)) * (h - 48);
   const last = [...candles].reverse().find((c) => c.bar.start <= t), now = formed(last, through(last, t));
   const c = hot && candles.find((x) => x.k === hot.k), begun = c && c.bar.start <= t, at = begun && formed(c, through(c, t));
-  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: begun ? c.k : null, airy: true }); });
+  useLayoutEffect(() => { if (cv.current) draw(cv.current, { w, h, candles, t, Y, join: wide ? 1 : 2, dim: begun ? c.k : null, line: true }); });
 
   /* where each agent's dot sits: at the level it gets to, nudged apart where two would touch */
   const dots = useMemo(() => {
