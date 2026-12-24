@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 
-/* Soft snowfall over the 404 page. Flakes are #ECFEFE with a faint cool edge so they read on the pale background. */
+/* Soft snowfall over the 404 page. Flakes are #ECFEFE, no outline, organic blobby shapes. */
 export default function Snowfall() {
   const ref = useRef(null);
   useEffect(() => {
@@ -8,8 +8,8 @@ export default function Snowfall() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, dpr = 1, raf = 0, last = 0, flakes = [];
     const make = (anywhere) => {
-      const r = 1.4 + Math.random() ** 2 * 4.2;            // many small, a few big
-      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -r * 2, r, vy: 22 + r * 9 + Math.random() * 14, sway: 8 + Math.random() * 18, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.9 };
+      const r = 1.6 + Math.random() ** 2 * 4.6;            // many small, a few big
+      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -r * 2, r, vy: 22 + r * 9 + Math.random() * 14, sway: 8 + Math.random() * 18, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.9, rot: Math.random() * 6.28, sx: 0.75 + Math.random() * 0.5, k: [0.12 + Math.random() * 0.14, 0.08 + Math.random() * 0.12] };
     };
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2); w = window.innerWidth; h = window.innerHeight;
@@ -19,8 +19,13 @@ export default function Snowfall() {
     };
     const draw = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#ECFEFE"; ctx.strokeStyle = "rgba(120,160,172,.45)"; ctx.lineWidth = 0.8;
-      for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x + Math.sin(f.ph) * f.sway, f.y, f.r, 0, 6.2832); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = "#ECFEFE"; 
+      for (const f of flakes) {
+        const cx = f.x + Math.sin(f.ph) * f.sway, a = f.rot + f.ph * 0.3;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) { const t = (i / 24) * 6.2832, r = f.r * (1 + f.k[0] * Math.sin(t * 2 + a) + f.k[1] * Math.sin(t * 3 + f.rot * 2)); const x = cx + Math.cos(t) * r * f.sx, y = f.y + Math.sin(t) * r; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.closePath(); ctx.fill();
+      }
     };
     const tick = (now) => {
       raf = requestAnimationFrame(tick); const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;

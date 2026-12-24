@@ -1,22 +1,25 @@
 import React, { useEffect, useRef } from "react";
 
-/* The 404 cat, drawn by Lakshman in Figma, as a soft body: grab any part of it and pull;
-   it stretches like jelly and wobbles back. The art is a mesh of small triangles whose corners
-   are each a spring, so the farther from your finger, the later and softer they follow. */
+/* The 404 cat, drawn by Lakshman in Figma. Only the face shape (Vector 176) is elastic: grab it and pull,
+   it stretches a little and settles back. The art of the head is a mesh of small triangles whose corners are
+   springs. Eyes, nose and whiskers ride along with the skin under them (moving, not stretching); the paws and
+   scarf stay put. */
+const LAYERS = ["head", "eyes", "paws", "nose", "wl", "wr", "scarf"];      // draw order
+const RIDE = { eyes: [95.7, 73], nose: [97, 101], wl: [54.2, 91.2], wr: [130.6, 99.3] };   // centres that follow the face
 
 const W = 211, H = 200;                 // art size in "units"
 const COLS = 30, ROWS = 28;             // mesh
 const PUPILS = [{ x: 75.4, y: 73.0, rx: 4.1, ry: 4.4 }, { x: 115.6, y: 72.4, rx: 4.1, ry: 4.1 }];
-const SIGMA = 25;                       // how wide a pull spreads, in units
-const MAX_PULL = 80;                    // furthest the grabbed spot may travel
-const K = 250, DAMP = 4.4;              // elastic: stiff and lightly damped, so it boings
+const SIGMA = 34;                       // how wide a pull spreads, in units
+const MAX_PULL = 42;                    // furthest the grabbed spot may travel
+const K = 210, DAMP = 9.5;              // firm and well damped: a small give and one soft settle
 
 export default function JellyCat() {
   const canvas = useRef(null);
 
   useEffect(() => {
     const cv = canvas.current, ctx = cv.getContext("2d");
-    let alive = true, raf = 0, img = null, src = null, u = 1, srcPx = null;
+    let alive = true, raf = 0, imgs = null, srcs = null, src = null, u = 1, srcPx = null;
     const N = (COLS + 1) * (ROWS + 1);
     const rx = new Float32Array(N), ry = new Float32Array(N);
     const dx = new Float32Array(N), dy = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
@@ -30,23 +33,23 @@ export default function JellyCat() {
       const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       cv.width = Math.max(2, Math.round(r.width * dpr)); cv.height = Math.max(2, Math.round(r.width * dpr * H / W));
       u = cv.width / W;
-      if (img) {
-        src = document.createElement("canvas"); src.width = cv.width; src.height = cv.height;
-        const sctx = src.getContext("2d"); sctx.drawImage(img, 0, 0, cv.width, cv.height);
-        try { srcPx = sctx.getImageData(0, 0, cv.width, cv.height).data; } catch (e) { srcPx = null; }
+      if (imgs) {
+        srcs = {};
+        for (const k of LAYERS) { const c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; c.getContext("2d").drawImage(imgs[k], 0, 0, cv.width, cv.height); srcs[k] = c; }
+        src = srcs.head;
+        try { srcPx = src.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; } catch (e) { srcPx = null; }
       }
       dirty = true;
     };
 
-    const image = new Image();
-    image.onload = () => { img = image; size(); };
-    image.src = "/404/cat.svg";
+    Promise.all(LAYERS.map((k) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res([k, im]); im.onerror = rej; im.src = `/404/cat-${k}.svg`; })))
+      .then((all) => { if (!alive) return; imgs = Object.fromEntries(all); size(); }).catch(() => {});
     const ro = new ResizeObserver(size); ro.observe(cv);
 
     const toUnits = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }; };
     const solid = (x, y) => {
       if (!srcPx) return true;
-      const R = 7; // be generous: a few units around the ink also count
+      const R = 5; // be generous: a few units around the ink also count
       for (let a = -R; a <= R; a += R) for (let b = -R; b <= R; b += R) {
         const px = Math.round((x + a) * u), py = Math.round((y + b) * u);
         if (px >= 0 && py >= 0 && px < cv.width && py < cv.height && srcPx[(py * cv.width + px) * 4 + 3] > 40) return true;
@@ -57,9 +60,8 @@ export default function JellyCat() {
       for (let n = 0; n < N; n++) {
         const d2 = (rx[n] - gx) ** 2 + (ry[n] - gy) ** 2;
         let w = Math.exp(-d2 / (2 * SIGMA * SIGMA));
-        const v = Math.min(1, Math.max(0, (ry[n] - 108) / 22)), side = Math.max(Math.min(1, Math.max(0, (54 - rx[n]) / 10)), Math.min(1, Math.max(0, (rx[n] - 144) / 10)));
-        const f = v * side; w *= 1 - 0.95 * f * f * (3 - 2 * f);   // the paws grip the ledge
-        wgt[n] = w; kk[n] = K * (0.55 + 0.45 * w) ;           // far corners are softer, so they lag: a wave
+        const tuck = Math.min(1, Math.max(0, (ry[n] - 92) / 30)); w *= 1 - 0.92 * tuck * tuck * (3 - 2 * tuck);   // the chin stays tucked in the scarf
+        wgt[n] = w; kk[n] = K * (0.85 + 0.15 * w);
       }
     };
     const onDown = (e) => {
@@ -110,7 +112,7 @@ export default function JellyCat() {
     const frame = (now) => {
       if (!alive) return; raf = requestAnimationFrame(frame);
       if (!t0) t0 = now; const dt = Math.min(0.033, (now - (last || now)) / 1000); last = now;
-      if (!img || !src) return;
+      if (!imgs || !srcs) return;
       // physics (fixed small steps keep the springs stable)
       let energy = 0; const steps = Math.max(1, Math.round(dt / 0.004)), h = dt / steps, breathe = Math.sin((now - t0) / 1000 * 1.7) * 0.6;
       for (let s = 0; s < steps; s++) for (let n = 0; n < N; n++) {
@@ -126,13 +128,16 @@ export default function JellyCat() {
       dirty = false;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       let moved = 0; for (let n = 0; n < N; n++) moved = Math.max(moved, Math.abs(dx[n]), Math.abs(dy[n]));
+      const layer = (k) => { if (RIDE[k]) { const [mx, my] = disp(RIDE[k][0], RIDE[k][1]); ctx.drawImage(srcs[k], mx * u, my * u); } else ctx.drawImage(srcs[k], 0, 0); };
       if (moved < 0.05) ctx.drawImage(src, 0, 0);     // at rest: the plain picture, no mesh
       else for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) { const a = j * (COLS + 1) + i, b = a + 1, c = a + COLS + 1, d = c + 1; tri(a, b, c); tri(b, d, c); }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      for (const p of PUPILS) {            // pupils follow the pointer, and ride the stretch
+      layer("eyes");
+      for (const p of PUPILS) {            // pupils follow the pointer / the pull, and ride the face
         const [mx, my] = disp(p.x, p.y), px = (p.x + mx + look.x * 3.1) * u, py = (p.y + my + look.y * 2.0) * u;
         ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(px, py, p.rx * u, p.ry * u, 0, 0, Math.PI * 2); ctx.fill();
       }
+      layer("paws"); layer("nose"); layer("wl"); layer("wr"); layer("scarf");
     };
     raf = requestAnimationFrame(frame);
     return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", onWin); };

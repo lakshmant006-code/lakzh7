@@ -8,10 +8,10 @@ const NotFound = () => {
     <div className="not-found-container">
       <Snowfall />
       <div className="not-found-trees" aria-hidden="true">
-        <img className="tree t1" src="/404/tree.svg" alt="" draggable="false" />
-        <img className="tree t2" src="/404/tree.svg" alt="" draggable="false" />
-        <img className="tree t3" src="/404/tree.svg" alt="" draggable="false" />
-        <img className="tree t4" src="/404/tree.svg" alt="" draggable="false" />
+        <div className="tree t1"><img src="/404/tree.svg" alt="" draggable="false" /><img className="tree-star" src="/about/orbit/star.webp" alt="" draggable="false" /></div>
+        <div className="tree t2"><img src="/404/tree.svg" alt="" draggable="false" /><img className="tree-star" src="/about/orbit/star.webp" alt="" draggable="false" /></div>
+        <div className="tree t3"><img src="/404/tree.svg" alt="" draggable="false" /><img className="tree-star" src="/about/orbit/star.webp" alt="" draggable="false" /></div>
+        <div className="tree t4"><img src="/404/tree.svg" alt="" draggable="false" /><img className="tree-star" src="/about/orbit/star.webp" alt="" draggable="false" /></div>
       </div>
       <div className="not-found-content">
         <div className="not-found-cat">
