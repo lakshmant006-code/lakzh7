@@ -79,13 +79,6 @@ const NotFound = () => {
             <h1 className="not-found-title">404</h1>
           </div>
         </div>
-        <p className="not-found-hint" aria-hidden="true">
-          Go on, pull its cheeks.
-        </p>
-        <p className="not-found-message">
-          Oops! There's an error. You might've hit a typo or found an old link
-          floating around.
-        </p>
       </div>
     </div>
   );
