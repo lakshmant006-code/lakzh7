@@ -25,7 +25,7 @@ export default function JellyCat({ onSleep }) {
     for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) { const n = j * (COLS + 1) + i; rx[n] = (i / COLS) * W; ry[n] = (j / ROWS) * H; }
     const pull = { on: false, gx: 0, gy: 0, tx: 0, ty: 0, pid: null };
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
-    let last = 0, dirty = true, t0 = 0, lastAct = 0, releasedAt = -1e9, mode = "awake", shake = 0;
+    let last = 0, dirty = true, t0 = 0, lastAct = 0, releasedAt = -1e9, mode = "awake", shake = 0, shook = false, sx = 0, sy = 0;   // sx, sy: the shiver, face only
     const sleepCb = onSleep;
 
     const size = () => {
@@ -90,7 +90,7 @@ export default function JellyCat({ onSleep }) {
 
     const tri = (a, b, c) => {            // draw one mesh triangle: source = rest positions, destination = displaced
       const x0 = rx[a] * u, y0 = ry[a] * u, x1 = rx[b] * u, y1 = ry[b] * u, x2 = rx[c] * u, y2 = ry[c] * u;
-      let X0 = (rx[a] + dx[a]) * u, Y0 = (ry[a] + dy[a]) * u, X1 = (rx[b] + dx[b]) * u, Y1 = (ry[b] + dy[b]) * u, X2 = (rx[c] + dx[c]) * u, Y2 = (ry[c] + dy[c]) * u;
+      const X0 = (rx[a] + dx[a] + sx) * u, Y0 = (ry[a] + dy[a] + sy) * u, X1 = (rx[b] + dx[b] + sx) * u, Y1 = (ry[b] + dy[b] + sy) * u, X2 = (rx[c] + dx[c] + sx) * u, Y2 = (ry[c] + dy[c] + sy) * u;
       const den = x0 * (y1 - y2) + x1 * (y2 - y0) + x2 * (y0 - y1); if (Math.abs(den) < 1e-6) return;
       const A = (X0 * (y1 - y2) + X1 * (y2 - y0) + X2 * (y0 - y1)) / den, B = (Y0 * (y1 - y2) + Y1 * (y2 - y0) + Y2 * (y0 - y1)) / den;
       const C = (X0 * (x2 - x1) + X1 * (x0 - x2) + X2 * (x1 - x0)) / den, D = (Y0 * (x2 - x1) + Y1 * (x0 - x2) + Y2 * (x1 - x0)) / den;
@@ -128,20 +128,21 @@ export default function JellyCat({ onSleep }) {
       if (nm !== mode) { mode = nm; dirty = true; if (sleepCb) sleepCb(mode === "asleep"); }
       const want = pull.on ? 1 : Math.max(0, 1 - (now - releasedAt) / 900);   // shiver while pulled, fading after
       shake += (want - shake) * Math.min(1, dt * 12);
-      if (shake > 0.01) { cv.style.transform = `translate(${Math.sin(now / 1000 * 62) * 1.3 * shake}%, ${Math.sin(now / 1000 * 47 + 1) * 0.3 * shake}%)`; dirty = true; }
-      else if (cv.style.transform) { cv.style.transform = ""; dirty = true; }
+      sx = sy = 0;
+      if (shake > 0.01) { sx = Math.sin(now / 1000 * 62) * 1.9 * shake; sy = Math.sin(now / 1000 * 47 + 1) * 0.45 * shake; dirty = true; shook = true; }
+      else if (shook) { shook = false; dirty = true; }
       if (!dirty && !pull.on && energy < 3 && Math.abs(look.tx - look.x) < 0.004 && Math.abs(look.ty - look.y) < 0.004 && Math.abs(breathe) < 0.01) return;
       dirty = false;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       let moved = 0; for (let n = 0; n < N; n++) moved = Math.max(moved, Math.abs(dx[n]), Math.abs(dy[n]));
-      if (moved < 0.05) ctx.drawImage(src, 0, 0);     // at rest: the plain picture, no mesh
+      if (moved < 0.05) ctx.drawImage(src, sx * u, sy * u);     // at rest: the plain picture, no mesh
       else for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) { const a = j * (COLS + 1) + i, b = a + 1, c = a + COLS + 1, d = c + 1; tri(a, b, c); tri(b, d, c); }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (mode === "awake") {
-        ctx.drawImage(srcs.eyes, 0, 0);
-        for (const p of PUPILS) { ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse((p.x + look.x * 3.1) * u, (p.y + look.y * 2.0) * u, p.rx * u, p.ry * u, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.drawImage(srcs.eyes, sx * u, sy * u);
+        for (const p of PUPILS) { ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse((p.x + sx + look.x * 3.1) * u, (p.y + sy + look.y * 2.0) * u, p.rx * u, p.ry * u, 0, 0, Math.PI * 2); ctx.fill(); }
       } else {
-        ctx.setTransform(u, 0, 0, u, 0, 0); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+        ctx.setTransform(u, 0, 0, u, sx * u, sy * u); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
         if (mode === "squint") {      // Vector 200 ">" and Vector 201 "<"
           ctx.moveTo(63.5 + 0.4, 65 + 0.9); ctx.lineTo(63.5 + 12.4, 65 + 6.9); ctx.lineTo(63.5 + 0.4, 65 + 9.9);
           ctx.moveTo(110.75 + 14, 66.75 + 0.9); ctx.lineTo(110.75 + 2.5, 66.75 + 6.4); ctx.lineTo(110.75 + 12.5, 66.75 + 10.4);
@@ -150,10 +151,10 @@ export default function JellyCat({ onSleep }) {
         }
         ctx.stroke(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
-      ctx.drawImage(srcs.paws, 0, 0); ctx.drawImage(srcs.nose, 0, 0); ctx.drawImage(srcs.scarf, 0, 0);
+      ctx.drawImage(srcs.paws, 0, 0); ctx.drawImage(srcs.nose, sx * u, sy * u); ctx.drawImage(srcs.scarf, 0, 0);
     };
     raf = requestAnimationFrame(frame);
-    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", onWin); cv.style.transform = ""; };
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", onWin); };
   }, []);
 
   return <canvas ref={canvas} className="jelly-cat" role="img" aria-label="A sleepy black cat peeking over a ledge. Pull its face and it squints and shivers." />;

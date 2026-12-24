@@ -18,9 +18,12 @@
 .t3 { right: 18%; width: clamp(80px, 11vw, 160px); animation-delay: -4s; }
 .t4 { right: 2%; width: clamp(115px, 17vw, 250px); animation-delay: -1s; }
 .tree > img:first-child { width: 100%; height: auto; display: block; }
-.tree-star { position: absolute; left: 50%; top: -9%; width: 24%; height: auto; transform: translateX(-50%) rotate(-8deg); }
+.tree-star { position: absolute; left: 33%; top: -10.5%; width: 27%; height: auto; transform: translateX(-50%) rotate(-6deg); }   /* sits on the tip */
+.tree-lights { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bulb-glow { animation: twinkle 4.2s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 @keyframes treeSway { 0%, 100% { rotate: -0.9deg; } 50% { rotate: 0.9deg; } }
-@media (prefers-reduced-motion: reduce) { .tree { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tree, .bulb-glow { animation: none; } }
 @media (max-width: 640px) { .t2, .t3 { display: none; } .t1 { left: 3%; width: 30vw; } .t4 { right: 3%; width: 32vw; } }
 
 .not-found-content {
