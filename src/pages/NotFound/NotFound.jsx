@@ -1,10 +1,12 @@
 import React from "react";
 import JellyCat from "./JellyCat";
+import Snowfall from "./Snowfall";
 import "./NotFound.css";
 
 const NotFound = () => {
   return (
     <div className="not-found-container">
+      <Snowfall />
       <div className="not-found-trees" aria-hidden="true">
         <img className="tree t1" src="/404/tree.svg" alt="" draggable="false" />
         <img className="tree t2" src="/404/tree.svg" alt="" draggable="false" />
