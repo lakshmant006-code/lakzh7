@@ -1,11 +1,9 @@
 import React, { useEffect, useRef } from "react";
 
-/* The 404 cat, drawn by Lakshman in Figma. Only the face shape (Vector 176) is elastic: grab it and pull,
-   it stretches a little and settles back. The art of the head is a mesh of small triangles whose corners are
-   springs. Eyes, nose and whiskers ride along with the skin under them (moving, not stretching); the paws and
-   scarf stay put. */
-const LAYERS = ["head", "eyes", "paws", "nose", "wl", "wr", "scarf"];      // draw order
-const RIDE = { eyes: [95.7, 73], nose: [97, 101], wl: [54.2, 91.2], wr: [130.6, 99.3] };   // centres that follow the face
+/* The 404 cat, drawn by Lakshman in Figma. Only the face shape (Vector 176) is elastic: pull it and it stretches
+   a little while the cat squints (> <, Vectors 200/201) and shivers "no, don't". Eyes, nose, paws and scarf never
+   deform. Left alone for 2 s the cat falls asleep (closed eyes) and the page floats a Zzz above it. */
+const LAYERS = ["head", "eyes", "paws", "nose", "scarf"];      // draw order
 
 const W = 211, H = 200;                 // art size in "units"
 const COLS = 30, ROWS = 28;             // mesh
@@ -14,7 +12,7 @@ const SIGMA = 34;                       // how wide a pull spreads, in units
 const MAX_PULL = 42;                    // furthest the grabbed spot may travel
 const K = 210, DAMP = 9.5;              // firm and well damped: a small give and one soft settle
 
-export default function JellyCat() {
+export default function JellyCat({ onSleep }) {
   const canvas = useRef(null);
 
   useEffect(() => {
@@ -27,7 +25,8 @@ export default function JellyCat() {
     for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) { const n = j * (COLS + 1) + i; rx[n] = (i / COLS) * W; ry[n] = (j / ROWS) * H; }
     const pull = { on: false, gx: 0, gy: 0, tx: 0, ty: 0, pid: null };
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
-    let last = 0, dirty = true, t0 = 0;
+    let last = 0, dirty = true, t0 = 0, lastAct = 0, releasedAt = -1e9, mode = "awake", shake = 0;
+    const sleepCb = onSleep;
 
     const size = () => {
       const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -66,7 +65,7 @@ export default function JellyCat() {
     };
     const onDown = (e) => {
       const p = toUnits(e); if (p.y > 120 || !solid(p.x, p.y)) return;   // pull the head and cheeks, not the paws
-      pull.on = true; pull.gx = p.x; pull.gy = p.y; pull.tx = 0; pull.ty = 0; pull.pid = e.pointerId;
+      pull.on = true; lastAct = performance.now(); pull.gx = p.x; pull.gy = p.y; pull.tx = 0; pull.ty = 0; pull.pid = e.pointerId;
       setWeights(p.x, p.y); cv.setPointerCapture(e.pointerId); cv.classList.add("grabbing"); e.preventDefault();
     };
     const onMove = (e) => {
@@ -80,7 +79,7 @@ export default function JellyCat() {
     };
     const onUp = (e) => {
       if (!pull.on || e.pointerId !== pull.pid) return;
-      pull.on = false; pull.tx = 0; pull.ty = 0; look.tx = 0; look.ty = 0; cv.classList.remove("grabbing");
+      pull.on = false; releasedAt = lastAct = performance.now(); pull.tx = 0; pull.ty = 0; look.tx = 0; look.ty = 0; cv.classList.remove("grabbing");
       try { cv.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
     };
     const onHover = (e) => { if (e.pointerType === "mouse" && !pull.on) { const p = toUnits(e); cv.style.cursor = p.y <= 120 && solid(p.x, p.y) ? "grab" : "default"; } };
@@ -124,24 +123,38 @@ export default function JellyCat() {
       for (let n = 0; n < N; n++) energy += Math.abs(vx[n]) + Math.abs(vy[n]) + Math.abs(dx[n]) + Math.abs(dy[n]);
       if (pull.on) { look.tx = Math.max(-1, Math.min(1, (pull.tx / MAX_PULL) * 1.6)); look.ty = Math.max(-1, Math.min(1, (pull.ty / MAX_PULL) * 1.6)); }   // eyes look where it is pulled
       look.x += (look.tx - look.x) * Math.min(1, dt * 14); look.y += (look.ty - look.y) * Math.min(1, dt * 14);
+      if (!lastAct) lastAct = now;
+      const nm = pull.on || now - releasedAt < 700 ? "squint" : now - lastAct > 2000 ? "asleep" : "awake";
+      if (nm !== mode) { mode = nm; dirty = true; if (sleepCb) sleepCb(mode === "asleep"); }
+      const want = pull.on ? 1 : Math.max(0, 1 - (now - releasedAt) / 900);   // shiver while pulled, fading after
+      shake += (want - shake) * Math.min(1, dt * 12);
+      if (shake > 0.01) { cv.style.transform = `translate(${Math.sin(now / 1000 * 62) * 1.3 * shake}%, ${Math.sin(now / 1000 * 47 + 1) * 0.3 * shake}%)`; dirty = true; }
+      else if (cv.style.transform) { cv.style.transform = ""; dirty = true; }
       if (!dirty && !pull.on && energy < 3 && Math.abs(look.tx - look.x) < 0.004 && Math.abs(look.ty - look.y) < 0.004 && Math.abs(breathe) < 0.01) return;
       dirty = false;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       let moved = 0; for (let n = 0; n < N; n++) moved = Math.max(moved, Math.abs(dx[n]), Math.abs(dy[n]));
-      const layer = (k) => { if (RIDE[k]) { const [mx, my] = disp(RIDE[k][0], RIDE[k][1]); ctx.drawImage(srcs[k], mx * u, my * u); } else ctx.drawImage(srcs[k], 0, 0); };
       if (moved < 0.05) ctx.drawImage(src, 0, 0);     // at rest: the plain picture, no mesh
       else for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) { const a = j * (COLS + 1) + i, b = a + 1, c = a + COLS + 1, d = c + 1; tri(a, b, c); tri(b, d, c); }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      layer("eyes");
-      for (const p of PUPILS) {            // pupils follow the pointer / the pull, and ride the face
-        const [mx, my] = disp(p.x, p.y), px = (p.x + mx + look.x * 3.1) * u, py = (p.y + my + look.y * 2.0) * u;
-        ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(px, py, p.rx * u, p.ry * u, 0, 0, Math.PI * 2); ctx.fill();
+      if (mode === "awake") {
+        ctx.drawImage(srcs.eyes, 0, 0);
+        for (const p of PUPILS) { ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse((p.x + look.x * 3.1) * u, (p.y + look.y * 2.0) * u, p.rx * u, p.ry * u, 0, 0, Math.PI * 2); ctx.fill(); }
+      } else {
+        ctx.setTransform(u, 0, 0, u, 0, 0); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+        if (mode === "squint") {      // Vector 200 ">" and Vector 201 "<"
+          ctx.moveTo(63.5 + 0.4, 65 + 0.9); ctx.lineTo(63.5 + 12.4, 65 + 6.9); ctx.lineTo(63.5 + 0.4, 65 + 9.9);
+          ctx.moveTo(110.75 + 14, 66.75 + 0.9); ctx.lineTo(110.75 + 2.5, 66.75 + 6.4); ctx.lineTo(110.75 + 12.5, 66.75 + 10.4);
+        } else {                      // asleep: two closed, happy arcs
+          for (const p of PUPILS) { ctx.moveTo(p.x - 7, p.y - 1); ctx.quadraticCurveTo(p.x, p.y + 6, p.x + 7, p.y - 1); }
+        }
+        ctx.stroke(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
-      layer("paws"); layer("nose"); layer("wl"); layer("wr"); layer("scarf");
+      ctx.drawImage(srcs.paws, 0, 0); ctx.drawImage(srcs.nose, 0, 0); ctx.drawImage(srcs.scarf, 0, 0);
     };
     raf = requestAnimationFrame(frame);
-    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", onWin); };
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", onWin); cv.style.transform = ""; };
   }, []);
 
-  return <canvas ref={canvas} className="jelly-cat" role="img" aria-label="A black cat peeking over a ledge. Drag its face to stretch it like jelly." />;
+  return <canvas ref={canvas} className="jelly-cat" role="img" aria-label="A sleepy black cat peeking over a ledge. Pull its face and it squints and shivers." />;
 }
