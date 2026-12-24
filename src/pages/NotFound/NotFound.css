@@ -12,19 +12,16 @@
 }
 
 .not-found-trees { position: fixed; inset: auto 0 0 0; height: 0; pointer-events: none; z-index: 0; }
-.tree { position: absolute; bottom: 0; line-height: 0; transform-origin: 50% 100%; animation: treeSway 6s ease-in-out infinite; user-select: none; }
+.tree { position: absolute; bottom: 0; aspect-ratio: 205 / 312; transform-origin: 50% 100%; will-change: transform; user-select: none; }   /* Snowfall.jsx sways it, so the snow on it moves along */
+.tree > img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.glow { will-change: opacity; animation: glow 4.2s ease-in-out infinite; }
+.glow.late { animation-delay: -2.1s; }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 .t1 { left: 2%;  width: clamp(110px, 16vw, 230px); }
-.t2 { left: 17%; width: clamp(70px, 9vw, 130px); animation-delay: -2s; }
-.t3 { right: 18%; width: clamp(80px, 11vw, 160px); animation-delay: -4s; }
-.t4 { right: 2%; width: clamp(115px, 17vw, 250px); animation-delay: -1s; }
-.tree > img:first-child { width: 100%; height: auto; display: block; }
-.tree-star { position: absolute; left: 33%; top: -10.5%; width: 27%; height: auto; transform: translateX(-50%) rotate(-6deg); }   /* sits on the tip */
-.tree-lights { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bulb-glow { animation: twinkle 4.2s ease-in-out infinite; }
-@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@keyframes treeSway { 0%, 100% { rotate: -0.9deg; } 50% { rotate: 0.9deg; } }
-@media (prefers-reduced-motion: reduce) { .tree, .bulb-glow { animation: none; } }
-@media (max-width: 640px) { .t2, .t3 { display: none; } .t1 { left: 3%; width: 30vw; } .t4 { right: 3%; width: 32vw; } }
+.t2 { left: 17%; width: clamp(70px, 9vw, 130px); }
+.t3 { right: 18%; width: clamp(80px, 11vw, 160px); }
+.t4 { right: 2%; width: clamp(115px, 17vw, 250px); }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
 
 .not-found-content {
   position: relative;
@@ -38,22 +35,24 @@
   position: relative;
   width: var(--w);
   aspect-ratio: 211 / 200;
-  margin: 0 auto 1.4rem;
+  margin: 0 auto;
   container-type: inline-size;
 }
 
-.jelly-cat {
+.jelly-cat {                       /* 271 x 210 units around the 211 x 200 drawing, so a pull has room */
   position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 211 / 200;
+  left: -14.218%;
+  top: -22.5%;
+  width: 128.436%;
+  aspect-ratio: 271 / 210;
   z-index: 2;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
+.cat-body { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }   /* paws and scarf */
 .jelly-cat.grabbing { cursor: grabbing !important; }
 
 .not-found-ledge {
@@ -86,7 +85,7 @@
 .ledge-snow { position: absolute; left: 0; top: 0; width: 100%; height: auto; overflow: visible; pointer-events: none; }
 
 /* Zzz floating from the sleeping cat; each z grows, drifts up and fades out */
-.zzz { position: absolute; left: 66%; top: 15%; z-index: 3; pointer-events: none; font-family: "Satoshi", sans-serif; font-weight: 500; color: #111; }
+.zzz { position: absolute; left: 68%; top: 18%; z-index: 3; pointer-events: none; font-family: "Satoshi", sans-serif; font-weight: 500; color: #111; }
 .zzz span { position: absolute; left: 0; top: 0; font-size: 6cqw; opacity: 0; animation: zFloat 3.6s ease-out infinite; }
 .zzz span:nth-child(2) { animation-delay: .9s; }
 .zzz span:nth-child(3) { animation-delay: 1.8s; }
@@ -97,3 +96,16 @@
   100% { opacity: 0;   transform: translate(13cqw, -17cqw) scale(1.9) rotate(8deg); color: #aaa; }
 }
 @media (prefers-reduced-motion: reduce) { .zzz span { animation: none; opacity: .7; } .zzz span:nth-child(n+2) { display: none; } }
+
+/* phones: two trees, and the cat centred in the space between the header and their stars */
+@media (max-width: 640px) {
+  .t2, .t3 { display: none; } .t1 { left: 3%; width: 30vw; } .t4 { right: 3%; width: 32vw; }
+  .not-found-container { padding: 84px 0 58vw; }
+  .not-found-cat { --w: min(82vw, 440px, calc((100svh - 84px - 58vw) * 1.05)); }
+}
+/* phones on their side */
+@media (max-height: 480px) and (orientation: landscape) {
+  .not-found-container { padding: 76px 0 0; }
+  .not-found-cat { --w: min(340px, calc((100svh - 76px) * 1.04)); }
+  .t2, .t3 { display: none; } .t1 { left: 5%; width: 38svh; } .t4 { right: 5%; width: 42svh; }
+}
