@@ -129,7 +129,7 @@ export default function JellyCat({ onSleep }) {
       const want = pull.on ? 1 : Math.max(0, 1 - (now - releasedAt) / 900);   // shiver while pulled, fading after
       shake += (want - shake) * Math.min(1, dt * 12);
       sx = sy = 0;
-      if (shake > 0.01) { sx = Math.sin(now / 1000 * 62) * 1.9 * shake; sy = Math.sin(now / 1000 * 47 + 1) * 0.45 * shake; dirty = true; shook = true; }
+      if (shake > 0.01) { sx = Math.sin(now / 1000 * 50) * 1.0 * shake; sy = Math.sin(now / 1000 * 38 + 1) * 0.25 * shake; dirty = true; shook = true; }
       else if (shook) { shook = false; dirty = true; }
       if (!dirty && !pull.on && energy < 3 && Math.abs(look.tx - look.x) < 0.004 && Math.abs(look.ty - look.y) < 0.004 && Math.abs(breathe) < 0.01) return;
       dirty = false;
