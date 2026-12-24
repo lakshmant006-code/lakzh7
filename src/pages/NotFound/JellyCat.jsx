@@ -4,12 +4,12 @@ import React, { useEffect, useRef } from "react";
    it stretches like jelly and wobbles back. The art is a mesh of small triangles whose corners
    are each a spring, so the farther from your finger, the later and softer they follow. */
 
-const W = 211, H = 158;                 // art size in "units"
-const COLS = 30, ROWS = 23;             // mesh
+const W = 211, H = 200;                 // art size in "units"
+const COLS = 30, ROWS = 28;             // mesh
 const PUPILS = [{ x: 75.4, y: 73.0, rx: 4.1, ry: 4.4 }, { x: 115.6, y: 72.4, rx: 4.1, ry: 4.1 }];
-const SIGMA = 30;                       // how wide a pull spreads, in units
-const MAX_PULL = 62;                    // furthest the grabbed spot may travel
-const K = 190, DAMP = 7.2;              // spring stiffness / damping (underdamped = wobble)
+const SIGMA = 25;                       // how wide a pull spreads, in units
+const MAX_PULL = 80;                    // furthest the grabbed spot may travel
+const K = 250, DAMP = 4.4;              // elastic: stiff and lightly damped, so it boings
 
 export default function JellyCat() {
   const canvas = useRef(null);
@@ -57,13 +57,13 @@ export default function JellyCat() {
       for (let n = 0; n < N; n++) {
         const d2 = (rx[n] - gx) ** 2 + (ry[n] - gy) ** 2;
         let w = Math.exp(-d2 / (2 * SIGMA * SIGMA));
-        const f = Math.min(1, Math.max(0, (ry[n] - 112) / 26)); // the paws grip the ledge
-        w *= 1 - 0.9 * f * f * (3 - 2 * f);
+        const v = Math.min(1, Math.max(0, (ry[n] - 108) / 22)), side = Math.max(Math.min(1, Math.max(0, (54 - rx[n]) / 10)), Math.min(1, Math.max(0, (rx[n] - 144) / 10)));
+        const f = v * side; w *= 1 - 0.95 * f * f * (3 - 2 * f);   // the paws grip the ledge
         wgt[n] = w; kk[n] = K * (0.55 + 0.45 * w) ;           // far corners are softer, so they lag: a wave
       }
     };
     const onDown = (e) => {
-      const p = toUnits(e); if (!solid(p.x, p.y)) return;
+      const p = toUnits(e); if (p.y > 120 || !solid(p.x, p.y)) return;   // pull the head and cheeks, not the paws
       pull.on = true; pull.gx = p.x; pull.gy = p.y; pull.tx = 0; pull.ty = 0; pull.pid = e.pointerId;
       setWeights(p.x, p.y); cv.setPointerCapture(e.pointerId); cv.classList.add("grabbing"); e.preventDefault();
     };
@@ -78,10 +78,10 @@ export default function JellyCat() {
     };
     const onUp = (e) => {
       if (!pull.on || e.pointerId !== pull.pid) return;
-      pull.on = false; pull.tx = 0; pull.ty = 0; cv.classList.remove("grabbing");
+      pull.on = false; pull.tx = 0; pull.ty = 0; look.tx = 0; look.ty = 0; cv.classList.remove("grabbing");
       try { cv.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
     };
-    const onHover = (e) => { if (e.pointerType === "mouse" && !pull.on) { const p = toUnits(e); cv.style.cursor = solid(p.x, p.y) ? "grab" : "default"; } };
+    const onHover = (e) => { if (e.pointerType === "mouse" && !pull.on) { const p = toUnits(e); cv.style.cursor = p.y <= 120 && solid(p.x, p.y) ? "grab" : "default"; } };
     cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onMove); cv.addEventListener("pointermove", onHover);
     cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp);
     const onWin = (e) => { if (!pull.on) { look.tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth - 0.5) * 2)); look.ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight - 0.4) * 2)); } };
@@ -114,13 +114,14 @@ export default function JellyCat() {
       // physics (fixed small steps keep the springs stable)
       let energy = 0; const steps = Math.max(1, Math.round(dt / 0.004)), h = dt / steps, breathe = Math.sin((now - t0) / 1000 * 1.7) * 0.6;
       for (let s = 0; s < steps; s++) for (let n = 0; n < N; n++) {
-        const idle = (ry[n] < 112 ? 1 : 0) * (1 - Math.abs(rx[n] - W / 2) / W) * breathe * 0.35;
+        const idle = (ry[n] < 118 ? 1 : 0) * (1 - Math.abs(rx[n] - W / 2) / W) * breathe * 0.35;
         const tx = pull.on ? pull.tx * wgt[n] : 0, ty = (pull.on ? pull.ty * wgt[n] : 0) + idle;
         vx[n] += (kk[n] * (tx - dx[n]) - DAMP * vx[n]) * h; vy[n] += (kk[n] * (ty - dy[n]) - DAMP * vy[n]) * h;
         dx[n] += vx[n] * h; dy[n] += vy[n] * h;
       }
       for (let n = 0; n < N; n++) energy += Math.abs(vx[n]) + Math.abs(vy[n]) + Math.abs(dx[n]) + Math.abs(dy[n]);
-      look.x += (look.tx - look.x) * Math.min(1, dt * 9); look.y += (look.ty - look.y) * Math.min(1, dt * 9);
+      if (pull.on) { look.tx = Math.max(-1, Math.min(1, (pull.tx / MAX_PULL) * 1.6)); look.ty = Math.max(-1, Math.min(1, (pull.ty / MAX_PULL) * 1.6)); }   // eyes look where it is pulled
+      look.x += (look.tx - look.x) * Math.min(1, dt * 14); look.y += (look.ty - look.y) * Math.min(1, dt * 14);
       if (!dirty && !pull.on && energy < 3 && Math.abs(look.tx - look.x) < 0.004 && Math.abs(look.ty - look.y) < 0.004 && Math.abs(breathe) < 0.01) return;
       dirty = false;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
@@ -129,7 +130,7 @@ export default function JellyCat() {
       else for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) { const a = j * (COLS + 1) + i, b = a + 1, c = a + COLS + 1, d = c + 1; tri(a, b, c); tri(b, d, c); }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (const p of PUPILS) {            // pupils follow the pointer, and ride the stretch
-        const [mx, my] = disp(p.x, p.y), px = (p.x + mx + look.x * 2.3) * u, py = (p.y + my + look.y * 1.7) * u;
+        const [mx, my] = disp(p.x, p.y), px = (p.x + mx + look.x * 3.1) * u, py = (p.y + my + look.y * 2.0) * u;
         ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(px, py, p.rx * u, p.ry * u, 0, 0, Math.PI * 2); ctx.fill();
       }
     };

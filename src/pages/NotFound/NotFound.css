@@ -1,4 +1,6 @@
 .not-found-container {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
@@ -9,7 +11,19 @@
   padding: 2rem;
 }
 
+.not-found-trees { position: fixed; inset: auto 0 0 0; height: 46vh; pointer-events: none; z-index: 0; overflow: hidden; }
+.tree { position: absolute; bottom: -2px; height: auto; transform-origin: 50% 100%; animation: treeSway 6s ease-in-out infinite; user-select: none; }
+.t1 { left: 2%;  width: clamp(110px, 16vw, 230px); }
+.t2 { left: 17%; width: clamp(70px, 9vw, 130px); animation-delay: -2s; }
+.t3 { right: 18%; width: clamp(80px, 11vw, 160px); animation-delay: -4s; transform: scaleX(-1); }
+.t4 { right: 2%; width: clamp(115px, 17vw, 250px); animation-delay: -1s; }
+@keyframes treeSway { 0%, 100% { rotate: -0.9deg; } 50% { rotate: 0.9deg; } }
+@media (prefers-reduced-motion: reduce) { .tree { animation: none; } }
+@media (max-width: 640px) { .t2, .t3 { display: none; } .t1 { left: -4%; } .t4 { right: -4%; } .not-found-trees { height: 34vh; } }
+
 .not-found-content {
+  position: relative;
+  z-index: 1;
   text-align: center;
   max-width: 600px;
 }
@@ -18,7 +32,7 @@
   --w: min(440px, 82vw);
   position: relative;
   width: var(--w);
-  aspect-ratio: 211 / 186;
+  aspect-ratio: 211 / 200;
   margin: 0 auto 1.4rem;
   container-type: inline-size;
 }
@@ -28,7 +42,7 @@
   inset: 0 auto auto 0;
   width: 100%;
   height: auto;
-  aspect-ratio: 211 / 158;
+  aspect-ratio: 211 / 200;
   z-index: 2;
   touch-action: none;
   user-select: none;
@@ -41,14 +55,14 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 65.6%;
-  bottom: 0;
+  top: 61%;
+  bottom: 7.5%;
   background: #e4e4e4;
   border-radius: 14cqw 14cqw 6cqw 6cqw;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 9cqw;
+  padding: 9cqw 31cqw 0 0;   /* the scarf hangs over the right side */
 }
 
 .not-found-hint {
@@ -61,7 +75,7 @@
 
 .not-found-title {
   font-family: "Satoshi", sans-serif;
-  font-size: 22cqw;
+  font-size: 20cqw;
   font-weight: 700;
   line-height: 1;
   color: #0f0f0f;

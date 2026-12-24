@@ -5,6 +5,12 @@ import "./NotFound.css";
 const NotFound = () => {
   return (
     <div className="not-found-container">
+      <div className="not-found-trees" aria-hidden="true">
+        <img className="tree t1" src="/404/tree.svg" alt="" draggable="false" />
+        <img className="tree t2" src="/404/tree.svg" alt="" draggable="false" />
+        <img className="tree t3" src="/404/tree.svg" alt="" draggable="false" />
+        <img className="tree t4" src="/404/tree.svg" alt="" draggable="false" />
+      </div>
       <div className="not-found-content">
         <div className="not-found-cat">
           <JellyCat />
