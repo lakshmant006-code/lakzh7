@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Swarm wave</title>
-<meta name="claude:search" content="A full-screen generative artwork: about 200,000 particles split along a centre line and curl up and down as mirror images in rainbow bands, violet through red, over scrolling syntax-coloured source code, a dense readout matrix and stacked colour bars on black. Move the pointer to push the particles; open Tune to pick a palette, recolour each band, and change hue, saturation, blend, flow, scatter and bend. Also: particle simulation, creative coding, WebGL audiovisual interface.">
+<meta name="claude:search" content="A full-screen generative artwork: about 200,000 particles split along a centre line and curl up and down as mirror images in rainbow bands, violet through red, over scrolling syntax-coloured source code, a dense readout matrix and stacked colour bars on black. Move the pointer to push the particles, press and hold to wind them into a whirlpool, let go to burst it; open Tune to pick a palette, recolour each band, and change hue, saturation, blend, flow, scatter and bend. Also: particle simulation, creative coding, WebGL audiovisual interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A live particle wave: grains in rainbow order, violet to red, curl up and down as mirror images over the page's own scrolling source code. Move the pointer to push it.">
+<meta name="description" content="A live particle wave: grains in rainbow order, violet to red, curl up and down as mirror images over the page's own scrolling source code. Press and hold to wind it into a whirlpool, then let go.">
 <meta name="theme-color" content="#020503">
 <link rel="canonical" href="https://lakzh7.art/swarm">
 <style>
@@ -30,6 +30,9 @@ fieldset{border:0;margin:0 0 8px;padding:0}legend{padding:0;margin-bottom:6px;co
 #sets button{padding:22px 0 3px;font-size:13px;background-size:100% 20px;background-repeat:no-repeat;overflow:hidden}
 #sets button[aria-pressed=true]{border-color:#fff}
 .row{display:flex;gap:8px;margin-top:6px}.row button{flex:1}
+#hint{position:absolute;right:14px;bottom:14px;z-index:2;margin:0;padding:8px 12px;background:#0a0d0c;border:1px solid #4a4a6a;border-radius:3px;pointer-events:none;transition:opacity .5s}
+#hint.done{opacity:0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #err{position:absolute;right:16px;top:40%;max-width:240px}
 </style></head><body>
 <canvas id="base" role="img" aria-label="Scrolling source code, a matrix of live readings and stacked colour bars"></canvas>
@@ -46,6 +49,7 @@ fieldset{border:0;margin:0 0 8px;padding:0}legend{padding:0;margin-bottom:6px;co
 <label>Bend<input id="bend" type="range" min=".4" max="3" step=".01"></label>
 <div class="row"><button id="play">Pause</button><button id="reset">Reset</button></div>
 </div></div>
+<p id="hint">Press and hold the wave</p>
 <p id="err" hidden>This piece needs WebGL 2, which this browser has turned off.</p>
 <script id="src">
 {
@@ -140,7 +144,7 @@ function buildTable() {
 const VERT = `#version 300 es
 precision highp float; precision highp sampler2D;
 layout(location=0) in vec4 a;   // path phase, layer depth, kind, seed
-uniform sampler2D path; uniform float phase, time, scatter, px; uniform vec2 res; uniform vec4 ptr; uniform float side;   // side: 1 pours up, -1 is the mirror pouring down
+uniform sampler2D path; uniform float phase, time, scatter, px; uniform vec2 res; uniform vec4 ptr, hold; uniform vec3 burst; uniform float side;   // side: 1 pours up, -1 is the mirror pouring down
 out vec4 col; out vec3 form;
 float h(float n){ return fract(sin(n*91.345)*47453.545); }
 vec2 at(float q, float d){
@@ -167,6 +171,24 @@ void main(){
   vec2 away = (p-ptr.xy)*vec2(asp,1.); float dist = length(away);
   float push = ptr.z*exp(-dist*dist/.018);
   p += (away/(dist+.02))*push*(.05+.1*r1)/vec2(asp,1.);
+  // press and hold: what is within reach winds into a whirlpool. hold = centre, grip (0..1), reach; burst = strength, age, spin
+  vec2 w = vec2(p.x*asp, p.y*side), out_ = w-hold.xy; float far_ = length(out_), rr = far_/hold.w;
+  float grip = hold.z*(1.-smoothstep(.72,1.,rr+(r4-.5)*.5));
+  grip = grip*grip*(3.-2.*grip);
+  if(grip>.001){                                                         // each grain joins one of two arms, keeps its colour band, and runs down the drain
+    float t = fract(h(s+7.)+burst.z/6.2832), b = .22, wind = -log(1.-t*.985)/(2.*b);
+    float rho = hold.w*.68*exp(-b*wind)*mix(1.,exp(-b*2.58*d/.93),smoothstep(0.,1.5,wind));
+    float turn = (side>0.?0.:3.14159)-wind-burst.z;
+    w = mix(w, hold.xy+rho*vec2(cos(turn),sin(turn)), grip);
+    grip *= 1.-clamp(rho/(hold.w*.5),0.,1.);
+  }
+  // letting go: thrown outward, then the stream takes every grain back
+  if(burst.x>.001){
+    float kick = burst.x*(1.-exp(-burst.y*10.))*exp(-burst.y*2.1)*exp(-rr*rr*1.4);
+    vec2 dir = w-hold.xy; dir /= length(dir)+.03;
+    w += (dir + .55*vec2(r3-.5, r4-.5))*kick*(.12+1.05*r1*r1);
+  }
+  p = vec2(w.x/asp, w.y);
   float size; vec3 c = spectrum(a.y + (r3-.5)*max(blend-.18,0.)*.34); /* blending also lets grains stray into the next band */ float alpha = 1.; float ell = 1.; float ang = r1*6.28+time*(r2-.5)*1.4;
   if(kind==0){                       // comb of beads on the leading edge
     c = mix(mix(V[0], vec3(1.), .72), V[0], clamp(d/.03,0.,1.)); size=.0125*(1.-d*9.); ell=.62; ang=-.5*side;
@@ -187,8 +209,8 @@ void main(){
     size=.0125*(.28+1.1*r4*r4*r4+.3*far); ell=.72; 
   }
   float foot = smoothstep(.0,.42,q);
-  size *= mix(kind==1?.7:.34,1.,foot)*(1.+push*.5);
-  gl_Position = vec4(p.x*2.-1., p.y*side, 0., 1.);
+  size *= mix(kind==1?.7:.34,1.,foot)*(1.+push*.5)*(1.-.6*grip);
+  gl_Position = vec4(p.x*2.-1., p.y, 0., 1.);
   gl_PointSize = max(size*px, 1.4);
   col = vec4(c, alpha*smoothstep(0.,.01,q)); form = vec3(ang, ell, float(kind));
 }`;
@@ -224,7 +246,7 @@ function initGL() {
     gl.attachShader(prog, sh);
   }
   gl.linkProgram(prog); gl.useProgram(prog);
-  uni = Object.fromEntries(['path', 'phase', 'time', 'scatter', 'px', 'res', 'ptr', 'side', 'V', 'blend'].map(n => [n, gl.getUniformLocation(prog, n)]));
+  uni = Object.fromEntries(['path', 'phase', 'time', 'scatter', 'px', 'res', 'ptr', 'side', 'V', 'blend', 'hold', 'burst'].map(n => [n, gl.getUniformLocation(prog, n)]));
   const data = particles(Math.min(innerWidth, innerHeight) < 600 ? 0.5 : 1); count = data.length / 4;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
@@ -233,6 +255,22 @@ function initGL() {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 const ptr = { x: 0.6, y: 0.5, on: 0, want: 0 };
+// the whirlpool you hold: where, how firmly, how long it has been fed, and the burst it leaves behind
+const hold = { x: 0, y: 0, tx: 0, ty: 0, down: null, grip: 0, charge: 0, spin: 0, power: 0, age: 9 };
+function grab(id, x, y) {
+  if (hold.down !== null) return;
+  hold.charge *= hold.grip; if (hold.grip < 0.05) { hold.x = x; hold.y = y; hold.power = 0; }
+  hold.tx = x; hold.ty = y; hold.down = id; ptr.want = 0; $('hint').className = 'done';
+}
+function letGo() { if (hold.down === null) return; hold.down = null; hold.power = 0.25 + 0.75 * hold.charge; hold.age = 0; }
+function feed(dt) {
+  const held = hold.down !== null, k = 1 - Math.exp(-dt * 7);
+  hold.age += dt; if (hold.age > 3) hold.power = 0;
+  if (held) { hold.charge = Math.min(1, hold.charge + dt / 2.4); hold.x += (hold.tx - hold.x) * k; hold.y += (hold.ty - hold.y) * k; }
+  hold.grip += ((held ? 1 : 0) - hold.grip) * (1 - Math.exp(-dt * (held ? 3.2 : 5)));
+  if (hold.grip > 0.002) hold.spin = (hold.spin + dt * (1.2 + 3.6 * hold.charge)) % (Math.PI * 2); else hold.grip = held ? hold.grip : 0;
+  return held || hold.grip > 0 || hold.power > 0;
+}
 function drawField(t, phase) {
   if (dirty) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TS, TD, 0, gl.RGBA, gl.FLOAT, buildTable()); dirty = false; }
   gl.viewport(0, 0, glc.width, glc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -240,6 +278,7 @@ function drawField(t, phase) {
   gl.uniform3fv(uni.V, ink.flat().map(v => v / 255)); gl.uniform1f(uni.blend, set.blend);
   gl.uniform1f(uni.px, fieldH * D * Math.max(1, Math.min(1.5, fieldW / fieldH / 1.5)));
   gl.uniform2f(uni.res, fieldW, fieldH); 
+  gl.uniform4f(uni.hold, hold.x, hold.y, hold.grip, (0.4 + 0.62 * hold.charge) * Math.min(1, 0.52 * fieldW / fieldH + 0.12)); gl.uniform3f(uni.burst, hold.power, hold.age, hold.spin);
   for (const side of [-1, 1]) {
     gl.uniform1f(uni.side, side); gl.uniform4f(uni.ptr, ptr.x, ptr.y * side, ptr.on, 0);
     gl.drawArrays(gl.POINTS, 0, count);
@@ -352,7 +391,7 @@ function drawBase(t, phase) {
   ctx.fillStyle = '#2b2f63'; ctx.fillRect(0, splitY - sh * 0.5, w, sh);
   ctx.fillStyle = '#0c0e22'; ctx.fillRect(w * 0.42, splitY - sh * 0.4, w * 0.17, sh * 0.8);
   ctx.fillStyle = '#e4e1f5'; ctx.font = `600 ${sh * 0.62}px Arial,sans-serif`; ctx.textBaseline = 'middle';
-  ctx.fillText(running ? 'live' : 'held', w * 0.45, splitY + 0.5);
+  ctx.fillText(hold.grip > 0.3 ? 'whirl' : running ? 'live' : 'held', w * 0.45, splitY + 0.5);
   for (let i = 0; i < 9; i++) ctx.fillRect(w * (0.62 + i * 0.041), splitY - sh * 0.2, w * (i % 3 ? 0.03 : 0.018), sh * 0.42);
   const py = splitY + H * 0.032, ph = H * 0.012;                          // capsule
   ctx.strokeStyle = '#bdb9d0'; ctx.lineWidth = Math.max(0.7, w * 0.003); ctx.beginPath(); ctx.roundRect(m * 0.8, py, w * 0.89, ph, ph * 0.45);
@@ -364,13 +403,15 @@ function drawBase(t, phase) {
 }
 
 // ---------- clock, pointer, controls ----------
-let running = !matchMedia('(prefers-reduced-motion: reduce)').matches, clock = 0, travelled = 0, then = 0;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches, clock = 0, travelled = 0, then = 0, wasBusy = false;
 function render() { drawBase(clock, travelled); if (gl) drawField(clock, travelled); }
 function step(dt) { clock += dt; travelled += dt * 0.1 * set.flow / pathLength; }
 function loop(now) {
   const dt = Math.min(0.05, (now - then) / 1000); then = now;
   ptr.on += (ptr.want - ptr.on) * Math.min(1, dt * 5);
-  if (running && !window.capture) { step(dt); render(); } else if (!window.capture && (dirty || ptr.on > 0.01)) render();
+  const busy = !window.capture && feed(dt);
+  if (running && !window.capture) { step(dt); render(); } else if (!window.capture && (dirty || busy || wasBusy || ptr.on > 0.01)) render();
+  wasBusy = busy;                                                       // one more frame once it settles, so nothing is left out of place
   requestAnimationFrame(loop);
 }
 function sync() {
@@ -393,13 +434,28 @@ if (innerWidth > 1000 && innerHeight > 640) $('open').click();            // roo
 $('play').addEventListener('click', () => { running = !running; sync(); render(); });
 $('reset').addEventListener('click', () => { Object.assign(set, DEFAULTS, { colors: [...PALETTES.Rainbow] }); changed(); });
 base.style.touchAction = 'none';
-const aim = e => { ptr.x = (e.clientX - colW) / fieldW; ptr.y = 1 - e.clientY / fieldH; ptr.want = ptr.x > 0 ? 1 : 0; };
-base.addEventListener('pointermove', aim); base.addEventListener('pointerdown', aim);
+const spot = e => [(e.clientX - colW) / fieldH, (H / 2 - e.clientY) / fieldH];   // in half-heights from the left end of the centre line
+const aim = e => {
+  if (hold.down === e.pointerId) [hold.tx, hold.ty] = spot(e);
+  ptr.x = (e.clientX - colW) / fieldW; ptr.y = 1 - e.clientY / fieldH; ptr.want = ptr.x > 0 && hold.down === null ? 1 : 0;
+};
+base.addEventListener('pointermove', aim);
+base.addEventListener('pointerdown', e => {
+  if (e.button || e.clientX < colW) return;
+  try { base.setPointerCapture(e.pointerId); } catch (err) {}
+  grab(e.pointerId, ...spot(e));
+});
+for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) base.addEventListener(end, e => { if (hold.down === e.pointerId) letGo(); if (e.pointerType !== 'mouse') ptr.want = 0; });
 base.addEventListener('pointerleave', () => { ptr.want = 0; });
-base.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptr.want = 0; });
-base.addEventListener('pointercancel', () => { ptr.want = 0; });
+base.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', letGo);
+addEventListener('keydown', e => {                                        // the space bar holds the middle of the wave
+  if (e.code !== 'Space' || /^(BUTTON|INPUT)$/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); if (!e.repeat) grab('key', fieldW * 0.62 / fieldH, 0);
+});
+addEventListener('keyup', e => { if (e.code === 'Space' && hold.down === 'key') letGo(); });
 addEventListener('resize', () => { resize(); render(); });
-window.frameAt = dt => { step(dt); render(); };                          // used to export video
+window.frameAt = dt => { feed(dt); step(dt); render(); };                          // used to export video
 resize(); if (gl) initGL(); else $('err').hidden = false;
 sync(); render(); requestAnimationFrame(t => { then = t; loop(t); });
 }
