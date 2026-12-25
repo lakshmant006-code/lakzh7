@@ -24,9 +24,12 @@ body{display:grid;place-items:center;font:500 16px/1.35 Satoshi,ui-sans-serif,sy
 main{position:relative;overflow:hidden;width:100vw;height:100vh;height:100lvh;background:#2f7f97;touch-action:none}
 main{max-width:244.5vh;max-width:calc(100lvh*2.445)}
 @media(pointer:coarse){main{max-width:none}}
+/* iOS 26 Safari floats its bars over the page, but 100lvh stops short of the screen's edges: the scene is made taller and parked (scrolled by --up) so it runs under both bars */
+html{--up:0px;--down:0px}
+@media(orientation:portrait){html.under{--up:62px;--down:72px}.under main{height:calc(100lvh + var(--up) + var(--down))}}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 canvas:active{cursor:grabbing}
-nav{position:absolute;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));bottom:calc(100lvh - 100dvh + max(20px,env(safe-area-inset-bottom)));display:flex;gap:10px;justify-content:center;opacity:0;transform-origin:50% 100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+nav{position:absolute;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));bottom:calc(var(--down) + 100lvh - 100dvh + max(20px,env(safe-area-inset-bottom)));display:flex;gap:10px;justify-content:center;opacity:0;transform-origin:50% 100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 nav button{display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
 #film,#night{position:relative;height:56px;border-radius:28px;box-shadow:0 10px 28px -8px #00000052,0 1px 3px #0000001f,inset 1px 1.4px .7px -.7px #ffffffe6,inset -1px -1.4px .7px -.7px #ffffffa6,inset 0 0 0 .5px #ffffff3d}
 #film{display:flex;flex:0 1 262px;min-width:0;padding:4px;touch-action:none;cursor:pointer}
@@ -40,10 +43,17 @@ nav button{display:flex;align-items:center;justify-content:center;margin:0;paddi
 .night #night .sun{opacity:1;transform:none}
 nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 canvas{opacity:0;transition:opacity 1s ease-out}.on canvas{opacity:1}
-#hint{position:absolute;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 66px);transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 32px);padding:7px 13px;border-radius:9px;background:#12211bcc;color:#fff;font-size:14px;text-align:center;pointer-events:none}
+#hint{position:absolute;left:50%;bottom:calc(var(--down) + max(20px,env(safe-area-inset-bottom)) + 66px);transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 32px);padding:7px 13px;border-radius:9px;background:#12211bcc;color:#fff;font-size:14px;text-align:center;pointer-events:none}
 @media(prefers-reduced-motion:reduce){nav button,#night svg,canvas{transition:none!important}}
 #hint:not(.err){display:none}
-</style></head><body>
+</style><script>
+{const n=navigator,v=/Version\/(\d+)/.exec(n.userAgent);
+if(/iPhone/.test(n.userAgent)&&v&&+v[1]>=26&&!/CriOS|FxiOS|EdgiOS/.test(n.userAgent)&&!n.standalone){
+  const root=document.documentElement,up=()=>parseFloat(getComputedStyle(root).getPropertyValue('--up'))||0,park=()=>{if(Math.abs(scrollY-up())>.5)scrollTo(0,up())};
+  root.classList.add('under');history.scrollRestoration='manual';
+  for(const e of['DOMContentLoaded','load','pageshow','resize','orientationchange','scroll'])addEventListener(e,()=>requestAnimationFrame(park));   // tapping the status bar scrolls to the top: come straight back
+}}
+</script></head><body>
 <main><canvas id="gl" role="img" aria-label="A 3D flower meadow beside a lake, with a pine tree, a wooden chair and table, and tall clouds in front of the sun, or the moon at night. Touch anything to move it."></canvas>
 <p id="hint" role="alert"></p>
 <nav aria-label="Scene controls">
@@ -619,8 +629,8 @@ const snowfall=dt=>{for(let i=storms.length-1;i>=0;i--){const o=storms[i];o.t+=d
  if(flk.length||storms.length)still0=0;else still0+=dt;if(still0>45)lying=Math.max(0,lying-dt/18);if(mt<0){const falling=flk.length>60;if(still0>45)ice=Math.max(0,ice-dt/40);else{const lim=clamp((lying-.12)/.62);if(ice<lim&&!wet)ice=Math.min(lim,ice+dt/30)}}else if(pull)ice*=Math.exp(-dt*1.1);U.uIce.value=ice;U.uSnow.value+=(Math.pow(lying,.8)-U.uSnow.value)*(1-Math.exp(-dt*1.5));if(!lying&&U.uSnow.value<.002)U.uSnow.value=0;
  flk.forEach((p,i)=>{sP[i*3]=p.x;sP[i*3+1]=p.y;sP[i*3+2]=p.z;sB[i*2]=p.s;sB[i*2+1]=Math.min(1,p.t*5)*(p.l?1-p.l/.7:1)*(p.a??1)});sg.setDrawRange(0,flk.length);sg.attributes.position.needsUpdate=sg.attributes.b.needsUpdate=true;flakes.visible=flk.length>0};
 const ready=Promise.race([Promise.all(pics),new Promise(k=>setTimeout(()=>setTimeout(k,4000),0))]).then(()=>{draw();document.body.classList.add('on');quiet=.35});
-let nV=-.03,born=false;const probe=document.createElement('i');probe.style.cssText='position:fixed;visibility:hidden;width:0;top:0;height:var(--top,env(safe-area-inset-top,0px))';document.body.append(probe);
-const findNotch=()=>{const t=probe.getBoundingClientRect().height;nV=(t>50?29:t>20?13:-26)/H};                 // in a browser tab the notch sits just above the page
+let nV=-.03,born=false;const probe=document.createElement('i');probe.style.cssText='position:absolute;visibility:hidden;width:0;top:0;height:var(--top,env(safe-area-inset-top,0px))';document.body.append(probe);
+const findNotch=()=>{const t=probe.getBoundingClientRect().height,up=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--up'))||0;nV=(up?up-30:t>50?29:t>20?13:-26)/H};                 // in a browser tab the notch sits just above the page
 const pour=(p,wait,dur)=>{p.n=0;p.nw=wait;p.nd=dur};for(const p of puffs)pour(p,99,2);
 const pourAll=gap=>{findNotch();const L=[...CL].sort((a,b)=>Math.hypot(CC[b][0]-.5,CC[b][1])-Math.hypot(CC[a][0]-.5,CC[a][1]));L.forEach((c,k)=>{for(const p of puffs)if(p.cl==c&&!p.gone)pour(p,0.15+k*gap*Math.min(1,10/L.length)+Math.random()*.34,2.1+Math.random()*.5)})};
 ready.then(()=>{born=true;if(still)for(const p of puffs)p.n=1;else pourAll(.24)});
