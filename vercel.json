@@ -43,6 +43,14 @@
       "destination": "/zuzu"
     },
     {
+      "source": "/IVO",
+      "destination": "/ivo"
+    },
+    {
+      "source": "/Ivo",
+      "destination": "/ivo"
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "destination": "/app.html"
     }
