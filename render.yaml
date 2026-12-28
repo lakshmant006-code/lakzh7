@@ -88,6 +88,19 @@ services:
       - type: rewrite
         source: /Ivo/
         destination: /ivo/index.html
+      # Ivo Boundary for contract review, in public/ivo/boundary
+      - type: rewrite
+        source: /ivo/boundary
+        destination: /ivo/boundary/index.html
+      - type: rewrite
+        source: /ivo/boundary/
+        destination: /ivo/boundary/index.html
+      - type: rewrite
+        source: /IVO/boundary
+        destination: /ivo/boundary/index.html
+      - type: rewrite
+        source: /Ivo/boundary
+        destination: /ivo/boundary/index.html
       # the Ivo Sandbox concept, in public/ivo/sandbox
       - type: rewrite
         source: /ivo/sandbox

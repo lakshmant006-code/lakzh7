@@ -51,6 +51,14 @@
       "destination": "/ivo"
     },
     {
+      "source": "/IVO/boundary",
+      "destination": "/ivo/boundary"
+    },
+    {
+      "source": "/Ivo/boundary",
+      "destination": "/ivo/boundary"
+    },
+    {
       "source": "/IVO/sandbox",
       "destination": "/ivo/sandbox"
     },
