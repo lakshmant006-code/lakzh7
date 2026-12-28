@@ -69,6 +69,25 @@ services:
       - type: rewrite
         source: /swarm/
         destination: /swarm/index.html
+      # the Ivo Sandbox concept: a self-contained page in public/ivo; must come before the catch-all
+      - type: rewrite
+        source: /ivo
+        destination: /ivo/index.html
+      - type: rewrite
+        source: /ivo/
+        destination: /ivo/index.html
+      - type: rewrite
+        source: /IVO
+        destination: /ivo/index.html
+      - type: rewrite
+        source: /IVO/
+        destination: /ivo/index.html
+      - type: rewrite
+        source: /Ivo
+        destination: /ivo/index.html
+      - type: rewrite
+        source: /Ivo/
+        destination: /ivo/index.html
       - type: rewrite
         source: /*
         destination: /app.html
