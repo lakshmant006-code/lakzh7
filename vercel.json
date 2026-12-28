@@ -59,6 +59,14 @@
       "destination": "/ivo/boundary"
     },
     {
+      "source": "/IVO/workflows",
+      "destination": "/ivo/workflows"
+    },
+    {
+      "source": "/Ivo/workflows",
+      "destination": "/ivo/workflows"
+    },
+    {
       "source": "/IVO/sandbox",
       "destination": "/ivo/sandbox"
     },

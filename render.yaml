@@ -69,7 +69,7 @@ services:
       - type: rewrite
         source: /swarm/
         destination: /swarm/index.html
-      # the Ivo Boundary concept: a self-contained page in public/ivo; must come before the catch-all
+      # the Ivo Reconcile concept: a self-contained page in public/ivo; must come before the catch-all
       - type: rewrite
         source: /ivo
         destination: /ivo/index.html
@@ -101,6 +101,19 @@ services:
       - type: rewrite
         source: /Ivo/boundary
         destination: /ivo/boundary/index.html
+      # the Ivo Boundary workflow test, in public/ivo/workflows
+      - type: rewrite
+        source: /ivo/workflows
+        destination: /ivo/workflows/index.html
+      - type: rewrite
+        source: /ivo/workflows/
+        destination: /ivo/workflows/index.html
+      - type: rewrite
+        source: /IVO/workflows
+        destination: /ivo/workflows/index.html
+      - type: rewrite
+        source: /Ivo/workflows
+        destination: /ivo/workflows/index.html
       # the Ivo Sandbox concept, in public/ivo/sandbox
       - type: rewrite
         source: /ivo/sandbox
