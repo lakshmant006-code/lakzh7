@@ -88,6 +88,19 @@ services:
       - type: rewrite
         source: /Ivo/
         destination: /ivo/index.html
+      # the Ivo Refine concept, in public/ivo/refine
+      - type: rewrite
+        source: /ivo/refine
+        destination: /ivo/refine/index.html
+      - type: rewrite
+        source: /ivo/refine/
+        destination: /ivo/refine/index.html
+      - type: rewrite
+        source: /IVO/refine
+        destination: /ivo/refine/index.html
+      - type: rewrite
+        source: /Ivo/refine
+        destination: /ivo/refine/index.html
       - type: rewrite
         source: /*
         destination: /app.html

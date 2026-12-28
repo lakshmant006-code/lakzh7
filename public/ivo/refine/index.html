@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ivo Refine concept</title>
+<meta name="description" content="A concept for turning a lawyer's correction into a playbook rule. Change a redline, say why, check it against past decisions, test it, and send it for approval.">
+<meta name="theme-color" content="#f1ede7">
+<link rel="canonical" href="https://lakzh7.art/ivo/refine">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b712c'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h6' stroke='%23e2fbb1' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M17 21.500l2 2 4-4.500' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--shell:#f1ede7;--well:#e5ddd2;--panel:#f7f5f3;--stone:#f0ebe4;--line:#e3dcd2;--ink:#262421;--mute:#74675e;--olive:#5b712c;--on-olive:#f1ffd2;--lime:#e2fbb1;--lime2:#cde794;--limelt:#f7ffe2;--mauve:#ecd0e2;--sky:#d5ecfb;--mint:#aef0e0;--cyan:#abdfec;--coral:#f3a9a6;--ins:#4336b8;--del:#c8283f;--sub:#e6dfd6;
+--sans:'Instrument Sans','Helvetica Neue',Arial,sans-serif;--serif:Newsreader,Georgia,serif;--doc:Arial,'Liberation Sans',Helvetica,sans-serif;--ease:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--shell);color:var(--ink);font:15px/1.45 var(--sans);overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0;font-weight:500}p{font-weight:400}button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.m{color:var(--mute)}.s{font-size:13.5px}
+
+.stage{flex:1;min-height:0}
+.win{height:100%;display:flex;flex-direction:column;padding:0 14px 14px}
+.tb{height:44px;flex:none;display:flex;align-items:center;gap:18px;padding:0 8px;color:#8d8178;font-size:13px}
+.tb i{font-style:normal;background:#fff;border-radius:4px;padding:3px 10px;color:var(--ink)}.tb b{font-weight:700;color:#5c524b}.tb .c{margin-left:auto;color:var(--mute)}
+#body{flex:1;min-height:0;display:grid}#body>div{min-height:0;display:grid;height:100%}
+.word{grid-template-columns:minmax(0,1fr) 440px;gap:14px;animation:none!important}
+.well{position:relative;background:var(--well);border-radius:10px;overflow:hidden}
+#well{position:absolute;inset:0}#well>div{position:absolute}
+.pagew{inset:28px 28px 0}
+.page{height:100%;background:#fff;border-radius:8px 8px 0 0;padding:40px clamp(20px,5vw,54px);font:13px/1.55 var(--doc);overflow:auto;scrollbar-width:none}
+.page h2{font:700 13px/1.5 var(--doc);text-align:center;margin-bottom:12px}.page h3{font:700 13px/1.5 var(--doc);margin:20px 0 6px}
+.page table{width:100%;border-collapse:collapse;font-size:12.5px}.page td{border:1px solid #c9c9c9;padding:7px 12px}
+.cl{display:grid;grid-template-columns:30px 1fr;margin-top:8px}
+.hl{background:linear-gradient(var(--cyan),var(--cyan)) no-repeat 0 0/100% 100%;animation:sweep .9s var(--ease) both;padding:1px 0}
+.hl.off{background-size:0 100%;transition:background-size .4s;animation:none}
+@keyframes sweep{from{background-size:0 100%}}
+.trk s{color:var(--del)}.trk u{color:var(--ins);text-underline-offset:2px}.num{font-variant-numeric:tabular-nums}
+.pop{display:inline-block;animation:pop .35s var(--ease)}@keyframes pop{from{transform:translateY(-5px);opacity:0}}
+.note{display:none;width:226px;background:var(--limelt);border-radius:8px;padding:14px 16px;font-size:13.5px;box-shadow:0 8px 24px rgb(80 70 40/.14)}
+.who{display:flex;align-items:center;gap:8px;margin-bottom:6px}.av{width:24px;height:24px;border-radius:50%;background:var(--olive);color:var(--on-olive);font-size:10px;font-weight:600;display:grid;place-items:center;flex:none}
+
+.panel{background:var(--panel);border-radius:10px;display:flex;flex-direction:column;min-height:0;padding:14px 20px 18px;position:relative}
+.ph{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.wm{font:400 23px/1 var(--serif);letter-spacing:-.01em}
+#sub{flex:none;height:32px;margin-bottom:10px}#sub>div{display:flex;align-items:center;justify-content:space-between;height:32px;font-size:17px}
+.bk{background:none;border:0;padding:6px 0;color:var(--mute);font-size:15px;display:flex;gap:8px;align-items:center}.bk:hover,.bk.hov{color:var(--ink)}
+.tag{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 11px;color:var(--mute);font-size:13.5px;background:none}button.tag:hover{background:var(--stone)}
+.cnt{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:5px;background:var(--olive);color:var(--on-olive);font-size:13px;margin-left:8px}
+.thread{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:none;border-radius:10px}
+.thread>div{flex:none}
+.in{animation:in .5s var(--ease) both}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.foot{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;padding-top:14px}.foot>div{display:grid;animation:none}
+.b{min-height:44px;border:0;border-radius:8px;background:var(--sub);color:#5f534b;font-weight:500;padding:8px 14px;transition:background .2s,color .2s,transform .1s;--k:#000}
+.b:hover,.b.hov{background:color-mix(in srgb,var(--k) 6%,var(--sub))}.b:active,.b.act{transform:scale(.985)}
+.b.p{background:var(--olive);color:var(--on-olive)}.b.p:hover,.b.p.hov{background:#4d6123}
+.b.ok{background:var(--lime2);color:#46581e}.b[disabled]{background:#ece7e0;color:#8a7d73;cursor:default}
+.b.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.card{background:var(--stone);border-radius:10px;padding:18px}.wh{background:#fff;border-radius:8px;padding:16px 18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:14px 0;border-top:1px solid var(--line)}
+.wh .row:first-child{border-top:0}button.row{margin:0 -18px;padding-inline:18px;width:calc(100% + 36px)}button.row:hover,button.row.hov{background:var(--panel)}
+.ck{width:20px;height:20px;border-radius:5px;background:var(--lime2);color:#46581e;display:grid;place-items:center;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:5px;padding:4px 10px;font-size:13.5px;line-height:1.35;white-space:nowrap}
+.mauve{background:var(--mauve)}.lime{background:var(--lime)}.sky{background:var(--sky)}.mint{background:var(--mint)}.stone{background:var(--sub)}.coral{background:#fbd5d2}
+
+.rec{gap:0!important;background:var(--stone);padding:18px}
+.rec h2{font-size:18px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.rec .wh{border-radius:8px}.rec .lrn{margin-top:10px}.rec .top{border-radius:8px 8px 0 0}.rec .btm{border-radius:0 0 8px 8px;border-top:1px solid var(--line)}
+.clause{font:15px/1.7 var(--doc);margin-top:6px}
+del{background:var(--coral);text-decoration-color:#8d2b30;padding:2px 3px}
+.tok{background:var(--cyan);border:0;border-bottom:2px solid #3e93a8;border-radius:3px 3px 0 0;padding:1px 5px;font:inherit;line-height:1.35;min-height:0}.tok:hover,.tok.hov{background:#93d2e2}
+input.tok{width:3.1em;text-align:center;outline:2px solid #3e93a8;border-bottom:0;border-radius:3px;-moz-appearance:textfield}input.tok::-webkit-inner-spin-button{appearance:none}
+.unf{display:grid;grid-template-rows:1fr;animation:unf .55s var(--ease) both}@keyframes unf{from{grid-template-rows:0fr;opacity:0}}.unf>*{overflow:hidden}
+.seg{display:grid;grid-template-columns:1fr 1.18fr 1fr;background:var(--panel);border-radius:8px;padding:3px;margin:10px 0}
+.seg button{border:0;background:none;border-radius:6px;min-height:36px;padding:4px;font-size:14px;color:var(--mute);transition:background .2s}.seg button:hover,.seg button.hov{color:var(--ink)}
+.seg [aria-pressed=true]{background:var(--lime);color:var(--ink)}
+textarea{display:block;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:none;background:#fff;min-height:64px;margin-top:8px}textarea::placeholder{color:#8a7d73}textarea:focus{outline:2px solid var(--olive);outline-offset:-1px;border-color:transparent}
+
+.sum{display:flex;align-items:center;gap:10px;padding:2px}.sum .l{margin-left:auto}
+.l{background:none;border:0;padding:4px 0;color:var(--olive);font-weight:500;white-space:nowrap}.l:hover,.l.hov{text-decoration:underline;text-underline-offset:3px}
+.say{background:var(--limelt);border-radius:8px;padding:12px 14px;display:flex;gap:10px}
+.card h3{font-size:17px;line-height:1.3}
+.conds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cond{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;font-size:13.5px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}.cond[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}.cond:hover,.cond.hov{border-color:#b7aa9c}
+.tl{margin-top:14px}.tl p{font-size:13.5px;margin-bottom:6px;display:flex;justify-content:space-between}
+.tiles{display:flex;gap:7px;flex-wrap:wrap}
+.tile{width:32px;height:40px;padding:0;border:0;background:none;color:#cbbfb1;transition:color .35s,transform .2s;animation:in .4s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
+.tile path:first-child{fill:#fff;stroke:currentColor;transition:fill .35s}.tile path+path{stroke:currentColor;fill:none}
+.tile.on{color:#7d9a3e}.tile.on path:first-child{fill:var(--lime)}.tile.bad{color:#c9605f}.tile.bad path:first-child{fill:#fbd5d2}.tile.out{opacity:.35}.tile:hover,.tile.hov,.tile.sel{transform:translateY(-3px)}
+.g2 .mini .tiles{flex-wrap:wrap}.mini .tile{width:19px;height:24px;animation:none;pointer-events:none}.mini .tiles{gap:4px;flex-wrap:nowrap}
+.sheet{z-index:3;right:0;top:0;bottom:0;width:min(372px,100%);background:var(--panel);border-radius:10px 0 0 10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:-12px 0 32px rgb(80 60 40/.16);animation:sl .45s var(--ease) both!important;overflow:auto}@keyframes sl{from{transform:translateX(60px);opacity:0}}
+.sheet header{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.x{background:none;border:0;width:32px;height:32px;display:grid;place-items:center;color:var(--mute);border-radius:6px}.x:hover,.x.hov{background:var(--sub)}
+.pp{background:#fff;border-radius:8px;padding:18px;font:12.5px/1.6 var(--doc)}.pp b{display:block;margin-bottom:6px}.pp p+p{margin-top:8px}.pp .g{color:#8b8b8b}.pp mark{background:var(--lime);color:inherit;padding:1px 0}
+
+.ins{font-size:16px;line-height:1.72}.ins .old{color:var(--mute);margin-bottom:8px}
+.sw{background:linear-gradient(var(--cyan),var(--cyan)) no-repeat 0 0/100% 100%;animation:sweep 1s var(--ease) both;padding:3px 0;animation-delay:var(--d,0s)}
+.ins select{appearance:none;field-sizing:content;border:0;border-bottom:2px solid #3e93a8;background:#c9ecf4;border-radius:3px 3px 0 0;padding:1px 6px;font-weight:600;cursor:pointer;line-height:1.35}
+.rm{border:0;background:none;padding:0 3px;color:#2f7488;font-size:15px;line-height:1}.rm:hover{color:var(--del)}
+.fit{display:flex;align-items:center;gap:10px;margin-top:12px}
+.fly{position:fixed;z-index:30;pointer-events:none;margin:0}
+
+.cmpr{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}.cmpr+.cmpr{margin-top:14px}.cmpr p{grid-column:1/-1;margin-bottom:-6px;font-size:14px}
+.big{font-size:38px;line-height:1;letter-spacing:-.03em;font-weight:500}
+.cells{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.cell{height:20px;border:0;padding:0;border-radius:4px;background:var(--sub);display:grid;place-items:center;transition:background .25s;color:#8d2b30}.cell.y{background:var(--lime2)}.cell.n{background:var(--coral)}
+button.cell:hover{outline:2px solid #a99a8b}.cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.df{border-top:1px solid var(--line);padding:12px 0}.df:first-of-type{border-top:0}.df:last-child{padding-bottom:0}.df>button:first-child{width:100%;background:none;border:0;padding:0;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px}.df .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cmp{inset:0;padding:24px 26px;display:flex;flex-direction:column;gap:14px;overflow:auto;animation:none!important}
+.cmp header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cmp header .stone{background:#f7f2ea}.cmp h2{font-size:20px;margin-right:6px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:280px}.duo>div{display:flex;flex-direction:column;gap:8px}.duo .pp{flex:1;padding:24px 24px;overflow:hidden;font-size:13px}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.team{background:var(--limelt);border-radius:8px;padding:12px 16px}.team .who{margin-bottom:3px}
+
+.serif{font:400 28px/1.15 var(--serif);text-align:center;padding:14px 0 6px;letter-spacing:-.01em}
+.wel{background:#f3ebe6;border-radius:10px;padding:4px 18px}.wel>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;border-top:1px solid #e5dad3}.wel>div:first-child{border:0}.wel .chip{animation:chip .5s var(--ease) both;animation-delay:calc(var(--i)*130ms + .15s)}@keyframes chip{from{opacity:0;transform:translateX(-40px)}}
+.wel span:first-child{display:flex;gap:10px;align-items:center}
+
+.src{display:none}.src>div{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgb(80 60 40/.06),0 6px 18px rgb(80 60 40/.09);animation:src .55s var(--ease) both;animation-delay:calc(var(--i)*140ms + .35s)}@keyframes src{from{opacity:0;transform:translateX(40px)}}
+.src p{margin-top:8px;font-size:15px;line-height:1.3}.src small{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.isrc{display:grid;gap:8px;margin-top:14px}.isrc p{display:flex;gap:10px;align-items:baseline;font-size:14px}
+
+.mo{display:none}.web .tb{display:none}.web.win{padding:16px;background:#faf8f5}
+#body>.webv{grid-template-columns:208px minmax(0,1fr) 324px;border:1px solid #e6e1d9;border-radius:18px;overflow:hidden;animation:none}
+.side{display:flex;flex-direction:column;gap:2px;padding:20px 10px 12px;color:#5f5751;font-size:14px;position:relative;background:#faf8f5}.side>*{position:relative}.side .art{opacity:.72;-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%);position:absolute;inset:auto 0 0;height:46%;width:100%}
+.side .wm{color:var(--olive);font-size:30px;padding:0 8px 26px}.side p{display:flex;gap:11px;align-items:center;padding:7px 10px;border-radius:6px}.side p.a{background:#ebe6e2;color:#2c2926}.side h4{margin:10px 0 4px;padding:0 10px;font-size:11px;font-weight:600;text-transform:uppercase;color:#6d645d}
+.nw{font-size:10px;background:#f3f0ec;border-radius:4px;padding:2px 6px;text-transform:uppercase}.p .nw{background:#ebe6e2}
+.me{margin-top:auto;background:rgb(222 227 220/.88);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:center;line-height:1.25}.me .av{background:var(--lime2);color:#46581e;width:30px;height:30px;font-size:11px}
+.main{position:relative;background:#fff;border-radius:8px 8px 0 0;margin-top:8px;box-shadow:0 0 14px rgb(90 75 50/.08);min-height:0;display:flex;flex-direction:column;padding:28px 36px 14px}
+.main h1{font-size:21px;letter-spacing:-.01em;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;line-height:1.3}.main h1 span{color:#6e6c69}.main h1 svg{color:#8b847d}
+#ohd{padding-right:300px;display:flex;flex-wrap:wrap;gap:6px 12px}#ohd>div:first-child{flex-basis:100%}
+.pub{background:#f1f5e3;color:#4d6123}
+#oft{position:absolute;right:36px;top:28px;display:flex;gap:10px}#oft .b{min-height:38px;padding:6px 16px;font-size:14px}#oft>div{animation:none}
+.tabs{display:flex;gap:4px;border-bottom:2px solid #eeebe6;margin:18px 0;font-size:14px}.tabs button{border:0;background:none;padding:9px 14px;color:#5f5751;border-bottom:2px solid transparent;margin-bottom:-2px}.tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{color:var(--olive);font-weight:600;border-color:var(--olive)}
+#own{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ddd6cc transparent}
+.bx{border:1px solid #e3ded6;border-radius:8px;padding:18px 20px}.bx h3{font-size:15px;margin-bottom:12px}.og{display:grid;gap:14px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bx dl{margin:0;display:grid;gap:12px;font-size:14px}.bx dt{color:var(--mute);font-size:13px}.bx dd{margin:0}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid #cfc8be;border-radius:6px;padding:0 10px;height:38px;width:min(290px,100%);margin-bottom:12px;color:#7d746c}.srch input{border:0;outline:0;background:none;width:100%;color:var(--ink);font-size:14px}.srch:focus-within{outline:2px solid var(--olive);outline-offset:-1px}
+.tb2{border:1px solid #e3ded6;border-radius:8px;overflow:hidden;font-size:14px}.tr{display:grid;gap:14px;align-items:center;padding:10px 16px;border-top:1px solid #eeebe6;min-height:46px}.tr.h{background:#faf8f5;border:0;min-height:38px;font-size:11.5px;font-weight:600;text-transform:uppercase}.ev .tr{grid-template-columns:1.1fr 90px 1fr 2fr}.ts .tr{grid-template-columns:1.5fr .7fr .9fr .7fr 90px}
+.asst{background:#faf8f5;display:flex;flex-direction:column;min-height:0;border-left:0}.ah{display:flex;align-items:center;gap:10px;padding:0 18px;height:52px;flex:none;border-bottom:1px solid #e9e4dc;font-weight:600;font-size:14px}.ah .x{display:none;margin-left:auto}
+#ast{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.hi{margin:auto 0;text-align:center;display:grid;gap:8px;justify-items:center;font-size:14px}.hi svg{color:var(--olive)}.hi h3{font-size:16px}.sg{border:1px solid #e3ded6;background:#fff;border-radius:7px;padding:8px 12px;font-size:14px;color:#4b443f;text-align:left}.sg:hover{border-color:#b7aa9c}
+.q{align-self:flex-end;background:#ebe6e2;border-radius:10px 10px 2px 10px;padding:8px 12px;font-size:14px;max-width:88%;overflow-wrap:anywhere}.an{font-size:14px;line-height:1.5;padding:2px 2px 6px}.an p+p{margin-top:8px}
+.cp{margin:0 12px 12px;background:#fff;border-radius:8px;padding:10px;box-shadow:0 0 0 1px #e6e1d9,0 3px 12px rgb(90 75 50/.1);flex:none}.cp textarea{border:0;padding:8px 2px;margin:0;min-height:56px;font-size:14px}.cp textarea:focus{outline:0}.cp:focus-within{box-shadow:0 0 0 2px var(--olive)}
+.cp .bt{display:flex;justify-content:space-between;align-items:center}.ctx{display:inline-flex;gap:7px;align-items:center;background:#f1efec;border-radius:5px;padding:4px 9px;font-size:13px;color:#5f5751}.ctx.nt{background:var(--lime)}.go{width:36px;height:36px;border:0;border-radius:6px;background:var(--olive);color:var(--on-olive);display:grid;place-items:center;margin-left:auto}.go[disabled]{background:#e4dfd7;color:#8a7d73;cursor:default}
+.aopen{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(min-width:1200px){.isrc{display:none}
+.pagew{--w:min(660px,100% - 302px);--g:max(28px,(100% - 910px)/2);right:auto;width:var(--w);left:calc(50% - var(--w)/2);transition:left .55s var(--ease)}.pagew.sd{left:var(--g)}
+.src{--g:max(28px,(100% - 910px)/2);display:grid;gap:12px;position:absolute;right:var(--g);top:28px;width:226px}.note{--g:max(28px,(100% - 910px)/2);display:block;right:var(--g)}}
+@media(max-width:1100px){.word{grid-template-columns:minmax(0,1fr) 400px}}
+@media(max-width:1240px){#body>.webv{grid-template-columns:200px minmax(0,1fr)}.aopen{display:inline-flex}.asst{position:fixed;inset:0 0 0 auto;width:360px;z-index:9;box-shadow:-10px 0 40px rgb(40 32 24/.2);transform:translateX(110%);visibility:hidden;transition:transform .35s var(--ease),visibility .35s}.asst.op{transform:none;visibility:visible}.ah .x{display:grid}}
+@media(max-width:860px){html,body{height:auto}body{overflow:auto;display:block}.win{height:auto;min-height:100dvh;padding:0 0 0}.tb{height:36px;justify-content:center}.tb i,.tb b{display:none}.tb .c{margin:0}.web .tb{display:flex;background:#faf8f5}
+#body{display:block}#body>div{height:auto;display:block}.well{height:176px;border-radius:0}.well.gone{height:0}.pagew{inset:12px 14px 0}.page{padding:14px 16px;overflow:hidden}
+.well.tall{height:auto}.tall #well,.tall #well>.cmp{position:static}.cmp{padding:16px}.cmp h2{flex-basis:100%;font-size:19px}.duo{min-height:0;gap:8px}.duo .pp{padding:14px}.duo .g,.duo .pp b{display:none}.duo .pp p{font-size:14px}.duo .lab{align-items:end}
+.panel{border-radius:0;padding:14px 16px 0;min-height:calc(100dvh - 212px)}.well.gone+.panel{min-height:calc(100dvh - 36px)}.thread{overflow:visible;flex:1 0 auto}.thread.rec{border-radius:10px}
+.foot{position:sticky;bottom:0;background:var(--panel);padding:12px 0 max(14px,env(safe-area-inset-bottom));z-index:3;margin-top:auto}.b{min-height:48px}.b.sm{min-height:44px}
+.sheet{position:fixed!important;inset:auto 0 0!important;width:100%;max-height:86dvh;border-radius:16px 16px 0 0;z-index:10;box-shadow:0 0 0 100vmax rgb(40 32 24/.45);padding-bottom:max(16px,env(safe-area-inset-bottom));animation-name:up!important}@keyframes up{from{transform:translateY(100%)}}
+.mo{display:block}.tl .tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.tl .tile{width:100%;height:auto}.cells{gap:5px 4px}.cell{height:26px}
+.web.win{padding:0}#body>.webv{display:block;border:0;border-radius:0;overflow:visible}.side,.cl0{display:none}.main{min-height:calc(100dvh - 36px);margin:0;border-radius:0;box-shadow:none;padding:16px 16px 0}#ohd{padding:0}.main h1{font-size:19px}.g2{grid-template-columns:minmax(0,1fr)}#own{overflow:visible;flex:1 0 auto}.tabs{margin:12px 0 14px}.tabs button{flex:1;padding:12px 4px;min-height:44px}
+#oft{position:sticky;inset:auto 0 0;background:#fff;padding:12px 0 max(14px,env(safe-area-inset-bottom));margin-top:auto;z-index:3}#oft>div{flex:1;display:grid}#oft .b{min-height:48px;font-size:15px}
+.tr{padding:10px 12px;gap:4px 10px}.ev .tr{grid-template-columns:1fr auto}.ev .h{display:none}.ev .tr:nth-child(2){border:0}.ev .c4{grid-column:1/-1}.ev .c3{display:none}.ts .tr{grid-template-columns:1.7fr .8fr .8fr .8fr}.ts .c5{display:none}.tr.h{font-size:11px}.srch{width:100%;height:44px}.srch input,.cp textarea{font-size:16px}
+.asst{inset:auto 0 0;width:100%;height:min(78dvh,620px);border-radius:16px 16px 0 0;transform:translateY(110%);box-shadow:0 0 0 100vmax rgb(40 32 24/.45)}.asst:not(.op){box-shadow:none}.ah{height:58px}.cp{margin-bottom:max(12px,env(safe-area-inset-bottom))}.go{width:44px;height:44px}.sg{min-height:44px}
+textarea,.ins select,input.tok{font-size:16px}.tok{padding:5px 10px}.seg button,.cond{min-height:44px}.l,.bk,.tag{min-height:44px}#sub,#sub>div{height:44px}#sub{margin-bottom:6px}.ph{padding-bottom:8px;margin-bottom:4px}.x{width:44px;height:44px;margin-right:-10px}.rm{padding:6px 8px}}
+@media(max-width:480px){.seg button{font-size:14px}.card,.rec{padding:16px}.wh{padding:14px 16px}button.row{margin-inline:-16px;padding-inline:16px;width:calc(100% + 32px)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+</style></head><body>
+<main class="stage"><div class="win" id="win"><div class="tb"><i>Arial</i><i>12</i><b>B</b><b style="font-style:italic;font-weight:400">I</b><b style="text-decoration:underline;font-weight:400">U</b><span class="c">Independent concept, sample data</span></div><div id="body"></div></div></main>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),phone=()=>innerWidth<=860;
+const ic=(d,w=18)=>`<svg width="${w}" height="${w}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={doc:'<path d="M5 2.500h7l3 3v12H5zM7.500 8h5M7.500 11h5M7.500 14h3"/>',bar:'<path d="M3.500 17V12M7.500 17V9.500M11.500 17v-6M15.500 17V7.500M3 8l4.500-3.500 4 2.500L17 2.500"/>',flag:'<path d="M5 18V3h10l-2.500 3.500L15 10H5"/>',ck:'<path d="M4.500 10.500l3.500 3.500 7.500-8"/>',x:'<path d="M5 5l10 10M15 5L5 15"/>',back:'<path d="M12 4.500L6.500 10l5.500 5.500"/>',play:'<path d="M6 4l10 6-10 6z" fill="currentColor"/>',stop:'<path d="M5.500 5.500h9v9h-9z" fill="currentColor"/>',user:'<path d="M10 10.500a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM3.500 17c.8-3 3.300-4.500 6.500-4.500s5.700 1.500 6.500 4.500"/>',clock:'<path d="M10 17a7 7 0 100-14 7 7 0 000 14zM10 6v4l2.500 2"/>',db:'<path d="M4 5.500C4 4 6.700 3 10 3s6 1 6 2.500S13.300 8 10 8 4 7 4 5.500zM4 5.500v9C4 16 6.700 17 10 17s6-1 6-2.500v-9M4 10c0 1.500 2.700 2.500 6 2.500s6-1 6-2.500"/>',dev:'<path d="M3.500 3.500v13h13M7.500 13V9M11 13V6M14.500 13v-3"/>',spark:'<path d="M11 3l1.500 4.500L17 9l-4.500 1.500L11 15l-1.500-4.500L5 9l4.500-1.500zM4.500 13.500v3M3 15h3"/>',col:'<path d="M3.500 6a2 2 0 012-2h9a2 2 0 012 2v8a2 2 0 01-2 2h-9a2 2 0 01-2-2zM3.500 9h13M8 9v7"/>',chev:'<path d="M8 5l5 5-5 5"/>',find:'<path d="M9 15A6 6 0 109 3a6 6 0 000 12zM13.500 13.500L17 17"/>',up:'<path d="M10 16V4.500M5 9.500l5-5 5 5"/>',lay:'<path d="M10 3l7 3.500-7 3.500-7-3.500zM3 10l7 3.500 7-3.500M3 13.500L10 17l7-3.500"/>',grid:'<path d="M3.500 5.500a2 2 0 012-2h9a2 2 0 012 2v9a2 2 0 01-2 2h-9a2 2 0 01-2-2zM10 3.500v13M3.500 10h13"/>',redo:'<path d="M4 10a6 6 0 0110.500-4L16 7.500M16 3.500v4h-4M16 10a6 6 0 01-10.500 4L4 12.500M4 16.500v-4h4"/>'};
+const CK=`<span class="ck">${ic(I.ck,14)}</span>`;
+/* ---------- sample decisions: 24 past reviews where the customer asked for 45 days ---------- */
+const P=(n,when,yrs,late,val,human,who,note,x)=>({n,when,yrs,late,val,human,who,note,...x});
+const C=[
+P('Harlow Freight','Mar 2026',6,0,410,45,'Maya Ortiz','Six years with us and never late. Fine at 45.',{cmp:1}),
+P('Pinecrest Clinics','Jan 2026',4,0,280,45,'Tom Becker','Good payer. Their finance team runs a monthly cycle.',{cmp:1}),
+P('Tandem Robotics','Nov 2025',3,0,190,45,'Lena Park','Paid early all last year.',{cmp:1}),
+P('Orchard & Vale','Sep 2025',5,0,350,45,'Maya Ortiz','Renewal. No payment issues to date.',{cmp:1}),
+P('Kestrel Media','Jul 2026',2,0,120,45,'Ravi Shah','Two clean years, so 45 is reasonable.',{cmp:1}),
+P('Sable Insurance','May 2026',7,0,640,45,'Sarah Kim','Oldest account we have. Always on time.',{cmp:1}),
+P('Fernway Schools','Aug 2025',4,0,95,45,'Tom Becker','Reliable. Slow approvals, but always inside terms.',{cmp:1}),
+P('Quill Analytics','Oct 2026',3,0,230,45,'Lena Park','Third renewal with a clean payment record.',{cmp:1}),
+P('Bellwether Labs','Jun 2026',.7,0,310,45,'Ravi Shah','One-time concession to close before quarter end.',{once:1}),
+P('Marlowe Foods','Sep 2026',6,0,520,30,'Maya Ortiz','Bought by Crestline Group in June, so we treated them as a new customer.',{sold:1}),
+P('Dunmore Retail','Feb 2026',5,3,500,30,'Sarah Kim','Long relationship, but three late payments this year.',{cmp:1}),
+P('Arbor Biotech','Jun 2026',1,0,300,30,'Lena Park','Clean so far, but only one year in.',{cmp:1}),
+P('Cinder Studios','Apr 2026',3,2,150,30,'Tom Becker','Paid late twice. Kept at 30.',{cmp:1}),
+P('Juniper Travel','Dec 2025',.5,0,80,30,'Ravi Shah','New customer.'),P('Osprey Marine','Jan 2026',1,1,210,30,'Maya Ortiz','New, and already late once.'),P('Lattice Homes','Feb 2026',4,1,175,30,'Lena Park','Late in the spring. Kept at 30.'),
+P('Verity Dental','Mar 2026',.3,0,60,30,'Tom Becker','New customer.'),P('Northgate Gyms','Apr 2026',2,4,140,30,'Sarah Kim','Often late.'),P('Palisade Foods','May 2026',1,0,480,30,'Maya Ortiz','First renewal. Revisit next year.'),
+P('Cobble Hill Books','Jul 2026',6,2,45,30,'Ravi Shah','Late twice this year.'),P('Rowan Energy','Aug 2026',.9,0,900,30,'Lena Park','Large, but new.'),P('Silverlake Print','Sep 2026',3,1,70,30,'Tom Becker','One late payment. Kept at 30.'),
+P('Aster Hotels','Oct 2026',1,2,330,30,'Sarah Kim','Late twice in the first year.'),P('Meadow Pharma','Nov 2026',.6,0,260,30,'Maya Ortiz','New customer.')];
+C.forEach((c,i)=>c.i=i);
+const CL=['All invoices shall be payable within # days of the invoice date.','Customer shall pay each undisputed invoice within # days of receipt.','Fees are due # days after the date of invoice, without set-off.','Payment is due no later than # days from receipt of a correct invoice.'];
+const yrs=y=>y<1?`${Math.round(y*12)} months`:`${y} year${y==1?'':'s'}`,late=n=>n?`${n} late payment${n==1?'':'s'}`:'No late payments',ini=n=>n.split(' ').map(w=>w[0]).join('');
+const K={
+ tenure:{chip:v=>`${v}+ years with us`,re:/long|establish|year|existing|loyal|\bold|since|histor/i,def:2,opts:[1,2,3,5],t:(c,v)=>c.yrs>=v,ph:s=>`has been with us for ${s} years or more`,o:v=>v,note:c=>`Customer for ${yrs(c.yrs)}`},
+ late:{chip:v=>v?`At most ${v} late payment${v>1?'s':''}`:'No late payments',re:/on time|late|pays|payer|paid|reliab|punctual|good standing|credit/i,def:0,opts:[0,1,2],t:(c,v)=>c.late<=v,ph:s=>`has had ${s} in the last 12 months`,o:v=>v?`at most ${v} late payment${v>1?'s':''}`:'no late payments',note:c=>late(c.late)},
+ value:{chip:v=>`Over $${v}K`,re:/large|big|enterprise|value|revenue|strategic|important|major/i,def:250,opts:[100,250,500],t:(c,v)=>c.val>=v,ph:s=>`has a contract worth ${s} or more`,o:v=>`$${v}K`,note:c=>`Worth $${c.val}K`},
+ owner:{chip:()=>'Same owner throughout',re:/own|acqui|bought/i,def:1,t:c=>!c.sold,ph:()=>'has not changed ownership in that time',note:()=>'Same owner'}};
+/* ---------- state ---------- */
+const S={},blank=()=>({step:'list',days:30,ed:0,scope:'deal',reason:'',conds:{},done:'',src:innerWidth>=1200,busy:0,open:null,out:{},once:{},run:0,prog:24,sel:null,live:0,ask:0,fb:'',kept:0,tab:'change',oq:'',chat:[],msg:'',aop:0});
+Object.assign(S,blank());let job=0;
+const fits=c=>Object.entries(S.conds).every(([k,v])=>K[k].t(c,v)),ai=c=>fits(c)?Math.min(45,Math.max(30,S.days)):30,okA=c=>ai(c)==c.human,okB=c=>c.human==30;
+const EV=()=>C.filter(c=>c.cmp&&!S.out[c.i]),diff=()=>C.filter(c=>!okA(c)),open_=()=>diff().filter(c=>!S.once[c.i]);
+const list=a=>a.length<2?a.join(''):a.length==2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a.at(-1);
+/* ---------- keyed mount: only new pieces animate ---------- */
+function mount(el,items){const have=new Map([...el.children].map(c=>[c.dataset.k,c]));let prev=null;
+  for(const [k,cls,html] of items){let n=have.get(k);if(n)have.delete(k);else{n=document.createElement('div');n.dataset.k=k}
+    if(n._h!==html){n.innerHTML=html;n._h=html}const c=(cls+' in').trim();if(n.className!==c)n.className=c;
+    const want=prev?prev.nextSibling:el.firstChild;if(want!==n)el.insertBefore(n,want);prev=n}
+  have.forEach(n=>n.remove())}
+/* ---------- shared pieces ---------- */
+const btn=(a,t,c='',x='')=>`<button class="b ${c}" data-a="${a}" ${x}>${t}</button>`;
+const tile=(c,i,cl='')=>`<button class="tile ${cl}" style="--i:${i}" data-open="${c.i}" title="${esc(c.n)}" aria-label="${esc(c.n)}, ${c.human==45?'agreed to 45 days':'held at 30 days'}"><svg viewBox="0 0 32 40" width="100%"><path d="M2 4a2.500 2.500 0 012.500-2.500H21l9 9V36a2.500 2.500 0 01-2.500 2.500h-23A2.500 2.500 0 012 36z" stroke-width="1.500"/><path d="M21 1.500v9h9M8 18h16M8 24h16M8 30h9" stroke-width="1.500"/></svg></button>`;
+const tst=c=>S.out[c.i]?'out':(fits(c)?(c.human==45?'on':'bad'):'')+(S.open==c.i?' sel':'');
+const tiles=h=>`<div class="tiles">${C.filter(c=>c.cmp&&c.human==h).map((c,i)=>tile(c,h==45?i:i+8,tst(c))).join('')}</div>`;
+const say=(t,n='Sarah Kim')=>`<span class="av">${ini(n)}</span><p>${esc(t)}</p>`;
+const cell=(c,ok,tag='button')=>`<${tag} class="cell ${ok?'y':'n'} ${S.sel==c.i&&tag=='button'?'sel':''}" ${tag=='button'?`data-sel="${c.i}" aria-label="${esc(c.n)}: ${ok?'matches':'differs'}"`:''}>${ok?'':ic(I.x,12)}</${tag}>`;
+const sentence=ed=>{const ks=Object.keys(S.conds);let d=0;
+  const f=k=>{const o=K[k],v=S.conds[k],s=ed&&o.opts?`<select data-cv="${k}" id="cv-${k}" aria-label="${k}">${o.opts.map(x=>`<option value="${x}" ${x==v?'selected':''}>${o.o(x)}</option>`).join('')}</select>`:o.opts?`<b style="font-weight:600">${o.o(v)}</b>`:'';return `<span class="sw" data-c="${k}" style="--d:${ed?.75+.25*d++:0}s">${o.ph(s)}${ed?`<button class="rm" data-rm="${k}" aria-label="Remove this condition">×</button>`:''}</span>`};
+  return `<span class="sw" style="--d:.15s">Allow ${S.days} days ${ks.length?'when the customer':'for every customer.'}</span> ${list(ks.map(f))}${ks.length?'.':''}`};
+const clauseHTML=(t,n)=>t.replace('#',n==45?'45':`<s>45</s> <u>${n}</u>`);
+/* ---------- document side ---------- */
+const DOC=(cust,contact,fee,term)=>`<div class="page" tabindex="0" aria-label="Contract"><h2>CUSTOMER SERVICES AGREEMENT</h2><table><tr><td><b>Customer:</b> ${cust}</td><td><b>Contact:</b> ${contact}</td></tr><tr><td><b>Services fees:</b> ${fee}</td><td><b>Initial term:</b> ${term}</td></tr></table>
+<h3>4. FEES AND PAYMENT</h3><div class="cl"><span>4.1</span><p>Customer shall pay the fees set out in the applicable Order Form. Fees are exclusive of taxes.</p></div><div class="cl"><span>4.2</span><p id="c42"></p></div><div class="cl"><span>4.3</span><p>Overdue amounts accrue interest at 1.5% per month or the maximum rate permitted by law, whichever is lower.</p></div><div class="cl"><span>4.4</span><p>Customer may withhold amounts disputed in good faith if it notifies Provider in writing before the due date.</p></div>
+<h3>5. TERM AND TERMINATION</h3><div class="cl"><span>5.1</span><p>This Agreement begins on the Effective Date and continues for the initial term, then renews for successive one-year terms unless either party gives sixty (60) days' written notice.</p></div><div class="cl"><span>5.2</span><p>Either party may terminate this Agreement for cause if the other party materially breaches it and fails to cure within thirty (30) days of notice, or becomes insolvent.</p></div>
+<h3>6. SUPPORT AND SERVICE LEVELS</h3><div class="cl"><span>6.1</span><p>Provider will support the Services in accordance with the service levels attached as Exhibit B.</p></div><div class="cl"><span>6.2</span><p>Service credits are Customer's sole remedy for any failure to meet a service level.</p></div><h3>7. CONFIDENTIALITY</h3><div class="cl"><span>7.1</span><p>Each party will protect the other party's confidential information with at least the care it uses for its own, and will use it only to perform this Agreement.</p></div><div class="cl"><span>7.2</span><p>These obligations continue for three (3) years after this Agreement ends.</p></div><h3>8. LIMITATION OF LIABILITY</h3><div class="cl"><span>8.1</span><p>Neither party is liable for indirect or consequential loss. Each party's total liability is limited to the fees paid in the twelve months before the claim.</p></div></div>`;
+function well(){
+  const st=S.step,w=$('#well'),cmp=st=='test';w.parentNode.classList.toggle('tall',cmp);w.parentNode.classList.toggle('gone',['evid','instr','sent'].includes(st));
+  if(cmp){const c=C[S.sel??0],a=ai(c),b=30,t=CL[c.i%4],pp=(n,l,ok)=>`<div><div class="lab"><span>${l}</span><span class="chip ${ok?'lime':'coral'}">${ok?'Matches':'Differs'}</span></div><div class="pp"><b>5. PAYMENT</b><p class="trk" style="font-size:14px">5.1 &nbsp;${clauseHTML(t,n)}</p><p class="g">5.2 &nbsp;Overdue amounts accrue interest at the rate stated in the Order Form.</p><p class="g">5.3 &nbsp;Customer is responsible for taxes other than taxes on Provider's income.</p><p class="g">5.4 &nbsp;Expenses are reimbursed only where approved in writing in advance.</p><b class="g" style="margin-top:16px">6. TERM</b><p class="g">6.1 &nbsp;This Agreement renews for successive one-year terms unless either party gives sixty days' written notice.</p><p class="g">6.2 &nbsp;Either party may terminate for a material breach that is not cured within thirty days of notice.</p><b class="g" style="margin-top:16px">7. CONFIDENTIALITY</b><p class="g">7.1 &nbsp;Each party will protect the other party's confidential information with at least the care it uses for its own.</p><p class="g">7.2 &nbsp;These obligations continue for three years after this Agreement ends.</p></div></div>`;
+    return mount(w,[['cmp','cmp',`<header><h2>${esc(c.n)}</h2><span class="chip stone">${yrs(c.yrs)}</span><span class="chip stone">${late(c.late)}</span>${c.sold?'<span class="chip mauve">New owner in June</span>':''}</header><div class="duo">${pp(b,'Today',okB(c))}${pp(a,'Your change',okA(c))}</div><div class="team"><div class="who"><span class="av">${ini(c.who)}</span><span>${c.who} ${c.human==45?'agreed to 45 days':'held at 30 days'}</span><span class="m s" style="margin-left:auto">${c.when}</span></div><p class="s">${esc(c.note)}</p></div>`]])}
+  const nx=st=='next',side=(S.kept&&S.reason&&!nx)||(nx&&S.kept==2)||(S.src&&(nx||st=='rec')&&!S.done&&!S.kept),pw='pagew'+(side?' sd':''),it=[nx?['mercer',pw,DOC('Mercer Dental Group','Ana Ruiz','$180,000','2 years')]:['calder',pw,DOC('Calder Health, Inc.','John Smith','$240,000','1 year')]];
+  if(S.open!=null&&st=='evid'){const c=C[S.open],o=S.out[c.i];it.push(['sh'+c.i,'sheet',`<header><span>${esc(c.n)}</span><button class="x" data-a="shut" aria-label="Close">${ic(I.x)}</button></header><div class="pp"><b>5. PAYMENT</b><p>5.1 &nbsp;<mark style="${c.human==45?'':'background:#fbd5d2'}">${CL[c.i%4].replace('#',c.human)}</mark></p><p class="g">5.2 &nbsp;Overdue amounts accrue interest at the rate stated in the Order Form.</p></div><div class="say" style="display:block"><div class="who"><span class="av">${ini(c.who)}</span>${c.who}<span class="m s" style="margin-left:auto">${c.when}</span></div><p>${esc(c.note)}</p></div><div><p class="m s" style="margin-bottom:6px">Why it is similar</p><div class="conds" style="margin:0"><span class="chip stone">${yrs(c.yrs)} as a customer</span><span class="chip stone">${late(c.late)}</span><span class="chip stone">Asked for 45 days</span></div></div><div style="margin-top:auto;display:grid">${btn('out',o?'Use as evidence again':'Leave this one out','')}</div>`])}
+  const noted=(S.kept&&S.reason&&!nx)||(nx&&S.kept==2);if(noted)it.push(['note','note',`<div class="who"><span class="av">SK</span>Sarah Kim</div><p>${nx?'45 days kept under the approved exception.':esc(S.reason)}</p><p class="m" style="margin-top:6px;font-size:13px">Internal note. Removed before sending.</p>`]);
+  mount(w,it);sync();
+  const n=w.querySelector('[data-k=note]'),q=$('#c42');if(n&&q){const a=q.getBoundingClientRect(),b=w.getBoundingClientRect();n.style.top=a.top-b.top-14+'px'}
+}
+function sync(){const q=$('#c42');if(!q)return;const nx=S.step=='next',on=nx?S.kept!=2:!S.kept&&S.done!='ai'&&S.step!='list',base='All invoices shall be payable within # days of the invoice date.';
+  const h=(S.done=='ai'||S.kept)&&!nx&&S.days!=45?`<span class="trk">${clauseHTML(base,S.days)}</span>`:on?`<span class="hl">${base.replace('#','45')}</span>`:base.replace('#','45');if(q._h!==h){q.innerHTML=h;q._h=h}
+  const pg=q.closest('.page');if(phone()&&pg)pg.scrollTop=S.step=='list'?0:pg.scrollTop+q.getBoundingClientRect().top-pg.getBoundingClientRect().top-46}
+/* ---------- panel ---------- */
+const SRC=()=>S.step=='next'?[['mauve','Playbook','Payment terms, version 5','Approved by Daniel Osei'],['mint','Precedents',`${EV().filter(c=>c.human==45).length} earlier decisions`,'Agreed to 45 days']]:[['mauve','Playbook','Payment terms','Within 30 days'],['lime','Benchmarks','30 days is most common','288 software agreements'],['sky','Risk Flags','Slower cash collection','15 days over position']];
+const isrc=()=>S.src?`<div class="isrc">${SRC().map(([c,t,a])=>`<p><span class="chip ${c}">${t}</span>${a}</p>`).join('')}</div>`:'';
+const PN={
+list(){const r=['Services and Support','Confidentiality','Payment of Fees','Term and Termination','Limitation of Liability','Service Levels'];
+  return{sub:`<span>Recommendations<span class="cnt">1</span></span>`,cls:'',th:[['ls','wh',r.map(t=>t=='Payment of Fees'?`<button class="row" data-a="rec"><span>${t}</span><span style="display:flex;gap:6px;color:#5c5049">${ic(I.doc)}${ic(I.bar)}${ic(I.flag)}</span></button>`:`<div class="row m"><span>${t}</span><span style="display:flex;gap:8px;align-items:center" class="s">Applied ${CK}</span></div>`).join('')]],ft:[btn('rec','Review Payment of Fees','p')]}},
+rec(){const d=S.days,fin=S.done||S.kept,same=d==45,chg=d>30&&!fin;
+  const tok=S.ed?`<input class="tok num" id="tok" type="number" min="1" max="120" aria-label="Payment period in days">`:fin?`<span class="${same?'':'num'}" style="${same?'':'background:var(--cyan)'}">${d}</span>`:`<button class="tok num" data-a="edit" aria-label="Change ${d} days">${d}</button>`;
+  const th=[['hd','',`<h2>Payment of Fees</h2><p style="font-weight:500">Payment period</p><p class="m" style="margin:2px 0 14px">${same?'You are keeping the customer\'s 45 days. The playbook position is 30.':d==30?'Changing 45 days to 30 brings payment in line with the playbook.':`Changing 45 days to ${d}. The playbook position is 30.`}</p>`],
+   ['cl','wh '+(chg||fin?'top':''),`<p>Modify Position</p><p class="clause">All invoices shall be payable within ${same&&!S.ed?'':'<del>45</del> '}${tok} days of the invoice date.</p>${S.ed||fin?'':`<p class="m s" style="margin-top:8px">Select the number to change it.</p>`}${isrc()}`]];
+  if(chg&&!S.ed)th.push(['it','unf',`<div class="wh btm"><p>How far should this go?</p><div class="seg" role="group" aria-label="How far should this go?">${[['deal','This deal'],['like','Deals like this'],['all','Every deal']].map(([k,t])=>`<button data-scope="${k}" aria-pressed="${S.scope==k}">${t}</button>`).join('')}</div>${{deal:`<p class="m s">Ivo keeps ${d} days here. The playbook stays as it is.</p>`,all:`<p class="m s">Ivo will draft ${d} days as the standard position. The playbook owner decides.</p>`,like:`<label class="m s" for="why">What makes this one different?</label><textarea id="why" rows="2" placeholder="A reason in your own words"></textarea>`}[S.scope]}</div>`]);
+  if(fin)th.push(['fin','unf',`<div class="wh btm"><div class="sum">${CK}<span>${S.done=='ai'?'Redline applied to the contract':`${d} days ${same?'kept':'set'}, on this deal only`}</span></div></div>`]);
+  const ft=fin?[btn('reopen','Reopen'),btn('nil',S.done=='ai'?'Applied':'Kept','ok','disabled style="background:var(--lime2);color:#46581e"')]:d<=30||S.ed?[btn('back0','Back'),btn('apply','Apply','p',S.ed?'disabled':'')]:S.scope=='deal'?[btn('undo',`Use 30`),btn('keep',`${same?'Keep':'Use'} ${d} days`,'p')]:S.scope=='like'?[btn('undo','Use 30'),btn('find','Find similar decisions','p',S.reason.trim()?'':'disabled')]:[btn('undo','Use 30'),btn('draft','Draft the change','p')];
+  return{sub:`<button class="bk" data-a="back0">${ic(I.back,15)}Back / Review</button><button class="tag" data-a="src" aria-pressed="${S.src}">Sources</button>`,cls:'rec',th,ft}},
+evid(){const ev=EV(),a=ev.filter(c=>c.human==45),h=ev.filter(c=>c.human==30),fa=a.filter(fits).length,fh=h.filter(fits).length,ks=Object.keys(S.conds),clean=fa==a.length&&!fh;
+  const th=[...top()];
+  if(S.busy)th.push(['bz','wh',`<div style="display:grid;justify-items:center;gap:12px;padding:14px"><div style="display:flex;gap:5px">${[0,1,2,3,4].map(i=>`<i style="width:18px;height:4px;border-radius:2px;background:var(--lime2);animation:bl 1s ${i*.12}s infinite alternate both"></i>`).join('')}</div><p>Looking through past decisions</p></div>`]);
+  else th.push(['ev','card',`<h3>${!ks.length?'What mattered here?':clean?'Your reason holds up':'Your reason goes part of the way'}</h3><p class="m" style="margin-top:4px">${!ks.length?(S.scope=='like'&&S.reason?'Your note did not match a condition Ivo can check. Pick one to start.':'Pick a condition to see which past deals it fits.'):clean?`It fits all ${a.length} deals where your team agreed to 45 days, and none where they held at 30.`:`It fits ${fa} of ${a.length} deals that got 45 days, and ${fh} of ${h.length} held at 30.${fh?' Add a condition to separate them.':''}`}</p>
+    <div class="conds">${['tenure','late','value'].map(k=>`<button class="cond" data-cond="${k}" aria-pressed="${k in S.conds}">${k in S.conds?ic(I.ck,14):''}${K[k].chip(S.conds[k]??K[k].def)}</button>`).join('')}</div>
+    <div class="tl"><p><span>Agreed to 45 days</span><span class="m num">${a.length}</span></p>${tiles(45)}</div><div class="tl"><p><span>Held at 30 days</span><span class="m num">${h.length}</span></p>${tiles(30)}</div>`],
+   ['mt','wh',`<p class="m s">Closest match. Open any decision to see why it is similar.</p>`+a.slice(0,1).map(c=>`<button class="row" style="padding:8px 18px 0;border:0" data-open="${c.i}"><span>${esc(c.n)}<span class="m s" style="display:block">${yrs(c.yrs)}, ${late(c.late).toLowerCase()}</span></span><span class="m s">${c.when}</span></button>`).join('')]);
+  return{sub:sub(),cls:'',th,ft:[btn('rec','Back'),btn('draft','Draft the instruction','p',S.busy||!ks.length?'disabled':'')]}},
+instr(){const ev=EV(),a=ev.filter(c=>c.human==45),h=ev.filter(c=>c.human==30),add=Object.keys(K).filter(k=>!(k in S.conds));
+  return{sub:sub(),cls:'',th:[...top(),...(S.fb?[['fb','say',say(S.fb,'Daniel Osei')]]:[]),['in','card',`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Proposed instruction</h3><span class="chip mauve">Playbook</span></div><div class="wh ins"><p class="old">Payment must be made within 30 days.</p><p id="sent">${sentence(1)}</p></div>${add.length?`<div class="conds">${add.map(k=>`<button class="cond" data-cond="${k}">+ ${K[k].chip(K[k].def)}</button>`).join('')}</div>`:''}`],
+   ['ft','wh mini',`<div style="display:grid;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="s">Fits ${a.filter(fits).length} of ${a.length} agreed</span>${tiles(45)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="s">Fits ${h.filter(fits).length} of ${h.length} held at 30</span>${tiles(30)}</div></div>`]],
+   ft:[btn('evid','Evidence'),btn('test','Test the draft','p')]}},
+test(){const df=diff(),op=open_(),A=C.filter(okA).length,B=C.filter(okB).length,run=S.run;let shown=[...df].sort((a,b)=>(b.sold||0)-(a.sold||0)).slice(0,4);const s=C[S.sel];if(s&&df.includes(s)&&!shown.includes(s))shown=[...shown.slice(0,3),s];
+  const row=c=>{const on=S.sel==c.i,o=S.once[c.i];return `<div class="df"><button data-sel="${c.i}" aria-expanded="${on}"><span>${esc(c.n)}<span class="m s" style="display:block">${o?'One-off. Left out of the rule.':`Ivo would say ${ai(c)}. ${c.who.split(' ')[0]} said ${c.human}.`}</span></span>${o?CK:`<span class="chip coral">Differs</span>`}</button>${on?`<div class="unf"><div><p class="mo s" style="margin-top:8px">${c.who}: ${esc(c.note)}</p>${o?`<button class="l" data-once="${c.i}" style="margin-top:8px">Undo</button>`:`<div class="acts">${c.sold&&!('owner' in S.conds)?btn('own','Leave out customers with a new owner','p sm'):''}<button class="b sm" data-once="${c.i}">Treat as a one-off</button></div>`}</div></div>`:''}</div>`};
+  return{sub:sub(),cls:'',th:[['rs','card',`<h3>Does Ivo decide like your team?</h3><p class="m s" style="margin:2px 0 14px">24 past reviews, replayed. Green matches the lawyer.</p><div class="wh"><div class="cmpr"><p>Today</p><span class="big num">${B}</span><div class="cells">${C.map(c=>cell(c,okB(c))).join('')}</div></div><div class="cmpr"><p>With your change</p><span class="big num" id="cnt">${run?0:A}</span><div class="cells" id="aft">${run?C.map(()=>'<span class="cell"></span>').join(''):C.map(c=>cell(c,okA(c))).join('')}</div></div></div>`],
+   ...(run?[]:[['df','wh',`<p style="font-weight:500;margin-bottom:${df.length?'4px':0}">${!df.length?'Every past review matches.':A<B?`Less like your team than today. ${df.length} differ.`:!op.length?(df.length==1?'One still differs, and it was a one-off':`${df.length} still differ, all one-offs`):`${op.length} to look at`}</p>${shown.map(row).join('')}${df.length>shown.length?`<p class="m s df">${df.length-shown.length} more. Select any red square to see it.</p>`:''}`]])],
+   ft:[btn('instr','Edit instruction','',run?'disabled':''),btn('send','Send for approval',A<B?'':'p',run?'disabled':'')]}},
+sent(){const A=C.filter(okA).length,w=[[I.doc,'Instruction','mauve','Payment terms'],[I.clock,'Evidence','lime',`${EV().filter(c=>c.human==45&&fits(c)).length} past decisions`],[I.bar,'Test','sky',`${A} of 24 match`],[I.user,'Playbook owner','mint','Daniel Osei'],[I.flag,'Status','stone','Awaiting approval']];
+  return{sub:sub('Refine'),cls:'',th:[['wl','',`<h2 class="serif">Sent to Daniel</h2>`],['wr','wel',w.map(([i,l,c,t],n)=>`<div><span>${ic(i)}${l}</span><span class="chip ${c}" style="--i:${n}">${t}</span></div>`).join('')],['ws','wh',`<div class="sum">${CK}<span>This contract keeps ${S.days} days</span></div><p class="m s" style="margin-top:6px">Ivo reviews every other contract as before until Daniel approves.</p>`]],ft:[btn('withdraw','Withdraw'),btn('owner','Open as Daniel','p')]}},
+next(){const M={yrs:8,late:0,val:180,sold:0},ks=Object.keys(S.conds),ok=ks.every(k=>K[k].t(M,S.conds[k])),k2=S.kept==2;
+  return{sub:`<span class="bk" style="cursor:default">Next contract</span><button class="tag" data-a="src" aria-pressed="${S.src}">Sources</button>`,cls:'rec',th:[['hd','',`<h2>Payment of Fees</h2><p style="font-weight:500">${ok?`${Math.min(45,S.days)} days is fine here`:'Change 45 days to 30'}</p><p class="m" style="margin:2px 0 14px">${ok?'No redline needed. This customer meets the approved exception.':'This customer does not meet the approved exception.'}</p>`],['cl','wh',`${ks.map(k=>`<div class="row" style="padding:11px 0"><span>${K[k].note(M)}</span>${K[k].t(M,S.conds[k])?CK:'<span class="chip coral">Not met</span>'}</div>`).join('')||`<p>${S.days} days is now the standard position.</p>`}${isrc()}`],['ln','wh lrn',`<p>Learned from Sarah's correction on Calder Health, then approved by Daniel.</p>`]],
+   ft:[btn('restart','Start again'),k2?btn('nil','Kept','ok','disabled style="background:var(--lime2);color:#46581e"'):btn('keep2',ok?'Keep 45 days':'Apply','p')]}}
+};
+const sub=t=>`<button class="bk" data-a="rec">${ic(I.back,15)}Back / Payment of Fees</button><span class="tag">${t||'Refine'}</span>`;
+const top=()=>[['sm','sum',`${CK}<span>${S.days} days ${S.days==45?'kept':'set'} on this contract</span><button class="l" data-a="rec">Change</button>`],['sy','say',say(S.scope=='all'?'Make this the standard for every deal.':S.reason||'Deals like this one.')]];
+function panel(){const p=PN[S.step]();mount($('#sub'),[[S.step=='list'?'a':S.step=='rec'?'b':S.step=='next'?'n':'c','',p.sub]]);const th=$('#th');th.className='thread '+p.cls;if(th._s!=S.step){th.scrollTop=0;th._s=S.step}
+  mount(th,p.th);mount($('#ft'),p.ft.map((h,i)=>['f'+i,'',h]));
+  const y=$('#why');if(y&&!y._i){y._i=1;y.value=S.reason}const t=$('#tok');if(t&&!t._i){t._i=1;t.value=S.days;t.focus({preventScroll:true});t.select()}}
+/* ---------- playbook owner ---------- */
+const ART=`<svg class="art" viewBox="0 0 208 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#faf8f5"/><stop offset=".34" stop-color="#e3e7dd"/><stop offset="1" stop-color="#8ea393"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c6b6"/><stop offset="1" stop-color="#889d8d"/></linearGradient></defs><path fill="url(#g1)" d="M0 0h208v400H0z"/>${[[150,9,0,208],[174,11,0,208],[200,13,60,208],[204,13,0,48],[234,17,0,120],[242,19,136,208],[284,24,0,168]].map(([y,h,a,b])=>`<path fill="url(#g2)" opacity=".75" d="M${a} ${y+h}H${b}V400H${a}z"/><path fill="#e4e7bd" d="M${a} ${y+h}L${a?a+h:a} ${y}H${b>=208?b:b+h}L${b} ${y+h}z"/>`).join('')}</svg>`;
+const nav=(i,t,x='',c='')=>`<p class="p ${c}">${ic(i,17)}${t}${x}</p>`,NW='<span class="nw">New</span>';
+const WEB=`<aside class="side">${ART}<div class="wm">Ivo</div>${nav(I.grid,'Assistant')}${nav(I.col,'Collaborate',NW)}${nav(I.doc,'Playbooks','','a')}<h4>Intelligence</h4>${nav(I.db,'Repository')}${nav(I.dev,'Deviations')}${nav(I.spark,'AI Fields',NW)}${nav(I.bar,'Insights',`<span style="margin-left:auto">${ic(I.chev,14)}</span>`)}<div class="me"><span class="av">DO</span><span>Daniel Osei<br><span class="s">Playbook owner</span></span></div></aside>
+<section class="main"><div id="ohd"></div><div class="tabs" id="otb" role="tablist"></div><div id="own"></div><p class="m s cl0" style="padding-top:12px">Independent concept, sample data</p><div id="oft"></div></section>
+<aside class="asst" id="asst" aria-label="Assistant"><div class="ah">${ic(I.grid,17)}Assistant<button class="x" data-a="aopen" aria-label="Close Assistant">${ic(I.x)}</button></div><div id="ast"></div><div class="cp" id="cp"></div></aside>`;
+const SG=['Why allow 45 days?','What still differs?','Which customers would this reach?'];
+/* answers come from the same data the test uses */
+function answer(q){const l=q.toLowerCase(),c=C.find(c=>l.includes(c.n.toLowerCase())||l.includes(c.n.split(' ')[0].toLowerCase())),ev=EV(),a=ev.filter(c=>c.human==45),h=ev.filter(c=>c.human==30),d=diff();
+  if(c)return[`${c.n}: ${yrs(c.yrs)} as a customer, ${late(c.late).toLowerCase()}${c.sold?', new owner in June':''}. ${c.who} ${c.human==45?'agreed to 45 days':'held at 30 days'} in ${c.when}.`,`"${c.note}"`,okA(c)?`With this change, Ivo would say ${ai(c)}, the same as ${c.who.split(' ')[0]}.`:`With this change, Ivo would say ${ai(c)}.${S.once[c.i]?' Sarah marked it as a one-off.':''}`];
+  if(/differ|wrong|mismatch|miss|disagree|one-off|risk|exception/.test(l))return d.length?[`${d.length} of 24 past reviews still differ${d.length==1?'s':''}.`,...d.slice(0,4).map(c=>`${c.n}: Ivo would say ${ai(c)}, ${c.who} said ${c.human}. ${c.note}`),...(d.length>4?[`The other ${d.length-4} are in Test results.`]:[])]:['Nothing differs. Ivo would match the lawyer on all 24 past reviews.'];
+  if(/which|who|reach|apply|affect|customers/.test(l)){const g=C.filter(c=>ai(c)>30);return[`${g.length} of the 24 customers tested would now get ${Math.min(45,S.days)} days.`,g.slice(0,9).map(c=>c.n).join(', ')+(g.length>9?` and ${g.length-9} more`:'')+'.']}
+  if(/why|reason|45|allow|evidence|decision/.test(l))return[S.scope=='all'?'Sarah asked to make this the standard for every deal.':`Sarah's reason was: "${S.reason}"`,`${a.filter(fits).length} of ${a.length} similar deals that got 45 days fit the instruction. ${h.filter(fits).length||'None'} of the ${h.length} held at 30 do${h.filter(fits).length==1?'es':''}.`];
+  if(/change|edit|limit|cap|add/.test(l))return['I can\'t edit a submitted proposal. Use Ask for changes to send Sarah a note.'];
+  return['I can answer questions about the reason, the past decisions, the test, or any customer in it.']}
+function owner(){const A=C.filter(okA).length,B=C.filter(okB).length,on=Object.keys(S.once).filter(i=>S.once[i]&&!okA(C[i])),op=open_(),T=S.tab;
+  mount($('#ohd'),[['t','',`<h1><span>Playbooks</span>${ic(I.chev,15)}Payment terms<b class="chip ${S.live?'pub':'stone'}" style="font-weight:400;letter-spacing:0">${S.live?'Published, version 5':'Awaiting your approval'}</b></h1><p class="m" style="margin-top:4px;font-size:14px">Sarah Kim ${S.live?'proposed':'is proposing'} a change to this position.</p>`],['as','',`<button class="tag aopen" data-a="aopen" style="gap:7px">${ic(I.grid,15)}Ask Assistant</button>`]]);
+  const tb=[['change','Change'],['evidence','Evidence'],['test','Test results']].map(([k,t])=>`<button role="tab" data-tab="${k}" id="tab-${k}" aria-selected="${T==k}">${t}</button>`).join('');if($('#otb')._h!=tb)$('#otb').innerHTML=$('#otb')._h=tb;
+  if(T=='change')mount($('#own'),[['o','og',`<div class="bx"><h3>${S.live?'Instruction':'Proposed instruction'}</h3><div class="ins"><p class="old">Payment must be made within 30 days.</p><p>${sentence(0)}</p></div></div><div class="g2"><div class="bx"><h3>Does Ivo decide like your team?</h3><div class="cmpr"><p>Today</p><span class="big num">${B}</span><div class="cells">${C.map(c=>cell(c,okB(c),'span')).join('')}</div></div><div class="cmpr"><p>With this change</p><span class="big num">${A}</span><div class="cells">${C.map(c=>cell(c,okA(c),'span')).join('')}</div></div><p class="m s" style="margin-top:12px">24 past reviews, replayed. Green matches the lawyer.</p></div><div class="bx"><h3>Where it came from</h3><dl><div><dt>Contract</dt><dd>Calder Health, section 4.2</dd></div><div><dt>Reason</dt><dd>${esc(S.scope=='all'?'Make this the standard for every deal.':S.reason||'None')}</dd></div>${on.length?`<div><dt>Left out as one-offs</dt><dd>${on.map(i=>esc(C[i].n)).join(', ')}</dd></div>`:''}${op.length?`<div><dt>Still differs</dt><dd>${op.slice(0,3).map(c=>esc(c.n)).join(', ')}${op.length>3?` and ${op.length-3} more`:''}</dd></div>`:''}</dl></div></div>`]]);
+  if(T=='evidence')mount($('#own'),[['e','',`<div class="tb2 ev"><div class="tr h"><span>Customer</span><span>Decision</span><span class="c3">Attorney</span><span class="c4">Reason</span></div>${EV().sort((a,b)=>b.human-a.human||b.yrs-a.yrs).map(c=>`<div class="tr"><span>${esc(c.n)}</span><span><span class="chip ${c.human==45?'pub':'stone'}">${c.human} days</span></span><span class="c3 m">${c.who}</span><span class="c4 m">${esc(c.note)}</span></div>`).join('')}</div>`]]);
+  if(T=='test'){const rows=[...C].sort((a,b)=>okA(a)-okA(b)||okB(a)-okB(b)).filter(c=>(c.n+c.who).toLowerCase().includes(S.oq.toLowerCase()));
+    mount($('#own'),[['s','',`<label class="srch">${ic(I.find,16)}<input id="oq" type="search" placeholder="Search reviews" aria-label="Search reviews"></label>`],['r','',`<div class="tb2 ts"><div class="tr h"><span>Customer</span><span>Today</span><span>Change</span><span>Lawyer</span><span class="c5">Result</span></div>${rows.map(c=>`<div class="tr num"><span>${esc(c.n)}</span><span class="m">${30}</span><span><span class="chip ${okA(c)?'pub':'coral'}">${ai(c)}</span></span><span>${c.human}</span><span class="c5 m">${okA(c)?'Matches':S.once[c.i]?'One-off':'Differs'}</span></div>`).join('')||'<p class="m" style="padding:14px 16px">No reviews match.</p>'}</div>`]]);const i=$('#oq');if(i&&!i._i){i._i=1;i.value=S.oq}}
+  mount($('#oft'),S.live?[['a','',btn('undoL','Undo')],['b','',btn('next','See the next contract','p')]]:[['a','',btn('ask','Ask for changes')],['b','',btn('approve','Approve','p')]]);
+  $('#asst').classList.toggle('op',!!S.aop);
+  const n=S.chat.length;mount($('#ast'),S.ask?[['nt','hi',`<h3>What should Sarah change?</h3><p class="m">Your note goes back with the proposal. The playbook stays as it is.</p>`]]:!n?[['hi','hi',`${ic(I.grid,30)}<h3>Ask about this change</h3><p class="m">Get help understanding the reason, the decisions and the test.</p><div style="display:grid;gap:6px;margin-top:8px">${SG.map(q=>`<button class="sg" data-q="${q}">${q}</button>`).join('')}</div>`]]:S.chat.flatMap(([q,a],i)=>[['q'+i,'q',esc(q)],['a'+i,'an',a.map(t=>`<p>${esc(t)}</p>`).join('')]]).concat([['more','',`<div style="display:flex;flex-wrap:wrap;gap:6px">${SG.filter(q=>!S.chat.some(c=>c[0]==q)).map(q=>`<button class="sg" data-q="${q}">${q}</button>`).join('')}</div>`]]));
+  const k=S.ask?'n':'c',cp=$('#cp');if(cp._k!=k){cp._k=k;cp.innerHTML=`<span class="ctx ${S.ask?'nt':''}">${S.ask?'Note to Sarah Kim':ic(I.lay,14)+'Sharing current page: Payment terms'}</span><textarea id="${S.ask?'fbk':'msg'}" rows="2" aria-label="${S.ask?'Note to Sarah':'Ask the Assistant'}" placeholder="${S.ask?'For example, limit this to contracts over $100K':'Ask about a customer, a reason or a result'}"></textarea><div class="bt">${S.ask?'<button class="l" data-a="ask0">Cancel</button>':''}<button class="go" id="snd" data-a="${S.ask?'askS':'msg'}" aria-label="Send">${ic(I.up)}</button></div>`}
+  $('#snd').disabled=!(S.ask?S.fb:S.msg).trim()}
+/* ---------- render ---------- */
+const WORD='<section class="well"><div id="well"></div><div class="src" id="src"></div></section><aside class="panel"><div class="ph"><span class="wm">Ivo</span></div><div id="sub"></div><div class="thread" id="th"></div><div class="foot" id="ft"></div></aside>';
+let last='list';
+function render(){const web=S.step=='owner',id=document.activeElement?.id;$('#win').classList.toggle('web',web);mount($('#body'),web?[['web','webv',WEB]]:[['word','word',WORD]]);
+  if(web)owner();else{panel();well()}
+  if(!web)mount($('#src'),S.src&&!S.done&&!S.kept&&(S.step=='rec'||S.step=='next')?SRC().map(([c,t,a,b],i)=>[S.step+t,'',`<span class="chip ${c}">${t}</span><p>${a}</p><small>${b}</small>`]):[]);$$('#src>div').forEach((e,i)=>e.style.setProperty('--i',i));
+  if(phone()&&S.step!=last)scrollTo(0,0);last=S.step;if(id&&id!=document.activeElement?.id&&$('#'+id)&&id!='tok')$('#'+id).focus({preventScroll:true})}
+function scrollTh(y,ms=500){const t=$('#th');if(!t)return;if(phone()){const e=$('#why')||(S.done&&$('#th [data-k=fin]'));return e&&e.scrollIntoView({block:'center',behavior:'smooth'})}const a=t.scrollTop,b=Math.max(0,Math.min(y??1e6,t.scrollHeight-t.clientHeight)),t0=performance.now();if(Math.abs(a-b)<2)return;const f=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=1-(1-k)**3;t.scrollTop=a+(b-a)*e;if(k<1&&t.isConnected)requestAnimationFrame(f)};f()}
+/* chips lift off the evidence and land in the sentence */
+function fly(before){for(const {k,r,h} of before){const to=$(`#sent [data-c=${k}]`);if(!to)continue;const b=to.getClientRects()[0],n=document.createElement('span');n.className='chip lime fly';n.innerHTML=h;Object.assign(n.style,{left:r.left+'px',top:r.top+'px'});document.body.append(n);
+  n.animate([{transform:'none',opacity:1},{transform:`translate(${(b.left-r.left)*.6}px,${(b.top-r.top)*.7-14}px) scale(1.04)`,opacity:1,offset:.6},{transform:`translate(${b.left-r.left}px,${b.top-r.top}px)`,opacity:0}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?1:950,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>n.remove()}}
+async function test(quick){const j=++job;S.step='test';S.run=1;S.sel=0;$('#th')&&($('#th')._s='');render();await wait(quick?250:500);let n=0;
+  for(const c of C){if(j!=job)return;S.sel=c.i;const e=$('#aft')?.children[c.i];if(!e)return;const ok=okA(c);n+=ok;e.className='cell '+(ok?'y':'n');$('#cnt').textContent=n;if(!quick||c.i%4==0)well();await wait(quick?28:85)}
+  await wait(250);if(j!=job)return;S.run=0;const o=open_();S.sel=(o.find(c=>c.sold)||o[0]||diff()[0]||C[0]).i;if(quick&&o.length)S.sel=C[9].i==S.sel?9:S.sel;render();$('#live').textContent=`${n} of 24 past reviews match`;scrollTh()}
+/* ---------- actions ---------- */
+const A={
+ rec(){S.step='rec';S.kept=0;S.done='';S.open=null;render()},back0(){S.step='list';S.done='';S.kept=0;render()},src(){S.src=!S.src;render()},
+ edit(){S.ed=1;render()},undo(){S.days=30;S.scope='deal';render()},apply(){S.done='ai';render()},keep(){S.kept=1;S.done='deal';S.reason='';render();scrollTh()},reopen(){S.done='';S.kept=0;render()},
+ async find(){const j=++job;S.conds={};for(const k in K)if(K[k].re.test(S.reason)&&k!='owner')S.conds[k]=K[k].def;S.kept=1;S.step='evid';S.busy=1;render();await wait(1300);if(j!=job)return;S.busy=0;render()},
+ evid(){S.step='evid';S.kept=1;S.busy=0;render()},shut(){S.open=null;render()},out(){S.out[S.open]=!S.out[S.open];render()},
+ draft(){const b=$$('.cond[aria-pressed=true]').map(e=>({k:e.dataset.cond,r:e.getBoundingClientRect(),h:e.innerHTML}));if(S.scope=='all')S.conds={};S.kept=1;S.open=null;S.step='instr';render();fly(b)},
+ instr(){S.step='instr';render()},test(){test()},own(){S.conds.owner=1;test(1)},send(){S.step='sent';S.fb='';render()},withdraw(){S.step='instr';render()},
+ owner(){Object.assign(S,{step:'owner',live:0,ask:0,aop:0,tab:'change',oq:'',chat:[],msg:''});render()},ask(){S.ask=1;S.aop=1;S.fb='';render();$('#fbk').focus({preventScroll:true})},ask0(){S.ask=0;S.aop=0;render()},askS(){S.step='instr';S.ask=0;S.aop=0;render()},aopen(){S.aop=!S.aop;S.ask=0;render()},msg(){const q=S.msg.trim();S.msg='';const m=$('#msg');if(m)m.value='';if(q)say2(q)},approve(){S.live=1;render()},undoL(){S.live=0;render()},
+ next(){S.step='next';S.kept=0;render()},keep2(){S.kept=2;render()},restart(){Object.assign(S,blank());render()},nil(){}};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+  if(d.a){if(!['own','test','find'].includes(d.a))job++;return A[d.a]()}
+  if(d.q)return say2(d.q);if(d.tab){S.tab=d.tab;owner();return $('#own').scrollTo(0,0)}
+  if(d.scope){S.scope=d.scope;render();if(d.scope=='like')$('#why').focus({preventScroll:true});return scrollTh()}
+  if(d.open!=null){S.open=S.open==d.open?null:+d.open;return render()}
+  if(d.cond){if(d.cond in S.conds)delete S.conds[d.cond];else S.conds[d.cond]=K[d.cond].def;return render()}
+  if(d.rm){delete S.conds[d.rm];return render()}
+  if(d.once!=null){S.once[d.once]=!S.once[d.once];render();return scrollTh()}
+  if(d.sel!=null&&!S.run){S.sel=+d.sel;render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='why'){S.reason=t.value;panel()}if(t.id=='fbk'){S.fb=t.value;owner()}if(t.id=='msg'){S.msg=t.value;owner()}if(t.id=='oq'){S.oq=t.value;owner()}if(t.id=='tok'){const v=+t.value;if(v>0)S.days=Math.min(120,Math.round(v))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.cv){S.conds[t.dataset.cv]=+t.value;render()}});
+const say2=q=>{S.chat.push([q,answer(q)]);owner();const t=$('#ast'),e=t.querySelector(`[data-k=q${S.chat.length-1}]`);t.scrollTo({top:e.offsetTop-t.offsetTop-12,behavior:'smooth'})};
+const endEd=()=>{if(S.ed){S.ed=0;render();scrollTh()}};
+document.addEventListener('focusout',e=>{if(e.target.id=='tok')setTimeout(endEd)});
+document.addEventListener('keydown',e=>{if(e.target.id=='tok'&&e.key=='Enter')endEd();if(e.target.id=='msg'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();A.msg()}if(e.key=='Escape'){if(S.open!=null)A.shut();else if(S.aop)A.ask0()}if(e.target.id=='why'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();if(S.reason.trim())A.find()}});
+addEventListener('resize',()=>{if(S.step!='owner')well()});
+const css=document.createElement('style');css.textContent='@keyframes bl{from{opacity:.25}}';document.head.append(css);
+render();
+}
+</script>
+<style>@font-face{font-family:'Instrument Sans';font-weight:400 600;font-display:swap;src:url(/ivo/instrument-sans.woff2) format('woff2')}@font-face{font-family:Newsreader;font-weight:400;font-display:swap;src:url(/ivo/newsreader.woff2) format('woff2')}</style>
+</body></html>

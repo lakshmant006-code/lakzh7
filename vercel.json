@@ -51,6 +51,14 @@
       "destination": "/ivo"
     },
     {
+      "source": "/IVO/refine",
+      "destination": "/ivo/refine"
+    },
+    {
+      "source": "/Ivo/refine",
+      "destination": "/ivo/refine"
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "destination": "/app.html"
     }
