@@ -61,25 +61,26 @@ function happened(e, d) {
 
 /* ---------- glass around Muse ---------- */
 let sayEnds = 0;
-function caption(t, ms = 60000) { if (phase !== 'with') return; const low = stage.above || (brain.meals.length && !brain.chosen), left = brain.chosen && brain.steps.length;   // beside Muse, or under the picture when its hands are full
-  glass.set('say', low ? { rows: [{ t, size: 17, weight: 500 }], width: 560, pad: 13, align: 'center', head: [0, -0.86] } : { rows: [{ t, size: 20, weight: 500 }], width: left ? 290 : 380, pad: 20, at: () => stage.beside(left ? -1 : 1, 1.12, 'say'), tilt: left ? 0.05 : -0.05 }); sayEnds = now() + ms; $('live').textContent = t; }
-function note(t, ms = 5000) { if (!t) return glass.hide('note'); glass.set('note', { rows: [{ t, size: 14, color: TYPE.SOFT }], width: 420, pad: 12, align: 'center', head: [0, -0.8] }); clearTimeout(note.t); note.t = setTimeout(() => glass.hide('note'), ms); }
+const fit = w => Math.min(w, stage.W - 24), foot = y => (stage.tall ? -0.72 : y);   // held upright, the bottom row moves up, clear of the menu and the edge of the phone
+function caption(t, ms = 60000) { if (phase !== 'with') return; const low = stage.above || (brain.meals.length && !brain.chosen && !stage.tall), left = brain.chosen && brain.steps.length;   // beside Muse, or under the picture when its hands are full
+  glass.set('say', low ? { rows: [{ t, size: 17, weight: 500 }], width: fit(560), pad: 13, align: 'center', head: [0, foot(-0.86)] } : { rows: [{ t, size: 20, weight: 500 }], width: stage.tall ? fit(340) : left ? 290 : 380, pad: stage.tall ? 16 : 20, at: () => stage.beside(left ? -1 : 1, 1.12, 'say'), tilt: left ? 0.05 : -0.05 }); sayEnds = now() + ms; $('live').textContent = t; }
+function note(t, ms = 5000) { if (!t) return glass.hide('note'); glass.set('note', { rows: [{ t, size: 14, color: TYPE.SOFT }], width: fit(420), pad: 12, align: 'center', head: [0, foot(-0.8)] }); clearTimeout(note.t); note.t = setTimeout(() => glass.hide('note'), ms); }
 function meals() {
   const offer = phase === 'with' && !brain.chosen ? brain.meals : []; for (const i of [0, 1]) { const m = offer[i]; if (!m) { glass.hide(`meal${i}`); continue; }
-    glass.set(`meal${i}`, { rows: [{ t: m.name, size: 20, weight: 600 }, { t: `${m.minutes} min${m.need.length ? ` · + ${m.need[0]}` : ''}`, size: 15 }], width: 230, at: () => { const p = stage.bowlAt(m.id); if (!p) return null; const c = stage.liveCam, r = p.clone().set(1, 0, 0).applyQuaternion(c.quaternion); p.y += 0.17 + (glass.items.get(`meal${i}`)?.u.uSize.value.y || 120) * Math.tan(c.fov * Math.PI / 360) * p.distanceTo(c.position) / stage.H; return p.addScaledVector(r, i ? 0.26 : -0.26); }, tilt: i ? -0.05 : 0.05, buttons: [{ id: `yes:${m.id}`, t: 'Cook', main: true }, { id: `no:${m.id}`, t: 'No' }] }); }
+    glass.set(`meal${i}`, { rows: [{ t: m.name, size: 20, weight: 600 }, { t: `${m.minutes} min${m.need.length ? ` · + ${m.need[0]}` : ''}`, size: 15 }], width: stage.tall ? Math.min(230, Math.floor((stage.W - 60) / 2)) : 230, pad: stage.tall ? 14 : 18, at: () => { const p = stage.bowlAt(m.id); if (!p) return null; if (stage.tall) return stage.stacked(`meal${i}`); const c = stage.liveCam, r = p.clone().set(1, 0, 0).applyQuaternion(c.quaternion); p.y += 0.17 + (glass.items.get(`meal${i}`)?.u.uSize.value.y || 120) * Math.tan(c.fov * Math.PI / 360) * p.distanceTo(c.position) / stage.H; return p.addScaledVector(r, i ? 0.26 : -0.26); }, tilt: i ? -0.05 : 0.05, buttons: [{ id: `yes:${m.id}`, t: 'Cook', main: true }, { id: `no:${m.id}`, t: 'No' }] }); }
   controls();
 }
 function steps() {
   const m = brain.chosen, s = brain.steps; if (phase !== 'with' || !m || !s.length) { glass.hide('step'); return controls(); }
   const last = brain.step === s.length - 1; glass.set('step', { rows: [{ t: `${brain.step + 1} of ${s.length}`, size: 14 }, { t: s[brain.step], size: 20, weight: 600, gap: 2 }], width: 270, fixed: true, pad: 20, at: () => (stage.above ? null : stage.beside(1, 1.0, 'step')), tilt: -0.05, buttons: [...(brain.step ? [{ id: 'back', t: 'Back' }] : []), { id: 'next', t: last ? 'It’s ready' : 'Next', main: true }] }); controls();
 }
-function list(show) { if (!show || !brain.list.length || phase !== 'with') return glass.hide('list'); glass.set('list', { rows: [...brain.list.slice(-6).map(t => ({ t, size: 18, icon: TYPE.BLUE, gap: 3 }))], width: 260, at: () => (stage.above ? null : stage.beside(-1, 0.95, 'list')), tilt: 0.05 }); clearTimeout(list.t); list.t = setTimeout(() => glass.hide('list'), 14000); }
+function list(show) { if (!show || !brain.list.length || phase !== 'with') return glass.hide('list'); glass.set('list', { rows: [...brain.list.slice(-6).map(t => ({ t, size: 18, icon: TYPE.BLUE, gap: 3 }))], width: 260, ...(stage.tall && glass.has('step') ? { head: [-0.96, 0.62] } : { at: () => (stage.above ? null : stage.beside(-1, 0.95, 'list')), tilt: 0.05 }) }); clearTimeout(list.t); list.t = setTimeout(() => glass.hide('list'), 14000); }
 
 const timers = [];
 function addTimer({ minutes, label }) { if (timers.length < 3) timers.push({ label, ends: Date.now() + minutes * 60000, all: minutes * 60000 }); }
 function tick() {   // timers stay in the corner of your view
   for (const t of [...timers]) if (t.ends <= Date.now()) { timers.splice(timers.indexOf(t), 1); chime(); touch.feel('time'); if (phase === 'with') { stage.muse.act('idle'); stage.muse.wave(3); speak(`Time is up${t.label === 'timer' ? '' : ` for the ${t.label}`}.`); } else note(`Time is up: ${t.label}`, 8000); }
-  [0, 1, 2].forEach(i => { const t = timers[i]; if (!t || phase === 'start') return glass.hide(`time${i}`); const s = Math.max(0, Math.ceil((t.ends - Date.now()) / 1000)); glass.set(`time${i}`, { rows: [{ t: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}  ${t.label}`, size: 16, weight: 600 }], ring: Math.round(s * 1000 / t.all * 60) / 60, pad: 12, head: [0.96, 0.86 - i * 0.3] }); });
+  [0, 1, 2].forEach(i => { const t = timers[i]; if (!t || phase === 'start') return glass.hide(`time${i}`); const s = Math.max(0, Math.ceil((t.ends - Date.now()) / 1000)); glass.set(`time${i}`, { rows: [{ t: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}  ${t.label}`, size: 16, weight: 600 }], ring: Math.round(s * 1000 / t.all * 60) / 60, pad: 12, head: stage.tall ? [0.96, 0.82 - i * 0.12] : [0.96, 0.86 - i * 0.3] }); });
 }
 function chime() { try { const a = new AudioContext(); [660, 880].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.18; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.75); }); setTimeout(() => a.close(), 1500); } catch { /* silence is fine */ } }
 
@@ -125,7 +126,7 @@ function heard(t, final) {
   if (phase !== 'with') return; if (talking && !named && !/^(stop|wait|hold on|shush)\b/i.test(t)) { if (!final || echo(t)) return; stopAll(); }   // you may talk over him, but he does not listen to himself
   const mine = named || now() - lastTalk < 25000 || brain.busy; if (!mine) return;
   if (named && now() - (heard.felt || 0) > 2500) { heard.felt = now(); touch.feel('listen'); } stage.muse.hear(true); clearTimeout(heard.t); heard.t = setTimeout(() => stage.muse.hear(false), final ? 200 : 1200);
-  if (!final) { glass.set('ear', { rows: [{ t: t.slice(-70), size: 15, icon: TYPE.BLUE, color: TYPE.SOFT }], width: 460, pad: 12, align: 'center', head: [0, -0.84] }); return; }
+  if (!final) { glass.set('ear', { rows: [{ t: t.slice(-70), size: 15, icon: TYPE.BLUE, color: TYPE.SOFT }], width: fit(460), pad: 12, align: 'center', head: [0, foot(-0.84)] }); return; }
   setTimeout(() => glass.hide('ear'), 700); lastTalk = now(); if (rest) tell(rest); else { stopAll(); stage.muse.act('listen'); caption(any(['Yes?', 'I’m here.', 'Mm-hm?']), 2500); }
 }
 
@@ -193,7 +194,7 @@ function lookEnded() {
 const TRY = ['What can we eat?', 'High five!', 'Set it on fire', 'Hand me the red pot', 'Tell me a joke', 'Dance!', 'Stand up', 'Set a timer for 10 minutes', 'Sit down', 'Goodbye']; const TRY_HERE = ['High five!', 'Come over here', 'Tell me a joke', 'Dance!', 'Set a timer for 10 minutes', 'How are you?', 'Goodbye']; let tried = 0, tryAt = 0;
 function hints() {
   if (!site) return; const list = mode === 'camera' ? TRY_HERE : TRY; if (/red pot/.test(list[tried % list.length]) && !stage.turned || /fire/.test(list[tried % list.length]) && stage.turned) return void tried++; const quiet = phase === 'with' && !talking && !brain.busy && !brain.meals.length && !brain.chosen && !stage.above && !stage.makings.busy && $('talk').hidden && now() - Math.max(lastTalk, wokeAt + 3500) > 2200;
-  if (!quiet) { if (glass.has('try')) { glass.hide('try'); tryAt = now() + 1500; } return; } if (now() < tryAt) return; tryAt = now() + 6500; const t = list[tried++ % list.length]; glass.set('try', { rows: [], buttons: [{ id: `try:${t}`, t: `“${t}”` }], pad: 8, align: 'center', width: 60 + t.length * 11, head: [0, -0.84] });
+  if (!quiet) { if (glass.has('try')) { glass.hide('try'); tryAt = now() + 1500; } return; } if (now() < tryAt) return; tryAt = now() + 6500; const t = list[tried++ % list.length]; glass.set('try', { rows: [], buttons: [{ id: `try:${t}`, t: `“${t}”` }], pad: 8, align: 'center', width: fit(60 + t.length * 11), head: [0, foot(-0.84)] });
 }
 
 /* ---------- things that take shape while you watch ---------- */
@@ -255,7 +256,7 @@ function choice() {
 }
 
 function leave() { if (phase !== 'with') return; if (stage.turned) touch.feel('fold'); hush(); brain.stop(true); closeLook(); stage.muse.wave(1.2); glass.clear(['time0', 'time1', 'time2']); phase = 'real'; body.dataset.phase = 'real'; stage.sleep(); controls(); if (mode === 'camera' && !native) eyes.open().catch(() => {}); sleep(1500).then(() => phase === 'real' && hint()); }
-function hint() { glass.set('hint', { rows: [{ t: body.classList.contains('deaf') ? 'Tap to call Muse' : 'Say “Muse”', size: 17, weight: 600 }], pad: 14, align: 'center', head: [0, -0.84] }); }
+function hint() { glass.set('hint', { rows: [{ t: body.classList.contains('deaf') ? 'Tap to call Muse' : 'Say “Muse”', size: 17, weight: 600 }], pad: 14, align: 'center', head: [0, foot(-0.84)] }); }
 function forget() { brain.forgetAll(); map.clear(); if (native) map.newRound(); timers.length = 0; stage.sync(map, []); }
 
 async function begin(which) {
@@ -327,7 +328,12 @@ if ($('watch')) { const v = $('reel'); $('watch').onclick = () => { $('film').sh
 for (const d of document.querySelectorAll('dialog')) { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
 
 /* ---------- every frame ---------- */
-const measure = () => { stage.side = phase === 'start' && innerWidth > innerHeight ? $('start').offsetWidth + 48 : 0; }; new ResizeObserver(measure).observe($('start')); addEventListener('resize', () => { stage.resize(); measure(); });
+const measure = () => { const start = phase === 'start', tall = innerHeight > innerWidth; stage.side = start && !tall ? $('start').offsetWidth + 48 : 0; stage.below = start && tall ? $('start').offsetHeight + 24 : 0; }; new ResizeObserver(measure).observe($('start'));
+// Turn the phone and everything finds its new place.
+addEventListener('resize', () => {
+  const was = stage.tall; stage.resize(); measure(); if (was === stage.tall) return; stage.refit(); for (const p of glass.items.values()) p.pos = null;
+  if (phase === 'real' && glass.has('hint')) { glass.hide('hint'); hint(); } if (phase !== 'with') return; if (glass.has('say')) caption($('live').textContent, Math.max(400, sayEnds - now())); meals(); steps(); if (glass.has('list')) list(true); glass.hide('try');
+});
 // The phone is the window: where it points is where you look.
 function follow() {
   if (mode !== 'camera' || phase === 'start') { stage.pose = stage.look3 = stage.up3 = null; return; } const q = eyes.q, [w, h] = eyes.live || native ? eyes.size : [1280, 960]; stage.pose = native ? eyes.pose : null;
@@ -339,7 +345,7 @@ function frame(t) {
   requestAnimationFrame(frame); const dt = (t - last) / 1000; last = t; if (!stage.ready || $('film')?.open) return; if (dt > 0.034 && dt < 0.4) slow++; else slow = Math.max(0, slow - 1); if (slow > 50) { slow = 0; stage.ease(); }
   if (brain.eyes) {
     const s = brain.secondsLeft(); if (phase === 'real' && s < 4 && (mode === 'model' || renewals < 4)) { renewals++; brain.extend(); }   // while you are still showing it around
-    if (phase === 'with' && mode === 'camera' && s !== second) { second = s; glass.set('eyes', { rows: [{ t: `Looking ${s}`, size: 14, weight: 600 }], ring: s / 30, pad: 11, head: [-0.96, -0.84] }); } if (!brain.seeing()) lookEnded(); }
+    if (phase === 'with' && mode === 'camera' && s !== second) { second = s; glass.set('eyes', { rows: [{ t: `Looking ${s}`, size: 14, weight: 600 }], ring: s / 30, pad: 11, head: stage.tall ? [-0.96, 0.82] : [-0.96, -0.84] }); } if (!brain.seeing()) lookEnded(); }
   arrivals(); hints(); choice(); if (sayEnds && now() > sayEnds && !talking && !brain.busy) { sayEnds = 0; glass.hide('say'); }
   if (stage.finger && phase === 'with') { const f = stage.finger; glass.set('finger', { rows: [], width: 44, pad: 0, head: [f.x / stage.W * 2 - 1, 1 - f.y / stage.H * 2], solid: f.pinch ? 0.35 : 0 }); } else glass.hide('finger');
   follow(); stage.frame(dt); if (native && stage.pose?.n) eyes.drawn(stage.pose.n); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room

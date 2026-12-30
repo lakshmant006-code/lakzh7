@@ -76,6 +76,10 @@ export class Stage {
 
   /* ----- things made in 3D ----- */
   // Just above and between both hands.
+  // Held upright, the view is narrow. So it opens until Muse and his arms fit across it.
+  get tall() { return this.H > this.W; }
+  back(m) { return this.tall ? m * 1.2 : m; }   // and you stand a little further back
+  fits(fov) { return this.tall ? clamp(2 / RAD * Math.atan(Math.max(Math.tan(fov / 2 * RAD), 0.335 * this.H / this.W)), fov, 80) : fov; }
   between() { const { muse } = this, a = muse.group.rotation.y, h = s => muse.bone[s < 0 ? 'foreL' : 'foreR'].localToWorld(V(0, -0.62, 0.1)); return h(-1).add(h(1)).multiplyScalar(0.5).addScaledVector(V(Math.sin(a), 0, Math.cos(a)), 0.1).addScaledVector(UP, 0.03); }
   // The model kitchen's own SAM 3D models, taken out of the kitchen file.
   ownModel(name) { let mesh = null; this.root.traverse(o => { if (o.isMesh && o.material.name === `sam_${name}`) mesh = o; }); return mesh && modelFrom(mesh); }
@@ -100,7 +104,12 @@ export class Stage {
     if (place && !(this.seat && Math.hypot(this.seat.x - place.x, this.seat.z - place.z) < 1.1 && Math.abs(this.seat.y - place.y) < 0.12)) this.settleAt(place); else this.live.ghost.under(null);
     this.base = null; this.sunYaw = this.model && s ? s.face + clamp(near(0, h - s.face), -0.4, 0.4) : h;
   }
-  settleAt(p) { if (p.sit) { this.seat = { x: p.x - Math.sin(p.face) * SEAT, y: p.y, z: p.z + Math.cos(p.face) * SEAT, face: p.face, on: 'perch' + (this.moves = (this.moves || 0) + 1), free: true }; this.spot = null; } else { this.seat = null; this.spot = V(p.x, p.y, p.z); this.spot.on = 'floor' + (this.moves = (this.moves || 0) + 1); this.stay = true; } this.live.ghost.under(this.seat, SEAT); }
+  // He never stands inside a counter, or sits with his head in a cupboard. If the plan says he would, he takes the nearest free floor.
+  fitting(p, by) {
+    const m = this.map; if (!m?.fixtures?.length || !(p.sit ? m.under(p.x, p.z) : m.taken(p.x, p.z, by))) return p;
+    const e = this.standing(), f = m.free(p.x, p.z, e); return { x: f.x, y: 0, z: f.z, sit: false, face: Math.atan2(f.x - e.x, -(f.z - e.z)) };
+  }
+  settleAt(p) { p = this.fitting(p); if (p.sit) { this.seat = { x: p.x - Math.sin(p.face) * SEAT, y: p.y, z: p.z + Math.cos(p.face) * SEAT, face: p.face, on: 'perch' + (this.moves = (this.moves || 0) + 1), free: true }; this.spot = null; } else { this.seat = null; this.spot = V(p.x, p.y, p.z); this.spot.on = 'floor' + (this.moves = (this.moves || 0) + 1); this.stay = true; } this.live.ghost.under(this.seat, SEAT); }
   // Without a depth sensor: the floor where the middle of your view meets it, not too near and not too far.
   ahead() { const e = this.standing(), d = this.look3 || [Math.sin(this.heading), 0, -Math.cos(this.heading)], flat = Math.hypot(d[0], d[2]) || 1, L = d[1] < -0.12 ? clamp(e.y / -d[1] * flat, 2.3, 3.6) : 2.8, x = e.x + d[0] / flat * L, z = e.z + d[2] / flat * L; return { x, y: 0, z, sit: false, face: Math.atan2(x - e.x, -(z - e.z)) }; }
   // You choose to: the room becomes its own 3D model, from where he sits outward.
@@ -130,20 +139,36 @@ export class Stage {
     this.seat = null; this.live.ghost.under(null); this.spot = V(p.x, 0, p.z); this.stay = true; this.watchFrom(p, s.face, 2.75, 1.16); return true;
   }
   // Without a phone in your hand to look through, the view steps to a good distance from him.
-  watchFrom(p, face, far = 2.25, high = 1.5) { if (this.pose || !this.base) return; const h = this.model ? face + clamp(near(0, this.heading - face), -0.4, 0.4) : this.heading; this.base = { eye: V(p.x - Math.sin(h) * far, high, p.z + Math.cos(h) * far), yaw: h, tip: this.seat ? Math.atan2(this.seat.y + 0.52 - high, far) - 0.03 : -0.07 }; this.drag.yaw = this.drag.pitch = 0; }
+  watchFrom(p, face, far = 2.25, high = 1.5) { if (this.pose || !this.base) return; far = this.back(far); const h = this.model ? face + clamp(near(0, this.heading - face), -0.4, 0.4) : this.heading; this.base = { eye: V(p.x - Math.sin(h) * far, high, p.z + Math.cos(h) * far), yaw: h, tip: this.seat ? Math.atan2(this.seat.y + 0.52 - high, far) - 0.03 : -0.07 }; this.drag.yaw = this.drag.pitch = 0; }
   sitOn(want = null) { this.stay = false; const s = this.map?.seat(this.heading, want); if (!s) return false; this.seat = s; this.live.ghost.under(null); this.spot = null; this.watchFrom({ x: s.x + Math.sin(s.face) * SEAT, z: s.z - Math.cos(s.face) * SEAT }, s.face, 2.25, clamp(s.y + 0.42, 1.35, 1.75)); return true; }
   sync(map, foods) {
-    this.map = map; this.live.sync(map, foods); if (this.state !== 'with') return; const s = this.seat; if (s?.free) return; if (!s) { if (!this.spot && !this.stay) this.sitOn(); return; } const m = map.fixtures.find(f => f.id === s.on); if (!m) { s.free = true; return; } if (!this.turned) { if (Math.abs(m.base + m.h - s.y) > 0.03) s.y = m.base + m.h; return; }   // in the real room he stays exactly where he landed
+    this.map = map; this.live.sync(map, foods); if (this.state !== 'with') return; const s = this.seat;
+    if (s?.free || (!s && this.spot && !this.model)) {   // he stays where he is, unless the plan now shows that something else is there
+      const p = s ? { x: s.x + Math.sin(s.face) * SEAT, y: s.y, z: s.z - Math.cos(s.face) * SEAT, sit: true, face: s.face } : { x: this.spot.x, y: 0, z: this.spot.z, sit: false }; const q = this.fitting(p, 0.2); if (q !== p) this.settleAt(q); return;
+    }
+    if (!s) { if (!this.spot && !this.stay) this.sitOn(); return; } const m = map.fixtures.find(f => f.id === s.on); if (!m) { s.free = true; return; } if (!this.turned) { if (Math.abs(m.base + m.h - s.y) > 0.03) s.y = m.base + m.h; return; }   // in the real room he stays exactly where he landed
     if (Math.cos(s.face - m.face) < 0) s.face = m.face + Math.PI; else s.face = m.face; const nx = -Math.sin(s.face), nz = Math.cos(s.face), c = map.middle(m), off = (s.x - c.x) * nx + (s.z - c.z) * nz - m.d / 2; s.x -= nx * off; s.z -= nz * off; s.y = m.base + m.h;   // stay on the edge as the plan is refined
   }
   forgetRoom() { this.makings.clear(); this.live.clear(); this.map = null; this.seat = null; }
 
   shift(dx, dy, dz) { for (const q of [this.seat, this.spot, this.at]) if (q) { q.x += dx; q.y += dy; q.z += dz; } if (this.seat?.free) this.live.ghost.under(this.seat, SEAT); }
 
+  // The phone was turned: stand where he can be seen whole again.
+  refit() { const s = this.seat, g = this.at; if (this.base && g) this.watchFrom({ x: g.x, z: g.z }, s ? s.face : this.base.yaw, s ? 2.25 : this.stay ? 2.75 : 2.25, this.base.eye.y); }
+
   /* ----- places for the glass, around Muse ----- */
   // `name` is the panel to be placed: however wide it is, it stays clear of his arms.
   beside(side, up = 1.02, name = 'say') {
+    if (this.tall) return this.stacked(name);
     const g = this.muse.group.position, r = V(1, 0, 0).applyQuaternion(this.liveCam.quaternion), c = this.liveCam.position, wide = this.glass.items.get(name)?.u.uSize.value.x || 200, perPixel = 2 * Math.tan(this.liveCam.fov / 2 * RAD) * Math.max(0.5, g.distanceTo(c) - 0.25) / this.H, off = 0.50 + (wide / 2 + 8) * perPixel; r.y = 0; r.normalize(); return V(g.x, g.y + up, g.z).addScaledVector(r, side * off).addScaledVector(V(c.x - g.x, 0, c.z - g.z).normalize(), 0.25); }
+
+  // Held upright there is no room at his sides: his words float over his head, and what you can press is under him.
+  stacked(name) {
+    const g = this.muse.group.position, c = this.liveCam.position, px = 2 * Math.tan(this.liveCam.fov / 2 * RAD) * Math.max(0.5, Math.hypot(g.x - c.x, g.z - c.z) - 0.3) / this.H, one = id => (this.glass.has(id) ? this.glass.items.get(id).h * px + 0.03 : 0), tall = id => (id === 'meals' ? Math.max(one('meal0'), one('meal1')) : one(id)), to = V(c.x - g.x, 0, c.z - g.z).normalize();
+    if (name === 'say') return V(g.x, g.y + TALL + 0.05 + tall('say') / 2, g.z).addScaledVector(to, 0.1);
+    let y = g.y + (this.seat ? 0.243 : 0) - 0.1; const meal = /^meal(\d)$/.exec(name); for (const id of ['meals', 'step', 'list', 'turn']) { if (id === (meal ? 'meals' : name)) break; y -= tall(id); }
+    const at = V(g.x, y - tall(name) / 2, g.z).addScaledVector(to, 0.5); if (meal) at.add(V(-to.z, 0, to.x).multiplyScalar((+meal[1] ? -1 : 1) * ((this.glass.items.get(name)?.w || 170) / 2 + 5) * px)); return at;   // two meals lie side by side
+  }
 
   /* ----- what a finger or a pinch is on ----- */
   ndc(x, y) { return new THREE.Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2); }
@@ -167,7 +192,7 @@ export class Stage {
     if (this.waveT !== undefined && this.waveT < 1) { this.waveT = this.calm ? 1 : Math.min(1, this.waveT + dt / this.waveLong); const u = this.waveT; live.wave = this.waveTo ? front(u) : (this.waveWas || FULL) * (1 - u) ** 2; if (!this.waveTo && u >= 1) { live.wave = 0; live.beyond.visible = false; } }
     const room = here ? live.scene : this.set; if (muse.group.parent !== room) { room.add(muse.group, this.hands); this.at = null; }
     if (this.state === 'start') { muse.sit(false); muse.group.position.set(...STAND); muse.group.rotation.y = 0; muse.pegs.visible = false; muse.group.visible = true; } else { muse.group.visible = here && this.leaving < 0.85 && (this.state === 'with' || !!this.leaving) && (!this.model || !!this.pose || this.full || this.liveCam.position.distanceTo(muse.group.position) > 1.3); if (this.leaving) { this.leaving += dt; if (this.leaving >= 0 && this.leaving < dt) this.leaving = dt; if (this.leaving > 0.9) this.leaving = 0; } if (here) this.settleMuse(dt); }
-    muse.update(dt); if (this.state !== 'start') { muse.group.updateMatrixWorld(true); this.makings.frame(dt, { here: here && live.wave > 5, near: p => p.distanceTo(muse.group.position), px: this.H * this.r.getPixelRatio() * 1.2 }); }
+    muse.update(dt); if (this.state !== 'start') { muse.group.updateMatrixWorld(true); this.makings.frame(dt, { here: here && live.wave > 5, near: p => p.distanceTo(muse.group.position), px: this.H * this.r.getPixelRatio() * 1.2 * Math.min(1, Math.tan(23 * RAD) / Math.tan(this.lens.fov / 2 * RAD)) }); }
     if (this.state === 'start') this.startView(dt); else if (this.tied) { this.liveView(dt); this.houseView(dt); } else { this.houseView(dt); this.liveView(dt); }
     if (this.hinge) { const open = this.model && this.state === 'real' && this.t > DOOR_OPENS ? 1 : 0; this.swing = (this.swing || 0) + (open - (this.swing || 0)) * ease(dt, open ? 2.2 : 1.4); this.hinge.rotation.y = -this.swing * 105 * RAD; }
     this.holdBowls(dt);
@@ -178,8 +203,8 @@ export class Stage {
     this.glass.render(r, this.lens, dt);
   }
   startView(dt) {
-    const k = this.calm ? 1 : ease(dt, 2.4); this.eye.lerp(V(...HOME.eye), k); this.to.lerp(V(...HOME.to), k); const free = Math.max(200, this.W - this.side), fov = clamp(2 / RAD * Math.atan(Math.max(TALL / (2 * 2.45 * 0.88), 0.78 / 2.45 * this.H / free)), 34, 76);
-    for (const c of [this.cam, this.museCam]) { c.fov += (fov - c.fov) * (this.calm ? 1 : ease(dt, 3)); c.position.copy(c === this.cam ? this.eye : V(...HOME.eye)); c.lookAt(...(c === this.cam ? this.to.toArray() : HOME.to)); c.setViewOffset(this.W, this.H, this.side / 2, 0, this.W, this.H); c.updateMatrixWorld(); }
+    const k = this.calm ? 1 : ease(dt, 2.4); this.eye.lerp(V(...HOME.eye), k); this.to.lerp(V(...HOME.to), k); const free = Math.max(200, this.W - this.side), high = Math.max(160, this.H - (this.below || 0)), fov = clamp(2 / RAD * Math.atan(Math.max(TALL / (2 * 2.45 * 0.88) * this.H / high, 0.78 / 2.45 * this.H / free)), 34, 80);
+    for (const c of [this.cam, this.museCam]) { c.fov += (fov - c.fov) * (this.calm ? 1 : ease(dt, 3)); c.position.copy(c === this.cam ? this.eye : V(...HOME.eye)); c.lookAt(...(c === this.cam ? this.to.toArray() : HOME.to)); c.setViewOffset(this.W, this.H, this.side / 2, (this.below || 0) / 2, this.W, this.H); c.updateMatrixWorld(); }
   }
   get tied() { return this.model && !this.pose && !!this.base && !this.above && !this.full && this.here; }
   // The ready-made kitchen, playing the part of your house.
@@ -188,13 +213,13 @@ export class Stage {
     if (this.tied) {   // while one room turns into the other, both are seen from the same place
       const l = this.liveCam; c.position.copy(this.unplan(l.position)); c.quaternion.setFromAxisAngle(UP, -this.from.yaw).multiply(l.quaternion); c.fov = l.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.eye.copy(c.position); this.to.copy(V(0, 0, -2).applyQuaternion(c.quaternion).add(c.position)); this.slowly = 0; return;
     }
-    c.fov += (50 - c.fov) * ease(dt, 3); this.slowly = Math.min(6, (this.slowly ?? 6) + dt * 1.6);
+    c.fov += (this.fits(50) - c.fov) * ease(dt, 3); this.slowly = Math.min(6, (this.slowly ?? 6) + dt * 1.6);
     if (this.state === 'real') { const w = walk(Math.min(29.9, this.t)), e = V(...w.eye), t = V(...w.to).sub(e); if (!this.dragging) { this.drag.yaw *= 1 - ease(dt, 0.35); this.drag.pitch *= 1 - ease(dt, 0.35); } t.applyAxisAngle(UP, this.drag.yaw); t.y += this.drag.pitch * t.length(); this.eye.lerp(e, this.calm ? 1 : ease(dt, this.slowly)); this.to.lerp(t.add(e), this.calm ? 1 : ease(dt, this.slowly)); }
     c.position.copy(this.eye); c.lookAt(this.to); c.updateProjectionMatrix(); c.updateMatrixWorld(); const d = V(0, 0, -1).applyQuaternion(c.quaternion); if (this.state === 'real') this.heading = Math.atan2(d.x, -d.z) - this.from.yaw;
   }
   // Your eye in the 3D kitchen.
   liveView(dt) {
-    const c = this.liveCam, g = this.muse.group.position, still = !this.full || this.state === 'real', slow = this.calm ? 1 : ease(dt, 1.8); c.clearViewOffset(); c.up.copy(UP); const wide = f => { c.fov += (f - c.fov) * (this.calm ? 1 : ease(dt, 2)); };
+    const c = this.liveCam, g = this.muse.group.position, still = !this.full || this.state === 'real', slow = this.calm ? 1 : ease(dt, 1.8); c.clearViewOffset(); c.up.copy(UP); const wide = f => { c.fov += (this.fits(f) - c.fov) * (this.calm ? 1 : ease(dt, 2)); };
     if (this.pose) { const e = this.eyeCam, p = this.pose; e.position.set(p.pos[0], p.pos[1] - (this.map?.floor || 0), p.pos[2]); e.quaternion.set(...p.q); this.around = p.light || null; e.fov = this.throughFov || 46; e.updateProjectionMatrix(); e.updateMatrixWorld(); }
     this.live.far.visible = !this.above;
     if (this.above) {   // the whole kitchen at once, like a model on a table
@@ -204,7 +229,7 @@ export class Stage {
       const start = this.model ? this.plan(this.eye) : this.standing(); let dir; if (this.look3) dir = V(...this.look3); else if (this.model && (this.state === 'real' || !this.base)) dir = this.plan(this.to).sub(start).normalize(); else dir = null;
       if (still && !this.base) { c.position.copy(start); if (dir) { this.aim = start.clone().add(dir); c.lookAt(this.aim); } if (this.up3) c.up.set(...this.up3); this.yaw = this.heading; this.tip = dir ? Math.asin(clamp(dir.y, -1, 1)) : 0; c.fov = this.model ? this.cam.fov : this.throughFov || 46; if (dir === null) this.turnTo(c, this.heading, this.tip); }
       if (this.state === 'with') {   // step back to a comfortable distance, with Muse in front of you
-        if (!this.base && (this.model || this.full)) { const s = this.seat, high = s ? clamp(s.y + 0.42, 1.35, 1.75) : 1.16, h = s && this.model ? s.face + clamp(near(0, this.heading - s.face), -0.4, 0.4) : this.heading; this.base = { eye: V(g.x - Math.sin(h) * 2.25, high, g.z + Math.cos(h) * 2.25), yaw: h, tip: s ? Math.atan2(s.y + 0.52 - high, 2.25) - 0.03 : -0.07 }; this.drag.yaw = this.drag.pitch = 0; }
+        if (!this.base && (this.model || this.full)) { const s = this.seat, high = s ? clamp(s.y + 0.42, 1.35, 1.75) : 1.16, h = s && this.model ? s.face + clamp(near(0, this.heading - s.face), -0.4, 0.4) : this.heading; this.base = { eye: V(g.x - Math.sin(h) * this.back(2.25), high, g.z + Math.cos(h) * this.back(2.25)), yaw: h, tip: s ? Math.atan2(s.y + 0.52 - high, this.back(2.25)) - 0.03 : -0.07 }; this.drag.yaw = this.drag.pitch = 0; }
         if (this.base) { const k = this.calm ? 1 : ease(dt, this.full ? 2.4 : 1.4); const sway = this.calm || this.full ? 0 : 0.045, at = this.base.eye.clone().add(V(Math.sin(this.t * 0.7) * sway, Math.sin(this.t * 1.1 + 1) * sway * 0.5, Math.cos(this.t * 0.53) * sway)); c.position.lerp(at, k); if (this.look3) { this.aim = c.position.clone().add(dir); if (this.up3) c.up.set(...this.up3); c.lookAt(this.aim); } else { this.yaw += (near(this.yaw, this.base.yaw - this.drag.yaw) - this.yaw) * (this.dragging ? 1 : k); this.tip += ((this.base.tip ?? -0.07) + this.drag.pitch - this.tip) * (this.dragging ? 1 : k); this.turnTo(c, this.yaw, this.tip); } wide(46); }
       }
     }

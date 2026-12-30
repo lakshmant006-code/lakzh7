@@ -157,6 +157,15 @@ export class Mapper {
   // Muse is 1.5 m tall and as deep as a big cushion. It sits with its back 60 cm in from the edge, so there must be counter under it and nothing above it.
   roomy(x, z, m) { return m.type === 'fridge' || (m.d >= 0.58 && !this.fixtures.some(q => q !== m && q.base > 1 && ['upper_cabinet', 'microwave', 'shelves'].includes(q.type) && this.inside(q, x, z, 0.27))); }
   inside(m, x, z, by = 0) { const c = this.middle(m), dx = x - c.x, dz = z - c.z; return abs(dx * cos(m.face) + dz * sin(m.face)) < m.w / 2 + by && abs(-dx * sin(m.face) + dz * cos(m.face)) < m.d / 2 + by; }
+  // Is this floor taken by something? And is there something low above this seat?
+  taken(x, z, by = 0.36) { return this.fixtures.some(m => m.base < 1.5 && this.inside(m, x, z, by)); }
+  under(x, z) { return this.fixtures.some(m => m.base > 1 && this.inside(m, x, z, 0.2)); }
+  // The free floor nearest to a place, on your side of it. `eye` is where you stand.
+  free(x, z, eye) {
+    const L0 = max(0.9, hypot(x - eye.x, z - eye.z)), a0 = atan2(x - eye.x, -(z - eye.z)); let best = null;
+    for (let L = L0; L > 0.85; L -= 0.08) for (const off of [0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5]) { const u = eye.x + sin(a0 + off) * L, v = eye.z - cos(a0 + off) * L, far = hypot(u - x, v - z); if ((!best || far < best.far) && !this.taken(u, v)) best = { x: u, z: v, far }; }
+    return best || { x: eye.x + sin(a0), z: eye.z - cos(a0) };
+  }
   // Where to stand instead: on the floor in front of you, clear of the furniture.
   stand(heading = 0) { for (let L = 2.1; L > 0.9; L -= 0.1) for (const off of [0, 0.25, -0.25, 0.5, -0.5]) { const x = this.user.x + sin(heading + off) * L, z = this.user.z - cos(heading + off) * L; if (!this.fixtures.some(m => m.base < 1.5 && this.inside(m, x, z, 0.34))) return { x, z }; } return { x: this.user.x + sin(heading) * 1.2, z: this.user.z - cos(heading) * 1.2 }; }
   // With `view`, there must also be that much open space in front, for looking at him from.

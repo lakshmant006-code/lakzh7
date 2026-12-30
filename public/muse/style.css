@@ -51,8 +51,11 @@ body[data-phase=start] #menu { display: none; }
 #talk input::placeholder { color: var(--soft); opacity: 1; }
 .hush, #controls { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #controls:focus-within { width: auto; height: auto; clip-path: none; left: 50%; top: 12px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
-#turn { display: none; }
-@media (orientation: portrait) and (max-width: 720px) { #turn { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 18px; background: linear-gradient(#cfd2f5, #f7e3d6); font-size: 20px; font-weight: 600; } #turn svg { width: 96px; height: 96px; stroke-width: 2.4; } }
+/* Held upright: the panel lies along the bottom, and Muse stands above it. */
+@media (orientation: portrait) {
+  #start { left: 12px; right: 12px; margin-inline: auto; width: auto; max-width: 480px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: none; max-height: 58%; }
+  #talk { left: calc(14px + env(safe-area-inset-left)); right: 74px; width: auto; transform: none; }
+}
 
 dialog { color: inherit; padding: 20px; width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain; -webkit-user-select: text; user-select: text; }
 dialog::backdrop { background: rgb(20 14 30 / 0.28); }
