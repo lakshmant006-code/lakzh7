@@ -9,6 +9,7 @@ import { native, NativeEyes, on, call } from './native.js';
 import { modelFromBytes } from './makings.js';
 import { browserVoice } from './voice.js';
 import { createTouch, heft } from './touch.js';
+import { GRID, perch } from './perch.js';
 import { offline } from './offline.js';
 import { modelRoom, FOOD, toStage } from './model-kitchen.js';
 
@@ -25,6 +26,7 @@ const site = document.documentElement.dataset.site !== undefined, mouth = site ?
 
 /* ---------- the parts ---------- */
 const stage = new Stage($('canvas'), { calm }), glass = stage.glass, map = new Mapper(), eyes = native ? new NativeEyes() : new CameraEyes($('video')), touch = createTouch();
+const sees = () => native || !!caps.sample;   // may pictures be understood? Without Claude the camera only shows you your room, and stays on the phone
 let phase = 'start', mode = 'model', guest = false, asked = 0, renewals = 0, lookedOnce = false, lastTalk = -1e9;
 const brain = new Brain({ ask, on: happened }), standIn = offline(brain); brain.measured = native;   // in the app, the phone measures the room itself
 async function ask(prompt, o) {
@@ -85,6 +87,8 @@ function chime() { try { const a = new AudioContext(); [660, 880].forEach((f, i)
 let audio = null; const noise = f => { try { audio ||= new AudioContext(); if (audio.state === 'suspended') audio.resume(); f(audio, audio.currentTime); } catch { /* silence is fine */ } };
 const note1 = (a, t, f, to, long, loud, type = 'sine') => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + long); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + long); o.connect(g).connect(a.destination); o.start(t); o.stop(t + long + 0.05); };
 function pop(f = 500, loud = 0.1) { noise((a, t) => note1(a, t, f * 1.6, f, 0.16, loud)); }
+function crackle(long = 4.6) { noise((a, t) => { const n = Math.floor(a.sampleRate * long), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); let lo = 0; for (let i = 0; i < n; i++) { const u = i / n; lo += (Math.random() * 2 - 1 - lo) * 0.045; d[i] = lo * 1.5 * Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 0.8; if (Math.random() < 0.0011 * Math.sin(Math.PI * u)) for (let k = 0; k < 90 && i + k < n; k++) d[i + k] += (Math.random() * 2 - 1) * 0.5 * Math.exp(-k / 16); } const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = 0.34; s.connect(g).connect(a.destination); s.start(t); }); }
+function clack(long = 3.4) { noise((a, t) => { for (let i = 0; i < 34; i++) { const u = i / 33; note1(a, t + long * u ** 1.4 + Math.random() * 0.03, 900 - 500 * u + Math.random() * 300, 240, 0.05, 0.05 * (1 - u * 0.6), 'square'); } }); }
 function sparkle() { noise((a, t) => { for (let i = 0; i < 12; i++) note1(a, t + 0.5 + i * 0.15 + Math.random() * 0.05, [1047, 1319, 1568, 1760, 2093][i % 5] * (1 + (i > 6)), 1500, 0.35, 0.018, 'triangle'); }); }
 function tune() { noise((a, t) => { [0, 4, 7, 9, 7, 4, 2, 0, 0, 4, 7, 12, 9, 7, 4, 0].forEach((n, i) => { note1(a, t + i * 0.36, 392 * 2 ** (n / 12), 390 * 2 ** (n / 12), 0.3, 0.05, 'triangle'); if (i % 2 === 0) note1(a, t + i * 0.36, 130, 50, 0.16, 0.12); }); }); }
 
@@ -129,13 +133,15 @@ const SEATS = [['fridge', /fridge|refrigerator/], ['island', /island/], ['table'
 function tell(t) {   // a few words act at once, without asking Claude
   const say = r => r.test(t);
   if (say(/^(stop|wait|hold on|be quiet|shush)\b[.! ]*$/i)) return stopAll();
-  if (say(/^(good ?bye|bye|see you|that.s all|go away|show me (the|my) real (kitchen|house|room))\b/i)) return leave();
+  if (say(/^(good ?bye|bye|see you|that.s all|go away)\b/i)) return leave();
+  if (stage.turned && say(/\b(real (one|kitchen|house|room|place|world|again)|back to (normal|real)|turn (it|this) back|undo)\b/i)) { realAgain(); return speak(any(['Back to real.', 'And here we are again.'])); }
+  if (!stage.turned && say(/\b(3 ?-?d|three.?d|burn (it|this|the)|set (it|this) on fire|(turn|change|make|switch|transform)\b.*\b(model|fire|flames?|light|blocks?|bricks?))\b/i)) { const k = say(/block|brick|cube/i) ? 'blocks' : say(/\blight\b|wave|normal|gentl/i) ? 'light' : 'flame'; if (mode === 'camera' && !sees()) return void turnInto(k); if (turnInto(k)) return speak(any({ flame: ['Ooh. Stand back.', 'Hot stuff coming through.'], light: ['Here it comes.', 'Lights on.'], blocks: ['Click, click, click.', 'Building it.'] }[k])); }
   if (brain.steps.length && say(/^(next|next step|done|ready|okay next)[.! ]*$/i)) return next(1);
   if (brain.steps.length && say(/^(back|go back|previous)[.! ]*$/i)) return next(-1);
   if (brain.steps.length && say(/^(repeat|again|say that again|what was that)[.!? ]*$/i)) return speak(brain.steps[brain.step]);
   if (say(/^(please )?(look|have a look|take a look|look around|look at this|keep looking)\b/i)) return look();
   if (say(/^(please )?(stop looking|close your eyes)\b/i)) { closeLook(); return speak('Eyes shut.'); }
-  if (say(/\b(whole kitchen|from above|zoom out|bird.s eye)\b/i)) { stage.above = true; stage.spin = 0; return speak('Here is all of it.'); }
+  if (say(/\b(whole kitchen|from above|zoom out|bird.s eye)\b/i)) { if (!stage.turned) turnInto('light'); stage.above = true; stage.spin = 0; return speak('Here is all of it.'); }
   if (say(/\b(come back|back down|zoom in|step inside|back inside)\b/i) && stage.above) { stage.above = false; return speak('Back we go.'); }
   if (say(/^(what.s on |show me |show |read )?(my |the )?list[.!? ]*$/i)) { list(true); return speak(brain.list.length ? `You have ${brain.list.slice(0, 5).join(', ')}.` : 'Your list is empty.'); }
   if (say(/^(forget everything|forget it all)\b/i)) { forget(); return speak('All gone. I know nothing about you or your kitchen now.'); }
@@ -144,6 +150,7 @@ function tell(t) {   // a few words act at once, without asking Claude
   if (say(/^(please |can you |could you )*(stretch|have a stretch)\b/i)) { empties(); stage.muse.play('stretch'); return speak('Ahh. Needed that.'); }
   if (say(/\b(put (it|that|this) (back|down)|let go( of it)?)\b/i) && stage.makings.busy) { stage.makings.letGo(); return caption('There.', 1500); }
   { const m = t.match(/^(?:please |can you |could you )*(?:pick up|pass(?: me)?|hand me|grab|hold(?: up)?|show me|bring me|get me)(?: the| that| my| some)? (.+?)[.!? ]*$/i), thing = m && stage.makings.find(m[1]); if (thing) return pickUp(thing.id); }
+  if (mode === 'camera' && !stage.turned && say(/\b(come|move|go|sit|stand|hop|jump|get)\b.{0,14}\b(here|there|over|closer|this|that)\b/i)) return void moveHim();
   if (say(/^(please |can you |could you )*(sit|hop|jump|get|climb)\b.*\b(on|onto|up|there|here)\b/i)) { const [k] = SEATS.find(([, r]) => r.test(t.toLowerCase())) || ['counter'], ok = stage.sitOn(k); return speak(ok ? (k === 'fridge' ? 'Up I go. Nice view from here.' : any(['Comfy.', 'Good spot.'])) : map.fixtures.some(f => f.type === k) ? 'I’d bump my head there.' : `I haven’t seen a ${k} yet.`); }
   if (say(/^(please |can you |could you )*(stand( up)?|hop down|get (down|off)|come down|jump down)\b/i)) return speak(stage.standUp() ? any(['There. Legs.', 'Down I come.']) : 'I like it here.');
   if (say(/^(please |can you |could you )*(sit( down)?|take a seat)[.! ]*$/i)) return speak(stage.sitOn() ? 'Ahh. Better.' : 'There’s nowhere my size.');
@@ -176,27 +183,27 @@ async function watch() {
     await sleep(Math.max(0, (mode === 'camera' ? 1500 : 450) - (now() - t)));
   }
 }
-function closeLook() { if (!brain.eyes) return; brain.closeEyes('done'); glass.hide('eyes'); if (!native && phase !== 'real') eyes.close(); }
+function closeLook() { if (!brain.eyes) return; brain.closeEyes('done'); glass.hide('eyes'); if (!native && stage.full) eyes.close(); }   // pictures stop going out; the camera itself stays on for as long as the real room is what you see
 function lookEnded() {
   closeLook(); if (phase !== 'with' || lookedOnce) return; lookedOnce = true;
   if (!brain.busy && !talking && brain.items.length && !brain.chosen && now() - lastTalk > 4000) brain.say('You have had a look around and your eyes are shut again. In one short sentence, mention one thing you noticed. Offer no meals.', 'note');
 }
 
 // Where nobody has told you what he can do, one thing to say drifts by at a time. Tap it, or say it.
-const TRY = ['What can we eat?', 'High five!', 'Hand me the red pot', 'Tell me a joke', 'Dance!', 'Stand up', 'Set a timer for 10 minutes', 'Sit down', 'Goodbye']; let tried = 0, tryAt = 0;
+const TRY = ['What can we eat?', 'High five!', 'Set it on fire', 'Hand me the red pot', 'Tell me a joke', 'Dance!', 'Stand up', 'Set a timer for 10 minutes', 'Sit down', 'Goodbye']; const TRY_HERE = ['High five!', 'Come over here', 'Tell me a joke', 'Dance!', 'Set a timer for 10 minutes', 'How are you?', 'Goodbye']; let tried = 0, tryAt = 0;
 function hints() {
-  if (!site) return; const quiet = phase === 'with' && !talking && !brain.busy && !brain.meals.length && !brain.chosen && !stage.above && !stage.makings.busy && $('talk').hidden && now() - Math.max(lastTalk, wokeAt + 3500) > 2200;
-  if (!quiet) { if (glass.has('try')) { glass.hide('try'); tryAt = now() + 1500; } return; } if (now() < tryAt) return; tryAt = now() + 6500; const t = TRY[tried++ % TRY.length]; glass.set('try', { rows: [], buttons: [{ id: `try:${t}`, t: `“${t}”` }], pad: 8, align: 'center', width: 60 + t.length * 11, head: [0, -0.84] });
+  if (!site) return; const list = mode === 'camera' ? TRY_HERE : TRY; if (/red pot/.test(list[tried % list.length]) && !stage.turned || /fire/.test(list[tried % list.length]) && stage.turned) return void tried++; const quiet = phase === 'with' && !talking && !brain.busy && !brain.meals.length && !brain.chosen && !stage.above && !stage.makings.busy && $('talk').hidden && now() - Math.max(lastTalk, wokeAt + 3500) > 2200;
+  if (!quiet) { if (glass.has('try')) { glass.hide('try'); tryAt = now() + 1500; } return; } if (now() < tryAt) return; tryAt = now() + 6500; const t = list[tried++ % list.length]; glass.set('try', { rows: [], buttons: [{ id: `try:${t}`, t: `“${t}”` }], pad: 8, align: 'center', width: 60 + t.length * 11, head: [0, -0.84] });
 }
 
 /* ---------- things that take shape while you watch ---------- */
-let wokeAt = -1e9; const coming = [], LIVE = { most: 12, made: 0, off: false, told: false, tried: new Set() };   // at most twelve new models a visit, because each one costs a little
+let wokeAt = -1e9, turnedAt = -1e9; const coming = [], LIVE = { most: 12, made: 0, off: false, told: false, tried: new Set() };   // at most twelve new models a visit, because each one costs a little
 // The model kitchen's things already have their SAM 3D models. They still arrive one after another, as they would live.
 function fromKitchen(f) {
   const k = FOOD.find(m => m.name === f.name); if (k?.inside) { const o = stage.ownModel(k.inside).at, p = stage.plan(o.clone().setX(o.x + k.dx)); map.food.set(f.id, { id: f.id, x: p.x, y: p.y + 0.055, z: p.z, fixed: true, small: 0.62, within: k.inside }); return true; }
   const m = k?.sam && stage.ownModel(k.sam); if (!m) return false; const p = stage.plan(m.at); map.food.set(f.id, { id: f.id, x: p.x, y: p.y, z: p.z, fixed: true, turn: stage.from.yaw }); if (stage.makings.owns(f.id)) return true; Object.assign(stage.makings.notice(f.id, f.name, { w: m.size.x, h: m.size.y, d: m.size.z }, true), { star: k.star || 9, stay: !!k.stay, holds: k.stay && k.sam }); coming.push([f.id, m, k.star || 9]); coming.sort((p, q) => p[2] - q[2]); return true;
 }
-function arrivals() { if (phase === 'with' && coming.length && now() - wokeAt > 2300 && now() - (arrivals.t || 0) > 420) { arrivals.t = now(); const [id, m] = coming.shift(); stage.makings.arrive(id, m); controls(); } }
+function arrivals() { if (phase === 'with' && stage.full && coming.length && now() - (arrivals.t || 0) > 420) { arrivals.t = now(); const [id, m] = coming.shift(); stage.makings.arrive(id, m); controls(); } }
 // In the app: every new thing with a clear outline is sent off at once, side by side, and comes back when it is ready.
 function build(found, held, cam, real) {
   if (!brain.makes || LIVE.off) return; const ahead = turn(cam.q, [0, 0, -1]);
@@ -222,11 +229,32 @@ function five() { if (phase !== 'with') return; empties(); const s = stage.muse.
 const HELLO = ['Hey! You called?', 'Oh, hi! Good to see you.', 'There you are. How’s it going?', 'Hey hey. What’s up?'];
 async function wake(rest = '') {
   if (phase !== 'real') return; phase = 'with'; body.dataset.phase = 'with'; glass.hide('hint'); if (mode === 'model') { map.fromRoom(modelRoom(p => stage.plan(p)), { pos: stage.plan(stage.cam.position).toArray() }); }
-  stage.sync(map, brain.items); stage.wake(); stage.makings.shown = 0; stage.muse.setAccess('ready'); chime(); touch.feel('unfold'); lastTalk = now(); wokeAt = now(); asked = 0; controls();
-  if (mode === 'camera') { if (native || !brain.seeing()) { brain.openEyes(); watch(); sleep(1500).then(watch); } else brain.extend(); }
+  const here = native && mode === 'camera' ? await place() : null; if (phase !== 'with') return;
+  stage.sync(map, brain.items); stage.wake(here); stage.makings.shown = 0; stage.muse.setAccess('ready'); chime(); lastTalk = now(); wokeAt = now(); turnedAt = -1e9; asked = 0; controls();
+  if (mode === 'model' && !brain.seeing()) { brain.openEyes(); watch(); }
+  if (mode === 'camera' && sees()) { if (native || !brain.seeing()) { brain.openEyes(); watch(); sleep(1500).then(watch); } else brain.extend(); }
   await sleep(calm ? 100 : 900); if (phase !== 'with') return; stage.muse.wave(2.6); if (rest) tell(rest); else speak(any(HELLO));
 }
-function leave() { if (phase !== 'with') return; touch.feel('fold'); hush(); brain.stop(true); closeLook(); stage.muse.wave(1.2); glass.clear(['time0', 'time1', 'time2']); phase = 'real'; body.dataset.phase = 'real'; stage.sleep(); controls(); if (mode === 'camera' && !native) eyes.open().catch(() => {}); sleep(1500).then(() => phase === 'real' && hint()); }
+// Where the phone is looking: something level to sit on, or the floor.
+async function place() { const p = eyes.pose; if (!p) return null; const hits = await Promise.race([eyes.ground(GRID), sleep(350).then(() => [])]), f = perch(Array.isArray(hits) ? hits : [], p.pos, map.fixtures.length ? map.floor : null); if (!f) return null; if (!map.fixtures.length) { map.floor = f.floor; map.eye = p.pos[1] - f.floor; } return f; }
+
+async function moveHim() { empties(); const p = (native ? await place() : null) || stage.ahead(); if (phase !== 'with') return; stage.settleAt(p); stage.muse.act('idle'); speak(any(p.sit ? ['Ooh, nice spot.', 'Comfy.'] : ['Coming!', 'Here I am.'])); }
+
+/* ---------- turning the room into its 3D model, if you want it ---------- */
+const SEEN = { flame: ['burn', crackle, 'Flame'], light: ['unfold', chime, 'Light'], blocks: ['stack', clack, 'Blocks'] };
+function turnInto(style = 'flame') {
+  if (mode === 'camera' && !sees()) { speak('I can only do that in the model kitchen, or in the app.'); return true; }
+  if (phase !== 'with' || !stage.turn(style)) return false; const [feel, sound] = SEEN[style]; turnedAt = now() + (stage.waveLong || 4) * 1000; glass.hide('turn'); glass.hide('try'); touch.feel(feel); sound(); lastTalk = now(); stage.muse.act('idle'); stage.muse.play(style === 'flame' ? 'giggle' : 'around'); controls();
+  if (mode === 'model' && !brain.seeing()) { brain.openEyes(); watch(); } if (!native && mode === 'camera') sleep(turnedAt - now() + 400).then(() => { if (stage.full && !brain.seeing()) eyes.close(); }); return true;
+}
+function realAgain() { if (!stage.unturn()) return false; touch.feel('fold'); stage.makings.letGo(); lastTalk = now(); if (!native && mode === 'camera' && !eyes.live) eyes.open().catch(() => {}); controls(); return true; }
+// The choice floats beside him while the room is real, once he has said hello and nothing else is going on.
+function choice() {
+  const want = phase === 'with' && (mode === 'model' || sees()) && !stage.turned && stage.live.wave < 0.01 && !brain.meals.length && !brain.chosen && !stage.above && now() - wokeAt > 2600 && !glass.has('list'); if (!want) { if (glass.has('turn')) glass.hide('turn'); return; }
+  if (!glass.has('turn')) glass.set('turn', { rows: [{ t: 'Turn it 3D', size: 18, weight: 600 }], buttons: Object.entries(SEEN).map(([k, [, , t]], i) => ({ id: `turn:${k}`, t, main: !i })), width: 270, pad: 16, at: () => stage.beside(-1, 0.92, 'turn'), tilt: 0.05 });
+}
+
+function leave() { if (phase !== 'with') return; if (stage.turned) touch.feel('fold'); hush(); brain.stop(true); closeLook(); stage.muse.wave(1.2); glass.clear(['time0', 'time1', 'time2']); phase = 'real'; body.dataset.phase = 'real'; stage.sleep(); controls(); if (mode === 'camera' && !native) eyes.open().catch(() => {}); sleep(1500).then(() => phase === 'real' && hint()); }
 function hint() { glass.set('hint', { rows: [{ t: body.classList.contains('deaf') ? 'Tap to call Muse' : 'Say “Muse”', size: 17, weight: 600 }], pad: 14, align: 'center', head: [0, -0.84] }); }
 function forget() { brain.forgetAll(); map.clear(); if (native) map.newRound(); timers.length = 0; stage.sync(map, []); }
 
@@ -235,12 +263,12 @@ async function begin(which) {
   const turning = which === 'camera' ? eyes.senseTurning() : null;   // iPhones only allow this straight from the press
   if (caps.sample === undefined) await within(ready.sample, 9000);
   if (which === 'camera') {
-    if (!native && (!caps.sample || !navigator.mediaDevices?.getUserMedia)) return back(caps.sample ? 'This browser gives the page no camera. Open it in Safari or Chrome, or use the model kitchen.' : 'Muse sees with Claude’s help, and Claude is not available here. Open this page on claude.ai, signed in, or use the model kitchen.');
+    if (!native && ((!caps.sample && !site) || !navigator.mediaDevices?.getUserMedia)) return back(caps.sample || site ? 'This browser gives the page no camera. Open it in Safari or Chrome, or use the model kitchen.' : 'Muse sees with Claude’s help, and Claude is not available here. Open this page on claude.ai, signed in, or use the model kitchen.');
     const p = caps.permissions; try { if (p?.state && (await p.state('camera')) === 'unavailable') return back('The camera is not offered here. Open this page in Safari or Chrome on your phone, or use the model kitchen.'); await p?.request?.(['camera', 'motion', 'speech']); } catch { /* the camera itself will ask */ }
     try { await eyes.open(); await within(turning, 1500); } catch (e) { eyes.close(); return back(e?.name === 'NoLidar' ? 'This needs an iPhone Pro or iPad Pro with LiDAR.' : e?.name === 'NotFoundError' ? 'I cannot find a camera on this device.' : native ? 'Muse was not given the camera. You can allow it in Settings, under Muse.' : 'This page was not given the camera. In the Claude app it is not offered: open the page in Safari or Chrome.'); }
   }
-  phase = 'real'; body.dataset.phase = 'real'; body.dataset.mode = which; glass.clear(); map.clear(); if (native || which === 'model') map.newRound(); if (native) brain.makes = await within(eyes.canMake(), 1500) === true; renewals = 0; asked = 0; lookedOnce = false; stage.side = 0; stage.map = null; stage.real({ model: which === 'model' });
-  if (!native) { brain.openEyes(); watch(); if (which === 'camera') sleep(1500).then(watch); } ears.open(); hint(); controls(); all.forEach(b => (b.disabled = false));
+  phase = 'real'; body.dataset.phase = 'real'; body.dataset.mode = which; brain.blind = which === 'camera' && !sees(); glass.clear(); map.clear(); if (native || which === 'model') map.newRound(); if (native) brain.makes = await within(eyes.canMake(), 1500) === true; renewals = 0; asked = 0; lookedOnce = false; stage.side = 0; stage.map = null; stage.real({ model: which === 'model' });
+  if (!native && (which === 'model' || sees())) { brain.openEyes(); watch(); if (which === 'camera') sleep(1500).then(watch); } ears.open(); hint(); controls(); all.forEach(b => (b.disabled = false));
 }
 function end() { coming.length = 0; hush(); brain.stop(true); closeLook(); ears.shut(); eyes.close(); eyes.stopTurning(); glass.clear(); timers.length = 0; phase = 'start'; body.dataset.phase = 'start'; delete body.dataset.mode; forget(); stage.forgetRoom(); stage.live.wave = 0; stage.live.beyond.visible = false; stage.clearMeals(); stage.unserve(); stage.model = false; stage.state = 'start'; stage.muse.act('idle'); measure(); controls(); }
 $('mine').onclick = () => begin('camera'); $('model').onclick = () => begin('model');
@@ -258,7 +286,7 @@ function up(x, y, cancelled) {
   if (tap) press(g.hit);
 }
 function press(hit) {
-  const b = hit.glass?.button; if (b) { touch.feel('tick'); if (b === 'next') return next(1); if (b === 'back') return next(-1); const [what, id] = b.split(':'); if (what === 'try') { glass.hide('try'); lastTalk = now(); return tell(id); } hush(); return what === 'yes' ? brain.choose(id) : brain.refuse(id); }
+  const b = hit.glass?.button; if (b) { touch.feel('tick'); if (b === 'next') return next(1); if (b === 'back') return next(-1); const [what, id] = b.split(':'); if (what === 'turn') return void turnInto(id); if (what === 'try') { glass.hide('try'); lastTalk = now(); return tell(id); } hush(); return what === 'yes' ? brain.choose(id) : brain.refuse(id); }
   if (phase === 'real') return wake(); if (phase !== 'with') return;
   if (hit.muse || hit.glass?.panel === 'say') { if (brain.busy || talking) stopAll(); else { stage.muse.poke(0.2, 0.6); lastTalk = now(); ears.resume(); if (stage.above) stage.above = false; else if (body.classList.contains('deaf')) typing(true); } } else if (stage.above) stage.above = false;
 }
@@ -271,11 +299,13 @@ $('talk').onsubmit = e => { e.preventDefault(); const t = $('text').value.trim()
 // The same actions as real buttons, for keyboards and screen readers.
 function controls() {
   const B = []; const add = (t, f) => B.push(el('button', { type: 'button', textContent: t, onclick: f })); if (phase === 'real') add('Call Muse', () => wake());
-  if (phase === 'with') { add('Type to Muse', () => typing(true)); if (!brain.chosen) for (const m of brain.meals) { add(`Cook ${m.name}`, () => brain.choose(m.id)); add(`Not ${m.name}`, () => brain.refuse(m.id)); } if (brain.steps.length) { add('Next step', () => next(1)); add('Previous step', () => next(-1)); } for (const m of stage.makings?.all.values() || []) if (m.model) add(`Pick up the ${m.name}`, () => pickUp(m.id)); add('High five', five); add('Stop talking', stopAll); add('Say goodbye', leave); } $('controls').replaceChildren(...B);
+  if (phase === 'with') { add('Type to Muse', () => typing(true)); if (!brain.chosen) for (const m of brain.meals) { add(`Cook ${m.name}`, () => brain.choose(m.id)); add(`Not ${m.name}`, () => brain.refuse(m.id)); } if (brain.steps.length) { add('Next step', () => next(1)); add('Previous step', () => next(-1)); } for (const m of stage.makings?.all.values() || []) if (m.model) add(`Pick up the ${m.name}`, () => pickUp(m.id)); if (stage.turned) add('Show the real room', realAgain); else for (const [k, [, , t]] of Object.entries(SEEN)) add(`Turn it 3D: ${t}`, () => turnInto(k)); add('High five', five); add('Stop talking', stopAll); add('Say goodbye', leave); } $('controls').replaceChildren(...B);
 }
 
 /* ---------- the iPhone app: a measured room, and your real hands ---------- */
 if (native) {
+  // He is held to one spot in the world. When the phone learns the room better and shifts its map, he shifts with it.
+  let held = null; stage.onspot = p => { held = p; eyes.pin(p); }; eyes.onpin = p => { if (!held) return; const d = p.map((v, i) => v - held[i]); if (Math.hypot(...d) < 0.004) return; held = p; stage.shift(...d); };
   on('room', r => { if (phase === 'start' || !eyes.pose) return; map.fromRoom(r, eyes.pose); stage.sync(map, brain.items); });
   let pinched = false, flat = false, off = 0;
   on('hand', h => {   // an open palm stops Muse; a pinch is a finger in the air
@@ -310,15 +340,15 @@ function frame(t) {
   if (brain.eyes) {
     const s = brain.secondsLeft(); if (phase === 'real' && s < 4 && (mode === 'model' || renewals < 4)) { renewals++; brain.extend(); }   // while you are still showing it around
     if (phase === 'with' && mode === 'camera' && s !== second) { second = s; glass.set('eyes', { rows: [{ t: `Looking ${s}`, size: 14, weight: 600 }], ring: s / 30, pad: 11, head: [-0.96, -0.84] }); } if (!brain.seeing()) lookEnded(); }
-  arrivals(); hints(); if (sayEnds && now() > sayEnds && !talking && !brain.busy) { sayEnds = 0; glass.hide('say'); }
+  arrivals(); hints(); choice(); if (sayEnds && now() > sayEnds && !talking && !brain.busy) { sayEnds = 0; glass.hide('say'); }
   if (stage.finger && phase === 'with') { const f = stage.finger; glass.set('finger', { rows: [], width: 44, pad: 0, head: [f.x / stage.W * 2 - 1, 1 - f.y / stage.H * 2], solid: f.pinch ? 0.35 : 0 }); } else glass.hide('finger');
-  follow(); stage.frame(dt); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room
+  follow(); stage.frame(dt); if (native && stage.pose?.n) eyes.drawn(stage.pose.n); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room
 }
 setInterval(tick, 500); measure(); requestAnimationFrame(frame); body.dataset.phase = 'start';
 try {
   await document.fonts?.load?.('500 17px Inter').catch(() => {}); await stage.load(p => { $('bar').firstElementChild.style.width = `${p * 100}%`; });
-  stage.makings.mayUseHands = asked => phase === 'with' && !stage.above && !brain.chosen && !brain.meals.length && !brain.busy && (asked || (!talking && now() - lastTalk > 700 && now() - wokeAt > 2600 && !stage.muse.waving)); stage.onmaking = making; stage.onlanding = () => touch.feel('arrive');
-  stage.muse.setAccess('ready'); body.classList.add('ready'); $('mine').disabled = $('model').disabled = false; measure(); knows();
-  $('note').textContent = site ? 'An independent study, not made by Meta. Best with sound.' : native ? 'Pictures go to Claude only after you say “Muse”.' : 'With your camera, pictures go to Claude to build the room.';
+  stage.makings.mayUseHands = asked => phase === 'with' && stage.full && !stage.above && !brain.chosen && !brain.meals.length && !brain.busy && (asked || (!talking && now() - lastTalk > 700 && now() - turnedAt > 1500 && !stage.muse.waving)); stage.onmaking = making; stage.onlanding = () => touch.feel('arrive');
+  stage.muse.setAccess('ready'); body.classList.add('ready'); $('mine').disabled = $('model').disabled = false; measure(); knows(); if (native) { call('ready').catch(() => {}); if (!document.documentElement.dataset.wait) begin('camera'); }   // opening the app is opening your camera
+  $('note').textContent = site ? 'An independent study, not made by Meta. Your camera picture stays on your phone.' : native ? 'Pictures go to Claude only after you say “Muse”.' : 'With your camera, pictures go to Claude to build the room.';
 } catch (e) { console.error(e); $('note').textContent = 'The kitchen did not load. Check your connection and reload the page.'; }
 window.study = { touch, brain, stage, eyes, map, glass, wake, tell, heard, timers, get phase() { return phase; } };   // for the tests

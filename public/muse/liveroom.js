@@ -3,18 +3,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { food, drop } from './props.js';
 import { KINDS, SMALL, SHELF } from './mapper.js';
+import { WAVE, wavy, Ghost, CASTS_NOTHING } from './reveal.js';
 
 const ease = (dt, k) => 1 - Math.exp(-k * dt), PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const PART = { fridge: 'fridge', stove: 'range', microwave: 'microwave', toaster: 'toaster', pot: 'red_pot', pan: 'lidded_pan', slow_cooker: 'slow_cooker', bin: 'bin', sink: 'faucet' };
 
-// The wave that turns the real room into this one: nothing is drawn beyond its edge, which glows as it passes.
-const WAVE = { uAt: { value: new THREE.Vector3() }, uFar: { value: 0 } };
-export function wavy(m) {
-  if (m.userData.wavy) return m; m.userData.wavy = true; const before = m.onBeforeCompile;
-  m.onBeforeCompile = (s, r) => { before?.call(m, s, r); Object.assign(s.uniforms, WAVE); s.vertexShader = 'varying vec3 vRoom;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 roomAt = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nroomAt = instanceMatrix * roomAt;\n#endif\nvRoom = (modelMatrix * roomAt).xyz;');
-    s.fragmentShader = 'varying vec3 vRoom; uniform vec3 uAt; uniform float uFar;\n' + s.fragmentShader.replace('void main() {', 'void main() {\nfloat edge = uFar - distance(vRoom, uAt) - 0.07 * sin(vRoom.x * 9.0 + vRoom.y * 7.0) * sin(vRoom.z * 8.0 + vRoom.y * 5.0); if (edge < 0.0) discard;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.72, 0.86, 1.0) * 1.25, exp(-edge * 7.0) * step(uFar, 24.0));'); };
-  m.customProgramCacheKey = () => 'wavy'; return m;
-}
 export class LiveRoom {
   get wave() { return WAVE.uFar.value; } set wave(v) { WAVE.uFar.value = v; }
   waveFrom(p) { WAVE.uAt.value.copy(p); }
@@ -26,7 +19,7 @@ export class LiveRoom {
     [['#c7cdef', 17, 0.2, 9], ['#d9cfe6', 15, 1.7, 7], ['#cdd9ea', 16.5, 2.9, 10], ['#dccfe0', 15.5, 4.1, 8], ['#c9d0ee', 17, 5.3, 9]].forEach(([col, out, a, w]) => { const h = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), wavy(new THREE.MeshBasicMaterial({ color: col, toneMapped: false }))); h.position.set(Math.sin(a) * out, -0.6, -Math.cos(a) * out); h.scale.set(w * 0.62, 2.3, w * 0.42); h.rotation.y = -a; far.add(h); }); g.visible = false; this.root.add(g);
   }
   constructor({ calm = false } = {}) {
-    this.calm = calm; this.scene = new THREE.Scene(); this.root = new THREE.Group(); this.scene.add(this.root); this.items = new Map(); this.gone = []; this.shell = new THREE.Group(); this.root.add(this.shell); this.area = null;
+    this.calm = calm; this.scene = new THREE.Scene(); this.root = new THREE.Group(); this.ghost = new Ghost(); this.scene.add(this.root, this.ghost.group); this.items = new Map(); this.gone = []; this.shell = new THREE.Group(); this.root.add(this.shell); this.area = null;
     this.you = new THREE.Group(); const ring = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.24, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#2a5bd0', transparent: true, opacity: 0.95, depthWrite: false })), cone = new THREE.Mesh(new THREE.RingGeometry(0.3, 1.5, 24, 1, PI / 2 - 0.42, 0.84).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#2a5bd0', transparent: true, opacity: 0.22, depthWrite: false })); this.you.add(ring, cone); this.you.position.y = 0.012; this.root.add(this.you);
   }
   async load(parse, bytes, tex) {
@@ -70,7 +63,7 @@ export class LiveRoom {
 
   /* ----- keep the drawing in step with the plan ----- */
   sync(map, foods) {
-    this.map = map; const want = new Map(), put = (id, key, x, y, z, face, make, size) => want.set(id, { key, x, y, z, face, make, size });
+    this.map = map; this.ghost.sync(map); const want = new Map(), put = (id, key, x, y, z, face, make, size) => want.set(id, { key, x, y, z, face, make, size });
     for (const m of map.fixtures) { const c = map.middle(m), cuts = map.stretches(m), size = `${Math.round(m.w * 12)},${Math.round(m.h * 12)},${Math.round(m.d * 12)}`; put(`f${m.id}`, `${m.type}|${size}|${cuts.map(q => q.map(v => Math.round(v * 12))).join()}`, c.x, m.base, c.z, m.face, () => this.make(m, cuts), [m.w, m.h, m.d]); }
     for (const s of map.small) if (s.on || s.type === 'bin') { const on = map.fixtures.find(f => f.id === s.on); put(s.id, s.type, s.x, s.type === 'bin' ? 0 : s.y, s.z, on ? on.face : 0, () => this.little(s.type), [0.25, SMALL[s.type], 0.25]); }
     for (const i of foods) { const f = map.food.get(i.id); if (!f) continue; const on = map.fixtures.find(q => q.id === f.on); if (this.makings?.owns(i.id)) { this.makings.put(i.id, f.x, f.y, f.z, f.turn ?? (on ? -on.face : 0)); continue; } if (i.food === false || (f.within && this.filled !== f.within)) continue; put(`i${i.id}`, `${i.shape}|${i.color}|${i.sure}`, f.x, f.y, f.z, on ? on.face : 0, () => { const o = food(i); o.traverse(q => { if (q.isMesh) q.castShadow = true; }); o.scale.setScalar(1.7 * (f.small || 1)); return o; }, [0.13, 0.17, 0.13]); }
@@ -83,6 +76,8 @@ export class LiveRoom {
     for (const [id, q] of this.items) if (!want.has(id)) { this.items.delete(id); this.gone.push(q); }
     this.ground(map);
   }
+  // The model casts shadows only once it is there. Before that they would fall on the real room.
+  cast(on) { this.root.traverse(o => { if (!o.isMesh) return; if (o.userData.casts === undefined) o.userData.casts = o.castShadow; o.castShadow = on && o.userData.casts; o.customDepthMaterial = on ? undefined : CASTS_NOTHING; }); }
   free(o) { o.traverse(q => { if (q.isMesh && q.geometry.type === 'RoundedBoxGeometry') q.geometry.dispose(); }); }
   ground(map) {
     const b = map.empty ? [map.user.x - 0.95, map.user.z - 0.95, map.user.x + 0.95, map.user.z + 0.95] : map.bounds().map((v, i) => v + (i < 2 ? -0.22 : 0.22)), key = b.map(v => Math.round(v * 8)).join() + (map.walls || []).map(w => [w.lo, w.hi, w.back].map(v => Math.round(v * 8))).join(); if (key === this.area) return; this.area = key; this.box4 = b;

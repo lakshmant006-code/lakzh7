@@ -22,7 +22,7 @@ export const FOOD = [
 // The room as the phone's own sensors would report it: boxes x0, x1, y0, y1, z0, z1 in house metres. side: its front faces east or west.
 export const FIXTURES = [
   { kind: 'storage', box: [-0.62, 2.29, 0.02, 0.645, 0, 0.92] }, { kind: 'stove', box: [1.53, 2.29, 0.02, 0.69, 0, 1.1] }, { kind: 'storage', box: [2.29, 3.75, 0.02, 0.645, 0, 0.92] }, { kind: 'storage', box: [-0.6, 1.5, 0, 0.33, 1.45, 2.35] }, { kind: 'storage', box: [2.31, 3.43, 0, 0.33, 1.45, 2.35] },
-  { kind: 'storage', box: [3.105, 3.75, 0.645, 1.545, 0, 0.92], side: 1 }, { kind: 'refrigerator', box: [2.99, 3.75, 1.58, 2.49, 0, 1.77], side: 1 }, { kind: 'storage', box: [-0.36, 1.68, 1.82, 2.98, 0, 0.92] }, { kind: 'sink', box: [0.45, 1.2, 1.9, 2.32, 0.72, 0.92] },
+  { kind: 'storage', box: [3.105, 3.75, 0.645, 1.545, 0, 0.92], side: 1 }, { kind: 'refrigerator', box: [2.99, 3.75, 1.58, 2.49, 0, 1.77], side: 1 }, { kind: 'storage', box: [-0.36, 1.68, 1.82, 2.34, 0, 0.92] }, { kind: 'storage', box: [-0.47, 1.79, 2.34, 2.98, 0, 1.18] }, { kind: 'sink', box: [0.45, 1.2, 1.9, 2.32, 0.72, 0.92] },
   { kind: 'storage', box: [4.87, 5.25, 1.97, 3.84, 0, 2.05], side: 1 }, { kind: 'door', box: [3.08, 3.14, 2.64, 3.46, 0, 2.08], side: 1 },
 ];
 const WALLS = [{ box: [-2.37, 3.75, -0.01, 0, 0, 2.72] }, { box: [3.75, 3.76, 0, 2.52, 0, 2.72], side: 1 }, { box: [3.11, 3.12, 2.52, 2.64, 0, 2.72], side: 1 }, { box: [3.11, 3.12, 3.46, 6, 0, 2.72], side: 1 }, { box: [-3.03, -3.02, 0.65, 6, 0, 2.72], side: 1 }, { box: [-3.02, 3.11, 6, 6.01, 0, 2.72] }];

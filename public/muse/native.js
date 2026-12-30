@@ -11,7 +11,7 @@ const fail = e => { const m = String(e?.message ?? e ?? ''), code = /^(no_key|ra
 export function readJSON(text) { const a = text.indexOf('{'), b = text.lastIndexOf('}'); if (a < 0 || b <= a) throw { code: 'unreadable' }; return JSON.parse(text.slice(a, b + 1)); }
 
 if (native) {
-  window.museEvent = e => listeners.get(e.type)?.(e); document.documentElement.classList.add('native'); let n = 0;
+  window.museEvent = e => listeners.get(e.type)?.(e); document.documentElement.classList.add('native'); if (window.museWait) document.documentElement.dataset.wait = ''; let n = 0;
   const sample = {
     limits: async () => ({ images: true }),
     async json(prompt, { images, signal } = {}) {
@@ -30,10 +30,16 @@ if (native) {
 
 // The phone's camera and LiDAR, in place of the browser's camera.
 export class NativeEyes {
-  constructor() { this.live = false; this.light = 100; this.q = null; this.pose = null; on('pose', p => { this.q = p.q; this.pose = p; }); on('lost', () => { if (this.live) { this.live = false; this.onlost?.(); } }); }
+  constructor() { this.live = false; this.light = 100; this.q = null; this.pose = null; on('pose', p => { this.q = p.q; this.pose = p; }); on('pin', p => this.onpin?.(p.pos)); on('lost', () => { if (this.live) { this.live = false; this.onlost?.(); } }); }
   async senseTurning() {}
   async open() { try { await call('open'); } catch (e) { const f = fail(e); throw Object.assign(new Error(f.message), { name: /lidar/i.test(f.message) ? 'NoLidar' : 'NotAllowedError' }); } this.live = true; }
   get size() { return this.pose ? [this.pose.w, this.pose.h] : [1440, 1920]; }
+  // Which camera picture the page has just drawn over. The app shows exactly that one behind it, so the two never drift apart.
+  drawn(n) { call('drawn', { n }).catch(() => {}); }
+  // Level surfaces along lines from your eye: points of the picture in, places in the room out. null where there is none.
+  async ground(points) { return await call('ground', { points }).catch(() => []); }
+  // Hold on to a place: if the phone corrects its idea of the room, `onpin` tells by how much.
+  pin(p) { call('pin', { pos: p }).catch(() => {}); }
   // One still, kept on the Swift side under a number. Only the number comes here.
   async picture() { const p = await call('grab').catch(() => null); return p && { blob: { frame: p.id }, q: p.q, size: [p.w, p.h], cam: { q: p.q, w: p.w, h: p.h, f: p.f, at: { x: p.pos[0], z: p.pos[2] }, y: p.pos[1] } }; }
   // Where points of that still are in the room, from the depth sensor. null where it could not tell.

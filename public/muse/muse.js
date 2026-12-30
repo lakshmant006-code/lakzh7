@@ -434,7 +434,7 @@ export function createMuse({ now = () => performance.now(), calm = false, shells
   // And when it sits: on the seat behind its legs, down the front of the counter, and faintly on the floor.
   const seatMat = contactMat.clone(); seatMat.polygonOffset = true; seatMat.polygonOffsetFactor = -2; seatMat.polygonOffsetUnits = -2; const seated = new THREE.Group(); seated.name = 'SeatShadow'; seated.visible = false; group.add(seated);
   for (const [x, y, z, rx, rz, a, wall] of [[0, 0.785, -0.05, 1.75, 1.5, 0.62, 0], [0, 0.785, 0, 1.15, 1.0, 0.6, 0], [-0.62, 0.785, 0.7, 0.62, 0.75, 0.5, 0], [0.62, 0.785, 0.7, 0.62, 0.75, 0.5, 0], [-0.62, 0.62, 1.05, 0.6, 0.62, 0.42, 1], [0.62, 0.62, 1.05, 0.6, 0.62, 0.42, 1], [0, 0.45, 1.045, 1.5, 0.95, 0.16, 1]]) {
-    const g = new THREE.RingGeometry(0, 1, 48, 12), c = [], p = g.attributes.position; for (let i = 0; i < p.count; i++) c.push(0.11, 0.06, 0.05, a * (1 - smooth(0.05, 1, Math.hypot(p.getX(i), p.getY(i))))); if (!wall) g.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) if (wall) p.setY(i, Math.min(p.getY(i), (0.75 - y) / rz)); else p.setZ(i, Math.min(p.getZ(i), (0.99 - z) / rz)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); const o = mesh('SeatShade', g, seatMat, seated); o.position.set(x, y, z); o.scale.set(rx, wall ? rz : 1, wall ? 1 : rz); o.raycast = () => {};
+    const g = new THREE.RingGeometry(0, 1, 48, 12), c = [], p = g.attributes.position; for (let i = 0; i < p.count; i++) c.push(0.11, 0.06, 0.05, a * (1 - smooth(0.05, 1, Math.hypot(p.getX(i), p.getY(i))))); if (!wall) g.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) if (wall) p.setY(i, Math.min(p.getY(i), (0.75 - y) / rz)); else p.setZ(i, Math.min(p.getZ(i), (0.99 - z) / rz)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); const o = mesh('SeatShade', g, seatMat, seated); o.userData.edge = !!wall; o.position.set(x, y, z); o.scale.set(rx, wall ? rz : 1, wall ? 1 : rz); o.raycast = () => {};
   }
   // Thirty pegs in a ring on the floor, one per second of access, and a row of beads for saved memories.
   const pegs = new THREE.Group(); pegs.name = 'Pegs'; group.add(pegs);
@@ -622,7 +622,8 @@ export function createMuse({ now = () => performance.now(), calm = false, shells
     get waving() { return waving > 0; },
     group, rig, bone, skin, fur, face, eyes, mouth, pegs, beads, state, springs: S,
     get habit() { return habit?.name ?? null; }, play, toss, land, bounce, stroke,
-    setAccess, setTask, setPaused, act, speak, hear, sit(on) { S.sit.t = on ? 1 : 0; contact.visible = !on; seated.visible = on; }, talk(on) { talking = on ? 1 : 0; if (!on) speech = null; }, wave, remember, forget, poke, update, hasAccess, secondsLeft,
+    setAccess, setTask, setPaused, act, speak, hear, // `edge`: on the edge of a counter, whose front takes some of the shade. Otherwise in the middle of something, like a sofa.
+    sit(on, edge = true) { S.sit.t = on ? 1 : 0; contact.visible = !on; seated.visible = on; for (const o of seated.children) if (o.userData.edge) o.visible = edge; }, talk(on) { talking = on ? 1 : 0; if (!on) speech = null; }, wave, remember, forget, poke, update, hasAccess, secondsLeft,
     lookAt(nx, ny) { look.x = clamp(nx, -1, 1); look.y = clamp(ny, -1, 1); },
     setFur(on) { fur.visible = on; skinMat.color.set(on ? FURRED.root : FURRED.smooth); },
     setShells(n) { uniforms.uShells.value = furGeo.instanceCount = Math.min(shells, n); },

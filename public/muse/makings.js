@@ -2,7 +2,7 @@
 // the light into its hands, shapes it, and throws it back to its place. When Muse is busy it takes shape where it stands.
 // Where the models come from is not this file's business: in the iPhone app SAM 3D makes them live, in the model kitchen they are ready.
 import * as THREE from 'three';
-import { wavy } from './liveroom.js';
+import { wavy } from './reveal.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const DOTS = 1100, BLUE = '#3a6cf0', NEAR = 3.2;

@@ -7,6 +7,8 @@ const taps = (n, f) => Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n -
 export const FEELS = {
   // the room
   unfold: () => taps(8, (i, u) => [i * 0.4, 0.12 + 0.38 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.12)), 0.05, 0.4]),   // a slow swell, as the house turns
+  burn: () => taps(20, (i, u) => [round(3.9 * (u * 0.92 + 0.05 * Math.abs(Math.sin(i * 7.3)) * u)), 0.18 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.1)) * (0.6 + 0.4 * Math.abs(Math.sin(i * 12.9))) + 0.02, 0.35 + 0.5 * Math.abs(Math.sin(i * 5.1))]).sort((a, b) => a[0] - b[0]),   // crackling, near and then all around
+  stack: () => taps(14, (i, u) => [3.2 * u ** 1.4, 0.55 - 0.3 * u, 0.9]),   // blocks clicking into place
   fold: () => taps(4, (i, u) => [i * 0.35, 0.34 * (1 - u) + 0.06, 0.05, 0.35]),
   arrive: () => [[0, 1, 0.22], [0.05, 0.42, 0.05, 0.22]],                  // something soft and heavy sits down
   // making and holding things
@@ -41,7 +43,7 @@ export function createTouch() {
     can: native || motor, on: true, last: null,
     // A feeling that matters more replaces one that matters less; the rest wait for quiet, so they never blur together.
     feel(name, size) {
-      const make = FEELS[name]; if (!make || !this.on) return false; const t = performance.now(), mine = ['stop', 'five', 'arrive', 'time', 'solid'].includes(name) ? 2 : ['gather', 'unfold', 'fold', 'purr'].includes(name) ? 0 : 1; if (t < busyUntil && mine < rank) return false;
+      const make = FEELS[name]; if (!make || !this.on) return false; const t = performance.now(), mine = ['stop', 'five', 'arrive', 'time', 'solid'].includes(name) ? 2 : ['gather', 'unfold', 'burn', 'stack', 'fold', 'purr'].includes(name) ? 0 : 1; if (t < busyUntil && mine < rank) return false;
       const e = make(size).map(q => q.map(round)), z = e.at(-1); busyUntil = t + ((z[0] + (z[3] || 0.05)) * 1000); rank = mine; this.last = name;
       if (native) call('feel', { events: e }).catch(() => {}); else if (motor) try { navigator.vibrate(flutter(e)); } catch { /* the page has not been touched yet */ } return true;
     },

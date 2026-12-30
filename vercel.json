@@ -188,7 +188,7 @@
       "headers": [
         {
           "key": "Permissions-Policy",
-          "value": "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+          "value": "microphone=(self), camera=(self), geolocation=(), payment=(), usb=()"
         },
         {
           "key": "Cache-Control",
