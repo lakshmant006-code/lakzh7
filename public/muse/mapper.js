@@ -92,24 +92,28 @@ export class Mapper {
   tidy() {
     const walls = [];
     for (const m of this.fixtures) if (KINDS[m.type].wall) { const nx = -sin(m.face), nz = cos(m.face), back = m.fx * nx + m.fz * nz - m.d; let w = walls.find(q => abs(((q.face - m.face + 5 * PI) % (2 * PI)) - PI) < 0.1 && abs(q.back - back) < 0.75); if (!w) walls.push(w = { face: m.face, back, n: 0, list: [] }); w.back = (w.back * w.n + back * m.n) / (w.n + m.n || 1); w.n += m.n; w.list.push(m); }
-    this.walls = [];
+    const measured = this.walls.filter(w => w.h); this.walls = measured.length ? measured : [];
     for (const w of walls) {
-      const nx = -sin(w.face), nz = cos(w.face), tx = cos(w.face), tz = sin(w.face), at = m => m.fx * tx + m.fz * tz, put = (m, a) => { m.fx = nx * (w.back + m.d) + tx * a; m.fz = nz * (w.back + m.d) + tz * a; };
+      const nx = -sin(w.face), nz = cos(w.face), tx = cos(w.face), tz = sin(w.face), at = m => m.fx * tx + m.fz * tz, put = (m, a) => { if (m.nid) return; m.fx = nx * (w.back + m.d) + tx * a; m.fz = nz * (w.back + m.d) + tz * a; };
       const items = w.list.map(m => [m, at(m)]), row = items.filter(([m]) => STANDS.includes(m.type)).sort((a, b) => a[1] - b[1]);
       for (let pass = 0; pass < 4; pass++) for (let i = 1; i < row.length; i++) { const over = (row[i - 1][0].w + row[i][0].w) / 2 + 0.01 - (row[i][1] - row[i - 1][1]); if (over > 0) { const a = row[i - 1][0].n, b = row[i][0].n, s = a + b || 1; row[i - 1][1] -= over * b / s; row[i][1] += over * a / s; } }
       const stove = row.find(([m]) => m.type === 'stove'); for (const it of items) if (it[0].type === 'microwave' && stove && abs(it[1] - stove[1]) < 0.6) it[1] = stove[1];
-      items.forEach(([m, a]) => put(m, a)); const lo = min(...items.map(([m, a]) => a - m.w / 2)), hi = max(...items.map(([m, a]) => a + m.w / 2)); this.walls.push({ face: w.face, back: w.back, lo, hi });
+      items.forEach(([m, a]) => put(m, a)); const lo = min(...items.map(([m, a]) => a - m.w / 2)), hi = max(...items.map(([m, a]) => a + m.w / 2)); if (!measured.length) this.walls.push({ face: w.face, back: w.back, lo, hi });
     }
     for (const f of [...this.food.values(), ...this.small]) this.settle(f);
   }
   /* ----- a room measured by the phone itself (Apple's RoomPlan, from the LiDAR sensor) -----
      Every part comes as a box: id, kind, its centre c, the directions x and z of its width and depth, and its size [w, h, d]. */
   newRound() { this.round++; this.yaw0 = 0; this.axis = null; }
+  // Something level has been measured, not guessed from a picture.
+  get known() { return this.fixtures.some(m => m.nid && KINDS[m.type].top) || this.walls.some(w => w.h); }
+  // Without a depth sensor a counter can be on the plan twice: guessed from a picture, and then measured. The measured one stays.
+  tellApart() { const real = this.fixtures.filter(m => m.nid && KINDS[m.type].top); if (!real.length) return; this.fixtures = this.fixtures.filter(m => m.nid || !KINDS[m.type].top || !real.some(r => { const c = this.middle(m); return this.inside(r, c.x, c.z, 0.5); })); for (const f of [...this.food.values(), ...this.small]) if (!this.fixtures.some(m => m.id === f.on)) this.settle(f); }
   fromRoom({ floor, parts, walls }, you) {
     this.floor = floor; this.eye = you.pos[1] - floor; this.user = { x: you.pos[0], z: you.pos[2] }; const flat = ([a, , b]) => { const l = hypot(a, b) || 1; return [a / l, b / l]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1], faceTo = n => atan2(-n[0], n[1]);
     const all = [...parts.map(p => p.c), you.pos], mid = [mean(all.map(c => c[0])), mean(all.map(c => c[2]))];
     const W = walls.map(w => { let n = flat(w.z); const c = [w.c[0], w.c[2]]; if (dot(n, [mid[0] - c[0], mid[1] - c[1]]) < 0) n = [-n[0], -n[1]]; const face = faceTo(n), t = [cos(face), sin(face)], a = dot(c, t); return { n, face, back: dot(c, n), lo: a - w.s[0] / 2, hi: a + w.s[0] / 2, h: w.s[1] }; });
-    this.walls = W.map(({ n, ...w }) => w); const seen = new Set(), added = [];
+    this.walls = W.map(({ n, ...w }) => w); if (W.length) this.axis = W[0].face; const seen = new Set(), added = [];
     for (const p of parts) {
       const c = [p.c[0], p.c[2]], [w, h, d] = p.s, base = p.c[1] - h / 2 - floor; let n = flat(p.z), near = null;
       for (const q of W) { const along = abs(dot(n, q.n)), gap = dot(c, q.n) - q.back; if (along > 0.9 && gap > -0.3 && gap < d / 2 + 0.45 && (!near || gap < near.gap)) near = { gap, n: q.n }; }

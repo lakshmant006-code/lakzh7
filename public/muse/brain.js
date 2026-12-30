@@ -20,6 +20,8 @@ const colour = (v, d = '#e8c08a') => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase(
 const arr = v => (Array.isArray(v) ? v : []);
 export const key = name => text(name, 60).toLowerCase().replace(/\b(a|an|the|some|fresh|jar|bag|box|bottle|pack|packet|container|can|of)\b/g, ' ').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim().replace(/(?<=\p{L}{3})(oes|s)$/u, m => (m === 'oes' ? 'o' : ''));
 
+// Only when his voice can do it: a small human sound now and then. It is taken out of what is shown.
+const VOICE = `\nYour voice can laugh and sigh. Now and then, only where a friend really would, put one of these in square brackets just before the words it colours: [laughs], [chuckles], [sighs], [gasps], [whispers]. This is the one exception to no stage directions. At most one in a reply, and most replies have none.`;
 const WHO = `You are the voice of "Muse", a soft, cream-furred character about 1.5 metres tall. They look at a real place through their phone, usually their kitchen, and when they say your name you are there in it, sitting or standing on something real. If they like, the whole room can turn into its own 3D model around the two of you, and back. You are their buddy: good company, whatever they want to talk about. Chat about their day, think a problem through, plan the week, tell them something interesting, keep a list, time the pasta, or cook with them. You are warm, curious and a little playful, never gushing, and you have opinions. You are not a salesperson for dinner: bring up food only when they do, or when they ask what to eat.
 You are speaking aloud, face to face, the way an ordinary friend talks. Use contractions and everyday words. React first, then say your bit: "Oh, that sounds rough.", "Ha, fair enough.", "Hm, I'd go for the second one." Keep it short: one or two sentences, under 25 words, and often just a few words. Say more only when they ask for more. Pick up on what they said earlier. Have a view and say it. Never sound like an assistant or a call centre: no "Great question", "I'd be happy to", "How can I help you today?" or "Let me know if". No lists, emoji, markdown or stage directions. Do not end every turn with a question.
 You are not a person and you do not pretend to be one. If asked, say you are a design study running on Claude. If someone seems to be in danger or distress, be kind and plain, and point them to people who can help.`;
@@ -53,7 +55,7 @@ If you do not know something, or it may have changed recently, say so. One quest
 
 export class Brain {
   constructor({ ask, now = () => performance.now(), on = () => {} }) {
-    Object.assign(this, { ask, now, on, items: [], turns: [], meals: [], chosen: null, steps: [], step: 0, list: [], lookEnds: 0, looks: 0, busy: null, stopped: false, measured: false, makes: false });
+    Object.assign(this, { ask, now, on, items: [], turns: [], meals: [], chosen: null, steps: [], step: 0, list: [], lookEnds: 0, looks: 0, busy: null, stopped: false, measured: false, makes: false, expressive: false });
   }
 
   /* ----- seeing ----- */
@@ -103,7 +105,7 @@ export class Brain {
   prompt(hour) {
     const list = this.items.filter(i => i.food !== false).map(i => i.name + (i.sure ? '' : ' (not sure)')).join(', ') || 'nothing yet', around = this.items.filter(i => i.food === false).map(i => i.name).join(', ');
     const doing = this.chosen ? `\nThey chose: ${this.chosen.name}.${this.steps.length ? ` Steps: ${this.steps.map((s, i) => `${i + 1}. ${s}`).join(' ')} They are on step ${this.step + 1}.` : ''}` : this.meals.length ? `\nOn offer now: ${this.meals.map(m => m.name).join(' and ')}.` : '';
-    return `${WHO}\n\nIt is about ${hour}:00. Food known to be in the kitchen: ${list}.${around ? ` Other things standing around: ${around}.` : ''}${this.list.length ? ` On their list: ${this.list.join(', ')}.` : ''}${doing}\n\nThe conversation so far:\n${this.turns.slice(-MAX_TURNS).map(t => `${t.who === 'you' ? 'Person' : t.who === 'note' ? 'What happened' : 'Muse'}: ${t.text}`).join('\n') || '(nothing yet)'}\n\n${TALK}`;
+    return `${WHO}${this.expressive ? VOICE : ''}\n\nIt is about ${hour}:00. Food known to be in the kitchen: ${list}.${around ? ` Other things standing around: ${around}.` : ''}${this.list.length ? ` On their list: ${this.list.join(', ')}.` : ''}${doing}\n\nThe conversation so far:\n${this.turns.slice(-MAX_TURNS).map(t => `${t.who === 'you' ? 'Person' : t.who === 'note' ? 'What happened' : 'Muse'}: ${t.text}`).join('\n') || '(nothing yet)'}\n\n${TALK}`;
   }
   // Say something to it, or tell it what just happened. A new message always replaces a thought in progress.
   async say(words, who = 'you') {
