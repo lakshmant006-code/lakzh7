@@ -5,6 +5,8 @@ import { TYPE } from './glass.js';
 import { Brain } from './brain.js';
 import { wantsModel } from './asks.js';
 import { Steady } from './smooth.js';
+import { findPlace, findWall, sightline, FLOOR } from './ground.js';
+import { Pace } from './pace.js';
 import { CameraEyes, turn, focal, cover, pictureToScreen } from './eyes.js';
 import { Mapper, EYE } from './mapper.js';
 import { native, NativeEyes, on, call } from './native.js';
@@ -137,7 +139,7 @@ function heard(t, final) {
 
 const SEATS = [['fridge', /fridge|refrigerator/], ['island', /island/], ['table', /table/], ['stove', /stove|cooker|oven|range/], ['shelves', /shel(f|ves)|pantry/], ['dishwasher', /dishwasher/], ['counter', /counter|worktop|there|here|it|top/]];
 function tell(t) {   // a few words act at once, without asking Claude
-  const say = r => r.test(t);
+  const say = r => r.test(t); if (arriving && !say(/^(good ?bye|bye|go away|stop)\b/i)) return void meant.push(t);
   if (say(/^(stop|wait|hold on|be quiet|shush)\b[.! ]*$/i)) return stopAll();
   if (say(/^(good ?bye|bye|see you|that.s all|go away)\b/i)) return leave();
   if (stage.turned && say(/\b(real (one|kitchen|house|room|place|world|again)|back to (normal|real)|turn (it|this) back|undo)\b/i)) { realAgain(); return speak(any(['Back to real.', 'And here we are again.'])); }
@@ -177,7 +179,7 @@ async function look() {   // another 30 seconds, asked for by you
 async function watch() {
   const mine = brain.eyes; while (brain.seeing() && brain.eyes === mine && (mode === 'model' || asked < 14 + renewals * 6)) {
     let pic; if (mode === 'model') pic = { blob: { model: true, items: phase === 'with' ? FOOD.filter(f => !brain.items.some(i => i.name === f.name)).slice(0, 5).map(f => ({ ...f, x: 0.5, y: 0.5 })) : stage.inSight() } }; else { pic = await eyes.picture(); if (!pic) { await sleep(200); continue; } }
-    const t = now(), [w, h] = pic.size || [1, 1], cam = pic.cam ? { ...pic.cam, eye: pic.cam.y - map.floor } : { q: pic.q, w, h }, held = pic.blob; asked++;
+    const t = now(), [w, h] = pic.size || [1, 1], cam = pic.cam ? { ...pic.cam, eye: pic.cam.y - map.floor } : { q: pic.q, w, h, ...(ground.pace ? { at: { ...map.user } } : {}) }, held = pic.blob; asked++;
     try {
       const r = await brain.look(held, null, pic.size); if (!r || brain.eyes !== mine) { if (native) eyes.drop(held); break; }
       if (mode === 'model') for (const f of r.found) { if (fromKitchen(f)) continue; const p = stage.plan({ ...(([x, y, z]) => ({ x, y, z }))(toStage(FOOD.find(m => m.name === f.name).at)) }), e = stage.standing(); map.keepFood(f.id, map.spotAt([p.x, p.y, p.z], { at: { x: e.x, z: e.z }, eye: e.y })); }
@@ -201,7 +203,7 @@ function lookEnded() {
 const TRY = ['What can we eat?', 'High five!', 'Set it on fire', 'Hand me the red pot', 'Tell me a joke', 'Dance!', 'Stand up', 'Set a timer for 10 minutes', 'Sit down', 'Goodbye']; const TRY_HERE = ['High five!', 'Come over here', 'Tell me a joke', 'Dance!', 'Set a timer for 10 minutes', 'How are you?', 'Goodbye']; let tried = 0, tryAt = 0;
 function hints() {
   if (!site) return; const list = mode === 'camera' ? TRY_HERE : TRY; if (/red pot/.test(list[tried % list.length]) && !stage.turned || /fire/.test(list[tried % list.length]) && stage.turned) return void tried++; const quiet = phase === 'with' && !talking && !brain.busy && !brain.meals.length && !brain.chosen && !stage.above && !stage.makings.busy && $('talk').hidden && now() - Math.max(lastTalk, wokeAt + 3500) > 2200;
-  if (!quiet) { if (glass.has('try')) { glass.hide('try'); tryAt = now() + 1500; } return; } if (now() < tryAt) return; tryAt = now() + 6500; const t = list[tried++ % list.length]; glass.set('try', { rows: [], buttons: [{ id: `try:${t}`, t: `“${t}”` }], pad: 8, align: 'center', width: fit(60 + t.length * 11), head: [0, foot(-0.84)] });
+  if (!quiet) { if (glass.has('try')) { glass.hide('try'); tryAt = now() + 1500; } return; } if (now() < tryAt) return; tryAt = now() + 6500; const t = list[tried++ % list.length]; glass.set('try', { rows: [{ t: `“${t}”`, size: 16, weight: 600 }], tap: `try:${t}`, pad: 14, align: 'center', width: fit(60 + t.length * 11), head: [0, foot(-0.84)] });
 }
 
 /* ---------- things that take shape while you watch ---------- */
@@ -235,18 +237,61 @@ function five() { if (phase !== 'with') return; empties(); const s = stage.muse.
 
 /* ---------- "Muse" ---------- */
 const HELLO = ['Hey! You called?', 'Oh, hi! Good to see you.', 'There you are. How’s it going?', 'Hey hey. What’s up?'];
+let arriving = false; const meant = [];   // what you ask while he is still looking for somewhere to stand, he does as soon as he is there
 async function wake(rest = '') {
   if (phase !== 'real') return; phase = 'with'; body.dataset.phase = 'with'; glass.hide('hint'); if (mode === 'model') { map.fromRoom(modelRoom(p => stage.plan(p)), { pos: stage.plan(stage.cam.position).toArray() }); }
-  const here = native && mode === 'camera' ? await place() : null; if (phase !== 'with') return;
+  arriving = true; let here = null; try { here = mode !== 'camera' ? null : native ? await place() : await floorAhead(); } finally { arriving = false; } if (phase !== 'with') return;
   stage.sync(map, brain.items); stage.wake(here); stage.makings.shown = 0; stage.muse.setAccess('ready'); chime(); lastTalk = now(); wokeAt = now(); turnedAt = -1e9; asked = 0; controls();
   if (mode === 'model' && !brain.seeing()) { brain.openEyes(); watch(); }
   if (mode === 'camera' && sees()) { if (native || !brain.seeing()) { brain.openEyes(); watch(); sleep(1500).then(watch); } else brain.extend(); }
-  await sleep(calm ? 100 : 900); if (phase !== 'with') return; stage.muse.wave(2.6); if (rest) tell(rest); else speak(any(HELLO));
+  await sleep(calm ? 100 : 900); if (phase !== 'with') return; stage.muse.wave(2.6); const next = [rest, ...meant.splice(0)].filter(Boolean).at(-1); if (next) tell(next); else speak(any(HELLO));
+}
+// In a browser there is no depth sensor. So a small network on this phone says which parts of the picture are floor, and which are wall, door or sofa.
+const ground = { see: null, last: null, busy: false, canvas: null };
+async function learnFloor() { if (ground.see || ground.failed) return; try { const [{ load }, bytes] = await Promise.all([import('./floor/net.js'), fetch('./floor/floor.bin').then(r => { if (!r.ok) throw new Error('no floor'); return r.arrayBuffer(); })]); ground.see = await load(bytes); } catch { ground.failed = true; } }
+// One look: which parts of the picture are floor, where that puts him, and where the floor ends at a wall. All in the room's own terms,
+// from where you stood when the picture was taken, because by the time the answer comes you may have moved.
+async function lookForFloor(gently = false) {
+  const v = $('video'), w = v.videoWidth, h = v.videoHeight, q = eyes.q && [...eyes.q]; if (!ground.see || ground.busy || !w || !q || map.yaw0 === null) return null; ground.busy = true;
+  try {
+    const c = ground.canvas ||= document.createElement('canvas'), k = 385 / Math.max(w, h), at = { ...map.user }, eye = map.eye || EYE; c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    const cam = sightline(d => map.aim(q, d), w, h, focal(w, h)), t0 = now(), seen = await ground.see(c, c.width, c.height, gently ? { long: 321, breath: () => new Promise(r => requestAnimationFrame(r)) } : {}); ground.took = now() - t0;
+    if (!ground.pace) ground.pace = Object.assign(new Pace(eye)); if (ground.pace.t === null) ground.pace.start(at); ground.pace.learn(seen, cam, l => FLOOR.has(l), at);
+    const p = findPlace(seen, cam, eye), W = findWall(seen, cam, eye); if (p) { p.x += at.x; p.z += at.z; } if (W) { W.back += -Math.sin(W.face) * at.x + Math.cos(W.face) * at.z; const along = Math.cos(W.face) * at.x + Math.sin(W.face) * at.z; W.lo += along; W.hi += along; }
+    ground.looks = (ground.looks || 0) + 1; return ground.last = { t: now(), place: p, wall: W };
+  } catch (e) { console.warn('floor: ' + (e?.message || e)); ground.failed = true; ground.see = null; return null; } finally { ground.busy = false; }
+}
+// Live: it goes on looking for as long as the real room is what you see. Quickly while you choose a spot, more calmly once he stands somewhere.
+async function watchFloor() {
+  await learnFloor(); const mine = ground.watch = {}; while (ground.watch === mine && ground.see && mode === 'camera' && phase !== 'start') {
+    if (stage.turned || document.hidden) { await sleep(500); continue; } const got = await lookForFloor(true); if (phase === 'with' && !arriving && got) stillFine(got); await sleep(phase === 'with' && !arriving ? Math.max(350, ground.took || 0) : 90);
+  }
+}
+// The wall is steadied from look to look. And if what is under him turns out not to be floor after all, he moves.
+function stillFine({ place, wall }) {
+  const old = map.walls[0]; if (wall && old && Math.abs(old.back - wall.back) < 0.45 && Math.cos(old.face - wall.face) > 0.97) { const k = 0.25; for (const a of ['back', 'face']) old[a] += (wall[a] - old[a]) * k; old.lo = Math.min(old.lo, wall.lo); old.hi = Math.max(old.hi, wall.hi); stage.sync(map, brain.items); ground.doubt = 0; } else if (wall && (ground.doubt = (ground.doubt || 0) + 1) > 3) { ground.doubt = 0; useWall(wall); }
+  const s = stage.spot; if (!s || stage.seat || !place || stage.inHand) return; ground.wrong = ground.pace.floorAt(s.x, s.z, 0.22) < -0.3 || (map.walls[0] && -Math.sin(map.walls[0].face) * s.x + Math.cos(map.walls[0].face) * s.z < map.walls[0].back + 0.12) ? (ground.wrong || 0) + 1 : 0; if (ground.wrong >= 3) { ground.wrong = 0; stage.settleAt(place); }
+}
+// Every new picture from the camera: how far have you walked? The answer belongs to the picture that is on the screen now, so he moves exactly as the room does.
+function walkAlong() {
+  const p = ground.pace, v = $('video'); if (!p || !eyes.live || !eyes.q || map.yaw0 === null || stage.turned || !v.videoWidth) return; const t = eyes.shown ?? Math.floor(now() / 33) * 33; if (t === ground.frame) return; const q = eyes.q, was = ground.q, gap = (t - ground.frame) / 1000; ground.frame = t; ground.q = [...q];
+  if (was && gap > 0 && 2 * Math.acos(Math.min(1, Math.abs(q[0] * was[0] + q[1] * was[1] + q[2] * was[2] + q[3] * was[3]))) / gap > 1.1) return;   // in a quick swing the picture is blurred and a little behind the gyroscope: wait for it to pass
+  const tall = v.videoHeight > v.videoWidth, w = tall ? 120 : 160, h = tall ? 160 : 120, c = ground.small ||= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, px = ground.px?.length === w * h ? ground.px : (ground.px = new Float32Array(w * h)); for (let i = 0; i < px.length; i++) px[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+  p.step({ w, h, px }, sightline(a => map.aim(eyes.q, a), v.videoWidth, v.videoHeight, focal(v.videoWidth, v.videoHeight)), t / 1000); map.user = { x: p.x, z: p.z };
+}
+function useWall(w) { map.walls = w ? [w] : []; stage.sync(map, brain.items); }
+async function floorAhead(patience = 10000) {
+  const from = now(); let asked = false; while (phase === 'with' && !ground.failed && now() - from < patience) {
+    const got = ground.last && now() - ground.last.t < 700 ? ground.last : ground.busy ? null : await lookForFloor(); if (got?.place) { useWall(got.wall); glass.hide('note'); return got.place; }
+    if (!asked && ground.see && now() - from > 900) { asked = true; note('Show me a bit of the floor.', patience); if (caps.tts && $('voice').checked) caps.tts.speak('Show me a bit of the floor, and I’ll hop in.', { voice: 'rounded', rate: 1.05 }).catch?.(() => {}); } await sleep(got ? 250 : 120);
+  }
+  glass.hide('note'); return null;
 }
 // Where the phone is looking: something level to sit on, or the floor.
 async function place() { const p = eyes.pose; if (!p) return null; const hits = await Promise.race([eyes.ground(GRID), sleep(350).then(() => [])]), f = perch(Array.isArray(hits) ? hits : [], p.pos, map.fixtures.length ? map.floor : null); if (!f) return null; if (!map.fixtures.length) { map.floor = f.floor; map.eye = p.pos[1] - f.floor; } return f; }
 
-async function moveHim() { empties(); const p = (native ? await place() : null) || stage.ahead(); if (phase !== 'with') return; stage.settleAt(p); stage.muse.act('idle'); speak(any(p.sit ? ['Ooh, nice spot.', 'Comfy.'] : ['Coming!', 'Here I am.'])); }
+async function moveHim() { empties(); const p = (native ? await place() : await floorAhead(5000)) || stage.ahead(); if (phase !== 'with') return; stage.settleAt(p); stage.muse.act('idle'); speak(any(p.sit ? ['Ooh, nice spot.', 'Comfy.'] : ['Coming!', 'Here I am.'])); }
 
 /* ---------- turning the room into its 3D model, if you want it ---------- */
 const SEEN = { flame: ['burn', crackle, 'Flame'], light: ['unfold', chime, 'Light'], blocks: ['stack', clack, 'Blocks'] };
@@ -277,10 +322,10 @@ async function begin(which) {
   }
   phase = 'real'; body.dataset.phase = 'real'; body.dataset.mode = which; brain.blind = which === 'camera' && !sees(); glass.clear(); map.clear(); if (native || which === 'model') map.newRound(); if (native) { brain.measured = eyes.lidar; for (let i = 0; i < 20 && !eyes.pose; i++) await sleep(50); if (eyes.pose && !eyes.lidar) { map.floor = eyes.pose.pos[1] - EYE; map.eye = EYE; } }   // until the camera has found the floor, a guess
   if (native) { brain.makes = await within(eyes.canMake(), 1500) === true; brain.expressive = await within(eyes.expressive(), 800) === true; } renewals = 0; asked = 0; lookedOnce = false; stage.side = 0; stage.map = null; stage.real({ model: which === 'model' });
-  if (!native && (which === 'model' || sees())) { brain.openEyes(); watch(); if (which === 'camera') sleep(1500).then(watch); } ears.open(); hint(); controls(); all.forEach(b => (b.disabled = false));
+  if (!native && (which === 'model' || sees())) { brain.openEyes(); watch(); if (which === 'camera') sleep(1500).then(watch); } ears.open(); hint(); controls(); all.forEach(b => (b.disabled = false)); if (which === 'camera' && !native) watchFloor();
   if (native && !eyes.lidar) sleep(2500).then(() => { if (phase === 'real' && !map.known) { glass.hide('hint'); note('Move your phone slowly, so I can find the floor.', 7000); sleep(7200).then(() => phase === 'real' && hint()); } });
 }
-function end() { coming.length = 0; hush(); brain.stop(true); closeLook(); ears.shut(); eyes.close(); eyes.stopTurning(); glass.clear(); timers.length = 0; phase = 'start'; body.dataset.phase = 'start'; delete body.dataset.mode; forget(); stage.forgetRoom(); stage.live.wave = 0; stage.live.beyond.visible = false; stage.clearMeals(); stage.unserve(); stage.model = false; stage.state = 'start'; stage.muse.act('idle'); measure(); controls(); }
+function end() { ground.watch = ground.pace = ground.last = null; coming.length = 0; hush(); brain.stop(true); closeLook(); ears.shut(); eyes.close(); eyes.stopTurning(); glass.clear(); timers.length = 0; phase = 'start'; body.dataset.phase = 'start'; delete body.dataset.mode; forget(); stage.forgetRoom(); stage.live.wave = 0; stage.live.beyond.visible = false; stage.clearMeals(); stage.unserve(); stage.model = false; stage.state = 'start'; stage.muse.act('idle'); measure(); controls(); }
 $('mine').onclick = () => begin('camera'); $('model').onclick = () => begin('model');
 document.addEventListener('visibilitychange', () => { if (document.hidden && phase !== 'start') { hush(); brain.stop(true); closeLook(); ears.pause(); if (!native) eyes.close(); } else if (phase !== 'start') { ears.resume(); if (mode === 'camera' && phase === 'real' && !native) eyes.open().catch(() => {}); } });
 
@@ -363,6 +408,7 @@ function follow() {
   if (mode !== 'camera' || phase === 'start') { stage.pose = stage.look3 = stage.up3 = null; return; } const q = eyes.q, [w, h] = eyes.live || native ? eyes.size : [1280, 960]; stage.pose = native ? eyes.pose : null;
   stage.throughFov = 2 * Math.atan(stage.H / 2 / ((eyes.pose?.f || focal(w, h)) * cover(w, h, stage.W, stage.H))) * 180 / Math.PI;
   if (q) { if (map.yaw0 === null) { const d = turn(q, [0, 0, -1]); map.yaw0 = Math.atan2(d[0], -d[2]); } stage.heading = map.heading(q); stage.look3 = map.aim(q, [0, 0, -1]); stage.up3 = map.aim(q, [0, 1, 0]); } else stage.look3 = stage.up3 = null;
+  if (!native && eyes.live) stage.around = [Math.max(350, Math.min(1500, eyes.light * 8.4)), 4600];   // as bright as your room
 }
 let last = now(), slow = 0, second = -1, covered = false;
 function frame(t) {
@@ -372,7 +418,7 @@ function frame(t) {
     if (phase === 'with' && mode === 'camera' && s !== second) { second = s; glass.set('eyes', { rows: [{ t: `Looking ${s}`, size: 14, weight: 600 }], ring: s / 30, pad: 11, head: stage.tall ? [-0.96, 0.82] : [-0.96, -0.84] }); } if (!brain.seeing()) lookEnded(); }
   arrivals(); hints(); choice(); if (sayEnds && now() > sayEnds && !talking && !brain.busy) { sayEnds = 0; glass.hide('say'); }
   if (stage.finger && phase === 'with' && !stage.inHand) { const f = stage.finger; glass.set('finger', { rows: [], width: 20, least: 20, pad: 0, head: [f.x / stage.W * 2 - 1, 1 - f.y / stage.H * 2], solid: f.pinch ? 0.35 : 0 }); } else glass.hide('finger');
-  follow(); handMoves?.(dt); stage.frame(dt); if (native && stage.pose?.n) eyes.drawn(stage.pose.n); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room
+  follow(); if (!native && mode === 'camera' && phase !== 'start') walkAlong(); handMoves?.(dt); stage.mark(!native && mode === 'camera' && phase === 'real' && ground.last?.place && now() - ground.last.t < 1500 ? ground.last.place : null, dt); stage.frame(dt); if (native && stage.pose?.n) eyes.drawn(stage.pose.n); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room
 }
 setInterval(tick, 500); measure(); requestAnimationFrame(frame); body.dataset.phase = 'start';
 try {
@@ -381,4 +427,4 @@ try {
   stage.muse.setAccess('ready'); body.classList.add('ready'); $('mine').disabled = $('model').disabled = false; measure(); knows(); if (native) { call('ready').catch(() => {}); if (!document.documentElement.dataset.wait) begin('camera'); }   // opening the app is opening your camera
   $('note').textContent = site ? 'An independent study, not made by Meta. Your camera picture stays on your phone.' : native ? 'Pictures go to Claude only after you say “Muse”.' : 'With your camera, pictures go to Claude to build the room.';
 } catch (e) { console.error(e); $('note').textContent = 'The kitchen did not load. Check your connection and reload the page.'; }
-window.study = { touch, brain, stage, eyes, map, glass, wake, tell, heard, timers, get phase() { return phase; } };   // for the tests
+window.study = { ground, touch, brain, stage, eyes, map, glass, wake, tell, heard, timers, get phase() { return phase; } };   // for the tests

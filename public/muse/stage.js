@@ -73,7 +73,7 @@ export class Stage {
   resize() { const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1; this.W = w; this.H = h; 
     // The scene is drawn as finely as this phone can manage, and the glass over it always as finely as the screen can show: that is where the words are.
     const full = Math.min(devicePixelRatio, 3), fine = this.fine = Math.min(full, [2, 1.6, 1.25, 1][this.slow || 0]); this.r.setPixelRatio(full); this.r.setSize(w, h, false); this.under?.dispose(); this.under = null;
-    if (fine < full) { const t = this.under = new THREE.WebGLRenderTarget(Math.round(w * fine), Math.round(h * fine), { samples: 4 }); t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8'; }   // marked so that colours come out finished, as they would on the screen
+    if (fine < full || this.clear) { const t = this.under = new THREE.WebGLRenderTarget(Math.round(w * fine), Math.round(h * fine), { samples: 4 }); t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8'; }   // marked so that colours come out finished, as they would on the screen
     for (const c of [this.cam, this.museCam, this.liveCam, this.eyeCam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
   // On a slow device: thinner fur and fewer pixels, one step at a time.
   ease() { if ((this.slow || 0) > 2) return; this.slow = (this.slow || 0) + 1; this.muse.setShells([24, 18, 13, 10][this.slow]); this.resize(); if (this.slow === 1) for (const o of [this.sunlight, this.lampOn]) { o.shadow.mapSize.set(1024, 1024); o.shadow.map?.dispose(); o.shadow.map = null; } }
@@ -98,7 +98,8 @@ export class Stage {
 
   /* ----- changing state ----- */
   // The plain house. In the model kitchen a walk through it stands in for you and your phone.
-  real({ model }) { this.state = 'real'; this.model = model; this.t = 0; this.turned = false; this.leaving = 0; this.waveT = undefined; this.live.wave = 0; this.waveTo = 0; this.drag.yaw = this.drag.pitch = 0; this.seat = null; this.at = null; this.above = false; if (model) { const w = walk(0), d = V(...w.to).sub(V(...w.eye)); this.from = { x: w.eye[0], z: w.eye[2], yaw: Math.atan2(d.x, -d.z) }; this.eye.set(...w.eye); this.to.set(...w.to); } }
+  real({ model }) { if (this.clear !== !model) { this.clear = !model; this.resize(); } this.state = 'real';   // over your own room the edges of his fur need the extra step (glass.js, lay)
+    this.model = model; this.t = 0; this.turned = false; this.leaving = 0; this.waveT = undefined; this.live.wave = 0; this.waveTo = 0; this.drag.yaw = this.drag.pitch = 0; this.seat = null; this.at = null; this.above = false; if (model) { const w = walk(0), d = V(...w.to).sub(V(...w.eye)); this.from = { x: w.eye[0], z: w.eye[2], yaw: Math.atan2(d.x, -d.z) }; this.eye.set(...w.eye); this.to.set(...w.to); } }
   // Someone said "Muse". He comes to where you are looking, and the room stays as it is.
   // `place` is what the depth sensor found (perch.js); without it he uses the plan of the room.
   wake(place = null) {
@@ -174,6 +175,12 @@ export class Stage {
     const at = V(g.x, y - tall(name) / 2, g.z).addScaledVector(to, 0.5); if (meal) at.add(V(-to.z, 0, to.x).multiplyScalar((+meal[1] ? -1 : 1) * ((this.glass.items.get(name)?.w || 170) / 2 + 5) * px)); return at;   // two meals lie side by side
   }
 
+  // Before you call him: a soft ring on the floor, where he would land. It follows as you point the phone.
+  mark(p, dt) {
+    let m = this.ring; if (!m) { if (!p) return; m = this.ring = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { uA: { value: 0 }, uT: { value: 0 } }, vertexShader: 'varying vec2 vU; void main() { vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 vU; uniform float uA, uT; void main() { float r = length(vU), w = fwidth(r) * 1.2, line = smoothstep(0.62 - w, 0.62, r) * smoothstep(0.65 + w, 0.65, r), beat = fract(uT * 0.45), wave = smoothstep(0.05, 0.0, abs(r - 0.62 - beat * 0.36)) * (1.0 - beat) * 0.5, soft = smoothstep(0.62, 0.1, r) * 0.13; float a = (line * 0.85 + wave + soft) * uA; gl_FragColor = vec4(vec3(1.0), a); }' })); m.renderOrder = 9; m.raycast = () => {}; this.live.scene.add(m); }
+    const u = m.material.uniforms; u.uA.value += ((p ? 1 : 0) - u.uA.value) * (this.calm ? 1 : ease(dt, 6)); u.uT.value = this.calm ? 0 : u.uT.value + dt; m.visible = u.uA.value > 0.01; if (!p) return; const to = V(p.x, p.y + 0.004, p.z); if (u.uA.value < 0.05 || this.calm) m.position.copy(to); else m.position.lerp(to, ease(dt, 7));
+  }
+
   /* ----- a card in your hand ----- */
   // Take hold of a card where the finger or the pinch is. `d` is how far away the hand is, in metres, if that is known.
   hold(id, x, y, d) { const p = this.glass.items.get(id), at = this.ndc(x, y); if (!p) return false; this.lens.updateMatrixWorld(); this.ray.setFromCamera(at, this.lens); const far = Math.max(0.35, p.mesh.position.clone().sub(this.ray.ray.origin).dot(this.ray.ray.direction)); this.inHand = { id, far, d: d || null, soft: d || null }; this.glass.grab(p, this.ray.ray.at(far, V())); return true; }
@@ -210,7 +217,7 @@ export class Stage {
     /* draw */
     const r = this.r; r.setRenderTarget(this.under); r.clear(); this.beat = (this.beat || 0) + 1; r.shadowMap.autoUpdate = false; live.root.visible = live.wave > 0.005; live.cast(live.wave > 6.4 && this.turned); live.ghost.frame(this.H * this.fine); this.light(); r.shadowMap.needsUpdate = (here || this.state === 'start') && (!this.slow || this.beat % 2 === 0);
     if (this.state === 'start' || (this.model && !this.full)) { r.toneMappingExposure = 1.7; r.render(this.house, this.cam); if (this.state !== 'start') r.clearDepth(); }
-    r.toneMappingExposure = 1; if (this.state === 'start') r.render(this.set, this.museCam); else if (here) r.render(live.scene, this.liveCam);
+    r.toneMappingExposure = 1; if (this.state === 'start') r.render(this.set, this.museCam); else if (here || this.ring?.visible) r.render(live.scene, this.liveCam);
     if (this.under) { r.setRenderTarget(null); r.clear(); this.glass.lay(r, this.under.texture); }
     this.glass.render(r, this.lens, dt, this.under?.texture);
   }
