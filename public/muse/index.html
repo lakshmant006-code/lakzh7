@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-site>
+<head>
+<meta charset="utf-8">
+<base href="/muse/">
+<title>Muse in the kitchen</title>
+<meta name="description" content="A kitchen that turns 3D when you say “Muse”, with a furry friend on the counter who makes things out of light. An independent design study.">
+<meta name="theme-color" content="#e9e2f2">
+<link rel="canonical" href="https://www.lakzh7.art/muse">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.lakzh7.art/muse"><meta property="og:title" content="Muse in the kitchen"><meta property="og:description" content="A kitchen that turns 3D when you say “Muse”, with a furry friend on the counter who makes things out of light. An independent design study."><meta property="og:image" content="https://www.lakzh7.art/muse/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c8 0 12 6 12 14s-3 14-12 14S4 24 4 16 8 2 16 2z' fill='%23cfc3b2'/%3E%3Cellipse cx='16' cy='15' rx='9' ry='7.5' fill='%23f3e4c6'/%3E%3Ccircle cx='12.4' cy='14.6' r='1.5' fill='%23151214'/%3E%3Ccircle cx='19.6' cy='14.6' r='1.5' fill='%23151214'/%3E%3Cpath d='M14 18q2 1.8 4 0' fill='none' stroke='%23332a26' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head>
+<body data-phase="start">
+<video id="video" playsinline muted aria-hidden="true"></video>
+<canvas id="canvas" aria-label="Your kitchen. After you say Muse, a furry cream character called Muse sits in it."></canvas>
+<p id="live" class="hush" aria-live="polite"></p>
+<nav id="controls" aria-label="Muse"></nav>
+
+<main id="start" class="glass">
+  <h1>Say “Muse”</h1>
+  <p>The kitchen turns 3D, with a friend in it.</p>
+  <div class="row"><button id="mine" type="button" hidden disabled></button><button id="model" class="primary" type="button" disabled>Step inside</button></div>
+  <p id="note" class="small" role="status">Getting the kitchen ready…</p>
+  <div id="bar" aria-hidden="true"><i></i></div>
+  <button class="more link" type="button">The thinking behind it</button>
+</main>
+
+<button id="menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+<form id="talk" class="glass" autocomplete="off" hidden><input id="text" type="text" maxlength="400" placeholder="Talk to Muse" aria-label="Talk to Muse" enterkeyhint="send"></form>
+<div id="turn"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="5"/><path d="M52 30a22 22 0 0 1-14 24M38 54l2-7M38 54l7 1"/></svg><p>Turn your phone sideways</p></div>
+
+<dialog id="sheet" class="glass" aria-labelledby="sheett">
+  <div class="line"><h2 id="sheett">What Muse knows</h2><button class="icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="small">All of it: words, places and 3D shapes, no pictures. It is gone when you close the page.</p>
+  <ul id="list"></ul>
+  <details><summary>See it as Muse gets it</summary><pre id="scene"></pre></details>
+  <label class="check"><input id="voice" type="checkbox" checked> Muse speaks aloud</label>
+  <div class="row"><button id="wipe" type="button">Forget everything</button><button id="type" type="button">Type instead</button><button class="more" type="button">The thinking</button><button id="quit" type="button">Leave</button></div>
+</dialog>
+
+<dialog id="about" class="paper" aria-labelledby="aboutt">
+  <div class="line sticky"><h2 id="aboutt">The thinking behind it</h2><button class="icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <article>
+    <p class="lead">Your house stays your house until you say a name. Then it becomes a place you share. This study asks what an AI companion could be if it lived in your room and not in a chat window.</p>
+    <h3>One word changes the room</h3>
+    <p>Look around through your phone and nothing is added. Say “Muse” and the kitchen unfolds into 3D from the spot where Muse lands, with your own counters, cooker and fridge where they really stand. Say goodbye and it folds away again. There is no screen of messages to come back to.</p>
+    <h3>Six decisions</h3>
+    <dl>
+      <dt>A name, not a button</dt>
+      <dd>Calling someone is how you start talking to them. It is also a clear line: before the name, the house is only a house.</dd>
+      <dt>Talking, not typing</dt>
+      <dd>You speak and Muse speaks. Its words float beside it as glass for as long as it is saying them, then they are gone. Typing is there only for when you cannot speak.</dd>
+      <dt>A buddy first</dt>
+      <dd>Muse is there for whatever is on your mind: your day, a plan, a list, ten minutes for the pasta. It talks about dinner when you do. Then it holds up two meals, one in each hand, and you pull one closer or push it away.</dd>
+      <dt>Waiting is part of the show</dt>
+      <dd>Turning one photo into a 3D thing takes SAM 3D 14 to 30 seconds. So light gathers where each thing stands. When its model is ready, Muse calls the light into its hands, shapes it, and throws it back to its place. Everything is made at the same time, so ten things take about as long as the slowest one. Tap a thing later and Muse picks it up.</dd>
+      <dt>It looks for 30 seconds, and you can tell</dt>
+      <dd>While pictures are going to Claude, a glass ring counts down in the corner of your view. When it ends, so does the looking. “Muse, look” gives it another 30 seconds; it cannot give itself more.</dd>
+      <dt>Stopping is one gesture, and it is final</dt>
+      <dd>Touch Muse, say “stop”, or in the iPhone app hold up your palm. The unfinished answer is thrown away, not shown later. When Muse is quiet, the same palm is a high five.</dd>
+    </dl>
+    <h3>What is real here</h3>
+    <table class="stack">
+      <thead><tr><th>Part</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>This page</td><td>The model kitchen: a real room, measured from a walkthrough video and rebuilt. What Muse “sees” in it is a prepared list, and Muse answers with fixed lines. In the full study it runs on Claude, looks through your own camera and builds your own kitchen.</td></tr>
+        <tr><td>Hearing</td><td>Your browser turns what you say into words. Some browsers send the sound to their maker for that. This page keeps none of it, and works without a microphone too.</td></tr>
+        <tr><td>Things taking shape</td><td>Every pot and jar was made by SAM 3D from one photo. Here they were made beforehand, and only arrive as they would live. In the iPhone app each one is built while you talk.</td></tr>
+        
+        <tr><td>Memory</td><td>Words and positions, for as long as the page is open. You can read all of it, remove any of it, or forget everything.</td></tr>
+        
+        <tr><td>The iPhone app</td><td>Written, and tested in parts away from a phone. It has not yet run on one.</td></tr>
+        <tr><td>Muse itself</td><td>A character in a design study. It is not a product, and this is not a claim that one exists.</td></tr>
+      </tbody>
+    </table>
+    <h3>How the room was made</h3>
+    <p>The kitchen started as a phone video. Its walls, counters and openings were measured from the frames and written down as text, one line for each part. The 3D room is built from that text.</p>
+<pre>make_wall, id=0, a_x=-2.37, a_y=0.00, b_x=3.75, b_y=0.00, height=2.72
+make_door, id=1000, position_x=3.11, position_y=3.05, width=0.83
+make_bbox, id=3001, class=range, position_x=1.91, scale_x=0.76</pre>
+    <p>The format follows the style of Meta’s SceneScript, but the measuring was done by other means: SceneScript itself was not run. Thirty-three things in it, from the cooker and fridge to the tap and the juice bottle, were rebuilt by SAM 3D Objects, each from one small crop of the video. The stone, tile, wood and paint were drawn to match the real ones, and the light was worked out in advance so the room runs on a phone. Muse was modelled by hand, with real fur strands and a skeleton; a SAM 3D version was tried and dropped, because it turned the fur into smooth clay.</p>
+    <p>Personal things in the video, such as family photos and the front door’s security, were left out on purpose.</p>
+    <h3>What to test next</h3>
+    <ul>
+      <li>Does the change of room feel like meeting someone, or like losing your kitchen?</li>
+      <li>Do people know when Muse can see and when it cannot, without being told?</li>
+      <li>What do people talk about once dinner is decided?</li>
+    </ul>
+    <h3>Limits</h3>
+    <p>While the room is 3D you cannot see the real one, so stand still, and never cook with it covering your view. Muse cannot check allergens, dates or whether food is safe to eat, so read the labels.</p>
+    <p class="small">An independent study inspired by Meta’s Muse character. Not made, reviewed or endorsed by Meta. Uses SAM 3D Objects by Meta, three.js and Claude.</p>
+  </article>
+</dialog>
+<script type="module" src="native.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

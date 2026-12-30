@@ -83,6 +83,14 @@
       "destination": "/ivo/refine"
     },
     {
+      "source": "/Muse",
+      "destination": "/muse"
+    },
+    {
+      "source": "/MUSE",
+      "destination": "/muse"
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "destination": "/app.html"
     }
@@ -172,6 +180,19 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/muse/:path*",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }
