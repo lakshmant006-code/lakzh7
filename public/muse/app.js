@@ -4,6 +4,7 @@ import { Stage } from './stage.js';
 import { TYPE } from './glass.js';
 import { Brain } from './brain.js';
 import { wantsModel } from './asks.js';
+import { Steady } from './smooth.js';
 import { CameraEyes, turn, focal, cover, pictureToScreen } from './eyes.js';
 import { Mapper, EYE } from './mapper.js';
 import { native, NativeEyes, on, call } from './native.js';
@@ -68,7 +69,7 @@ function caption(t, ms = 60000) { if (phase !== 'with') return; const low = stag
 function note(t, ms = 5000) { if (!t) return glass.hide('note'); glass.set('note', { rows: [{ t, size: 14, color: TYPE.SOFT }], width: fit(420), pad: 12, align: 'center', head: [0, foot(-0.8)] }); clearTimeout(note.t); note.t = setTimeout(() => glass.hide('note'), ms); }
 function meals() {
   const offer = phase === 'with' && !brain.chosen ? brain.meals : []; for (const i of [0, 1]) { const m = offer[i]; if (!m) { glass.hide(`meal${i}`); continue; }
-    glass.set(`meal${i}`, { rows: [{ t: m.name, size: 20, weight: 600 }, { t: `${m.minutes} min${m.need.length ? ` · + ${m.need[0]}` : ''}`, size: 15 }], width: stage.tall ? Math.min(230, Math.floor((stage.W - 60) / 2)) : 230, pad: stage.tall ? 14 : 18, at: () => { const p = stage.bowlAt(m.id); if (!p) return null; if (stage.tall) return stage.stacked(`meal${i}`); const c = stage.liveCam, r = p.clone().set(1, 0, 0).applyQuaternion(c.quaternion); p.y += 0.17 + (glass.items.get(`meal${i}`)?.u.uSize.value.y || 120) * Math.tan(c.fov * Math.PI / 360) * p.distanceTo(c.position) / stage.H; return p.addScaledVector(r, i ? 0.26 : -0.26); }, tilt: i ? -0.05 : 0.05, buttons: [{ id: `yes:${m.id}`, t: 'Cook', main: true }, { id: `no:${m.id}`, t: 'No' }] }); }
+    glass.set(`meal${i}`, { rows: [{ t: m.name, size: 20, weight: 600 }, { t: `${m.minutes} min${m.need.length ? ` · + ${m.need[0]}` : ''}`, size: 15 }], width: stage.tall ? Math.min(230, Math.floor((stage.W - 60) / 2)) : 230, pad: stage.tall ? 14 : 18, at: () => { const p = stage.bowlAt(m.id); if (!p) return null; if (stage.tall) return stage.stacked(`meal${i}`); const c = stage.liveCam, r = p.clone().set(1, 0, 0).applyQuaternion(c.quaternion); p.y += 0.17 + ((glass.items.get(`meal${i}`)?.h || 96) + 24) * Math.tan(c.fov * Math.PI / 360) * p.distanceTo(c.position) / stage.H; return p.addScaledVector(r, i ? 0.26 : -0.26); }, tilt: i ? -0.05 : 0.05, buttons: [{ id: `yes:${m.id}`, t: 'Cook', main: true }, { id: `no:${m.id}`, t: 'No' }] }); }
   controls();
 }
 function steps() {
@@ -153,6 +154,7 @@ function tell(t) {   // a few words act at once, without asking Claude
   if (say(/^(forget everything|forget it all)\b/i)) { forget(); return speak('All gone. I know nothing about you or your kitchen now.'); }
   if (say(/\b(high.?five|gimme five|give me five)\b/i)) return five();
   if (say(/^(please |can you |could you |let.s |let us )*(dance|boogie)\b/i)) { empties(); stage.muse.play('dance'); tune(); return caption('♪', 5800); }
+  if (say(/\b(put|move|bring|send) (the |all the |my )?(cards?|panels?) back\b/i)) { glass.home(); return speak(any(['Tidied.', 'Back where they go.'])); }
   if (say(/^(please |can you |could you )*(stretch|have a stretch)\b/i)) { empties(); stage.muse.play('stretch'); return speak('Ahh. Needed that.'); }
   if (say(/\b(put (it|that|this) (back|down)|let go( of it)?)\b/i) && stage.makings.busy) { stage.makings.letGo(); return caption('There.', 1500); }
   { const m = t.match(/^(?:please |can you |could you )*(?:pick up|pass(?: me)?|hand me|grab|hold(?: up)?|show me|bring me|get me)(?: the| that| my| some)? (.+?)[.!? ]*$/i), thing = m && stage.makings.find(m[1]); if (thing) return pickUp(thing.id); }
@@ -283,12 +285,15 @@ $('mine').onclick = () => begin('camera'); $('model').onclick = () => begin('mod
 document.addEventListener('visibilitychange', () => { if (document.hidden && phase !== 'start') { hush(); brain.stop(true); closeLook(); ears.pause(); if (!native) eyes.close(); } else if (phase !== 'start') { ears.resume(); if (mode === 'camera' && phase === 'real' && !native) eyes.open().catch(() => {}); } });
 
 /* ---------- touch, pinch and keys ---------- */
-let grip = null;
-function down(x, y) { let hit = stage.ready ? stage.pick(x, y) : {}; const card = !hit.glass?.button && /^meal(\d)$/.exec(hit.glass?.panel || ''); if (card && brain.meals[card[1]]) hit = { meal: brain.meals[card[1]].id };   // a meal's card moves with its bowl
-  grip = { x, y, hit, far: 0, yaw: stage.drag.yaw, pitch: stage.drag.pitch, spin: stage.spin }; if (hit.meal) touch.feel('tick'); if (!hit.glass && !hit.meal && !hit.muse && !hit.thing) stage.dragging = true; return hit; }
-function move(x, y) { if (!grip) return; const dx = x - grip.x, dy = y - grip.y; grip.far = Math.max(grip.far, Math.hypot(dx, dy)); if (grip.hit.meal) stage.pull(grip.hit.meal, dx, dy); else if (grip.hit.muse && phase === 'with') { if (now() - (move.purr || 0) > 330) { move.purr = now(); touch.feel('purr'); } if (stage.muse.stroke(x - (grip.px ?? grip.x), y - (grip.py ?? grip.y)) && (touch.feel('giggle'), true) && !talking && !brain.busy) speak(any(['Hey, that tickles!', 'Ha! Stop, stop.', 'Hee. Okay, okay.'])); grip.px = x; grip.py = y; } else if (stage.above) stage.spin = grip.spin - dx * 0.008; else if (stage.dragging) { stage.drag.yaw = grip.yaw + dx * 0.0035; stage.drag.pitch = Math.max(-0.7, Math.min(0.7, grip.pitch + dy * 0.003)); } }
+let grip = null, handMoves = null;   // the second is set in the app, where your real hands can be seen
+function down(x, y, d) { let hit = stage.ready ? stage.pick(x, y) : {}; const card = !hit.glass?.button && /^meal(\d)$/.exec(hit.glass?.panel || ''); if (card && brain.meals[card[1]]) hit = { meal: brain.meals[card[1]].id };   // a meal's card moves with its bowl
+  grip = { x, y, d, hit, far: 0, yaw: stage.drag.yaw, pitch: stage.drag.pitch, spin: stage.spin }; if (hit.meal) touch.feel('tick'); if (!hit.glass && !hit.meal && !hit.muse && !hit.thing) stage.dragging = true; return hit; }
+function move(x, y, d) { if (!grip) return; const dx = x - grip.x, dy = y - grip.y; grip.far = Math.max(grip.far, Math.hypot(dx, dy));
+  // Any other card can be taken hold of and put somewhere else. A small movement is still a press.
+  const card = grip.hit.glass?.panel; if (grip.card) return stage.carry(x, y, d); if (card && !grip.hit.meal && phase === 'with' && (grip.far > 14 || (d && grip.d && Math.abs(d - grip.d) > 0.05))) { grip.card = stage.hold(card, grip.x, grip.y, grip.d || d); if (grip.card) { touch.feel('hold', 0.15); return stage.carry(x, y, d); } }
+  if (grip.hit.meal) stage.pull(grip.hit.meal, dx, dy); else if (grip.hit.muse && phase === 'with') { if (now() - (move.purr || 0) > 330) { move.purr = now(); touch.feel('purr'); } if (stage.muse.stroke(x - (grip.px ?? grip.x), y - (grip.py ?? grip.y)) && (touch.feel('giggle'), true) && !talking && !brain.busy) speak(any(['Hey, that tickles!', 'Ha! Stop, stop.', 'Hee. Okay, okay.'])); grip.px = x; grip.py = y; } else if (stage.above) stage.spin = grip.spin - dx * 0.008; else if (stage.dragging) { stage.drag.yaw = grip.yaw + dx * 0.0035; stage.drag.pitch = Math.max(-0.7, Math.min(0.7, grip.pitch + dy * 0.003)); } }
 function up(x, y, cancelled) {
-  const g = grip; grip = null; stage.dragging = false; if (!g) return; const dx = x - g.x, dy = y - g.y, tap = g.far < 10 && !cancelled;
+  const g = grip; grip = null; stage.dragging = false; if (!g) return; if (g.card) { stage.put(); return void touch.feel('setDown', 0.12); } const dx = x - g.x, dy = y - g.y, tap = g.far < 10 && !cancelled;
   if (g.hit.thing) { if (tap) pickUp(g.hit.thing); return; }
   if (g.hit.meal) { stage.letGo(g.hit.meal); const reach = Math.min(80, stage.H * 0.18); if (!cancelled && dy > reach && dy > Math.abs(dx)) { hush(); brain.choose(g.hit.meal); } else if (!cancelled && Math.hypot(dx, dy) > reach) { hush(); brain.refuse(g.hit.meal); } return; }
   if (tap) press(g.hit);
@@ -317,11 +322,21 @@ if (native) {
   on('room', r => { if (phase === 'start' || !eyes.pose) return; map.fromRoom(r, eyes.pose); map.tellApart(); stage.sync(map, brain.items); if (map.known && /find the floor/.test(glass.text('note'))) { glass.hide('note'); if (phase === 'real') hint(); } });
   on('saying', () => saying?.());
   on('voice', e => { brain.expressive = false; note(e.why === 'noMoney' ? 'ElevenLabs is out of credits, so this is the phone’s voice.' : e.why === 'notOnPlan' ? 'This voice needs a paid ElevenLabs plan, so this is the phone’s voice.' : 'The ElevenLabs key did not work, so this is the phone’s voice.', 7000); });
-  let pinched = false, flat = false, off = 0;
+  // The camera finds the hand some 20 to 30 times a second. It is steadied here, and what it holds moves with every picture drawn, in between as well.
+  let pinched = false, flat = false, off = 0, lost = 0, near = null, felt = 0; const sx = new Steady(), sy = new Steady(), sd = new Steady(0.9, 1.2), aim = { x: 0, y: 0, d: 0 }, at = { x: 0, y: 0, d: 0 }; let last = at;   // last: where the hand really was, for quick flicks
+  const letGo = () => { pinched = false; lost = 0; if (grip) up(last.x, last.y, false); };
+  handMoves = dt => {
+    if (pinched && lost && now() - lost > 220) letGo(); if (!stage.finger) { if (near) { near.over = false; near = null; } return; }
+    const k = 1 - Math.exp(-dt * 40); for (const a of ['x', 'y', 'd']) at[a] += (aim[a] - at[a]) * k; stage.finger.x = at.x; stage.finger.y = at.y; if (pinched) return move(at.x, at.y, at.d || undefined);
+    const hit = glass.hit(stage.ndc(at.x, at.y), stage.lens, false), card = hit && glass.items.get(hit.panel); if (near && near !== card) near.over = false; if (card) card.over = true; if (hit?.button && near?.on !== hit.button && now() - felt > 250) { felt = now(); touch.feel('tick'); } near = card || null; if (near) near.on = hit.button;   // a card lights up a little as you reach for it, and a button can be felt
+  };
   on('hand', h => {   // an open palm stops Muse; a pinch is a finger in the air
-    const p = h.x === undefined ? null : pictureToScreen(h.x, h.y, ...eyes.size, stage.W, stage.H); if (phase !== 'with') return;
-    if (h.palm && !flat) { if (brain.busy || talking) stopAll(); else five(); } flat = !!h.palm; if (p) { off = now() + 400; stage.finger = { x: p.x, y: p.y, pinch: !!h.pinch }; }
-    if (h.pinch && p) { if (!pinched) { pinched = true; let hit = down(p.x, p.y); if (!hit.glass && !hit.meal) { const n = brain.meals.map(m => [m.id, stage.bowlOnScreen(m.id)]).filter(([, s]) => s).map(([id, s]) => [id, Math.hypot(s.x - p.x, s.y - p.y)]).sort((a, b) => a[1] - b[1])[0]; if (n && n[1] < 90) { grip.hit = { meal: n[0] }; } stage.dragging = false; } } else move(p.x, p.y); pinched = p; } else if (pinched) { const q = pinched; pinched = false; if (grip) up(q.x ?? grip.x, q.y ?? grip.y, false); }
+    if (phase !== 'with') return; const raw = h.x === undefined ? null : pictureToScreen(h.x, h.y, ...eyes.size, stage.W, stage.H), t = now() / 1000;
+    if (h.palm && !flat) { if (brain.busy || talking) stopAll(); else five(); } flat = !!h.palm;
+    if (!raw) { if (pinched && !lost) lost = now(); return; }   // out of sight for a moment: it does not drop what it holds
+    if (h.pinch || !pinched) last = raw; aim.x = sx.next(raw.x, t); aim.y = sy.next(raw.y, t); aim.d = h.d ? sd.next(h.d, t) : pinched ? aim.d : 0; if (!stage.finger) Object.assign(at, aim); if (!at.d) at.d = aim.d; off = now() + 400; lost = 0; stage.finger = Object.assign(stage.finger || { x: at.x, y: at.y }, { pinch: !!h.pinch });
+    if (!h.pinch) { if (pinched) letGo(); return; } if (pinched) return;
+    pinched = true; const hit = down(at.x, at.y, at.d || undefined); if (!hit.glass && !hit.meal) { const n = brain.meals.map(m => [m.id, stage.bowlOnScreen(m.id)]).filter(([, s]) => s).map(([id, s]) => [id, Math.hypot(s.x - at.x, s.y - at.y)]).sort((a, b) => a[1] - b[1])[0]; if (n && n[1] < 90) grip.hit = { meal: n[0] }; } stage.dragging = false;
   });
   setInterval(() => { if (now() > off) stage.finger = null; }, 200); const key = el('button', { type: 'button', textContent: 'Keys' }); key.onclick = () => call('settings').catch(() => {}); $('wipe').before(key);
 }
@@ -356,8 +371,8 @@ function frame(t) {
     const s = brain.secondsLeft(); if (phase === 'real' && s < 4 && (mode === 'model' || renewals < 4)) { renewals++; brain.extend(); }   // while you are still showing it around
     if (phase === 'with' && mode === 'camera' && s !== second) { second = s; glass.set('eyes', { rows: [{ t: `Looking ${s}`, size: 14, weight: 600 }], ring: s / 30, pad: 11, head: stage.tall ? [-0.96, 0.82] : [-0.96, -0.84] }); } if (!brain.seeing()) lookEnded(); }
   arrivals(); hints(); choice(); if (sayEnds && now() > sayEnds && !talking && !brain.busy) { sayEnds = 0; glass.hide('say'); }
-  if (stage.finger && phase === 'with') { const f = stage.finger; glass.set('finger', { rows: [], width: 44, pad: 0, head: [f.x / stage.W * 2 - 1, 1 - f.y / stage.H * 2], solid: f.pinch ? 0.35 : 0 }); } else glass.hide('finger');
-  follow(); stage.frame(dt); if (native && stage.pose?.n) eyes.drawn(stage.pose.n); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room
+  if (stage.finger && phase === 'with' && !stage.inHand) { const f = stage.finger; glass.set('finger', { rows: [], width: 20, least: 20, pad: 0, head: [f.x / stage.W * 2 - 1, 1 - f.y / stage.H * 2], solid: f.pinch ? 0.35 : 0 }); } else glass.hide('finger');
+  follow(); handMoves?.(dt); stage.frame(dt); if (native && stage.pose?.n) eyes.drawn(stage.pose.n); if (native && covered !== (phase === 'with' && stage.full)) { covered = !covered; call('cover', { on: covered }).catch(() => {}); }   // no need to draw the camera behind a finished 3D room
 }
 setInterval(tick, 500); measure(); requestAnimationFrame(frame); body.dataset.phase = 'start';
 try {

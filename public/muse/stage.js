@@ -70,7 +70,11 @@ export class Stage {
     r.shadowMap.enabled = true; for (const [name, type] of [['pcf', THREE.PCFShadowMap], ['vsm', THREE.VSMShadowMap], ['basic', THREE.BasicShadowMap]]) { r.shadowMap.type = type; r.shadowMap.needsUpdate = true; floor.material.needsUpdate = true; l.shadow.map?.dispose(); l.shadow.map = null; r.setRenderTarget(rt); r.clear(); r.render(s, c); r.readRenderTargetPixels(rt, 0, 0, 4, 4, px); if (px[20] > 100) { kind = name; break; } }
     r.setRenderTarget(null); if (kind === 'none') r.shadowMap.enabled = false; for (const o of [floor, bit]) o.geometry.dispose(); floor.material.dispose(); l.shadow.map?.dispose(); rt.dispose(); this.live.scene.traverse(o => o.isMesh && (o.material.needsUpdate = true)); return kind;
   }
-  resize() { const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1; this.W = w; this.H = h; this.r.setPixelRatio(Math.min(devicePixelRatio, [2, 1.6, 1.25, 1][this.slow || 0])); this.r.setSize(w, h, false); for (const c of [this.cam, this.museCam, this.liveCam, this.eyeCam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
+  resize() { const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1; this.W = w; this.H = h; 
+    // The scene is drawn as finely as this phone can manage, and the glass over it always as finely as the screen can show: that is where the words are.
+    const full = Math.min(devicePixelRatio, 3), fine = this.fine = Math.min(full, [2, 1.6, 1.25, 1][this.slow || 0]); this.r.setPixelRatio(full); this.r.setSize(w, h, false); this.under?.dispose(); this.under = null;
+    if (fine < full) { const t = this.under = new THREE.WebGLRenderTarget(Math.round(w * fine), Math.round(h * fine), { samples: 4 }); t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8'; }   // marked so that colours come out finished, as they would on the screen
+    for (const c of [this.cam, this.museCam, this.liveCam, this.eyeCam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
   // On a slow device: thinner fur and fewer pixels, one step at a time.
   ease() { if ((this.slow || 0) > 2) return; this.slow = (this.slow || 0) + 1; this.muse.setShells([24, 18, 13, 10][this.slow]); this.resize(); if (this.slow === 1) for (const o of [this.sunlight, this.lampOn]) { o.shadow.mapSize.set(1024, 1024); o.shadow.map?.dispose(); o.shadow.map = null; } }
 
@@ -160,7 +164,7 @@ export class Stage {
   // `name` is the panel to be placed: however wide it is, it stays clear of his arms.
   beside(side, up = 1.02, name = 'say') {
     if (this.tall) return this.stacked(name);
-    const g = this.muse.group.position, r = V(1, 0, 0).applyQuaternion(this.liveCam.quaternion), c = this.liveCam.position, wide = this.glass.items.get(name)?.u.uSize.value.x || 200, perPixel = 2 * Math.tan(this.liveCam.fov / 2 * RAD) * Math.max(0.5, g.distanceTo(c) - 0.25) / this.H, off = 0.50 + (wide / 2 + 8) * perPixel; r.y = 0; r.normalize(); return V(g.x, g.y + up, g.z).addScaledVector(r, side * off).addScaledVector(V(c.x - g.x, 0, c.z - g.z).normalize(), 0.25); }
+    const g = this.muse.group.position, r = V(1, 0, 0).applyQuaternion(this.liveCam.quaternion), c = this.liveCam.position, wide = (this.glass.items.get(name)?.w || 176) + 24, perPixel = 2 * Math.tan(this.liveCam.fov / 2 * RAD) * Math.max(0.5, g.distanceTo(c) - 0.25) / this.H, off = 0.50 + (wide / 2 + 8) * perPixel; r.y = 0; r.normalize(); return V(g.x, g.y + up, g.z).addScaledVector(r, side * off).addScaledVector(V(c.x - g.x, 0, c.z - g.z).normalize(), 0.25); }
 
   // Held upright there is no room at his sides: his words float over his head, and what you can press is under him.
   stacked(name) {
@@ -170,6 +174,13 @@ export class Stage {
     const at = V(g.x, y - tall(name) / 2, g.z).addScaledVector(to, 0.5); if (meal) at.add(V(-to.z, 0, to.x).multiplyScalar((+meal[1] ? -1 : 1) * ((this.glass.items.get(name)?.w || 170) / 2 + 5) * px)); return at;   // two meals lie side by side
   }
 
+  /* ----- a card in your hand ----- */
+  // Take hold of a card where the finger or the pinch is. `d` is how far away the hand is, in metres, if that is known.
+  hold(id, x, y, d) { const p = this.glass.items.get(id), at = this.ndc(x, y); if (!p) return false; this.lens.updateMatrixWorld(); this.ray.setFromCamera(at, this.lens); const far = Math.max(0.35, p.mesh.position.clone().sub(this.ray.ray.origin).dot(this.ray.ray.direction)); this.inHand = { id, far, d: d || null, soft: d || null }; this.glass.grab(p, this.ray.ray.at(far, V())); return true; }
+  // It goes where the hand goes. Push and it goes away from you, further than your arm could; pull and it comes to you.
+  carry(x, y, d) { const h = this.inHand; if (!h) return; if (d) { if (!h.d) h.d = h.soft = d; h.soft += (d - h.soft) * 0.35; } this.ray.setFromCamera(this.ndc(x, y), this.lens); this.glass.carry(this.ray.ray.at(clamp(h.far + (h.d ? (h.soft - h.d) * 2.6 : 0), 0.35, 5), V())); }
+  put() { this.inHand = null; this.glass.put(); }
+
   /* ----- what a finger or a pinch is on ----- */
   ndc(x, y) { return new THREE.Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2); }
   get lens() { return this.state === 'start' ? this.museCam : this.liveCam; }
@@ -177,7 +188,7 @@ export class Stage {
     const at = this.ndc(x, y); this.lens.updateMatrixWorld(); const g = this.glass.hit(at, this.lens); if (g?.button) return { glass: g }; if (this.state === 'real') return {};   // only buttons come first: a label never gets in the way of what is behind it
     this.hands.updateMatrixWorld(true); this.ray.setFromCamera(at, this.lens);
     const b = this.ray.intersectObjects(this.bowls.filter(q => q.state === 'held').map(q => q.o), true)[0]; if (b) { let o = b.object; while (o && !o.userData.meal) o = o.parent; if (o) return { meal: o.userData.meal }; }
-    if (g && /^(say|meal\d)$/.test(g.panel)) return { glass: g };
+    if (g && /^(say|meal\d|turn|step|list|time\d|eyes)$/.test(g.panel)) return { glass: g };   // cards you can take hold of
     const thing = this.turned && this.makings.hit(this.ray.ray); if (thing) return { thing: thing.id };
     const m = this.muse.group.position, box = new THREE.Box3().setFromCenterAndSize(V(m.x, m.y + TALL / 2, m.z), V(0.95, TALL, 0.85)); return this.ray.ray.intersectsBox(box) ? { muse: true } : {};
   }
@@ -192,15 +203,16 @@ export class Stage {
     if (this.waveT !== undefined && this.waveT < 1) { this.waveT = this.calm ? 1 : Math.min(1, this.waveT + dt / this.waveLong); const u = this.waveT; live.wave = this.waveTo ? front(u) : (this.waveWas || FULL) * (1 - u) ** 2; if (!this.waveTo && u >= 1) { live.wave = 0; live.beyond.visible = false; } }
     const room = here ? live.scene : this.set; if (muse.group.parent !== room) { room.add(muse.group, this.hands); this.at = null; }
     if (this.state === 'start') { muse.sit(false); muse.group.position.set(...STAND); muse.group.rotation.y = 0; muse.pegs.visible = false; muse.group.visible = true; } else { muse.group.visible = here && this.leaving < 0.85 && (this.state === 'with' || !!this.leaving) && (!this.model || !!this.pose || this.full || this.liveCam.position.distanceTo(muse.group.position) > 1.3); if (this.leaving) { this.leaving += dt; if (this.leaving >= 0 && this.leaving < dt) this.leaving = dt; if (this.leaving > 0.9) this.leaving = 0; } if (here) this.settleMuse(dt); }
-    muse.update(dt); if (this.state !== 'start') { muse.group.updateMatrixWorld(true); this.makings.frame(dt, { here: here && live.wave > 5, near: p => p.distanceTo(muse.group.position), px: this.H * this.r.getPixelRatio() * 1.2 * Math.min(1, Math.tan(23 * RAD) / Math.tan(this.lens.fov / 2 * RAD)) }); }
+    muse.update(dt); if (this.state !== 'start') { muse.group.updateMatrixWorld(true); this.makings.frame(dt, { here: here && live.wave > 5, near: p => p.distanceTo(muse.group.position), px: this.H * this.fine * 1.2 * Math.min(1, Math.tan(23 * RAD) / Math.tan(this.lens.fov / 2 * RAD)) }); }
     if (this.state === 'start') this.startView(dt); else if (this.tied) { this.liveView(dt); this.houseView(dt); } else { this.houseView(dt); this.liveView(dt); }
     if (this.hinge) { const open = this.model && this.state === 'real' && this.t > DOOR_OPENS ? 1 : 0; this.swing = (this.swing || 0) + (open - (this.swing || 0)) * ease(dt, open ? 2.2 : 1.4); this.hinge.rotation.y = -this.swing * 105 * RAD; }
     this.holdBowls(dt);
     /* draw */
-    const r = this.r; r.clear(); this.beat = (this.beat || 0) + 1; r.shadowMap.autoUpdate = false; live.root.visible = live.wave > 0.005; live.cast(live.wave > 6.4 && this.turned); live.ghost.frame(this.H * r.getPixelRatio()); this.light(); r.shadowMap.needsUpdate = (here || this.state === 'start') && (!this.slow || this.beat % 2 === 0);
+    const r = this.r; r.setRenderTarget(this.under); r.clear(); this.beat = (this.beat || 0) + 1; r.shadowMap.autoUpdate = false; live.root.visible = live.wave > 0.005; live.cast(live.wave > 6.4 && this.turned); live.ghost.frame(this.H * this.fine); this.light(); r.shadowMap.needsUpdate = (here || this.state === 'start') && (!this.slow || this.beat % 2 === 0);
     if (this.state === 'start' || (this.model && !this.full)) { r.toneMappingExposure = 1.7; r.render(this.house, this.cam); if (this.state !== 'start') r.clearDepth(); }
     r.toneMappingExposure = 1; if (this.state === 'start') r.render(this.set, this.museCam); else if (here) r.render(live.scene, this.liveCam);
-    this.glass.render(r, this.lens, dt);
+    if (this.under) { r.setRenderTarget(null); r.clear(); this.glass.lay(r, this.under.texture); }
+    this.glass.render(r, this.lens, dt, this.under?.texture);
   }
   startView(dt) {
     const k = this.calm ? 1 : ease(dt, 2.4); this.eye.lerp(V(...HOME.eye), k); this.to.lerp(V(...HOME.to), k); const free = Math.max(200, this.W - this.side), high = Math.max(160, this.H - (this.below || 0)), fov = clamp(2 / RAD * Math.atan(Math.max(TALL / (2 * 2.45 * 0.88) * this.H / high, 0.78 / 2.45 * this.H / free)), 34, 80);
@@ -254,7 +266,7 @@ export class Stage {
     if (a.hop < 1) { a.x = f.x + (goal.x - f.x) * e; a.z = f.z + (goal.z - f.z) * e; a.y = a.drop ? f.y + (goal.y - f.y) * a.hop * a.hop : f.y + (goal.y - f.y) * e + Math.sin(e * Math.PI) * 0.5; a.r = f.r + (near(f.r, goal.r) - f.r) * e; } else { const k = this.calm ? 1 : ease(dt, 6); a.x += (goal.x - a.x) * k; a.y += (goal.y - a.y) * k; a.z += (goal.z - a.z) * k; a.r += (near(a.r, goal.r) - a.r) * k; }
     if (this.leaving > 0) a.y += this.leaving * dt * 14;   // up and away
     g.position.set(a.x, a.y, a.z); g.rotation.y = a.r; this.muse.sit(!!s, !s?.free); this.muse.pegs.visible = false;
-    const to = (this.makings.watching || c).clone().sub(V(a.x, a.y + 1.05, a.z)), turn = near(0, Math.atan2(to.x, to.z) - a.r), rise = Math.atan2(to.y, Math.hypot(to.x, to.z)); this.muse.lookAt(clamp(turn / 0.5, -1, 1), clamp(-rise / 0.35, -1, 1));
+    const to = (this.makings.watching || this.glass.carried || c).clone().sub(V(a.x, a.y + 1.05, a.z)), turn = near(0, Math.atan2(to.x, to.z) - a.r), rise = Math.atan2(to.y, Math.hypot(to.x, to.z)); this.muse.lookAt(clamp(turn / 0.5, -1, 1), clamp(-rise / 0.35, -1, 1));
   }
   // Bowls rest on Muse's hands and follow a finger or a pinch. A chosen one sits between both hands.
   holdBowls(dt) {
