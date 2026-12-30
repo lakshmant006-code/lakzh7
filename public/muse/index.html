@@ -6,8 +6,8 @@
 <title>Muse in the kitchen</title>
 <meta name="description" content="A kitchen that turns 3D when you say “Muse”, with a furry friend on the counter who makes things out of light. An independent design study.">
 <meta name="theme-color" content="#e9e2f2">
-<link rel="canonical" href="https://www.lakzh7.art/muse">
-<meta property="og:type" content="website"><meta property="og:url" content="https://www.lakzh7.art/muse"><meta property="og:title" content="Muse in the kitchen"><meta property="og:description" content="A kitchen that turns 3D when you say “Muse”, with a furry friend on the counter who makes things out of light. An independent design study."><meta property="og:image" content="https://www.lakzh7.art/muse/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lakzh7.art/muse">
+<meta property="og:type" content="website"><meta property="og:url" content="https://lakzh7.art/muse"><meta property="og:title" content="Muse in the kitchen"><meta property="og:description" content="A kitchen that turns 3D when you say “Muse”, with a furry friend on the counter who makes things out of light. An independent design study."><meta property="og:image" content="https://lakzh7.art/muse/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c8 0 12 6 12 14s-3 14-12 14S4 24 4 16 8 2 16 2z' fill='%23cfc3b2'/%3E%3Cellipse cx='16' cy='15' rx='9' ry='7.5' fill='%23f3e4c6'/%3E%3Ccircle cx='12.4' cy='14.6' r='1.5' fill='%23151214'/%3E%3Ccircle cx='19.6' cy='14.6' r='1.5' fill='%23151214'/%3E%3Cpath d='M14 18q2 1.8 4 0' fill='none' stroke='%23332a26' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -23,7 +23,7 @@
 <main id="start" class="glass">
   <h1>Say “Muse”</h1>
   <p>The kitchen turns 3D, with a friend in it.</p>
-  <div class="row"><button id="mine" type="button" hidden disabled></button><button id="model" class="primary" type="button" disabled>Step inside</button></div>
+  <div class="row"><button id="mine" type="button" hidden disabled></button><button id="model" class="primary" type="button" disabled>Step inside</button><button id="watch" type="button">Watch the film</button></div>
   <p id="note" class="small" role="status">Getting the kitchen ready…</p>
   <div id="bar" aria-hidden="true"><i></i></div>
   <button class="more link" type="button">The thinking behind it</button>
@@ -39,8 +39,11 @@
   <ul id="list"></ul>
   <details><summary>See it as Muse gets it</summary><pre id="scene"></pre></details>
   <label class="check"><input id="voice" type="checkbox" checked> Muse speaks aloud</label>
+  <label class="check" id="feltrow" hidden><input id="felt" type="checkbox" checked> Muse can be felt</label>
   <div class="row"><button id="wipe" type="button">Forget everything</button><button id="type" type="button">Type instead</button><button class="more" type="button">The thinking</button><button id="quit" type="button">Leave</button></div>
 </dialog>
+
+<dialog id="film" aria-label="Film: Muse in the kitchen"><button class="icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><video id="reel" src="muse.mp4" poster="poster.jpg" controls playsinline preload="none"></video></dialog>
 
 <dialog id="about" class="paper" aria-labelledby="aboutt">
   <div class="line sticky"><h2 id="aboutt">The thinking behind it</h2><button class="icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -48,7 +51,7 @@
     <p class="lead">Your house stays your house until you say a name. Then it becomes a place you share. This study asks what an AI companion could be if it lived in your room and not in a chat window.</p>
     <h3>One word changes the room</h3>
     <p>Look around through your phone and nothing is added. Say “Muse” and the kitchen unfolds into 3D from the spot where Muse lands, with your own counters, cooker and fridge where they really stand. Say goodbye and it folds away again. There is no screen of messages to come back to.</p>
-    <h3>Six decisions</h3>
+    <h3>Seven decisions</h3>
     <dl>
       <dt>A name, not a button</dt>
       <dd>Calling someone is how you start talking to them. It is also a clear line: before the name, the house is only a house.</dd>
@@ -58,6 +61,8 @@
       <dd>Muse is there for whatever is on your mind: your day, a plan, a list, ten minutes for the pasta. It talks about dinner when you do. Then it holds up two meals, one in each hand, and you pull one closer or push it away.</dd>
       <dt>Waiting is part of the show</dt>
       <dd>Turning one photo into a 3D thing takes SAM 3D 14 to 30 seconds. So light gathers where each thing stands. When its model is ready, Muse calls the light into its hands, shapes it, and throws it back to its place. Everything is made at the same time, so ten things take about as long as the slowest one. Tap a thing later and Muse picks it up.</dd>
+      <dt>You can feel Muse</dt>
+      <dd>Every touch has one meaning. A soft, heavy thud when Muse sits down. Grains gathering, then one crisp click, when light turns into a thing. A pot lands dull and an egg lands light. A purr when you stroke the fur, a smack for a high five, and a small heartbeat when Muse hears its name, so you know without looking. It works in the iPhone app and on most Android phones; browsers on an iPhone do not allow it.</dd>
       <dt>It looks for 30 seconds, and you can tell</dt>
       <dd>While pictures are going to Claude, a glass ring counts down in the corner of your view. When it ends, so does the looking. “Muse, look” gives it another 30 seconds; it cannot give itself more.</dd>
       <dt>Stopping is one gesture, and it is final</dt>

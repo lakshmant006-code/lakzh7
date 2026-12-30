@@ -8,6 +8,7 @@ import { Mapper } from './mapper.js';
 import { native, NativeEyes, on, call } from './native.js';
 import { modelFromBytes } from './makings.js';
 import { browserVoice } from './voice.js';
+import { createTouch, heft } from './touch.js';
 import { offline } from './offline.js';
 import { modelRoom, FOOD, toStage } from './model-kitchen.js';
 
@@ -23,7 +24,7 @@ const caps = { sample: undefined, tts: undefined, permissions: undefined }, read
 const site = document.documentElement.dataset.site !== undefined, mouth = site ? browserVoice() : null; if (mouth) caps.tts = mouth, ready.tts = Promise.resolve(mouth);
 
 /* ---------- the parts ---------- */
-const stage = new Stage($('canvas'), { calm }), glass = stage.glass, map = new Mapper(), eyes = native ? new NativeEyes() : new CameraEyes($('video'));
+const stage = new Stage($('canvas'), { calm }), glass = stage.glass, map = new Mapper(), eyes = native ? new NativeEyes() : new CameraEyes($('video')), touch = createTouch();
 let phase = 'start', mode = 'model', guest = false, asked = 0, renewals = 0, lookedOnce = false, lastTalk = -1e9;
 const brain = new Brain({ ask, on: happened }), standIn = offline(brain); brain.measured = native;   // in the app, the phone measures the room itself
 async function ask(prompt, o) {
@@ -75,7 +76,7 @@ function list(show) { if (!show || !brain.list.length || phase !== 'with') retur
 const timers = [];
 function addTimer({ minutes, label }) { if (timers.length < 3) timers.push({ label, ends: Date.now() + minutes * 60000, all: minutes * 60000 }); }
 function tick() {   // timers stay in the corner of your view
-  for (const t of [...timers]) if (t.ends <= Date.now()) { timers.splice(timers.indexOf(t), 1); chime(); if (phase === 'with') { stage.muse.act('idle'); stage.muse.wave(3); speak(`Time is up${t.label === 'timer' ? '' : ` for the ${t.label}`}.`); } else note(`Time is up: ${t.label}`, 8000); }
+  for (const t of [...timers]) if (t.ends <= Date.now()) { timers.splice(timers.indexOf(t), 1); chime(); touch.feel('time'); if (phase === 'with') { stage.muse.act('idle'); stage.muse.wave(3); speak(`Time is up${t.label === 'timer' ? '' : ` for the ${t.label}`}.`); } else note(`Time is up: ${t.label}`, 8000); }
   [0, 1, 2].forEach(i => { const t = timers[i]; if (!t || phase === 'start') return glass.hide(`time${i}`); const s = Math.max(0, Math.ceil((t.ends - Date.now()) / 1000)); glass.set(`time${i}`, { rows: [{ t: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}  ${t.label}`, size: 16, weight: 600 }], ring: Math.round(s * 1000 / t.all * 60) / 60, pad: 12, head: [0.96, 0.86 - i * 0.3] }); });
 }
 function chime() { try { const a = new AudioContext(); [660, 880].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * 0.18; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.75); }); setTimeout(() => a.close(), 1500); } catch { /* silence is fine */ } }
@@ -96,7 +97,7 @@ async function speak(t) {
   catch (e) { if (e?.code === 'not_granted') caps.tts = null; if (me === speaking) await sleep(Math.min(6000, t.length * 40)); }
   if (me !== speaking) return; talking = false; lastTalk = now(); stage.muse.talk(false); sayEnds = now() + 2600; ears.resume();
 }
-const stopAll = () => { const was = brain.busy || talking; hush(); brain.stop(!was); if (was) sayEnds = now() + 900; ears.resume(); };
+const stopAll = () => { const was = brain.busy || talking; if (was) touch.feel('stop'); hush(); brain.stop(!was); if (was) sayEnds = now() + 900; ears.resume(); };
 
 const Hearing = window.SpeechRecognition || window.webkitSpeechRecognition;
 const ears = { on: false, held: false, rec: null,
@@ -119,7 +120,7 @@ function heard(t, final) {
   if (phase === 'real') { if (named) wake(final ? rest : ''); return; }
   if (phase !== 'with') return; if (talking && !named && !/^(stop|wait|hold on|shush)\b/i.test(t)) { if (!final || echo(t)) return; stopAll(); }   // you may talk over him, but he does not listen to himself
   const mine = named || now() - lastTalk < 25000 || brain.busy; if (!mine) return;
-  stage.muse.hear(true); clearTimeout(heard.t); heard.t = setTimeout(() => stage.muse.hear(false), final ? 200 : 1200);
+  if (named && now() - (heard.felt || 0) > 2500) { heard.felt = now(); touch.feel('listen'); } stage.muse.hear(true); clearTimeout(heard.t); heard.t = setTimeout(() => stage.muse.hear(false), final ? 200 : 1200);
   if (!final) { glass.set('ear', { rows: [{ t: t.slice(-70), size: 15, icon: TYPE.BLUE, color: TYPE.SOFT }], width: 460, pad: 12, align: 'center', head: [0, -0.84] }); return; }
   setTimeout(() => glass.hide('ear'), 700); lastTalk = now(); if (rest) tell(rest); else { stopAll(); stage.muse.act('listen'); caption(any(['Yes?', 'I’m here.', 'Mm-hm?']), 2500); }
 }
@@ -209,22 +210,23 @@ function build(found, held, cam, real) {
 }
 const empties = () => stage.makings.letGo();
 function making(e, m) {   // sounds, his few words, and the small name tag
+  { const kg = heft(m.size), f = { shaping: ['gather'], made: ['solid'], thrown: ['letGo'], held: ['hold', kg], landed: m.silent ? null : ['setDown', kg] }[e]; if (f && (e !== 'landed' || m.g.position.distanceTo(stage.muse.group.position) < 3.2)) touch.feel(...f); }
   if (e === 'called') { sparkle(); if (!making.said) { making.said = true; speak(any(['Ooh, hang on. Watch this.', 'Wait. Let me make that.'])); } }
   if (e === 'shaping' || e === 'held') glass.set('tag', { rows: [{ t: m.name, size: 16, weight: 600 }], pad: 10, align: 'center', at: () => { const p = m.g.position.clone(); p.y -= 0.1; return p; } });
   if (e === 'made') pop(520, 0.12); if (e === 'thrown') { glass.hide('tag'); pop(300, 0.06); } if (e === 'landed') { pop(180 + 60 / Math.max(0.1, m.size.h), 0.1); if (m.holds) { stage.live.filled = m.holds; stage.sync(map, brain.items); } }
 }
 function pickUp(id) { if (phase !== 'with') return; const m = stage.makings.all.get(id), had = stage.makings.busy === m; if (!stage.makings.fetch(id) || had) return; hush(); lastTalk = now(); sparkle(); brain.say(`They pointed at the ${m.name}, so you picked it up and are holding it. Say something short and natural about it. Offer no meals.`, 'note'); }
-function five() { if (phase !== 'with') return; empties(); const s = stage.muse.play('five'); if (s) { setTimeout(() => { pop(900, 0.2); pop(240, 0.2); stage.muse.bounce(1.6); }, s * 520); lastTalk = now(); setTimeout(() => phase === 'with' && !talking && !brain.busy && speak(any(['Yes!', 'Nice one.', 'Boom.'])), s * 1000 - 500); } }
+function five() { if (phase !== 'with') return; empties(); const s = stage.muse.play('five'); if (s) { setTimeout(() => { touch.feel('five'); pop(900, 0.2); pop(240, 0.2); stage.muse.bounce(1.6); }, s * 520); lastTalk = now(); setTimeout(() => phase === 'with' && !talking && !brain.busy && speak(any(['Yes!', 'Nice one.', 'Boom.'])), s * 1000 - 500); } }
 
 /* ---------- "Muse" ---------- */
 const HELLO = ['Hey! You called?', 'Oh, hi! Good to see you.', 'There you are. How’s it going?', 'Hey hey. What’s up?'];
 async function wake(rest = '') {
   if (phase !== 'real') return; phase = 'with'; body.dataset.phase = 'with'; glass.hide('hint'); if (mode === 'model') { map.fromRoom(modelRoom(p => stage.plan(p)), { pos: stage.plan(stage.cam.position).toArray() }); }
-  stage.sync(map, brain.items); stage.wake(); stage.makings.shown = 0; stage.muse.setAccess('ready'); chime(); lastTalk = now(); wokeAt = now(); asked = 0; controls();
+  stage.sync(map, brain.items); stage.wake(); stage.makings.shown = 0; stage.muse.setAccess('ready'); chime(); touch.feel('unfold'); lastTalk = now(); wokeAt = now(); asked = 0; controls();
   if (mode === 'camera') { if (native || !brain.seeing()) { brain.openEyes(); watch(); sleep(1500).then(watch); } else brain.extend(); }
   await sleep(calm ? 100 : 900); if (phase !== 'with') return; stage.muse.wave(2.6); if (rest) tell(rest); else speak(any(HELLO));
 }
-function leave() { if (phase !== 'with') return; hush(); brain.stop(true); closeLook(); stage.muse.wave(1.2); glass.clear(['time0', 'time1', 'time2']); phase = 'real'; body.dataset.phase = 'real'; stage.sleep(); controls(); if (mode === 'camera' && !native) eyes.open().catch(() => {}); sleep(1500).then(() => phase === 'real' && hint()); }
+function leave() { if (phase !== 'with') return; touch.feel('fold'); hush(); brain.stop(true); closeLook(); stage.muse.wave(1.2); glass.clear(['time0', 'time1', 'time2']); phase = 'real'; body.dataset.phase = 'real'; stage.sleep(); controls(); if (mode === 'camera' && !native) eyes.open().catch(() => {}); sleep(1500).then(() => phase === 'real' && hint()); }
 function hint() { glass.set('hint', { rows: [{ t: body.classList.contains('deaf') ? 'Tap to call Muse' : 'Say “Muse”', size: 17, weight: 600 }], pad: 14, align: 'center', head: [0, -0.84] }); }
 function forget() { brain.forgetAll(); map.clear(); if (native) map.newRound(); timers.length = 0; stage.sync(map, []); }
 
@@ -247,8 +249,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && pha
 /* ---------- touch, pinch and keys ---------- */
 let grip = null;
 function down(x, y) { let hit = stage.ready ? stage.pick(x, y) : {}; const card = !hit.glass?.button && /^meal(\d)$/.exec(hit.glass?.panel || ''); if (card && brain.meals[card[1]]) hit = { meal: brain.meals[card[1]].id };   // a meal's card moves with its bowl
-  grip = { x, y, hit, far: 0, yaw: stage.drag.yaw, pitch: stage.drag.pitch, spin: stage.spin }; if (!hit.glass && !hit.meal && !hit.muse && !hit.thing) stage.dragging = true; return hit; }
-function move(x, y) { if (!grip) return; const dx = x - grip.x, dy = y - grip.y; grip.far = Math.max(grip.far, Math.hypot(dx, dy)); if (grip.hit.meal) stage.pull(grip.hit.meal, dx, dy); else if (grip.hit.muse && phase === 'with') { if (stage.muse.stroke(x - (grip.px ?? grip.x), y - (grip.py ?? grip.y)) && !talking && !brain.busy) speak(any(['Hey, that tickles!', 'Ha! Stop, stop.', 'Hee. Okay, okay.'])); grip.px = x; grip.py = y; } else if (stage.above) stage.spin = grip.spin - dx * 0.008; else if (stage.dragging) { stage.drag.yaw = grip.yaw + dx * 0.0035; stage.drag.pitch = Math.max(-0.7, Math.min(0.7, grip.pitch + dy * 0.003)); } }
+  grip = { x, y, hit, far: 0, yaw: stage.drag.yaw, pitch: stage.drag.pitch, spin: stage.spin }; if (hit.meal) touch.feel('tick'); if (!hit.glass && !hit.meal && !hit.muse && !hit.thing) stage.dragging = true; return hit; }
+function move(x, y) { if (!grip) return; const dx = x - grip.x, dy = y - grip.y; grip.far = Math.max(grip.far, Math.hypot(dx, dy)); if (grip.hit.meal) stage.pull(grip.hit.meal, dx, dy); else if (grip.hit.muse && phase === 'with') { if (now() - (move.purr || 0) > 330) { move.purr = now(); touch.feel('purr'); } if (stage.muse.stroke(x - (grip.px ?? grip.x), y - (grip.py ?? grip.y)) && (touch.feel('giggle'), true) && !talking && !brain.busy) speak(any(['Hey, that tickles!', 'Ha! Stop, stop.', 'Hee. Okay, okay.'])); grip.px = x; grip.py = y; } else if (stage.above) stage.spin = grip.spin - dx * 0.008; else if (stage.dragging) { stage.drag.yaw = grip.yaw + dx * 0.0035; stage.drag.pitch = Math.max(-0.7, Math.min(0.7, grip.pitch + dy * 0.003)); } }
 function up(x, y, cancelled) {
   const g = grip; grip = null; stage.dragging = false; if (!g) return; const dx = x - g.x, dy = y - g.y, tap = g.far < 10 && !cancelled;
   if (g.hit.thing) { if (tap) pickUp(g.hit.thing); return; }
@@ -256,7 +258,7 @@ function up(x, y, cancelled) {
   if (tap) press(g.hit);
 }
 function press(hit) {
-  const b = hit.glass?.button; if (b) { if (b === 'next') return next(1); if (b === 'back') return next(-1); const [what, id] = b.split(':'); if (what === 'try') { glass.hide('try'); lastTalk = now(); return tell(id); } hush(); return what === 'yes' ? brain.choose(id) : brain.refuse(id); }
+  const b = hit.glass?.button; if (b) { touch.feel('tick'); if (b === 'next') return next(1); if (b === 'back') return next(-1); const [what, id] = b.split(':'); if (what === 'try') { glass.hide('try'); lastTalk = now(); return tell(id); } hush(); return what === 'yes' ? brain.choose(id) : brain.refuse(id); }
   if (phase === 'real') return wake(); if (phase !== 'with') return;
   if (hit.muse || hit.glass?.panel === 'say') { if (brain.busy || talking) stopAll(); else { stage.muse.poke(0.2, 0.6); lastTalk = now(); ears.resume(); if (stage.above) stage.above = false; else if (body.classList.contains('deaf')) typing(true); } } else if (stage.above) stage.above = false;
 }
@@ -289,7 +291,7 @@ function knows() {
   $('list').replaceChildren(...(brain.items.length ? brain.items.map(i => { const dot = el('i'); dot.style.background = i.color; const b = el('button', { type: 'button', textContent: 'Remove' }); b.setAttribute('aria-label', `Remove ${i.name}`); b.onclick = () => brain.forget(i.id); return el('li', {}, dot, i.name, el('span', { textContent: i.sure ? '' : 'a guess' }), b); }) : [el('li', { className: 'none', textContent: 'No food yet.' })]));
   $('scene').textContent = [...map.lines(), ...brain.lines()].join('\n') || '# nothing';
 }
-$('menu').onclick = () => { knows(); $('sheet').showModal(); }; $('wipe').onclick = () => { $('sheet').close(); forget(); if (phase === 'with') speak('All gone. I know nothing about you or your kitchen now.'); }; $('voice').onchange = () => { if (!$('voice').checked) hush(); }; $('quit').onclick = () => { $('sheet').close(); end(); }; $('type').onclick = () => { $('sheet').close(); typing(true); };
+$('menu').onclick = () => { knows(); $('sheet').showModal(); }; $('wipe').onclick = () => { $('sheet').close(); forget(); if (phase === 'with') speak('All gone. I know nothing about you or your kitchen now.'); }; $('feltrow').hidden = !touch.can; $('felt').onchange = () => { touch.on = $('felt').checked; if (touch.on) touch.feel('listen'); else touch.rest(); }; $('voice').onchange = () => { if (!$('voice').checked) hush(); }; $('quit').onclick = () => { $('sheet').close(); end(); }; $('type').onclick = () => { $('sheet').close(); typing(true); };
 for (const b of document.querySelectorAll('.more')) b.onclick = () => { $('sheet').close(); $('about').showModal(); $('about').scrollTop = 0; };
 if ($('watch')) { const v = $('reel'); $('watch').onclick = () => { $('film').showModal(); v.play().catch(() => {}); }; $('film').addEventListener('close', () => v.pause()); }
 for (const d of document.querySelectorAll('dialog')) { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
@@ -304,7 +306,7 @@ function follow() {
 }
 let last = now(), slow = 0, second = -1, covered = false;
 function frame(t) {
-  requestAnimationFrame(frame); const dt = (t - last) / 1000; last = t; if (!stage.ready) return; if (dt > 0.034 && dt < 0.4) slow++; else slow = Math.max(0, slow - 1); if (slow > 50) { slow = 0; stage.ease(); }
+  requestAnimationFrame(frame); const dt = (t - last) / 1000; last = t; if (!stage.ready || $('film')?.open) return; if (dt > 0.034 && dt < 0.4) slow++; else slow = Math.max(0, slow - 1); if (slow > 50) { slow = 0; stage.ease(); }
   if (brain.eyes) {
     const s = brain.secondsLeft(); if (phase === 'real' && s < 4 && (mode === 'model' || renewals < 4)) { renewals++; brain.extend(); }   // while you are still showing it around
     if (phase === 'with' && mode === 'camera' && s !== second) { second = s; glass.set('eyes', { rows: [{ t: `Looking ${s}`, size: 14, weight: 600 }], ring: s / 30, pad: 11, head: [-0.96, -0.84] }); } if (!brain.seeing()) lookEnded(); }
@@ -315,8 +317,8 @@ function frame(t) {
 setInterval(tick, 500); measure(); requestAnimationFrame(frame); body.dataset.phase = 'start';
 try {
   await document.fonts?.load?.('500 17px Inter').catch(() => {}); await stage.load(p => { $('bar').firstElementChild.style.width = `${p * 100}%`; });
-  stage.makings.mayUseHands = asked => phase === 'with' && !stage.above && !brain.chosen && !brain.meals.length && !brain.busy && (asked || (!talking && now() - lastTalk > 700 && now() - wokeAt > 2600 && !stage.muse.waving)); stage.onmaking = making;
+  stage.makings.mayUseHands = asked => phase === 'with' && !stage.above && !brain.chosen && !brain.meals.length && !brain.busy && (asked || (!talking && now() - lastTalk > 700 && now() - wokeAt > 2600 && !stage.muse.waving)); stage.onmaking = making; stage.onlanding = () => touch.feel('arrive');
   stage.muse.setAccess('ready'); body.classList.add('ready'); $('mine').disabled = $('model').disabled = false; measure(); knows();
   $('note').textContent = site ? 'An independent study, not made by Meta. Best with sound.' : native ? 'Pictures go to Claude only after you say “Muse”.' : 'With your camera, pictures go to Claude to build the room.';
 } catch (e) { console.error(e); $('note').textContent = 'The kitchen did not load. Check your connection and reload the page.'; }
-window.study = { brain, stage, eyes, map, glass, wake, tell, heard, timers, get phase() { return phase; } };   // for the tests
+window.study = { touch, brain, stage, eyes, map, glass, wake, tell, heard, timers, get phase() { return phase; } };   // for the tests

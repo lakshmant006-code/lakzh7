@@ -140,6 +140,22 @@ services:
       - type: rewrite
         source: /Ivo/refine
         destination: /ivo/refine/index.html
+      # Muse in the kitchen: a self-contained page in public/muse; must come before the catch-all
+      - type: rewrite
+        source: /muse
+        destination: /muse/index.html
+      - type: rewrite
+        source: /muse/
+        destination: /muse/index.html
+      - type: rewrite
+        source: /Muse
+        destination: /muse/index.html
+      - type: rewrite
+        source: /Muse/
+        destination: /muse/index.html
+      - type: rewrite
+        source: /MUSE
+        destination: /muse/index.html
       - type: rewrite
         source: /*
         destination: /app.html
@@ -147,6 +163,9 @@ services:
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      - path: /muse/*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
       - path: /*.html
         name: Cache-Control
         value: public, max-age=0, must-revalidate
