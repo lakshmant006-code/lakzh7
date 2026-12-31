@@ -12,8 +12,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/muse-keep/a6e27829cb-muse.css">
-<script>globalThis.KEEP = {"kitchen.glb":"/muse-keep/c0c116d160-kitchen.glb","parts.glb":"/muse-keep/d2bda8040e-parts.glb","kitchen.json":"/muse-keep/b8e70bd440-kitchen.json","light/arch.webp":"/muse-keep/7ff3c470c3-arch.webp","light/bar.webp":"/muse-keep/4d5d74d245-bar.webp","light/door.webp":"/muse-keep/3c857d0aa2-door.webp","light/kit.webp":"/muse-keep/20997ad2f3-kit.webp","light/proom.webp":"/muse-keep/4400ba1a79-proom.webp","light/pstuff.webp":"/muse-keep/56d53861ec-pstuff.webp","light/sam.webp":"/muse-keep/05f20cb94f-sam.webp","tex/cherry.webp":"/muse-keep/915036a33a-cherry.webp","tex/counter.webp":"/muse-keep/936cab764a-counter.webp","tex/floor.webp":"/muse-keep/193831d2ec-floor.webp","tex/maple.webp":"/muse-keep/a4e4802d8c-maple.webp","tex/stone.webp":"/muse-keep/e1615bdfb5-stone.webp","body.bin":"/muse-keep/6850b3d112-body.bin","./floor/net.js":"/muse-keep/4dfb6e3a99-net.js","./floor/floor.bin":"/muse-keep/8697b0f3fb-floor.bin"};</script>
-<link rel="modulepreload" href="/muse-keep/dd31f38b09-muse.js">
+<script>globalThis.KEEP = {"kitchen.glb":"/muse-keep/c0c116d160-kitchen.glb","parts.glb":"/muse-keep/d2bda8040e-parts.glb","kitchen.json":"/muse-keep/b8e70bd440-kitchen.json","light/arch.webp":"/muse-keep/7ff3c470c3-arch.webp","light/bar.webp":"/muse-keep/4d5d74d245-bar.webp","light/door.webp":"/muse-keep/3c857d0aa2-door.webp","light/kit.webp":"/muse-keep/20997ad2f3-kit.webp","light/proom.webp":"/muse-keep/4400ba1a79-proom.webp","light/pstuff.webp":"/muse-keep/56d53861ec-pstuff.webp","light/sam.webp":"/muse-keep/05f20cb94f-sam.webp","tex/cherry.webp":"/muse-keep/915036a33a-cherry.webp","tex/counter.webp":"/muse-keep/936cab764a-counter.webp","tex/floor.webp":"/muse-keep/193831d2ec-floor.webp","tex/maple.webp":"/muse-keep/a4e4802d8c-maple.webp","tex/stone.webp":"/muse-keep/e1615bdfb5-stone.webp","body.bin":"/muse-keep/6850b3d112-body.bin","./floor/net.js":"/muse-keep/194e9ed35c-net.js","./floor/floor.bin":"/muse-keep/8697b0f3fb-floor.bin","./floor/hand.bin":"/muse-keep/ff7d492ba7-hand.bin"};</script>
+<link rel="modulepreload" href="/muse-keep/3fc26e42b4-muse.js">
 <link rel="preload" href="/muse-keep/6850b3d112-body.bin" as="fetch" crossorigin>
 <link rel="preload" href="/muse-keep/8697b0f3fb-floor.bin" as="fetch" crossorigin fetchpriority="low">
 </head>
@@ -41,6 +41,7 @@
   <ul id="list"></ul>
   <details><summary>See it as Muse gets it</summary><pre id="scene"></pre></details>
   <label class="check"><input id="voice" type="checkbox" checked> Muse speaks aloud</label>
+  <label class="check" id="handrow" hidden><input id="handson" type="checkbox" checked> Your hands can move things</label>
   <label class="check" id="feltrow" hidden><input id="felt" type="checkbox" checked> Muse can be felt</label>
   <div class="row"><button id="wipe" type="button">Forget everything</button><button id="type" type="button">Type instead</button><button class="more" type="button">The thinking</button><button id="quit" type="button">Leave</button></div>
 </dialog>
@@ -70,13 +71,13 @@
       <dt>It looks for 30 seconds, and you can tell</dt>
       <dd>While pictures are going to Claude, a glass ring counts down in the corner of your view. When it ends, so does the looking. “Muse, look” gives it another 30 seconds; it cannot give itself more.</dd>
       <dt>Stopping is one gesture, and it is final</dt>
-      <dd>Touch Muse, say “stop”, or in the iPhone app hold up your palm. The unfinished answer is thrown away, not shown later. When Muse is quiet, the same palm is a high five.</dd>
+      <dd>Touch Muse, say “stop”, or hold up your palm. The unfinished answer is thrown away, not shown later. When Muse is quiet, the same palm is a high five.</dd>
     </dl>
     <h3>What is real here</h3>
     <table class="stack">
       <thead><tr><th>Part</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td>This page</td><td>The model kitchen: a real room, measured from a walkthrough video and rebuilt. What Muse “sees” in it is a prepared list, and Muse answers with fixed lines. With your own camera he stands in your room: a small network on your phone finds the floor, and where a wall or door ends it, in the live picture. It goes on looking while you move, and follows the pattern of the floor to know how you walk, so he stays where he is. The picture never leaves your phone. The full study adds Claude, real depth, and your own kitchen in 3D.</td></tr>
+        <tr><td>This page</td><td>The model kitchen: a real room, measured from a walkthrough video and rebuilt. What Muse “sees” in it is a prepared list, and Muse answers with fixed lines. With your own camera he stands in your room: a small network on your phone finds the floor, and where a wall or door ends it, in the live picture. It goes on looking while you move, and follows the pattern of the floor to know how you walk, so he stays where he is. Two more find your hand, so you can pinch a card and move it, and your hand passes in front of him. For that the camera stays on while the room is 3D; you can switch it off under What Muse knows. The picture never leaves your phone. The full study adds Claude, real depth, and your own kitchen in 3D.</td></tr>
         <tr><td>Hearing</td><td>Your browser turns what you say into words. Some browsers send the sound to their maker for that. This page keeps none of it, and works without a microphone too.</td></tr>
         <tr><td>Things taking shape</td><td>Every pot and jar was made by SAM 3D from one photo. Here they were made beforehand, and only arrive as they would live. In the iPhone app each one is built while you talk.</td></tr>
         
@@ -101,9 +102,9 @@ make_bbox, id=3001, class=range, position_x=1.91, scale_x=0.76</pre>
     </ul>
     <h3>Limits</h3>
     <p>While the room is 3D you cannot see the real one, so stand still, and never cook with it covering your view. Muse cannot check allergens, dates or whether food is safe to eat, so read the labels.</p>
-    <p class="small">An independent study inspired by Meta’s Muse character. Not made, reviewed or endorsed by Meta. Uses SAM 3D Objects by Meta, DeepLab and TensorFlow.js by Google, three.js and Claude.</p>
+    <p class="small">An independent study inspired by Meta’s Muse character. Not made, reviewed or endorsed by Meta. Uses SAM 3D Objects by Meta, DeepLab, MediaPipe and TensorFlow.js by Google, three.js and Claude.</p>
   </article>
 </dialog>
-<script type="module" src="/muse-keep/dd31f38b09-muse.js"></script>
+<script type="module" src="/muse-keep/3fc26e42b4-muse.js"></script>
 </body>
 </html>
