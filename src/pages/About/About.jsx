@@ -5,6 +5,7 @@ import ExperienceTimeline from "../../components/ExperienceTimeline/ExperienceTi
 import WorkFolders from "../../components/WorkFolders/WorkFolders";
 import useScrollReset from "../../hooks/useScrollReset";
 import useRiseUpOnScroll from "../../hooks/useRiseUpOnScroll";
+import useDockOnScroll from "./useDockOnScroll";
 import "./About.css";
 import { playSound } from "../../utils/uiSounds";
 
@@ -67,10 +68,14 @@ const About = () => {
   useScrollReset();
   const whereTitleRef = useRef(null);
   useRiseUpOnScroll(whereTitleRef);
+  const sideRef = useRef(null);
+  useDockOnScroll(sideRef);
 
   return (
     <main className="about-sandbox">
-      <section className="about-sandbox-polaroid">
+      {/* wide screens: he moves to the top left as you scroll and the work fills the right (useDockOnScroll) */}
+      <div className="about-stage">
+      <section ref={sideRef} className="about-sandbox-polaroid">
         <div className="about-sandbox-hi-wrap">
           <AboutHero />
           <p className="about-sandbox-hi-caption">
@@ -89,7 +94,11 @@ const About = () => {
             </span>
           </p>
         </div>
+        <p className="about-dock-bio" aria-hidden="true">{HI_BEFORE}Lakshman{HI_MID} {HI_GLITCH}{HI_END}</p>
       </section>
+
+      <WorkFolders />
+      </div>
 
       {/* the resume peeks in from the right edge of the page, gives one shake, and opens when clicked */}
       <button
@@ -100,8 +109,6 @@ const About = () => {
       >
         <img src="/footer/icons/resume.webp" alt="" draggable="false" />
       </button>
-
-      <WorkFolders />
 
       {/* Where I've been — experience timeline */}
       <section className="about-sandbox-where-section">

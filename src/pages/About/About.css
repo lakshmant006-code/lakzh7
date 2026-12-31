@@ -601,3 +601,15 @@ main.about-sandbox .about-sandbox-me-text { font-size: 1.3rem; line-height: 1.6;
 main.about-sandbox .about-sandbox-me-section, main.about-sandbox .about-sandbox-me-section * { font-family: "Satoshi", system-ui, -apple-system, sans-serif !important; }
 main.about-sandbox .about-sandbox-me-section .about-sandbox-me-title { font-weight: 500; letter-spacing: -0.02em; }
 main.about-sandbox .about-sandbox-me-section .about-sandbox-me-text { font-size: 1.125rem; line-height: 1.7; font-weight: 400; color: #2b2b2e; }
+
+/* wide screens: the portrait holds still in the window and moves to the top left (useDockOnScroll) while the work scrolls on the right */
+.about-dock-bio { display: none; }
+@media (min-width: 1000px) and (min-height: 560px) {
+  .about-stage { --side: clamp(250px, 23vw, 420px); display: grid; margin-top: -4rem; }
+  .about-stage > * { grid-area: 1 / 1; min-width: 0; }
+  .about-stage > .about-sandbox-polaroid { position: sticky; top: 0; align-self: start; z-index: 3; height: 100vh; height: 100svh; padding: 88px 0 0; box-sizing: border-box; pointer-events: none; }
+  .about-stage .portrait-eyes { height: clamp(300px, calc(100svh - 272px), 680px); pointer-events: auto; }
+  .about-stage .about-hero { transform-origin: 0 0; will-change: transform; }
+  main.about-sandbox .about-dock-bio { display: block; position: absolute; left: 28px; width: calc(var(--side) - 52px); margin: 0; font-size: 1.3rem; line-height: 1.45; color: #1f1f1f; opacity: 0; visibility: hidden; }
+  .about-stage > .wf { padding: calc(100svh + 130px) 24px 7rem calc(var(--side) + 8px); }
+}

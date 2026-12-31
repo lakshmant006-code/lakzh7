@@ -130,7 +130,7 @@
 .wf-tile:focus-visible { outline: 2px solid #1e1e1e; outline-offset: 3px; }
 .wf-tile { position: relative; }
 /* each tile: a different flower photo, heavily blurred, with the project video laid over it and cut off by the tile's edge */
-.wf-bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(7px) saturate(1.1); transform: scale(1.05); }
+.wf-bg { position: absolute; inset: -12%; width: 124%; max-width: none; height: 124%; object-fit: cover; filter: blur(7px) saturate(1.1); transform: scale(1.05); }
 .wf-card { position: absolute; width: 74%; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
 .wf-card video, .wf-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .wf-cut-three { left: 14%; top: 18%; width: 96%; }     /* about 3/4 of the video shows: the right and bottom run off */
@@ -150,3 +150,16 @@
 .wf-cap span::before { content: "·"; margin-right: 8px; }
 /* the captions are always Satoshi, even on the About page where everything else is handwriting */
 main.about-sandbox .wf-cap, main.about-sandbox .wf-cap * { font-family: "Satoshi", system-ui, sans-serif !important; }
+
+/* wide screens: the work fills the right side of the page, big, with the cat on the top edge and his tail curling up beside him */
+@media (min-width: 1000px) and (min-height: 560px) {
+  .about-stage .wf-title-col { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* still there for screen readers */
+  .about-stage .wf-inner, .about-stage .wf-panel { max-width: none; }
+  .about-stage .wf-panel { padding: 14px 14px 4px; }
+  .about-stage .wf-panel::before { border-radius: 14px; }
+  .about-stage .wf-grid { gap: 14px; }
+  .about-stage .wf-tile { aspect-ratio: 1.14; border-radius: 10px; }
+  .about-stage .wf-cat { right: 150px; transform: scale(1.7); transform-origin: 50% 50%; }
+  .about-stage .wf-cat:active { transform: scale(1.63); }
+  .about-stage .wf-tail { left: auto; right: 34px; top: auto; bottom: calc(100% - 34px); width: 82px; transform-origin: 20% 88%; }
+}
