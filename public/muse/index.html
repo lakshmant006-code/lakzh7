@@ -10,9 +10,12 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://lakzh7.art/muse"><meta property="og:title" content="Muse in the kitchen"><meta property="og:description" content="Say “Muse” and a furry friend turns up in your real room. Then, if you like, he sets the kitchen on fire and it turns 3D. An independent design study."><meta property="og:image" content="https://lakzh7.art/muse/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c8 0 12 6 12 14s-3 14-12 14S4 24 4 16 8 2 16 2z' fill='%23cfc3b2'/%3E%3Cellipse cx='16' cy='15' rx='9' ry='7.5' fill='%23f3e4c6'/%3E%3Ccircle cx='12.4' cy='14.6' r='1.5' fill='%23151214'/%3E%3Ccircle cx='19.6' cy='14.6' r='1.5' fill='%23151214'/%3E%3Cpath d='M14 18q2 1.8 4 0' fill='none' stroke='%23332a26' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./three/build/three.module.min.js","three/addons/":"./three/addons/"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/muse-keep/a6e27829cb-muse.css">
+<script>globalThis.KEEP = {"kitchen.glb":"/muse-keep/c0c116d160-kitchen.glb","parts.glb":"/muse-keep/d2bda8040e-parts.glb","kitchen.json":"/muse-keep/b8e70bd440-kitchen.json","light/arch.webp":"/muse-keep/7ff3c470c3-arch.webp","light/bar.webp":"/muse-keep/4d5d74d245-bar.webp","light/door.webp":"/muse-keep/3c857d0aa2-door.webp","light/kit.webp":"/muse-keep/20997ad2f3-kit.webp","light/proom.webp":"/muse-keep/4400ba1a79-proom.webp","light/pstuff.webp":"/muse-keep/56d53861ec-pstuff.webp","light/sam.webp":"/muse-keep/05f20cb94f-sam.webp","tex/cherry.webp":"/muse-keep/915036a33a-cherry.webp","tex/counter.webp":"/muse-keep/936cab764a-counter.webp","tex/floor.webp":"/muse-keep/193831d2ec-floor.webp","tex/maple.webp":"/muse-keep/a4e4802d8c-maple.webp","tex/stone.webp":"/muse-keep/e1615bdfb5-stone.webp","body.bin":"/muse-keep/6850b3d112-body.bin","./floor/net.js":"/muse-keep/4dfb6e3a99-net.js","./floor/floor.bin":"/muse-keep/8697b0f3fb-floor.bin"};</script>
+<link rel="modulepreload" href="/muse-keep/dd31f38b09-muse.js">
+<link rel="preload" href="/muse-keep/6850b3d112-body.bin" as="fetch" crossorigin>
+<link rel="preload" href="/muse-keep/8697b0f3fb-floor.bin" as="fetch" crossorigin fetchpriority="low">
 </head>
 <body data-phase="start">
 <video id="video" playsinline muted aria-hidden="true"></video>
@@ -24,7 +27,7 @@
   <h1>Say “Muse”</h1>
   <p>He turns up in the real room, and stays there.</p>
   <div class="row"><button id="mine" class="primary" type="button" disabled>In my room</button><button id="model" type="button" disabled>In the kitchen</button></div>
-  <p id="note" class="small" role="status">Getting the kitchen ready…</p>
+  <p id="note" class="small" role="status">Waking him up…</p>
   <div id="bar" aria-hidden="true"><i></i></div>
   <div class="links"><button id="watch" class="link" type="button">Watch the film</button><button class="more link" type="button">The thinking behind it</button></div>
 </main>
@@ -101,7 +104,6 @@ make_bbox, id=3001, class=range, position_x=1.91, scale_x=0.76</pre>
     <p class="small">An independent study inspired by Meta’s Muse character. Not made, reviewed or endorsed by Meta. Uses SAM 3D Objects by Meta, DeepLab and TensorFlow.js by Google, three.js and Claude.</p>
   </article>
 </dialog>
-<script type="module" src="native.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="/muse-keep/dd31f38b09-muse.js"></script>
 </body>
 </html>

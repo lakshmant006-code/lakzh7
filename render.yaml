@@ -166,6 +166,10 @@ services:
       - path: /muse/*
         name: Cache-Control
         value: public, max-age=0, must-revalidate
+      # Files whose names carry a stamp of their content: the same name is always the same file.
+      - path: /muse-keep/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
       - path: /*.html
         name: Cache-Control
         value: public, max-age=0, must-revalidate
