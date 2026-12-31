@@ -242,10 +242,11 @@ const AboutHero = () => {
       const wr = wrap.getBoundingClientRect();
       const sr = svg.getBoundingClientRect();
       const sc = Number(gsap.getProperty(svg, "scale")) || 1;
-      const W = sr.width / sc;
-      const H = sr.height / sc;
-      const cx = sr.left + sr.width / 2 - wr.left;
-      const cy = sr.top + sr.height / 2 - wr.top;
+      const ps = wr.width / wrap.offsetWidth || 1;           // the whole scene shrinks when he docks at the top left: work in its own units
+      const W = sr.width / sc / ps;
+      const H = sr.height / sc / ps;
+      const cx = (sr.left + sr.width / 2 - wr.left) / ps;
+      const cy = (sr.top + sr.height / 2 - wr.top) / ps;
       const oy = cy - H / 2;
       lastGeom.cx = cx; lastGeom.oy = oy; lastGeom.W = W; lastGeom.H = H;
       const k = window.innerWidth / SWOOSH_STORYBOARD_W;     // the storyboard was drawn on a 1517px wide page
@@ -308,10 +309,12 @@ const AboutHero = () => {
     };
 
     let tl;
+    const hurry = () => { if (window.scrollY > 24) tl?.timeScale(4); };   // scrolling already? finish the opening quickly
     if (!reduceMotion && introSeen) {
       // back from another page: no flight, the icons are already circling his head
       ico.forEach((o) => { o.pop = 1; o.op = 1; o.m = 1; });
       wrap.dataset.intro = "done";
+      wrap.dataset.ready = "1";
       orbiting = true;
       gsap.ticker.add(tick);
       render();
@@ -320,6 +323,7 @@ const AboutHero = () => {
       // no flight, no lap: the portrait is there and the icons rest on the ring
       ico.forEach((o) => { o.pop = 1; o.op = 1; o.m = 1; });
       wrap.dataset.intro = "done";
+      wrap.dataset.ready = "1";
       render();
       window.addEventListener("resize", render);
     } else {
@@ -356,6 +360,8 @@ const AboutHero = () => {
         if (!ICONS[i].atom) tl.fromTo(o, { pop: 0 }, { pop: 1, duration: 0.5, ease: "back.out(2)", immediateRender: false }, tBack);
         tl.to(o, { m: 1, duration: 0.9, ease: "back.out(1.5)" }, ICONS[i].atom ? tBack + 0.5 : tBack);   // the atom shrinks first, then joins the ring
       });
+      tl.call(() => { wrap.dataset.ready = "1"; window.removeEventListener("scroll", hurry); }, null, tBack + ZOOM_OUT_SECONDS);
+      window.addEventListener("scroll", hurry, { passive: true });
     }
 
     return () => {
@@ -364,6 +370,7 @@ const AboutHero = () => {
       svg.removeEventListener("click", onFaceClick);
       gsap.ticker.remove(tick);
       window.removeEventListener("resize", render);
+      window.removeEventListener("scroll", hurry);
       gsap.set(svg, { clearProps: "opacity,transform" });
     };
   }, []);
