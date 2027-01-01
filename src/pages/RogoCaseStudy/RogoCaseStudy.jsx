@@ -29,6 +29,7 @@ const RogoCaseStudy = () => {
       </CsHero>
 
       <CsIntro
+        name="Rogo"
         title="Designing an AI workspace where agents do the work and people stay in charge"
         meta={[
           { label: "Role", value: "End to end: design and code" },

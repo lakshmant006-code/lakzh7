@@ -463,70 +463,8 @@
   }
 }
 
-/* With the section menu showing, wide panels start to its right instead of running underneath it */
-@media (min-width: 1180px) {
-  .cs-panel--wide {
-    --cs-nav-r: max(204px, calc(50vw - 380px));                   /* right edge of the fixed menu */
-    --cs-wl: max(calc(50vw - var(--cs-wide) / 2), calc(var(--cs-nav-r) + 36px));   /* where a wide panel may start */
-    --cs-wide-w: min(var(--cs-wide), calc(100vw - var(--cs-wl) - var(--cs-gutter) - 16px));
-    width: var(--cs-wide-w);
-    margin-left: calc(var(--cs-wl) - (50vw - var(--cs-col) / 2));
-  }
-}
-
-/* Section menu, fixed to the left of the reading column */
-.cs-sidenav {
-  display: none;
-}
-@media (min-width: 1180px) {
-  .cs-sidenav {
-    display: block;
-    position: fixed;
-    top: 112px;
-    left: max(24px, calc(50% - var(--cs-col) / 2 - 220px));
-    width: 180px;
-    z-index: 20;
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-  }
-  .cs-sidenav.is-shown {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-  .cs-sidenav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    border-left: 1px solid var(--cs-line);
-  }
-  .cs-sidenav a {
-    display: block;
-    margin-left: -1px;
-    padding: 6px 0 6px 14px;
-    border-left: 2px solid transparent;
-    font: 400 0.9rem/1.35 var(--cs-sans);
-    color: var(--cs-faint);
-    text-decoration: none;
-    transition: color 0.2s ease, border-color 0.2s ease;
-  }
-  .cs-sidenav a:hover {
-    color: var(--cs-ink);
-  }
-  .cs-sidenav a.is-active {
-    color: var(--cs-ink);
-    border-left-color: var(--cs-accent);
-  }
-  .cs-sidenav a:focus-visible {
-    outline: 2px solid var(--cs-ink);
-    outline-offset: 2px;
-  }
-}
+/* the section menu and the project name only show in the left column */
+.cs-name { display: none; }
 
 /* "Try it" button under a case study's intro */
 .cs-try {
@@ -686,3 +624,63 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* videos hold their place before they load, so the page does not jump */
+.cs-page video.cs-media { aspect-ratio: auto 16 / 10; }
+
+/* ---------- Wide screens: facts on the left, big pictures on the right ---------- */
+.cs-page--split { --cs-side: clamp(280px, 24vw, 430px); --cs-text: 680px; }
+.cs-split { display: grid; grid-template-columns: var(--cs-side) minmax(0, 1fr); gap: 0 clamp(28px, 2.6vw, 48px); padding: 0 24px 0 28px; }
+.cs-rail { position: sticky; box-sizing: border-box; padding: 84px 0 32px; }
+.cs-rail-cell { min-width: 0; }
+.cs-page--split .cs-main { padding: 84px 0 120px; min-width: 0; }
+.cs-page--split .cs-col { max-width: none; margin-left: 0; margin-right: 0; }
+
+.cs-page--split .cs-crumbs { margin: 0 0 26px; padding: 0; border: 0; font-size: 0.9rem; }
+.cs-page--split .cs-name { display: block; margin: 0 0 18px; font: 500 clamp(1.7rem, 2.2vw, 2.3rem)/1.1 var(--cs-sans); letter-spacing: -0.03em; color: var(--cs-ink); }
+.cs-name i { font-weight: 400; color: var(--cs-faint); }
+.cs-name span { color: var(--cs-faint); }
+.cs-page--split .cs-title { font: 500 1.0625rem/1.5 var(--cs-sans); letter-spacing: -0.005em; margin: 0 0 24px; text-wrap: pretty; }
+.cs-page--split .cs-lead { font-size: 0.95rem; margin: -10px 0 24px; }
+
+.cs-page--split .cs-meta { display: block; margin: 0; border-top: 1px solid var(--cs-line); }
+.cs-page--split .cs-meta-item { display: grid; grid-template-columns: 35% minmax(0, 1fr); padding: 8px 0; border-bottom: 1px solid var(--cs-line); }
+.cs-page--split .cs-meta dt, .cs-page--split .cs-meta dd { font-size: 0.95rem; line-height: 1.4; margin: 0; }
+.cs-page--split .cs-rule { display: none; }
+
+.cs-page--split .cs-try { padding-top: 22px; gap: 10px; }
+.cs-page--split .cs-try-btn { padding: 10px 16px; font-size: 0.9rem; }
+.cs-page--split .cs-try-note { font-size: 0.8rem; flex-basis: 100%; }
+
+.cs-sidenav { padding-top: 28px; }
+.cs-sidenav ul { list-style: none; margin: 0; padding: 0; }
+.cs-sidenav a { display: inline-block; padding: 5px 0; font: 500 0.95rem/1.35 var(--cs-sans); color: var(--cs-faint); text-decoration: none; transition: color 0.2s ease; }
+.cs-sidenav a:hover, .cs-sidenav a.is-active { color: var(--cs-ink); }
+.cs-sidenav a:focus-visible { outline: 2px solid var(--cs-ink); outline-offset: 3px; border-radius: 2px; }
+
+/* the right side */
+.cs-page--split .cs-hero { max-width: none; margin: 0; border-radius: 8px; }
+.cs-page--split .cs-section { padding-top: 88px; }
+.cs-page--split .cs-h2, .cs-page--split .cs-text, .cs-page--split .cs-callout, .cs-page--split .cs-list { max-width: var(--cs-text); }
+.cs-page--split .cs-panel { margin: 28px 0; display: flex; flex-direction: column-reverse; }   /* the caption sits under the picture */
+.cs-page--split .cs-panel-title { margin: 10px 0 0; }
+.cs-page--split .cs-panel:has(.cs-hmw-list, .cs-panel-body--padded) { flex-direction: column; }   /* lists keep their title on top */
+.cs-page--split .cs-panel:has(.cs-hmw-list, .cs-panel-body--padded) .cs-panel-title { margin: 0 0 10px; }
+.cs-page--split .cs-panel--wide { width: 100%; margin-left: 0; }
+.cs-page--split .cs-panel-body { border: 0; }
+.cs-page--split .cs-panel-body--padded, .cs-page--split .cs-panel-body:has(> .cs-hmw-list) { border: 1px solid var(--cs-line); }
+.cs-page--split .cs-frame { padding: 5.5%; }
+.cs-page--split .cs-frame .cs-frame { padding: 0; }
+.cs-page--split .cs-frame--tall .cs-frame-screen { width: min(100%, 72vh); }   /* a tall clip never outgrows the window */
+
+/* a decision: headline beside its explanation, the picture, then the call in one row */
+.cs-page--split .cs-chapter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; margin: 0 0 88px; padding-top: 24px; border-top: 1px solid var(--cs-line); }
+.cs-page--split .cs-h2 + .cs-chapter { margin-top: 40px; }
+.cs-page--split .cs-chapter:last-child { margin-bottom: 0; }
+.cs-page--split .cs-chapter > * { grid-column: 1 / -1; }
+.cs-page--split .cs-chapter > .cs-h3 { grid-column: 1; margin: 0; }
+.cs-page--split .cs-chapter > .cs-text { grid-column: 2; margin: 2px 0 0; }
+.cs-page--split .cs-decision { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; margin: 0; }
+.cs-page--split .cs-decision-pair { margin: 0; }
+.cs-page--split .cs-next-media { margin-bottom: 14px; border-radius: 8px; box-shadow: none; }
+.cs-page--split .cs-next-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 14px; }

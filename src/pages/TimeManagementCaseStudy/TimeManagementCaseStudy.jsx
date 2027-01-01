@@ -37,6 +37,7 @@ const TimeManagementCaseStudy = () => {
       </CsHero>
 
       <CsIntro
+        name="Summer"
         title="Designing a time tracker for a team of 50+ that cut admin work by 30%"
         meta={[
           { label: "Role", value: "End to end: research, design, code" },

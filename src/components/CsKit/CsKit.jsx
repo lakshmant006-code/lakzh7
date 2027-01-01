@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Children, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { revealOnScroll } from "../../utils/revealOnScroll";
 import { useLenisScroll } from "../../hooks/useLenisScroll";
@@ -7,9 +7,9 @@ import Footer from "../Footer/Footer";
 import "./CsKit.css";
 
 /*
- * Shared building blocks for the case study pages: one centered reading
- * column, a wide hero, small gray section labels over serif headings, and
- * figures set in panels tinted with each project's color.
+ * Shared building blocks for the case study pages. On wide screens the project's
+ * title, facts, buttons and section menu stay on the left while its big pictures
+ * and text scroll on the right. On smaller screens it is one reading column.
  */
 
 function Reveal({ as: Tag = "div", className, children, ...rest }) {
@@ -27,39 +27,98 @@ const BACKDROPS = { rogo: 6, keep: 1, "pro-move": 2, promove: 2, quizai: 3, reef
 const backdrop = (key) => `url(/library/flower-${BACKDROPS[key] || 1}.webp)`;
 
 /** A screen set in the middle of the project's blurred photo, the way the Work tiles show it. */
-export function CsFrame({ children }) {
+export function CsFrame({ tall = false, children }) {
   return (
-    <div className="cs-frame">
+    <div className={`cs-frame${tall ? " cs-frame--tall" : ""}`}>
       <div className="cs-frame-screen">{children}</div>
     </div>
   );
 }
 
+const WIDE = "(min-width: 1100px)";
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+/* The left column. It stays put while the page scrolls; if it is taller than the window it first scrolls up to show its end. */
+function CsRail({ children }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const fit = () => { el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`; };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener("resize", fit);
+    fit();
+    return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
+  return <div className="cs-rail-cell"><aside ref={ref} className="cs-rail">{children}</aside></div>;
+}
+
+/* what belongs in the left column: the breadcrumb, the intro and the "try it" buttons */
+const inRail = (child) => child?.type === CsBreadcrumb || child?.type === CsIntro || /\bcs-try\b/.test(child?.props?.className || "");
+
 export function CsPage({ project, accent, tint, children }) {
+  const wide = useWide();
+  const all = Children.toArray(children);
   return (
     <div
-      className={`cs-page cs-page--${project}`}
+      className={`cs-page cs-page--${project}${wide ? " cs-page--split" : ""}`}
       style={{ "--cs-accent": accent, "--cs-tint": tint, "--cs-backdrop": backdrop(project) }}
     >
-      <CsSideNav />
-      <main className="cs-main">{children}</main>
+      {wide ? (
+        <div className="cs-split">
+          <CsRail>
+            {all.filter(inRail)}
+            <CsSideNav />
+          </CsRail>
+          <main className="cs-main">{all.filter((c) => !inRail(c))}</main>
+        </div>
+      ) : (
+        <main className="cs-main">{children}</main>
+      )}
       <Footer />
     </div>
   );
 }
 
 /*
- * Section menu fixed beside the reading column. It reads the page's labeled
- * sections, highlights the one in view, and scrolls to a section on click.
- * Shown once the hero has scrolled away, on screens wide enough to fit it.
+ * Section menu at the end of the left column (wide screens only). It reads the page's
+ * labeled sections, highlights the one in view, and scrolls to a section on click.
  */
 const NAV_OFFSET = 96;
 
 function CsSideNav() {
   const [sections, setSections] = useState([]);
   const [active, setActive] = useState(null);
-  const [shown, setShown] = useState(false);
   const { scrollToElement } = useLenisScroll();
+  const settle = useRef(0);
+
+  // pictures that load on the way down change the page's height, so check the landing and correct it, unless the reader takes over
+  const goTo = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const stop = () => { clearTimeout(settle.current); ["wheel", "touchstart", "keydown"].forEach((n) => window.removeEventListener(n, stop)); };
+    stop();
+    ["wheel", "touchstart", "keydown"].forEach((n) => window.addEventListener(n, stop, { passive: true }));
+    const go = (tries, duration) => {
+      scrollToElement(el, { offset: -NAV_OFFSET + 24, duration });
+      settle.current = setTimeout(() => {
+        const off = Math.abs(el.getBoundingClientRect().top - (NAV_OFFSET - 24));
+        const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (tries > 0 && off > 6 && !atEnd) go(tries - 1, 0.45); else stop();
+      }, duration * 1000 + 150);
+    };
+    go(5, 1.1);
+  };
+  useEffect(() => () => clearTimeout(settle.current), []);
 
   useEffect(() => {
     const els = [...document.querySelectorAll(".cs-main .cs-section[data-nav-label][id]")];
@@ -68,8 +127,6 @@ function CsSideNav() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const intro = document.querySelector(".cs-main .cs-intro");
-      setShown(intro ? intro.getBoundingClientRect().top < NAV_OFFSET : true);
       // Active = last section whose top has passed a line a third down the screen.
       const line = window.innerHeight * 0.33;
       let current = els[0]?.id ?? null;
@@ -94,10 +151,7 @@ function CsSideNav() {
   if (!sections.length) return null;
 
   return (
-    <nav
-      className={`cs-sidenav${shown ? " is-shown" : ""}`}
-      aria-label="Case study sections"
-    >
+    <nav className="cs-sidenav" aria-label="Case study sections">
       <ul>
         {sections.map((section) => (
           <li key={section.id}>
@@ -107,8 +161,7 @@ function CsSideNav() {
               aria-current={section.id === active ? "true" : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                const el = document.getElementById(section.id);
-                if (el) scrollToElement(el, { offset: -NAV_OFFSET + 24, duration: 1.1 });
+                goTo(section.id);
               }}
             >
               {section.label}
@@ -142,9 +195,16 @@ export function CsHero({ children }) {
   );
 }
 
-export function CsIntro({ title, lead, meta = [] }) {
+/** `name` and `madeFor` ("Keep for Meta AI") head the left column on wide screens. */
+export function CsIntro({ name, madeFor, title, lead, meta = [] }) {
   return (
     <header className="cs-col cs-intro">
+      {name ? (
+        <p className="cs-name">
+          {name}
+          {madeFor ? <> <i>for</i> <span>{madeFor}</span></> : null}
+        </p>
+      ) : null}
       <h1 className="cs-title">{title}</h1>
       {lead ? <p className="cs-lead">{lead}</p> : null}
       <dl className="cs-meta">
@@ -364,9 +424,9 @@ export function CsImg({ src, alt, style }) {
   );
 }
 
-export function CsVideo({ src, label, style }) {
+export function CsVideo({ src, label, style, tall }) {
   return (
-    <CsFrame>
+    <CsFrame tall={tall}>
       <LazyVideo
         src={src}
         className="cs-media"

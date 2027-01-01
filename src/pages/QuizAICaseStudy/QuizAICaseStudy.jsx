@@ -33,6 +33,7 @@ const QuizAICaseStudy = () => {
       </CsHero>
 
       <CsIntro
+        name="Reef"
         title="Designing a study tool that turns notes into quizzes, used by 162 people"
         meta={[
           { label: "Role", value: "End to end: research, design, code" },
