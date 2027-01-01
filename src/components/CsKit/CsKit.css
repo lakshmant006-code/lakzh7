@@ -558,31 +558,19 @@
   margin: -12px 0 0;
 }
 
-/* Screens sit centred on the project's blurred photo, like the Work tiles */
-.cs-frame {
+/* Screens stand on their own: no backdrop, just rounded corners and a hairline so white screens keep their edge */
+.cs-frame-screen {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7%; /* the same on all four sides */
   border-radius: 8px;
-  background: #ecebe6;
+  overflow: hidden;
 }
-.cs-frame::before {
+.cs-frame-screen::after {
   content: "";
   position: absolute;
-  inset: -12%;
-  z-index: -1;
-  background: var(--cs-backdrop) center / cover no-repeat;
-  filter: blur(7px) saturate(1.1);
-}
-.cs-frame-screen {
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.09);
+  pointer-events: none;
 }
 .cs-frame-screen > video,
 .cs-frame-screen > img,
@@ -591,37 +579,17 @@
   width: 100%;
   height: auto;
 }
-/* a framed video inside the hero keeps just the one frame */
-.cs-frame .cs-frame {
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-.cs-frame .cs-frame::before {
-  content: none;
-}
-.cs-frame .cs-frame .cs-frame-screen {
-  width: 100%;
-  box-shadow: none;
-  border-radius: 0;
-}
-/* small "See next" cards: fill the card and centre the screen */
-.cs-next-media > .cs-frame {
-  position: absolute;
-  inset: 0;
-  padding: 8%;
-}
+/* "See next" cards: the video fills the card */
 .cs-next-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
 }
-.cs-next-media .cs-frame-screen {
+.cs-next-media .cs-frame,
+.cs-next-media .cs-frame-screen,
+.cs-next-media .cs-frame-screen > video {
   width: 100%;
   height: 100%;
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 .cs-next-media .cs-frame-screen > video {
-  height: 100%;
   object-fit: cover;
 }
 
@@ -669,8 +637,6 @@
 .cs-page--split .cs-panel--wide { width: 100%; margin-left: 0; }
 .cs-page--split .cs-panel-body { border: 0; }
 .cs-page--split .cs-panel-body--padded, .cs-page--split .cs-panel-body:has(> .cs-hmw-list) { border: 1px solid var(--cs-line); }
-.cs-page--split .cs-frame { padding: 5.5%; }
-.cs-page--split .cs-frame .cs-frame { padding: 0; }
 .cs-page--split .cs-frame--tall .cs-frame-screen { width: min(100%, 72vh); }   /* a tall clip never outgrows the window */
 
 /* a decision: headline beside its explanation, the picture, then the call in one row */

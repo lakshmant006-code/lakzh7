@@ -22,11 +22,7 @@ function Reveal({ as: Tag = "div", className, children, ...rest }) {
   );
 }
 
-/* each project keeps the flower photo it has on the Work page */
-const BACKDROPS = { rogo: 6, keep: 1, "pro-move": 2, promove: 2, quizai: 3, reef: 3, "time-management": 4, summer: 4, hiku: 5 };
-const backdrop = (key) => `url(/library/flower-${BACKDROPS[key] || 1}.webp)`;
-
-/** A screen set in the middle of the project's blurred photo, the way the Work tiles show it. */
+/** A screen on its own, with rounded corners and a hairline edge. `tall` keeps a tall clip within the window. */
 export function CsFrame({ tall = false, children }) {
   return (
     <div className={`cs-frame${tall ? " cs-frame--tall" : ""}`}>
@@ -71,7 +67,7 @@ export function CsPage({ project, accent, tint, children }) {
   return (
     <div
       className={`cs-page cs-page--${project}${wide ? " cs-page--split" : ""}`}
-      style={{ "--cs-accent": accent, "--cs-tint": tint, "--cs-backdrop": backdrop(project) }}
+      style={{ "--cs-accent": accent, "--cs-tint": tint }}
     >
       {wide ? (
         <div className="cs-split">
@@ -504,7 +500,7 @@ export function CsSeeNext({ id, items, current }) {
             to={item.to}
             className="cs-next-card"
           >
-            <div className="cs-next-media" style={{ "--cs-backdrop": backdrop(item.key) }}>
+            <div className="cs-next-media">
               <CsVideo src={item.video} />
             </div>
             <h3 className="cs-next-title">{item.title}</h3>
