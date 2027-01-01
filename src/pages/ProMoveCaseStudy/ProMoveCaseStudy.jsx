@@ -31,6 +31,8 @@ const ProMoveCaseStudy = () => {
       </CsHero>
 
       <CsIntro
+        name="pro-move"
+        madeFor="Procreate"
         title="Designing a Procreate add-on that moves your drawing when you move"
         meta={[
           { label: "Role", value: "Design engineer" },
@@ -91,7 +93,7 @@ const ProMoveCaseStudy = () => {
       <CsSection id="promove-motion" label="Motion" title="Four feels, one arm lift">
         <CsText>How smooth it moves is a design choice, so artists pick a feel instead of tuning numbers.</CsText>
         <CsPanel title="Snappy, Smooth, Cinematic and Bouncy" wide>
-          <CsVideo src={`${BASE}/feels.mp4`} label="The red beanie character raising and lowering both arms four times at once, once for each motion feel" />
+          <CsVideo tall src={`${BASE}/feels.mp4`} label="The red beanie character raising and lowering both arms four times at once, once for each motion feel" />
         </CsPanel>
       </CsSection>
 

@@ -75,6 +75,7 @@ const ChimeCaseStudy = () => {
       </CsHero>
 
       <CsIntro
+        name="Chime"
         title="Chime: Every Noise Complaint Gets a Heartbeat"
         lead="A concept for the NYC noise complaint challenge. You report in seconds with your voice, watch the city answer on a live 3D map, and get the last word on whether it really got quieter."
         meta={[

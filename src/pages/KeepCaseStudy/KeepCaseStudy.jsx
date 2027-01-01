@@ -30,6 +30,8 @@ const KeepCaseStudy = () => {
       </CsHero>
 
       <CsIntro
+        name="Keep"
+        madeFor="Meta AI"
         title="Designing a memory calendar that answers with your real photos, not a summary"
         meta={[
           { label: "Role", value: "End to end: design and code" },
