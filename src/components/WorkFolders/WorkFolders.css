@@ -125,18 +125,18 @@
 
 /* the projects: just their pictures, in rectangles, all in view; each one opens its case study */
 .wf-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.wf-tile { display: block; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #ecebe6; box-shadow: 0 0 0 1px rgba(27, 27, 27, 0.08); transition: transform 0.25s ease; }
+.wf-tile { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #f3f3f3; transition: transform 0.25s ease; }
 .wf-tile:hover, .wf-tile:focus-visible { transform: translateY(-3px); }
 .wf-tile:focus-visible { outline: 2px solid #1e1e1e; outline-offset: 3px; }
 .wf-tile { position: relative; }
-/* each tile: a different flower photo, heavily blurred, with the project video laid over it and cut off by the tile's edge */
-.wf-bg { position: absolute; inset: -12%; width: 124%; max-width: none; height: 124%; object-fit: cover; filter: blur(7px) saturate(1.1); transform: scale(1.05); }
-.wf-card { position: absolute; width: 74%; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+/* the project video fills its tile; a hairline keeps the edge of white screens */
+.wf-card { position: absolute; inset: 0; }
+.wf-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.09); }
+.wf-tile, .wf-card { border-radius: 6px; }
 .wf-card video, .wf-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.wf-cut-three { left: 14%; top: 18%; width: 96%; }     /* about 3/4 of the video shows: the right and bottom run off */
-.wf-cut-half { left: 22%; top: 44%; width: 82%; }       /* about half shows: it rises from the bottom edge */
-.wf-cut-most { left: 10%; top: 13%; width: 90%; }            /* nearly all of the site screenshot shows */
-.wf-cut-quarter { left: 48%; top: 46%; width: 80%; }    /* about a quarter shows: only its top-left corner */
+.wf-card video { object-position: center; }
+/* a thin white edge, so the black cat's legs stay visible over a dark video */
+.wf-cat img { filter: drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff); }
 @media (max-width: 520px) { .wf-grid { grid-template-columns: 1fr; } }
 
 /* the black cat: a sprite that walks in over the window (fixed), then sits on the card's top edge (absolute) */
@@ -158,7 +158,7 @@ main.about-sandbox .wf-cap, main.about-sandbox .wf-cap * { font-family: "Satoshi
   .about-stage .wf-panel { padding: 14px 14px 4px; }
   .about-stage .wf-panel::before { border-radius: 14px; }
   .about-stage .wf-grid { gap: 14px; }
-  .about-stage .wf-tile { aspect-ratio: 1.14; border-radius: 10px; }
+  .about-stage .wf-tile, .about-stage .wf-card { border-radius: 10px; }
   .about-stage .wf-cat { right: 150px; transform: scale(1.7); transform-origin: 50% 50%; }
   .about-stage .wf-cat:active { transform: scale(1.63); }
   .about-stage .wf-tail { left: auto; right: 34px; top: auto; bottom: calc(100% - 34px); width: 82px; transform-origin: 20% 88%; }
