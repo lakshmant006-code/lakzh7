@@ -105,13 +105,6 @@ const QuizAICaseStudy = () => {
           video="/work/quizai/sol-organize.mp4"
           label="Moving a note with its wire, connecting it to a to do list, and dropping a picture into an exam folder"
         />
-        <CsChapter
-          title="Making long sessions less lonely"
-          text="Studying is long and quiet, so a small golden retriever lives on the board. Tap it for a cheer, or play fetch when you need a break."
-          panel="Study buddy"
-          video="/work/quizai/sol-buddy.mp4"
-          label="The study buddy dog on the board"
-        />
       </CsSection>
 
       <CsSection id="quizai-traction" label="Outcome" title="The last 90 days">
